@@ -34,9 +34,11 @@ import com.playmonumenta.plugins.bosses.bosses.FakePlayerBoss;
 import com.playmonumenta.plugins.managers.GlowingManager;
 import com.playmonumenta.plugins.managers.PlayerSkinManager;
 import com.playmonumenta.plugins.managers.PlayerSkinManager.SkinData;
+import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.MMLog;
 import com.playmonumenta.plugins.utils.NmsUtils;
 import com.playmonumenta.plugins.utils.ScoreboardUtils;
+import dev.jorel.commandapi.CommandAPICommand;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -49,6 +51,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -83,6 +86,42 @@ public class CursedListener extends PacketAdapter {
 			PacketType.Play.Server.ENTITY_HEAD_ROTATION,
 			PacketType.Play.Server.SCOREBOARD_TEAM
 		);
+	}
+
+	// TODO: remove when we are SURE the memory leak is gone
+	public static void register() {
+		new CommandAPICommand("fakeplayers")
+			.withPermission("monumenta.fakeplayersdebug")
+			.withSubcommand(new CommandAPICommand("print")
+				.executesPlayer((sender, args) -> {
+					sender.sendMessage(Component.text("-FakePlayers-", NamedTextColor.AQUA));
+					PlayerData.entityDataMap.values().stream()
+						.map(data -> {
+							Entity entity = Bukkit.getEntity(data.entityUuid);
+							boolean unloaded = entity == null || !EntityUtils.isStillLoaded(entity);
+							return Component.text("[%s] (uuid: %s, skin: %s, visibleTo: %d, trackedBy: %d)".formatted(
+								unloaded ? "\uD83D\uDFAB" : "✔",
+								data.entityUuid,
+								data.entitySkin,
+								data.visibleToPlayers.size(),
+								entity != null ? entity.getTrackedBy().size() : 0
+							), unloaded ? NamedTextColor.RED : NamedTextColor.GREEN);
+						})
+						.forEach(sender::sendMessage);
+					sender.sendMessage(Component.text("-End-", NamedTextColor.AQUA));
+				})
+			)
+			.withSubcommand(new CommandAPICommand("clear-scarymemoryleak")
+				.executesPlayer((sender, args) -> {
+					sender.sendMessage(Component.text("Clearing bad stuff in entityDataMap RN!!!", NamedTextColor.RED));
+					PlayerData.entityDataMap.entrySet().removeIf(entry -> {
+						EntityData data = entry.getValue();
+						Entity entity = Bukkit.getEntity(data.entityUuid);
+						return entity == null || !EntityUtils.isStillLoaded(entity) || data.visibleToPlayers.isEmpty() || entity.getTrackedBy().isEmpty();
+					});
+				})
+			)
+			.register();
 	}
 
 	// Humanoid-looking mobs
@@ -138,7 +177,12 @@ public class CursedListener extends PacketAdapter {
 			if (entityData == null) {
 				return false;
 			}
-			return entityData.visibleToPlayers.remove(playerUuid);
+			boolean removed = entityData.visibleToPlayers.remove(playerUuid);
+			// Cleanup entity data when the fake player mob exits the view of all players and eventually unloads
+			if (entityData.visibleToPlayers.isEmpty()) {
+				removeEntity(entityId);
+			}
+			return removed;
 		}
 
 		public static void removeEntity(int entityId) {
@@ -172,8 +216,10 @@ public class CursedListener extends PacketAdapter {
 		}
 
 		public static void removePlayer(UUID playerUuid) {
-			entityDataMap.forEach((key, value) -> {
-				value.visibleToPlayers.remove(playerUuid);
+			entityDataMap.entrySet().removeIf(entry -> {
+				EntityData data = entry.getValue();
+				data.visibleToPlayers.remove(playerUuid);
+				return data.visibleToPlayers.isEmpty();
 			});
 		}
 
@@ -541,10 +587,6 @@ public class CursedListener extends PacketAdapter {
 				}
 				sendTeamLeavePacket(player, entity, data);
 				sendDestroyNametagPacket(player, data);
-				// Cleanup entity data when the fake player mob exits the view of all players and eventually unloads
-				if (data.visibleToPlayers.isEmpty()) {
-					PlayerData.removeEntity(entity.getEntityId());
-				}
 			}
 			sendPlayerInfoRemovePacket(player, uuids);
 		}
