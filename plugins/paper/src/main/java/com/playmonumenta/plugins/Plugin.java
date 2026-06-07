@@ -103,6 +103,7 @@ import com.playmonumenta.plugins.poi.POICommands;
 import com.playmonumenta.plugins.poi.POIManager;
 import com.playmonumenta.plugins.portals.PortalManager;
 import com.playmonumenta.plugins.potion.PotionManager;
+import com.playmonumenta.plugins.protocollib.CursedListener;
 import com.playmonumenta.plugins.protocollib.ProtocolLibIntegration;
 import com.playmonumenta.plugins.rush.RushCommands;
 import com.playmonumenta.plugins.rush.RushManager;
@@ -424,6 +425,7 @@ public class Plugin extends JavaPlugin {
 		ItemStatCommands.registerRemoveCommand();
 		ItemStatCommands.registerCopyCommand();
 		PlayerSkinManagerCommand.register(this);
+		CursedListener.register();
 
 		mJunkItemsListener = new JunkItemListener();
 		mItemDropListener = new ItemDropListener();
