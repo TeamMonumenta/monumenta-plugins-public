@@ -10,7 +10,6 @@ import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.abilities.alchemist.harbinger.EsotericEnhancements;
 import com.playmonumenta.plugins.bosses.BossManager;
-import com.playmonumenta.plugins.classes.Alchemist;
 import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.alchemist.UnstableAmalgamCS;
@@ -23,6 +22,7 @@ import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.network.ClientModHandler;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.MovementUtils;
@@ -441,7 +441,7 @@ public class UnstableAmalgam extends Ability implements AbilityWithDuration {
 			.addLine("The *Amalgam* explodes when hit, or after %t,").styles(AMALGAM_COLOR)
 				.statValues(stat(a -> a.mMaxDuration, UNSTABLE_AMALGAM_DURATION))
 			.addLine("dealing damage, knockback, and applying both")
-			.addLine("*Gruesome* and *Brutal* onto mobs hit.").styles(Alchemist.GRUESOME_COLOR, Alchemist.BRUTAL_COLOR)
+			.addLine("*Gruesome* and *Brutal* onto mobs hit.").styles(DescriptionUtils.ALCHEMIST_GRUESOME, DescriptionUtils.ALCHEMIST_BRUTAL)
 			.addLine()
 			.addLine("Gain *1* potion for each mob hit.").styles(WHITE)
 			.addLine()
@@ -475,8 +475,8 @@ public class UnstableAmalgam extends Ability implements AbilityWithDuration {
 				.statValues(stat(a -> a.mInstabilityDuration, UNSTABLE_AMALGAM_ENHANCEMENT_UNSTABLE_DURATION))
 			.addLine()
 			.addLine("When an *Unstable* mob dies, it drops a potion").styles(UNSTABLE_COLOR)
-			.addLine("that deals damage and applies both *Gruesome*").styles(Alchemist.GRUESOME_COLOR)
-			.addLine("and *Brutal*.").styles(Alchemist.BRUTAL_COLOR)
+			.addLine("that deals damage and applies both *Gruesome*").styles(DescriptionUtils.ALCHEMIST_GRUESOME)
+			.addLine("and *Brutal*.").styles(DescriptionUtils.ALCHEMIST_BRUTAL)
 			.addLine()
 			.addStat("Unstable Damage: %p (s) (of potion damage)")
 				.statValues(stat(a -> a.mPotionDamageMult, UNSTABLE_AMALGAM_ENHANCEMENT_UNSTABLE_DAMAGE))

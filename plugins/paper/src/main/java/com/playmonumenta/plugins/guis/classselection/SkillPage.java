@@ -9,7 +9,6 @@ import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.GUIUtils;
 import com.playmonumenta.plugins.utils.PlayerUtils;
-import com.playmonumenta.plugins.utils.ScoreboardUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
@@ -36,7 +35,7 @@ public class SkillPage extends Page {
 
 		// Make abilities
 		int skillIndex = 0;
-		for (AbilityInfo<?> ability : mClass.mAbilities) {
+		for (AbilityInfo<?> ability : mClass.abilities()) {
 			int row = Math.floorDiv(skillIndex, 2) + 1;
 			int column;
 			if (Math.floorMod(skillIndex, 2) == 0) {
@@ -57,16 +56,16 @@ public class SkillPage extends Page {
 
 		// Specs
 		if (mGui.hasEffectiveSpecsUnlocked()) {
-			addSpecItem(2, mClass.mSpecOne);
-			addSpecItem(6, mClass.mSpecTwo);
+			addSpecItem(2, mClass.specOne());
+			addSpecItem(6, mClass.specTwo());
 		}
 
 		// Summary
 		Component description = mClass.getDescription(mGui.mPlayerToView).appendNewline().appendSpace();
 
-		Component name = DescriptionUtils.centeredComponent(description, mClass.mClassName, mClass.mClassColor, true);
+		Component name = DescriptionUtils.centeredComponent(description, mClass.className(), mClass.color(), true);
 
-		setHeaderIcon(GUIUtils.createBasicItem(mClass.mDisplayItem, 1, name, description, 99, true));
+		setHeaderIcon(GUIUtils.createBasicItem(mClass.displayItem(), 1, name, description, 99, true));
 
 		// Back button
 		Component backDescription = new FormattedDescriptionBuilder<>()
@@ -93,8 +92,8 @@ public class SkillPage extends Page {
 		if (mGui.mReadOnly) {
 			return;
 		}
-		boolean isSpecOne = mGui.isClass(mClass, mClass.mSpecOne);
-		boolean isSpecTwo = mGui.isClass(mClass, mClass.mSpecTwo);
+		boolean isSpecOne = mGui.isClass(mClass, mClass.specOne());
+		boolean isSpecTwo = mGui.isClass(mClass, mClass.specTwo());
 		if (isSpecOne || isSpecTwo) {
 			Component specResetDescription = new FormattedDescriptionBuilder<>()
 				.addDashedLine()
@@ -109,7 +108,7 @@ public class SkillPage extends Page {
 			GUIUtils.setGuiNbtTag(
 				specResetItem,
 				"Spec",
-				(isSpecOne ? mClass.mSpecOne : mClass.mSpecTwo).mSpecName,
+				(isSpecOne ? mClass.specOne() : mClass.specTwo()).specName(),
 				mGui.mGuiTextures
 			);
 			mGui.setItem(BOTTOM, 4, specResetItem)
@@ -133,7 +132,7 @@ public class SkillPage extends Page {
 			ItemStack specItem = GUIUtils.createBasicItem(
 				Material.BARRIER,
 				"Unknown",
-				mClass.mClassColor,
+				mClass.color(),
 				false,
 				"You haven't unlocked this specialization yet.",
 				NamedTextColor.WHITE
@@ -147,24 +146,23 @@ public class SkillPage extends Page {
 		boolean isSpec = mGui.isClass(mClass, spec);
 		boolean otherSpec = hasSpec && !isSpec;
 
-		Component description = (spec == mClass.mSpecOne ? mClass.getSpecOneDescription(mGui.mPlayerToView) : mClass.getSpecTwoDescription(mGui.mPlayerToView))
-				.appendNewline().appendSpace();
+		Component description = spec.getDescription(mGui.mPlayerToView).appendNewline().appendSpace();
 
 		// Unlocked and possibly using this spec
 		Component instruction;
 		if (isSpec) {
 			instruction = DescriptionUtils.centeredComponent(description, "Click to view your skills!", ACTION_COMPLETED);
 		} else if (isClass && !hasSpec && !mGui.mReadOnly) {
-			instruction = DescriptionUtils.centeredComponent(description, "Click to choose %s!".formatted(spec.mSpecName), ACTION_SELECT);
+			instruction = DescriptionUtils.centeredComponent(description, "Click to choose %s!".formatted(spec.specName()), ACTION_SELECT);
 		} else {
-			instruction = DescriptionUtils.centeredComponent(description, "Click to view %s's skills!".formatted(spec.mSpecName), ACTION_SELECT);
+			instruction = DescriptionUtils.centeredComponent(description, "Click to view %s's skills!".formatted(spec.specName()), ACTION_SELECT);
 		}
 		description = description.append(instruction);
 
-		Component name = DescriptionUtils.centeredComponent(description, spec.mSpecName, mClass.mClassColor, true);
+		Component name = DescriptionUtils.centeredComponent(description, spec.specName(), mClass.color(), true);
 
 		ItemStack specItem = GUIUtils.createBasicItem(
-			otherSpec ? Material.BARRIER : spec.mDisplayItem, 1,
+			otherSpec ? Material.BARRIER : spec.displayItem(), 1,
 			name, description, 99, true
 		);
 
@@ -178,11 +176,7 @@ public class SkillPage extends Page {
 					return;
 				}
 				if (mGui.isClass(mClass, null) && !mGui.hasSpec() && !mGui.mReadOnly) {
-					ScoreboardUtils.setScoreboardValue(
-						mGui.mPlayer,
-						AbilityUtils.SCOREBOARD_SPEC_NAME,
-						spec.mSpecialization
-					);
+					spec.setSpecForPlayer(mGui.mPlayer);
 					mGui.updatePlayerAbilities();
 					MonumentaNetworkRelayIntegration.refreshPlayer(mGui.mPlayer);
 

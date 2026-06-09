@@ -32,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
 
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
-import static com.playmonumenta.plugins.classes.Rogue.STEALTH_COLOR;
+import static com.playmonumenta.plugins.utils.DescriptionUtils.ROGUE_STEALTH;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
 public class CloakAndDagger extends Ability implements KillTriggeredAbility, AbilityWithChargesOrStacks {
@@ -200,7 +200,7 @@ public class CloakAndDagger extends Ability implements KillTriggeredAbility, Abi
 			.addLine()
 			.addLine("Activate with at least %d stacks to spend all of them,")
 				.statValues(stat(CLOAK_MIN_STACKS))
-			.addLine("granting yourself *Stealth* until your next attack, which").styles(STEALTH_COLOR)
+			.addLine("granting yourself *Stealth* until your next attack, which").styles(ROGUE_STEALTH)
 			.addLine("deals bonus damage.")
 			.addLine()
 			.addStat("Bonus Damage: +%d1 (m) per stack")

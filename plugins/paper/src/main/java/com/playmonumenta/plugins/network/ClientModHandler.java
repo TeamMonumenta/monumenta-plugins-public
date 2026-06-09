@@ -16,7 +16,6 @@ import com.playmonumenta.plugins.abilities.scout.Swiftness;
 import com.playmonumenta.plugins.abilities.shaman.TotemicProjection;
 import com.playmonumenta.plugins.abilities.warrior.berserker.Bloodlust;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.MonumentaClasses;
 import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.depths.DepthsTree;
 import com.playmonumenta.plugins.depths.abilities.DepthsAbility;
@@ -47,8 +46,6 @@ public class ClientModHandler {
 
 	private static @MonotonicNonNull ClientModHandler INSTANCE = null;
 
-	private final MonumentaClasses mClasses;
-
 	private final Plugin mPlugin;
 
 	private final Gson mGson;
@@ -57,7 +54,6 @@ public class ClientModHandler {
 		this.mPlugin = plugin;
 		mGson = new GsonBuilder().create();
 		Bukkit.getMessenger().registerOutgoingPluginChannel(plugin, CHANNEL_ID);
-		mClasses = new MonumentaClasses();
 		INSTANCE = this;
 	}
 
@@ -282,12 +278,12 @@ public class ClientModHandler {
 		} else if (ability instanceof KeeperVirtueShieldingFlare || ability instanceof KeeperVirtueHarmingFlare) {
 			return "Cleric";
 		}
-		for (PlayerClass playerClass : INSTANCE.mClasses.mClasses) {
+		for (PlayerClass playerClass : PlayerClass.values()) {
 			Predicate<AbilityInfo<?>> sameClass = abi -> abi.getAbilityClass() == ability.getClass();
-			if (playerClass.mAbilities.stream().anyMatch(sameClass)
-				|| playerClass.mSpecOne.mAbilities.stream().anyMatch(sameClass)
-				|| playerClass.mSpecTwo.mAbilities.stream().anyMatch(sameClass)) {
-				return playerClass.mClassName;
+			if (playerClass.abilities().stream().anyMatch(sameClass)
+				|| playerClass.specOne().abilities().stream().anyMatch(sameClass)
+				|| playerClass.specTwo().abilities().stream().anyMatch(sameClass)) {
+				return playerClass.className();
 			}
 		}
 		return null;

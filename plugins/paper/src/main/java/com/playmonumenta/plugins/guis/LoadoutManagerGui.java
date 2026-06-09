@@ -3,14 +3,12 @@ package com.playmonumenta.plugins.guis;
 import com.google.common.collect.ImmutableSet;
 import com.playmonumenta.plugins.Constants.Keybind;
 import com.playmonumenta.plugins.Plugin;
-import com.playmonumenta.plugins.classes.MonumentaClasses;
 import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.classes.PlayerSpec;
 import com.playmonumenta.plugins.cosmetics.VanityManager;
 import com.playmonumenta.plugins.listeners.IchorListener;
 import com.playmonumenta.plugins.managers.LoadoutManager;
 import com.playmonumenta.plugins.parrots.ParrotManager;
-import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DelveInfusionUtils;
 import com.playmonumenta.plugins.utils.GUIUtils;
 import com.playmonumenta.plugins.utils.InfusionUtils;
@@ -261,9 +259,9 @@ public class LoadoutManagerGui extends NjolGui {
 								lore.add(quickSwapsComponent);
 							}
 							if (loadout.mIncludeClass) {
-								PlayerClass playerClass = new MonumentaClasses().getClassById(loadout.mClass.mClassId);
-								lore.add(Component.text(playerClass == null ? "Classless" : playerClass.mClassName + " (" + AbilityUtils.getSpec(loadout.mClass.mSpecId) + ")",
-										playerClass == null ? NamedTextColor.YELLOW : playerClass.mClassColor, TextDecoration.BOLD)
+								final var playerClass = loadout.mClass.mClass;
+								lore.add(Component.text(playerClass.className() + " (" + loadout.mClass.mSpec.specName() + ")",
+										playerClass.map(x -> x.color()).orElse(NamedTextColor.YELLOW), TextDecoration.BOLD)
 									.decoration(TextDecoration.ITALIC, false));
 							} else {
 								lore.add(Component.text("No class", NamedTextColor.GRAY, TextDecoration.ITALIC));
@@ -634,20 +632,20 @@ public class LoadoutManagerGui extends NjolGui {
 						update();
 					});
 
-				PlayerClass playerClass = new MonumentaClasses().getClassById(selectedLoadout.mClass.mClassId);
-				PlayerSpec playerSpec = playerClass == null ? null : playerClass.getSpecById(selectedLoadout.mClass.mSpecId);
+				PlayerClass playerClass = selectedLoadout.mClass.mClass;
+				PlayerSpec spec = selectedLoadout.mClass.mSpec;
 				StringBuilder lore = new StringBuilder();
-				if (playerClass != null) {
-					(playerSpec != null ? Stream.concat(playerClass.mAbilities.stream(), playerSpec.mAbilities.stream()) : playerClass.mAbilities.stream()).forEach(abilityInfo -> {
+				if (playerClass != PlayerClass.NONE) {
+					(spec != PlayerSpec.NONE ? Stream.concat(playerClass.abilities().stream(), spec.abilities().stream()) : playerClass.abilities().stream()).forEach(abilityInfo -> {
 						Integer score = selectedLoadout.mClass.mAbilityScores.get(abilityInfo.getScoreboard());
 						if (score != null && score > 0) {
 							lore.append("\n").append(abilityInfo.getDisplayName()).append(": ").append(score > 2 ? score - 2 + "*" : score);
 						}
 					});
 				}
-				setItem(5, 2, GUIUtils.createBasicItem(playerClass == null ? Material.WOODEN_SWORD : playerClass.mDisplayItem,
-					(playerClass == null ? "No Class" : playerClass.mClassName + " (" + (playerSpec == null ? "No Specialization" : playerSpec.mSpecName) + ")"),
-					playerClass == null ? NamedTextColor.WHITE : playerClass.mClassColor, true,
+				setItem(5, 2, GUIUtils.createBasicItem(playerClass == PlayerClass.NONE ? Material.WOODEN_SWORD : playerClass.displayItem(),
+					playerClass.className() + " (" + spec.specName() + ")",
+					playerClass == PlayerClass.NONE ? NamedTextColor.WHITE : playerClass.color(), true,
 					lore.toString().trim()));
 			}
 

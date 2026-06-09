@@ -7,7 +7,6 @@ import com.playmonumenta.plugins.abilities.AbilityWithChargesOrStacks;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Shaman;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.shaman.hexbreaker.SpiritcatcherOrbsCS;
 import com.playmonumenta.plugins.effects.PercentDamageReceived;
@@ -16,6 +15,7 @@ import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.network.ClientModHandler;
 import com.playmonumenta.plugins.utils.AbilityUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.FastUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
@@ -287,7 +287,7 @@ public class SpiritcatcherOrbs extends Ability implements AbilityWithChargesOrSt
 	private static Description<SpiritcatcherOrbs> getDescription1() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addDashedLine()
-			.addLine("When a *Totem* expires or is destroyed, it leaves").styles(Shaman.TOTEM_COLOR)
+			.addLine("When a *Totem* expires or is destroyed, it leaves").styles(DescriptionUtils.SHAMAN_TOTEM)
 			.addLine("behind %d orbs that can be picked up by players.")
 				.statValues(stat(a -> a.mOrbCount, ORB_COUNT))
 			.addLine("Breaking a spawner picks up all orbs.")

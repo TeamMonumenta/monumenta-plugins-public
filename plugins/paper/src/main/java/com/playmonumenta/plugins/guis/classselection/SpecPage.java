@@ -29,7 +29,7 @@ public class SpecPage extends Page {
 	protected void setup() {
 		// Make abilities
 		int skillIndex = 0;
-		for (AbilityInfo<?> ability : mSpec.mAbilities) {
+		for (AbilityInfo<?> ability : mSpec.abilities()) {
 			int row = skillIndex + 2;
 			int column = skillIndex + 2;
 
@@ -41,10 +41,10 @@ public class SpecPage extends Page {
 		}
 
 		// Summary
-		Component description = (mSpec == mClass.mSpecOne ? mClass.getSpecOneDescription(mGui.mPlayerToView) : mClass.getSpecTwoDescription(mGui.mPlayerToView));
-		Component name = DescriptionUtils.centeredComponent(description, mSpec.mSpecName, mClass.mClassColor, true);
+		Component description = mSpec.getDescription(mGui.mPlayerToView);
+		Component name = DescriptionUtils.centeredComponent(description, mSpec.specName(), mClass.color(), true);
 
-		setHeaderIcon(GUIUtils.createBasicItem(mSpec.mDisplayItem, 1, name, description, 99, true));
+		setHeaderIcon(GUIUtils.createBasicItem(mSpec.displayItem(), 1, name, description, 99, true));
 
 		// Back button
 		Component backDescription = new FormattedDescriptionBuilder<>()

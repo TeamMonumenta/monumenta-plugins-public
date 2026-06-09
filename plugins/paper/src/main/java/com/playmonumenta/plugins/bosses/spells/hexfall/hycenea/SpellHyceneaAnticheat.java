@@ -2,24 +2,19 @@ package com.playmonumenta.plugins.bosses.spells.hexfall.hycenea;
 
 import com.playmonumenta.plugins.bosses.bosses.hexfall.HyceneaRageOfTheWolf;
 import com.playmonumenta.plugins.bosses.spells.Spell;
-import com.playmonumenta.plugins.classes.Alchemist;
-import com.playmonumenta.plugins.classes.Cleric;
-import com.playmonumenta.plugins.classes.Mage;
-import com.playmonumenta.plugins.classes.Rogue;
-import com.playmonumenta.plugins.classes.Scout;
-import com.playmonumenta.plugins.classes.Shaman;
-import com.playmonumenta.plugins.classes.Warlock;
-import com.playmonumenta.plugins.classes.Warrior;
+import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.hexfall.HexfallUtils;
 import com.playmonumenta.plugins.listeners.AuditListener;
-import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.PlayerUtils;
+import java.util.Set;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
 public class SpellHyceneaAnticheat extends Spell {
+	private static final Set<PlayerClass> MAGIC_CLASSES = Set.of(PlayerClass.ALCHEMIST, PlayerClass.CLERIC, PlayerClass.MAGE, PlayerClass.SHAMAN, PlayerClass.WARLOCK);
+	private static final Set<PlayerClass> STEEL_CLASSES = Set.of(PlayerClass.SCOUT, PlayerClass.ROGUE, PlayerClass.WARRIOR);
 
 	private final HyceneaRageOfTheWolf mHycenea;
 	private final LivingEntity mBoss;
@@ -57,11 +52,11 @@ public class SpellHyceneaAnticheat extends Spell {
 		}
 
 		for (Player player : HexfallUtils.getPlayersInHycenea(mSpawnLoc)) {
-			int classNum = AbilityUtils.getClassNum(player);
-			if (classNum == Alchemist.CLASS_ID || classNum == Cleric.CLASS_ID || classNum == Mage.CLASS_ID || classNum == Shaman.CLASS_ID || classNum == Warlock.CLASS_ID) {
+			final var playerClass = PlayerClass.getPlayerClass(player);
+			if (MAGIC_CLASSES.contains(playerClass)) {
 				mHycenea.mSteelAdvancement = false;
 			}
-			if (classNum == Scout.CLASS_ID || classNum == Rogue.CLASS_ID || classNum == Warrior.CLASS_ID) {
+			if (STEEL_CLASSES.contains(playerClass)) {
 				mHycenea.mSpellAdvancement = false;
 			}
 		}

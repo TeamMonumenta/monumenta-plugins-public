@@ -3,7 +3,6 @@ package com.playmonumenta.plugins.overrides;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.AbilityManager;
-import com.playmonumenta.plugins.classes.MonumentaClasses;
 import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.classes.PlayerSpec;
 import com.playmonumenta.plugins.effects.AbilitySilence;
@@ -24,11 +23,9 @@ import com.playmonumenta.plugins.utils.ZoneUtils;
 import com.playmonumenta.plugins.utils.ZoneUtils.ZoneProperty;
 import de.tr7zw.nbtapi.NBT;
 import de.tr7zw.nbtapi.iface.ReadableItemNBT;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -265,17 +262,13 @@ public class YellowTesseractOverride extends BaseOverride {
 			clearTesseractLore(copyItem);
 		}
 
-		ItemStatUtils.addLore(copyItem, newLoreIdx++, Component.text(CLASS_STR + AbilityUtils.getClass(player), NamedTextColor.YELLOW).decoration(TextDecoration.ITALIC, false));
+		ItemStatUtils.addLore(copyItem, newLoreIdx++, Component.text(CLASS_STR + PlayerClass.getPlayerClass(player).className(), NamedTextColor.YELLOW).decoration(TextDecoration.ITALIC, false));
 		ItemStatUtils.addLore(copyItem, newLoreIdx++, Component.text(CLASS_LEVEL_STR + (totalLevel - classLevel), NamedTextColor.YELLOW).decoration(TextDecoration.ITALIC, false));
-		ItemStatUtils.addLore(copyItem, newLoreIdx++, Component.text(SPEC_STR + AbilityUtils.getSpec(player), NamedTextColor.YELLOW).decoration(TextDecoration.ITALIC, false));
+		ItemStatUtils.addLore(copyItem, newLoreIdx++, Component.text(SPEC_STR + PlayerSpec.getPlayerSpec(player).specName(), NamedTextColor.YELLOW).decoration(TextDecoration.ITALIC, false));
 		ItemStatUtils.addLore(copyItem, newLoreIdx++, Component.text(SPEC_LEVEL_STR + (totalSpec - specLevel), NamedTextColor.YELLOW).decoration(TextDecoration.ITALIC, false));
 		ItemStatUtils.addLore(copyItem, newLoreIdx++, Component.text(ENHANCE_STR + (totalEnhance - enhanceLevel), NamedTextColor.YELLOW).decoration(TextDecoration.ITALIC, false));
 
-		MonumentaClasses mClasses = new MonumentaClasses();
-		List<AbilityInfo<?>> allAbilities = mClasses.mClasses.stream()
-			.flatMap(x -> Stream.concat(x.mAbilities.stream(), Stream.concat(x.mSpecOne.mAbilities.stream(), x.mSpecTwo.mAbilities.stream())))
-			.toList();
-		for (AbilityInfo<?> reference : allAbilities) {
+		for (AbilityInfo<?> reference : PlayerClass.ALL_ABILITIES) {
 			if (reference.getDisplayName() != null && reference.getScoreboard() != null) {
 				int value = ScoreboardUtils.getScoreboardValue(player, reference.getScoreboard()).orElse(0);
 				if (value > 0) {
@@ -306,16 +299,16 @@ public class YellowTesseractOverride extends BaseOverride {
 			return;
 		}
 		Map<String, Integer> targetSkills = new HashMap<>();
-		int classVal = 0;
-		int specVal = 0;
+		PlayerClass classVal = PlayerClass.NONE;
+		PlayerSpec specVal = PlayerSpec.NONE;
 
 		/* Get all the target skills */
 		for (Component comp : lore) {
 			String str = MessagingUtils.plainText(comp);
 			if (str.startsWith(CLASS_STR)) {
-				classVal = AbilityUtils.getClass(str.substring(CLASS_STR.length()));
+				classVal = PlayerClass.getByName(str.substring(CLASS_STR.length()));
 			} else if (str.startsWith(SPEC_STR)) {
-				specVal = AbilityUtils.getSpec(str.substring(SPEC_STR.length()));
+				specVal = PlayerSpec.getByName(str.substring(SPEC_STR.length()));
 			} else if (str.startsWith(PREFIX)) {
 				boolean enhanced = false;
 				if (str.endsWith("*")) {
@@ -341,30 +334,19 @@ public class YellowTesseractOverride extends BaseOverride {
 	/**
 	 * Sets the player's class and abilities to the gives scores. Returns false if player had too many skills and their class was reset as a result.
 	 */
-	public static boolean loadClass(Player player, int classId, int specId, Map<String, Integer> targetSkills, boolean useDisplayName) {
+	public static boolean loadClass(Player player, PlayerClass classId, PlayerSpec specId, Map<String, Integer> targetSkills, boolean useDisplayName) {
+		classId.setClassForPlayer(player);
+		if (!classId.specs().contains(specId)) {
+			specId = PlayerSpec.NONE;
+		}
+		specId.setSpecForPlayer(player);
 
-		MonumentaClasses classes = new MonumentaClasses();
-		List<AbilityInfo<?>> allAbilities = classes.mClasses.stream()
-			.flatMap(c -> Stream.concat(c.mAbilities.stream(), Stream.concat(c.mSpecOne.mAbilities.stream(), c.mSpecTwo.mAbilities.stream())))
-			.toList();
 		/* Remove all the player's current skills */
-		for (AbilityInfo<?> reference : allAbilities) {
+		for (AbilityInfo<?> reference : PlayerClass.ALL_ABILITIES) {
 			if (reference.getScoreboard() != null) {
 				ScoreboardUtils.setScoreboardValue(player, reference.getScoreboard(), 0);
 			}
 		}
-
-		PlayerClass mc = classes.mClasses.stream()
-			.filter(c -> c.mClass == classId)
-			.findFirst()
-			.orElse(null);
-		PlayerSpec spec = mc == null ? null : Stream.of(mc.mSpecOne, mc.mSpecTwo)
-			.filter(s -> s.mSpecialization == specId)
-			.findFirst()
-			.orElse(null);
-
-		ScoreboardUtils.setScoreboardValue(player, AbilityUtils.SCOREBOARD_CLASS_NAME, mc != null ? mc.mClass : 0);
-		ScoreboardUtils.setScoreboardValue(player, AbilityUtils.SCOREBOARD_SPEC_NAME, spec != null ? spec.mSpecialization : 0);
 
 		int totalLevel = AbilityUtils.getEffectiveTotalSkillPoints(player);
 		int totalSpec = AbilityUtils.getEffectiveTotalSpecPoints(player);
@@ -375,8 +357,7 @@ public class YellowTesseractOverride extends BaseOverride {
 		int totalEnhancementsAdded = 0;
 		// We want to separate different points here because of fast track, since people with fast track can cheese the skill cap otherwise
 		// Check all abilities of the selected class + spec for matches
-		List<AbilityInfo<?>> classAbilities = mc != null ? mc.mAbilities : Collections.emptyList();
-		for (AbilityInfo<?> reference : classAbilities) {
+		for (AbilityInfo<?> reference : classId.abilities()) {
 			@Nullable Integer level = targetSkills.get(useDisplayName ? reference.getDisplayName() : reference.getScoreboard());
 			if (level != null) {
 				String scoreboard = reference.getScoreboard();
@@ -391,8 +372,7 @@ public class YellowTesseractOverride extends BaseOverride {
 				}
 			}
 		}
-		List<AbilityInfo<?>> specAbilities = spec != null ? spec.mAbilities : Collections.emptyList();
-		for (AbilityInfo<?> reference : specAbilities) {
+		for (AbilityInfo<?> reference : specId.abilities()) {
 			@Nullable Integer level = targetSkills.get(useDisplayName ? reference.getDisplayName() : reference.getScoreboard());
 			if (level != null) {
 				String scoreboard = reference.getScoreboard();

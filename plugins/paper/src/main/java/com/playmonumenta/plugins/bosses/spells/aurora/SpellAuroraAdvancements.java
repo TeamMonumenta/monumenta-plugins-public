@@ -2,8 +2,7 @@ package com.playmonumenta.plugins.bosses.spells.aurora;
 
 import com.playmonumenta.plugins.bosses.bosses.aurora.Aurora;
 import com.playmonumenta.plugins.bosses.spells.Spell;
-import com.playmonumenta.plugins.classes.Mage;
-import com.playmonumenta.plugins.utils.AbilityUtils;
+import com.playmonumenta.plugins.classes.PlayerSpec;
 import com.playmonumenta.plugins.utils.AdvancementUtils;
 import com.playmonumenta.plugins.utils.BlockUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
@@ -38,7 +37,7 @@ public class SpellAuroraAdvancements extends Spell {
 
 	@Override
 	public void run() {
-		if (mPlayers.stream().anyMatch(player -> AbilityUtils.getSpecNum(player) != Mage.ARCANIST_SPEC_ID)) {
+		if (mPlayers.stream().anyMatch(player -> PlayerSpec.getPlayerSpec(player) != PlayerSpec.ARCANIST)) {
 			mClassCorrect = false;
 		}
 	}

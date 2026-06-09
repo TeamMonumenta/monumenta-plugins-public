@@ -6,10 +6,9 @@ import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Scout;
+import com.playmonumenta.plugins.classes.PlayerSpec;
 import com.playmonumenta.plugins.events.AbilityCastEvent;
 import com.playmonumenta.plugins.events.DamageEvent;
-import com.playmonumenta.plugins.utils.AbilityUtils;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -24,7 +23,7 @@ public class Elusive extends Ability {
 	public static final AbilityInfo<Elusive> INFO =
 		new AbilityInfo<>(Elusive.class, "Elusive", Elusive::new)
 			.description(getDescription())
-			.canUse(player -> AbilityUtils.getSpecNum(player) == Scout.RANGER_SPEC_ID);
+			.canUse(player -> PlayerSpec.getPlayerSpec(player) == PlayerSpec.RANGER);
 
 	private final double mDR;
 	private final int mMaxStacks;

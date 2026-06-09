@@ -9,7 +9,6 @@ import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.abilities.MultipleChargeAbility;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Shaman;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.shaman.ChainLightningCS;
 import com.playmonumenta.plugins.effects.PercentDamageReceived;
@@ -17,6 +16,7 @@ import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.FastUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.MovementUtils;
@@ -274,7 +274,7 @@ public class ChainLightning extends MultipleChargeAbility {
 			.addLine("and bounces to other nearby mobs.")
 			.addLine()
 			.addLine("The lightning can bounce to nearby")
-			.addLine("*Totems* to extend its range.").styles(Shaman.TOTEM_COLOR)
+			.addLine("*Totems* to extend its range.").styles(DescriptionUtils.SHAMAN_TOTEM)
 			.addLine()
 			.addStat("Damage: %d1e (s)")
 				.statValues(stat((a, p) -> a.mFinalDamage, (a, p) -> DAMAGE_1 + BONUS_DAMAGE_1 * AbilityUtils.getEffectiveTotalSkillPoints(p)))
@@ -318,13 +318,13 @@ public class ChainLightning extends MultipleChargeAbility {
 					.statValues(stat((a, p) -> DAMAGE_2 + BONUS_DAMAGE_2 * AbilityUtils.getEffectiveTotalSkillPoints(p)),
 						stat((a, p) -> a.mFinalDamage, (a, p) -> DAMAGE_2 + BONUS_DAMAGE_2 * AbilityUtils.getEffectiveTotalSkillPoints(p) + DAMAGE_3)))
 			.addLine()
-			.addLine("When *Chain Lightning* bounces to a *Totem*,").styles(UNDERLINED, Shaman.TOTEM_COLOR)
-			.addLine("instantly trigger that *Totem's* effect at").styles(Shaman.TOTEM_COLOR)
-			.addLine("%p effectiveness for damaging *Totems*,").styles(Shaman.TOTEM_COLOR)
+			.addLine("When *Chain Lightning* bounces to a *Totem*,").styles(UNDERLINED, DescriptionUtils.SHAMAN_TOTEM)
+			.addLine("instantly trigger that *Totem's* effect at").styles(DescriptionUtils.SHAMAN_TOTEM)
+			.addLine("%p effectiveness for damaging *Totems*,").styles(DescriptionUtils.SHAMAN_TOTEM)
 				.statValues(stat(a -> a.mNegativeEfficiency, ENHANCE_OFFENSIVE_EFFICIENCY))
 			.addLine("and %p effectiveness for non-damaging")
 				.statValues(stat(a -> a.mPositiveEfficiency, ENHANCE_SUPPORT_EFFICIENCY))
-			.addLine("*Totems*.").styles(Shaman.TOTEM_COLOR)
+			.addLine("*Totems*.").styles(DescriptionUtils.SHAMAN_TOTEM)
 			.addDashedLine();
 	}
 }

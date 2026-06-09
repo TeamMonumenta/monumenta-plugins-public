@@ -1,7 +1,6 @@
 package com.playmonumenta.plugins.custominventories;
 
 import com.playmonumenta.plugins.Plugin;
-import com.playmonumenta.plugins.classes.MonumentaClasses;
 import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.commands.CharmsCommand;
 import com.playmonumenta.plugins.guis.classselection.ClassSelectionGui;
@@ -23,7 +22,6 @@ public class PlayerDisplayCustomInventory extends CustomInventory {
 	private static final int CLASS_LOC = 12;
 	private static final int PS_LOC = 14;
 	private static final int CHARMS_LOC = 16;
-	private static final MonumentaClasses mClasses = new MonumentaClasses();
 	private static final String mZenithKey = "monumenta:dungeons/zenith/find";
 	private final Player mRequestingPlayer;
 	private final Player mTargetPlayer;
@@ -84,19 +82,11 @@ public class PlayerDisplayCustomInventory extends CustomInventory {
 
 	public void setLayout(Player clickedPlayer) {
 		mInventory.clear();
-		int currentClass = AbilityUtils.getClassNum(clickedPlayer);
-		PlayerClass playerClass = null;
-		for (PlayerClass oneClass : mClasses.mClasses) {
-			if (currentClass == oneClass.mClass) {
-				playerClass = oneClass;
-				break;
-			}
-		}
-
+		PlayerClass playerClass = PlayerClass.getPlayerClass(clickedPlayer);
 		mInventory.setItem(INV_LOC, GUIUtils.createBasicItem(Material.CHEST, "Inventory",
 			NamedTextColor.AQUA, true, "View " + clickedPlayer.getName() + "'s inventory", NamedTextColor.GRAY));
-		if (playerClass != null) {
-			mInventory.setItem(CLASS_LOC, GUIUtils.createBasicItem(playerClass.mDisplayItem, "Class Details",
+		if (playerClass != PlayerClass.NONE) {
+			mInventory.setItem(CLASS_LOC, GUIUtils.createBasicItem(playerClass.displayItem(), "Class Details",
 				NamedTextColor.AQUA, true, "View " + clickedPlayer.getName() + "'s class information", NamedTextColor.GRAY));
 		} else {
 			mInventory.setItem(CLASS_LOC, GUIUtils.createBasicItem(Material.BARRIER, clickedPlayer.getName() + " has no selected class.",

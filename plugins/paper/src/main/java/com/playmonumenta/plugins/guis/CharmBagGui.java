@@ -4,7 +4,6 @@ import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.inventories.CharmBag;
 import com.playmonumenta.plugins.inventories.CharmBagManager;
 import com.playmonumenta.plugins.inventories.CustomContainerItemManager;
-import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.InventoryUtils;
 import com.playmonumenta.plugins.utils.ItemStatUtils;
 import com.playmonumenta.plugins.utils.ItemUtils;
@@ -42,6 +41,116 @@ public class CharmBagGui extends NjolGui {
 		mPlainName = MessagingUtils.plainText(displayName);
 	}
 
+	private int buildEntry(int pos, Map<String, List<CharmBag.CharmBagItem>> items, String charmClass, int itemsPerPage, boolean showAmounts) {
+		List<CharmBag.CharmBagItem> classItems = items.get(charmClass);
+		if (classItems == null) {
+			return pos;
+		}
+		boolean firstOfClass = true;
+		pos = pos % 8 == 0 ? pos : pos + 8 - (pos % 8); // start new class on new line
+		for (CharmBag.CharmBagItem item : classItems) {
+			int posInPage = pos - itemsPerPage * mPage;
+			if (posInPage >= itemsPerPage) {
+				return pos;
+			}
+			if (posInPage < 0) {
+				pos++;
+				firstOfClass = true; // always place a class icon at the start of a new page
+				continue;
+			}
+			if (firstOfClass && CharmBagManager.CLASS_ICONS.containsKey(charmClass)) {
+				setItem(9 + posInPage + posInPage / 8, CharmBagManager.CLASS_ICONS.get(charmClass));
+			}
+			ItemStack displayItem = ItemUtils.clone(item.mItem);
+			ItemMeta itemMeta = displayItem.getItemMeta();
+			if (itemMeta != null) {
+				String amount = "" + item.mAmount;
+				Component name = Component.text(amount + " ", NamedTextColor.GOLD).decoration(TextDecoration.ITALIC, false)
+					.append(ItemUtils.getDisplayName(item.mItem));
+				itemMeta.displayName(name);
+				displayItem.setItemMeta(itemMeta);
+			}
+			if (showAmounts) {
+				displayItem.setAmount((int) Math.min(64, item.mAmount));
+			}
+			setItem(10 + posInPage + posInPage / 8, new NjolGuiItem(displayItem, false))
+				.onClick(event -> {
+					ItemStack movedItem = ItemUtils.clone(item.mItem);
+					switch (event.getClick()) {
+					case LEFT, SHIFT_LEFT -> {
+						int maxFit = InventoryUtils.numCanFitInInventory(movedItem, mPlayer.getInventory());
+						if (maxFit > 0) {
+							movedItem.setAmount(event.getClick() == ClickType.LEFT ? Math.min(movedItem.getMaxStackSize(), maxFit) : maxFit);
+							mCharmBag.remove(mPlayer, movedItem);
+							mPlayer.getInventory().addItem(movedItem);
+						}
+						update();
+					}
+					case RIGHT, SHIFT_RIGHT -> {
+						movedItem.setAmount(1);
+						if (InventoryUtils.canFitInInventory(movedItem, mPlayer.getInventory())) {
+							mCharmBag.remove(mPlayer, movedItem);
+							mPlayer.getInventory().addItem(movedItem);
+							update();
+						}
+					}
+					case SWAP_OFFHAND -> {
+						close();
+						SignUtils.newMenu(List.of("", "~~~~~~~~~~~", "Enter how many", "items to retrieve"))
+							.response((player, lines) -> {
+								double retrievedAmount;
+								try {
+									retrievedAmount = lines[0].isEmpty() ? 0 : CharmBagManager.parseDoubleOrCalculation(lines[0]);
+								} catch (NumberFormatException e) {
+									player.sendMessage(Component.text("Please enter a valid number.", NamedTextColor.RED));
+									return false;
+								}
+								if (retrievedAmount < 0) {
+									player.sendMessage(Component.text("Please enter a positive number.", NamedTextColor.RED));
+									return false;
+								}
+
+								long countInCharmBag = mCharmBag.count(item.mItem);
+								long desiredAmount = (long) retrievedAmount;
+
+								// Warn if not enough and exit (to not take out less than expected if not double-checked)
+								if (desiredAmount > countInCharmBag) {
+									player.sendMessage(Component.text("There are fewer than the requested amount of charms in the bag.", NamedTextColor.RED));
+									player.playSound(player.getLocation(), Sound.ENTITY_SHULKER_HURT, SoundCategory.PLAYERS, 1.0f, 1.0f);
+									open();
+									return true;
+								}
+								if (desiredAmount >= Integer.MAX_VALUE) { // no. even if you really have that many.
+									return false;
+								}
+
+								// normal case
+								if (desiredAmount <= InventoryUtils.numCanFitInInventory(movedItem, mPlayer.getInventory())) {
+									movedItem.setAmount((int) desiredAmount);
+									mCharmBag.remove(mPlayer, movedItem);
+									mPlayer.getInventory().addItem(movedItem);
+								} else {
+									player.sendMessage(Component.text("Not enough space in inventory for all items. No items have been retrieved.", NamedTextColor.RED));
+									player.playSound(player.getLocation(), Sound.ENTITY_SHULKER_HURT, SoundCategory.PLAYERS, 1.0f, 1.0f);
+								}
+								open();
+								return true;
+							})
+							.reopenIfFail(true)
+							.open(mPlayer);
+					}
+					default -> {
+						// Are you happy now, PMD?
+					}
+					}
+				});
+			pos++;
+			firstOfClass = false;
+		}
+
+		return pos;
+	}
+
 	@Override
 	// the loop is exited after the modification, so no CME can happen
 	protected void setup() {
@@ -63,10 +172,10 @@ public class CharmBagGui extends NjolGui {
 				// then group everything by class
 				.collect(Collectors.groupingBy((CharmBag.CharmBagItem item) -> {
 					PlayerClass charmClass = ItemStatUtils.getCharmClass(item.mItem);
-					if (charmClass == null || charmClass.mClassName == null) { // only would happen if we have a "Generalist" charm
+					if (charmClass == null || charmClass.className() == null) { // only would happen if we have a "Generalist" charm
 						return "Generalist";
 					} else {
-						return charmClass.mClassName;
+						return charmClass.className();
 					}
 				}));
 		// Fill GUI with charms
@@ -74,123 +183,22 @@ public class CharmBagGui extends NjolGui {
 		int pos = 0;
 		int itemsPerPage = 5 * 8; // top row and left column reserved
 
-		String playerClass = AbilityUtils.getClass(mPlayer);
-		List<String> classOrder = new ArrayList<>();
-		if (!playerClass.equals("No Class")) { // player has a class, put their class first
+		final var playerClass = PlayerClass.getPlayerClass(mPlayer);
+		List<PlayerClass> classOrder = new ArrayList<>();
+		if (playerClass != PlayerClass.NONE) { // player has a class, put their class first
 			classOrder.add(playerClass);
-			for (String thisClass : CharmBagManager.classListString) {
-				if (!thisClass.equals(playerClass)) {
-					classOrder.add(thisClass);
-				}
-			}
+			PlayerClass.CLASS_DISPLAY_ORDER.stream()
+				.filter(x -> x != playerClass)
+				.forEach(classOrder::add);
 		} else { // No class; use default order
-			classOrder = CharmBagManager.classListString;
+			classOrder = PlayerClass.CLASS_DISPLAY_ORDER;
 		}
 
-		for (String charmClass : classOrder) {
-			List<CharmBag.CharmBagItem> classItems = items.get(charmClass);
-			if (classItems == null) {
-				continue;
-			}
-			boolean firstOfClass = true;
-			pos = pos % 8 == 0 ? pos : pos + 8 - (pos % 8); // start new class on new line
-			for (CharmBag.CharmBagItem item : classItems) {
-				int posInPage = pos - itemsPerPage * mPage;
-				if (posInPage < 0 || posInPage >= itemsPerPage) {
-					pos++;
-					firstOfClass = true; // always place a class icon at the start of a new page
-					continue;
-				}
-				if (firstOfClass && CharmBagManager.CLASS_ICONS.containsKey(charmClass)) {
-					setItem(9 + posInPage + posInPage / 8, CharmBagManager.CLASS_ICONS.get(charmClass));
-				}
-				ItemStack displayItem = ItemUtils.clone(item.mItem);
-				ItemMeta itemMeta = displayItem.getItemMeta();
-				if (itemMeta != null) {
-					String amount = "" + item.mAmount;
-					Component name = Component.text(amount + " ", NamedTextColor.GOLD).decoration(TextDecoration.ITALIC, false)
-						.append(ItemUtils.getDisplayName(item.mItem));
-					itemMeta.displayName(name);
-					displayItem.setItemMeta(itemMeta);
-				}
-				if (showAmounts) {
-					displayItem.setAmount((int) Math.min(64, item.mAmount));
-				}
-				setItem(10 + posInPage + posInPage / 8, new NjolGuiItem(displayItem, false))
-					.onClick(event -> {
-						ItemStack movedItem = ItemUtils.clone(item.mItem);
-						switch (event.getClick()) {
-							case LEFT, SHIFT_LEFT -> {
-								int maxFit = InventoryUtils.numCanFitInInventory(movedItem, mPlayer.getInventory());
-								if (maxFit > 0) {
-									movedItem.setAmount(event.getClick() == ClickType.LEFT ? Math.min(movedItem.getMaxStackSize(), maxFit) : maxFit);
-									mCharmBag.remove(mPlayer, movedItem);
-									mPlayer.getInventory().addItem(movedItem);
-								}
-								update();
-							}
-							case RIGHT, SHIFT_RIGHT -> {
-								movedItem.setAmount(1);
-								if (InventoryUtils.canFitInInventory(movedItem, mPlayer.getInventory())) {
-									mCharmBag.remove(mPlayer, movedItem);
-									mPlayer.getInventory().addItem(movedItem);
-									update();
-								}
-							}
-							case SWAP_OFFHAND -> {
-								close();
-								SignUtils.newMenu(List.of("", "~~~~~~~~~~~", "Enter how many", "items to retrieve"))
-									.response((player, lines) -> {
-										double retrievedAmount;
-										try {
-											retrievedAmount = lines[0].isEmpty() ? 0 : CharmBagManager.parseDoubleOrCalculation(lines[0]);
-										} catch (NumberFormatException e) {
-											player.sendMessage(Component.text("Please enter a valid number.", NamedTextColor.RED));
-											return false;
-										}
-										if (retrievedAmount < 0) {
-											player.sendMessage(Component.text("Please enter a positive number.", NamedTextColor.RED));
-											return false;
-										}
-
-										long countInCharmBag = mCharmBag.count(item.mItem);
-										long desiredAmount = (long) retrievedAmount;
-
-										// Warn if not enough and exit (to not take out less than expected if not double-checked)
-										if (desiredAmount > countInCharmBag) {
-											player.sendMessage(Component.text("There are fewer than the requested amount of charms in the bag.", NamedTextColor.RED));
-											player.playSound(player.getLocation(), Sound.ENTITY_SHULKER_HURT, SoundCategory.PLAYERS, 1.0f, 1.0f);
-											open();
-											return true;
-										}
-										if (desiredAmount >= Integer.MAX_VALUE) { // no. even if you really have that many.
-											return false;
-										}
-
-										// normal case
-										if (desiredAmount <= InventoryUtils.numCanFitInInventory(movedItem, mPlayer.getInventory())) {
-											movedItem.setAmount((int) desiredAmount);
-											mCharmBag.remove(mPlayer, movedItem);
-											mPlayer.getInventory().addItem(movedItem);
-										} else {
-											player.sendMessage(Component.text("Not enough space in inventory for all items. No items have been retrieved.", NamedTextColor.RED));
-											player.playSound(player.getLocation(), Sound.ENTITY_SHULKER_HURT, SoundCategory.PLAYERS, 1.0f, 1.0f);
-										}
-										open();
-										return true;
-									})
-									.reopenIfFail(true)
-									.open(mPlayer);
-							}
-							default -> {
-								// Are you happy now, PMD?
-							}
-						}
-					});
-				pos++;
-				firstOfClass = false;
-			}
+		for (PlayerClass charmClass : classOrder) {
+			pos = buildEntry(pos, items, charmClass.className(), itemsPerPage, showAmounts);
 		}
+
+		pos = buildEntry(pos, items, "Generalist", itemsPerPage, showAmounts);
 
 		// page arrows and info item
 		if (mPage > 0) {
@@ -238,7 +246,7 @@ public class CharmBagGui extends NjolGui {
 					update();
 				});
 		}
-		if (pos > itemsPerPage * (mPage + 1)) {
+		if (pos >= itemsPerPage * (mPage + 1)) {
 			ItemStack nextPageIcon = new ItemStack(Material.ARROW);
 			ItemMeta itemMeta = nextPageIcon.getItemMeta();
 			itemMeta.displayName(Component.text("Next Page", NamedTextColor.WHITE).decoration(TextDecoration.ITALIC, false));

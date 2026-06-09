@@ -5,14 +5,13 @@ import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.DescriptionBuilder;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
-import com.playmonumenta.plugins.classes.Mage;
+import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.events.AbilityCastEvent;
 import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.events.DamageEvent.DamageType;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.itemstats.enums.EnchantmentType;
 import com.playmonumenta.plugins.server.properties.ServerProperties;
-import com.playmonumenta.plugins.utils.AbilityUtils;
 import java.util.EnumSet;
 import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
@@ -29,7 +28,7 @@ public class Channeling extends Ability {
 	public static final AbilityInfo<Channeling> INFO =
 		new AbilityInfo<>(Channeling.class, "Channeling", Channeling::new)
 			.description(getDescription())
-			.canUse(player -> AbilityUtils.getClassNum(player) == Mage.CLASS_ID)
+			.canUse(player -> PlayerClass.getPlayerClass(player) == PlayerClass.MAGE)
 			.priorityAmount(999)
 			.displayItem(Material.DEAD_TUBE_CORAL);
 

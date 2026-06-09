@@ -10,7 +10,6 @@ import com.playmonumenta.plugins.abilities.MultipleChargeAbility;
 import com.playmonumenta.plugins.abilities.shaman.ShamanPassiveManager;
 import com.playmonumenta.plugins.abilities.shaman.TotemAbility;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Shaman;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.shaman.soothsayer.TotemicConsecrationCS;
 import com.playmonumenta.plugins.effects.PercentDamageDealt;
@@ -20,6 +19,7 @@ import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.utils.AbsorptionUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import java.util.ArrayList;
@@ -246,13 +246,13 @@ public class TotemicConsecration extends MultipleChargeAbility {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addTrigger()
 			.addDashedLine()
-			.addLine("Consecrate a targeted *Totem* as a *Sacred Totem*.").styles(Shaman.TOTEM_COLOR, SACRED_COLOR)
+			.addLine("Consecrate a targeted *Totem* as a *Sacred Totem*.").styles(DescriptionUtils.SHAMAN_TOTEM, SACRED_COLOR)
 			.addLine()
 			.addLine("The *Sacred Totem* immediately deals damage to all").styles(SACRED_COLOR)
 			.addLine("mobs in its area, plus bonus damage based on its")
 			.addLine("remaining duration.")
 			.addLine()
-			.addStat("Damage: %d1 (s), +%d1 per %t of duration left").styles(Shaman.TOTEM_COLOR)
+			.addStat("Damage: %d1 (s), +%d1 per %t of duration left").styles(DescriptionUtils.SHAMAN_TOTEM)
 				.statValues(stat(a -> a.mBaseDamage, DAMAGE_1), stat(a -> a.mBonusDamage, BONUS_DAMAGE), stat(a -> a.mDurationPerBonus, DURATION_PER_BONUS))
 			.addStat("Charges: %d")
 				.statValues(stat(a -> a.mMaxCharges, CHARGES))
@@ -264,7 +264,7 @@ public class TotemicConsecration extends MultipleChargeAbility {
 			.addStat("Effect: +%p Resistance")
 			.statValues(stat(a -> a.mResistance, RESISTANCE))
 			.addLine()
-			.addLine("If a player's health drops below %p HP, the *Totem*").styles(Shaman.TOTEM_COLOR)
+			.addLine("If a player's health drops below %p HP, the *Totem*").styles(DescriptionUtils.SHAMAN_TOTEM)
 				.statValues(stat(a -> a.mHealthThreshold, HEALTH_THRESHOLD))
 			.addLine("loses its *Sacred* power to grant them absorption.").styles(SACRED_COLOR)
 			.addLine()
@@ -283,7 +283,7 @@ public class TotemicConsecration extends MultipleChargeAbility {
 			.addStatComparison("Cooldown: %t1 -> %t2")
 				.statValues(cooldown(COOLDOWN_1), cooldown(COOLDOWN_2))
 			.addLine()
-			.addLine("Consecrating a *Totem* as a *Sacred Totem*").styles(Shaman.TOTEM_COLOR, SACRED_COLOR)
+			.addLine("Consecrating a *Totem* as a *Sacred Totem*").styles(DescriptionUtils.SHAMAN_TOTEM, SACRED_COLOR)
 			.addLine("now increases its radius and silences all")
 			.addLine("mobs inside.")
 			.addLine("(Elites/Bosses are immune)")

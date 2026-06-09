@@ -29,7 +29,7 @@ import com.playmonumenta.plugins.abilities.cleric.HandOfLight;
 import com.playmonumenta.plugins.abilities.cleric.HeavenlyBoon;
 import com.playmonumenta.plugins.abilities.cleric.Illuminate;
 import com.playmonumenta.plugins.abilities.cleric.SanctifiedArmor;
-import com.playmonumenta.plugins.abilities.cleric.TouchofRadiance;
+import com.playmonumenta.plugins.abilities.cleric.TouchOfRadiance;
 import com.playmonumenta.plugins.abilities.cleric.paladin.ChoirBells;
 import com.playmonumenta.plugins.abilities.cleric.paladin.HolyJavelin;
 import com.playmonumenta.plugins.abilities.cleric.paladin.LuminousInfusion;
@@ -408,18 +408,18 @@ public class CharmManager {
 			DivineJustice.CHARM_ENHANCE_DAMAGE,
 			DivineJustice.CHARM_ENHANCE_PRIME_DURATION,
 			DivineJustice.CHARM_ENHANCE_COMBO_TIMER,
-			TouchofRadiance.CHARM_RANGE,
-			TouchofRadiance.CHARM_WEAKNESS,
-			TouchofRadiance.CHARM_RADIUS,
-			TouchofRadiance.CHARM_CDR,
-			TouchofRadiance.CHARM_CDR_ALLY,
-			TouchofRadiance.CHARM_STUN_DURATION,
-			TouchofRadiance.CHARM_WEAKNESS_DURATION,
-			TouchofRadiance.CHARM_ENHANCE_DAMAGE,
-			TouchofRadiance.CHARM_ENHANCE_BLIND_DURATION,
-			TouchofRadiance.CHARM_ENHANCE_FIRE_DURATION,
-			TouchofRadiance.CHARM_DURATION,
-			TouchofRadiance.CHARM_COOLDOWN,
+			TouchOfRadiance.CHARM_RANGE,
+			TouchOfRadiance.CHARM_WEAKNESS,
+			TouchOfRadiance.CHARM_RADIUS,
+			TouchOfRadiance.CHARM_CDR,
+			TouchOfRadiance.CHARM_CDR_ALLY,
+			TouchOfRadiance.CHARM_STUN_DURATION,
+			TouchOfRadiance.CHARM_WEAKNESS_DURATION,
+			TouchOfRadiance.CHARM_ENHANCE_DAMAGE,
+			TouchOfRadiance.CHARM_ENHANCE_BLIND_DURATION,
+			TouchOfRadiance.CHARM_ENHANCE_FIRE_DURATION,
+			TouchOfRadiance.CHARM_DURATION,
+			TouchOfRadiance.CHARM_COOLDOWN,
 			HeavenlyBoon.CHARM_CHANCE,
 			HeavenlyBoon.CHARM_EFFECT_DURATION,
 			HeavenlyBoon.CHARM_RADIUS,
@@ -1346,7 +1346,7 @@ public class CharmManager {
 			ElementalSpiritFire.CHARM_COOLDOWN,
 			CelestialBlessing.CHARM_COOLDOWN,
 			CleansingRain.CHARM_COOLDOWN,
-			TouchofRadiance.CHARM_COOLDOWN,
+			TouchOfRadiance.CHARM_COOLDOWN,
 			HandOfLight.CHARM_COOLDOWN,
 			HeavenlyBoon.CHARM_CHANCE_INCREASE_INTERVAL,
 			SanctifiedArmor.CHARM_COOLDOWN,

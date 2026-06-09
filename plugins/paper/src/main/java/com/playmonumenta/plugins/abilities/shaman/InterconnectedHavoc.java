@@ -6,12 +6,12 @@ import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Shaman;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.shaman.InterconnectedHavocCS;
 import com.playmonumenta.plugins.events.DamageEvent.DamageType;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.MovementUtils;
 import java.util.ArrayList;
@@ -114,7 +114,7 @@ public class InterconnectedHavoc extends Ability {
 	private static Description<InterconnectedHavoc> getDescription1() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addDashedLine()
-			.addLine("Summoning multiple *Totems* connects them").styles(Shaman.TOTEM_COLOR)
+			.addLine("Summoning multiple *Totems* connects them").styles(DescriptionUtils.SHAMAN_TOTEM)
 			.addLine("with lines that periodically damage mobs")
 			.addLine("touching them.")
 			.addLine()

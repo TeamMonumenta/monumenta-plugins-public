@@ -12,7 +12,6 @@ import com.playmonumenta.plugins.abilities.alchemist.AlchemistPotions;
 import com.playmonumenta.plugins.abilities.alchemist.BrutalAlchemy;
 import com.playmonumenta.plugins.abilities.alchemist.GruesomeAlchemy;
 import com.playmonumenta.plugins.abilities.alchemist.PotionAbility;
-import com.playmonumenta.plugins.classes.Alchemist;
 import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.alchemist.apothecary.PanaceaCS;
@@ -22,6 +21,7 @@ import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.network.ClientModHandler;
 import com.playmonumenta.plugins.utils.AbsorptionUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.LocationUtils;
@@ -307,8 +307,8 @@ public class Panacea extends Ability implements AbilityWithDuration {
 				.statValues(stat(a -> a.mDebuffReduction, DEBUFF_REDUCTION))
 			.addLine()
 			.addLine("Mobs hit by the mixture take damage, are rooted,")
-			.addLine("and are afflicted with *Level 1* *Gruesome*, or").styles(WHITE, Alchemist.GRUESOME_COLOR)
-			.addLine("*Brutal* if already afflicted by *Gruesome*.").styles(Alchemist.BRUTAL_COLOR, Alchemist.GRUESOME_COLOR)
+			.addLine("and are afflicted with *Level 1* *Gruesome*, or").styles(WHITE, DescriptionUtils.ALCHEMIST_GRUESOME)
+			.addLine("*Brutal* if already afflicted by *Gruesome*.").styles(DescriptionUtils.ALCHEMIST_BRUTAL, DescriptionUtils.ALCHEMIST_GRUESOME)
 			.addLine("When the mixture hits a mob, all players near")
 			.addLine("that mob gain absorption. (max %d mobs per cast)")
 				.statValues(stat(a -> a.mMaxMobShieldHits, MAX_MOB_HITS))
@@ -340,7 +340,7 @@ public class Panacea extends Ability implements AbilityWithDuration {
 			.addLine("Increase *Panacea*'s absorption for players and").styles(UNDERLINED)
 			.addLine("root duration for mobs.")
 			.addLine()
-			.addLine("*Panacea* now inflicts *Level 2* *Gruesome* and *Brutal*.").styles(UNDERLINED, WHITE, Alchemist.GRUESOME_COLOR, Alchemist.BRUTAL_COLOR)
+			.addLine("*Panacea* now inflicts *Level 2* *Gruesome* and *Brutal*.").styles(UNDERLINED, WHITE, DescriptionUtils.ALCHEMIST_GRUESOME, DescriptionUtils.ALCHEMIST_BRUTAL)
 			.addLine()
 			.addStatComparison("Effect: +%d1 -> +%d2 Absorption")
 				.statValues(stat(SHIELD_ALLIES_1), stat(a -> a.mShieldAllies, SHIELD_ALLIES_2))

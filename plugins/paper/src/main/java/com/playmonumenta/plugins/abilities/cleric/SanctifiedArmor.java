@@ -9,7 +9,6 @@ import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.abilities.cleric.seraph.KeeperVirtueShieldingFlare;
 import com.playmonumenta.plugins.bosses.bosses.HostileBoss;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Cleric;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.cleric.SanctifiedArmorCS;
 import com.playmonumenta.plugins.effects.Effect;
@@ -20,6 +19,7 @@ import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.events.DamageEvent.DamageType;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.network.ClientModHandler;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.MovementUtils;
 import com.playmonumenta.plugins.utils.PlayerUtils;
@@ -239,7 +239,7 @@ public class SanctifiedArmor extends Ability implements AbilityWithDuration {
 				.statValues(stat(a -> a.mDuration, SANCTIFY_DURATION))
 			.addLine()
 			.addLine("While *Sanctified*, you gain resistance and").styles(SANCTIFY_COLOR)
-			.addLine("knockback resistance. Any *Heretic* that attacks").styles(Cleric.HERETIC_COLOR)
+			.addLine("knockback resistance. Any *Heretic* that attacks").styles(DescriptionUtils.CLERIC_HERETIC)
 			.addLine("you will be knocked away and slowed.")
 			.addLine()
 			.addStat("Effect: +%p1 Resistance")

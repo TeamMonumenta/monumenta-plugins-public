@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.MonumentaClasses;
+import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.utils.MMLog;
 import java.util.Collection;
 import java.util.Comparator;
@@ -14,9 +14,6 @@ import java.util.Map;
 import org.jetbrains.annotations.Nullable;
 
 public class AbilityCollection {
-
-	private static final MonumentaClasses MONUMENTA_CLASSES = new MonumentaClasses();
-
 	// This map contains all abilities, including delve modifiers
 	// LinkedHashMap to preserve ordering
 	private final Map<Class<? extends Ability>, Ability> mAbilities = new LinkedHashMap<>();
@@ -41,7 +38,7 @@ public class AbilityCollection {
 		mAbilitiesInTriggerOrder =
 			abilities.stream()
 				.filter(a -> !a.getInfo().getTriggers().isEmpty())
-				.sorted(Comparator.comparingDouble(ability -> MONUMENTA_CLASSES.mTriggerOrder.indexOf(ability.getInfo())))
+				.sorted(Comparator.comparingDouble(ability -> PlayerClass.TRIGGER_ORDER.indexOf(ability.getInfo())))
 				.collect(ImmutableList.toImmutableList());
 	}
 

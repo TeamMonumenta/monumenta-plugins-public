@@ -8,12 +8,11 @@ import com.playmonumenta.plugins.abilities.AbilityWithChargesOrStacks;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Warrior;
+import com.playmonumenta.plugins.classes.PlayerSpec;
 import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.network.ClientModHandler;
 import com.playmonumenta.plugins.server.properties.ServerProperties;
-import com.playmonumenta.plugins.utils.AbilityUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.Style;
@@ -53,7 +52,7 @@ public class Bloodlust extends Ability implements AbilityWithChargesOrStacks {
 			.hotbarName("Bl")
 			.linkedSpell(ClassAbility.BLOODLUST)
 			.description(getDescription())
-			.canUse(player -> AbilityUtils.getSpecNum(player) == Warrior.BERSERKER_SPEC_ID);
+			.canUse(player -> PlayerSpec.getPlayerSpec(player) == PlayerSpec.BERSERKER);
 
 	public Bloodlust(Plugin plugin, Player player) {
 		super(plugin, player, INFO);

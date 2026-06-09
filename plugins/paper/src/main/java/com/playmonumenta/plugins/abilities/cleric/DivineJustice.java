@@ -8,7 +8,6 @@ import com.playmonumenta.plugins.abilities.AbilityWithDuration;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Cleric;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.cleric.DivineJusticeCS;
 import com.playmonumenta.plugins.effects.CustomRegeneration;
@@ -22,6 +21,7 @@ import com.playmonumenta.plugins.network.ClientModHandler;
 import com.playmonumenta.plugins.particle.PartialParticle;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.ItemStatUtils;
 import com.playmonumenta.plugins.utils.MetadataUtils;
@@ -222,7 +222,7 @@ public class DivineJustice extends Ability implements AbilityWithChargesOrStacks
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addDashedLine()
 			.addLine("Critical attacks and projectiles deal")
-			.addLine("bonus magic damage (s) to *Heretics*.").styles(Cleric.HERETIC_COLOR)
+			.addLine("bonus magic damage (s) to *Heretics*.").styles(DescriptionUtils.CLERIC_HERETIC)
 			.addLine()
 			.addStat("Bonus Damage: +%d1 + %p1R (s)")
 				.statValues(
@@ -244,7 +244,7 @@ public class DivineJustice extends Ability implements AbilityWithChargesOrStacks
 					stat(a -> a.mDamage, DAMAGE_2),
 					perRegion(a -> a.mPercentDamage, DAMAGE_MULTIPLIER_2[0], DAMAGE_MULTIPLIER_2[1], DAMAGE_MULTIPLIER_2[2]))
 			.addLine()
-			.addLine("Killing a *Heretic* heals yourself").styles(Cleric.HERETIC_COLOR, UNDERLINED)
+			.addLine("Killing a *Heretic* heals yourself").styles(DescriptionUtils.CLERIC_HERETIC, UNDERLINED)
 			.addLine("and other nearby players over time.")
 			.addLine("(Duration stacks per kill, up to 3s)")
 			.addLine()

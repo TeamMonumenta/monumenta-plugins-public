@@ -12,13 +12,13 @@ import com.playmonumenta.plugins.abilities.shaman.FlameTotem;
 import com.playmonumenta.plugins.abilities.shaman.LightningTotem;
 import com.playmonumenta.plugins.abilities.shaman.TotemAbility;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Shaman;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.shaman.hexbreaker.DecayedTotemCS;
 import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.itemstats.ItemStatManager;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -174,7 +174,7 @@ public class DecayedTotem extends TotemAbility {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addTrigger()
 			.addDashedLine()
-			.addLine("Summon a *Totem* that anchors to up to %d mobs,").styles(Shaman.TOTEM_COLOR)
+			.addLine("Summon a *Totem* that anchors to up to %d mobs,").styles(DescriptionUtils.SHAMAN_TOTEM)
 				.statValues(stat(a -> a.mTargetCount, TARGETS))
 			.addLine("dealing damage to them and slowing them.")
 			.addLine()

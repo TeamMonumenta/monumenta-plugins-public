@@ -2,12 +2,11 @@ package com.playmonumenta.plugins.itemstats.enchantments;
 
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.alchemist.AlchemistPotions;
-import com.playmonumenta.plugins.classes.Alchemist;
+import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.itemstats.Enchantment;
 import com.playmonumenta.plugins.itemstats.enums.EnchantmentType;
 import com.playmonumenta.plugins.itemstats.enums.Slot;
-import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.ItemStatUtils;
 import com.playmonumenta.plugins.utils.ItemUtils;
 import com.playmonumenta.plugins.utils.PlayerUtils;
@@ -65,7 +64,7 @@ public class KineticLoading implements Enchantment {
 				|| mainhand.getType().equals(Material.SNOWBALL)
 				|| ItemStatUtils.hasEnchantment(mainhand, EnchantmentType.THROWING_KNIFE)) {
 				player.setCooldown(mainhand.getType(), 0);
-			} else if (ItemUtils.isAlchemistItem(mainhand) && AbilityUtils.getClassNum(player) == Alchemist.CLASS_ID) {
+			} else if (ItemUtils.isAlchemistItem(mainhand) && PlayerClass.getPlayerClass(player) == PlayerClass.ALCHEMIST) {
 				AlchemistPotions alchemistPotions = plugin.mAbilityManager.getPlayerAbilityIgnoringSilence(player, AlchemistPotions.class);
 				if (alchemistPotions != null) {
 					alchemistPotions.incrementCharge();

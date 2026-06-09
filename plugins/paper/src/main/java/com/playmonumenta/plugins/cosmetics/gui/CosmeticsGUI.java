@@ -2,7 +2,6 @@ package com.playmonumenta.plugins.cosmetics.gui;
 
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
-import com.playmonumenta.plugins.classes.MonumentaClasses;
 import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.classes.PlayerSpec;
 import com.playmonumenta.plugins.cosmetics.Cosmetic;
@@ -155,10 +154,9 @@ public class CosmeticsGUI extends CustomInventory {
 						new CosmeticSkillShopGUI(player).open();
 						return;
 					}
-					final MonumentaClasses mClasses = new MonumentaClasses();
 					for (int i = 0; i < CosmeticSkillGUIConfig.CLASS_LOCS.length; i++) {
 						if (slot == CosmeticSkillGUIConfig.CLASS_LOCS[i]) {
-							mCurrentClass = mClasses.mClasses.get(i);
+							mCurrentClass = PlayerClass.CLASS_DISPLAY_ORDER.get(i);
 							playBookSound(player);
 							setUpClassPage();
 							return;
@@ -167,7 +165,7 @@ public class CosmeticsGUI extends CustomInventory {
 				} else if (mCurrentSpec == null) {
 					// Choose passive
 					if (slot == CosmeticSkillGUIConfig.PASSIVE_LOC) {
-						mCurrentAbility = mCurrentClass.mPassive;
+						mCurrentAbility = mCurrentClass.passive();
 						playBookSound(player);
 						setUpCosmetics(player);
 						return;
@@ -176,7 +174,7 @@ public class CosmeticsGUI extends CustomInventory {
 					// Choose skill
 					for (int i = 0; i < CosmeticSkillGUIConfig.SKILL_LOCS.length; i++) {
 						if (slot == CosmeticSkillGUIConfig.SKILL_LOCS[i]) {
-							mCurrentAbility = mCurrentClass.mAbilities.get(i);
+							mCurrentAbility = mCurrentClass.abilities().get(i);
 							playBookSound(player);
 							setUpCosmetics(player);
 							return;
@@ -185,12 +183,12 @@ public class CosmeticsGUI extends CustomInventory {
 
 					// Choose spec
 					if (slot == CosmeticSkillGUIConfig.SPEC_ONE_LOC) {
-						mCurrentSpec = mCurrentClass.mSpecOne;
+						mCurrentSpec = mCurrentClass.specOne();
 						playBookSound(player);
 						setUpSpecPage();
 						return;
 					} else if (slot == CosmeticSkillGUIConfig.SPEC_TWO_LOC) {
-						mCurrentSpec = mCurrentClass.mSpecTwo;
+						mCurrentSpec = mCurrentClass.specTwo();
 						playBookSound(player);
 						setUpSpecPage();
 						return;
@@ -207,7 +205,7 @@ public class CosmeticsGUI extends CustomInventory {
 					// Choose spec skills
 					for (int i = 0; i < CosmeticSkillGUIConfig.SPEC_SKILL_LOCS.length; i++) {
 						if (slot == CosmeticSkillGUIConfig.SPEC_SKILL_LOCS[i]) {
-							mCurrentAbility = mCurrentSpec.mAbilities.get(i);
+							mCurrentAbility = mCurrentSpec.abilities().get(i);
 							playBookSound(player);
 							setUpCosmetics(player);
 							return;
@@ -449,12 +447,9 @@ public class CosmeticsGUI extends CustomInventory {
 		}
 
 		// Display class items
-		{
-			final MonumentaClasses mClasses = new MonumentaClasses();
-			for (int i = 0; i < CosmeticSkillGUIConfig.CLASS_LOCS.length; i++) {
-				ItemStack item = createClassItem(mClasses.mClasses.get(i));
-				mInventory.setItem(CosmeticSkillGUIConfig.CLASS_LOCS[i], item);
-			}
+		for (int i = 0; i < CosmeticSkillGUIConfig.CLASS_LOCS.length; i++) {
+			ItemStack item = createClassItem(PlayerClass.CLASS_DISPLAY_ORDER.get(i));
+			mInventory.setItem(CosmeticSkillGUIConfig.CLASS_LOCS[i], item);
 		}
 
 		// Display shop item
@@ -479,29 +474,29 @@ public class CosmeticsGUI extends CustomInventory {
 
 		//Display intro items
 		{
-			ItemStack pageItem = GUIUtils.createBasicItem(mCurrentClass.mDisplayItem, mCurrentClass.mClassName, mCurrentClass.mClassColor,
+			ItemStack pageItem = GUIUtils.createBasicItem(mCurrentClass.displayItem(), mCurrentClass.className(), mCurrentClass.color(),
 				true, "Click to edit cosmetics for a skill!", NamedTextColor.YELLOW);
 			mInventory.setItem(CosmeticSkillGUIConfig.INTRO_LOC, pageItem);
 		}
 
 		// Display skill items
 		for (int i = 0; i < CosmeticSkillGUIConfig.SKILL_LOCS.length; i++) {
-			ItemStack abilityItem = createSkillItem(mCurrentClass.mAbilities.get(i));
+			ItemStack abilityItem = createSkillItem(mCurrentClass.abilities().get(i));
 			mInventory.setItem(CosmeticSkillGUIConfig.SKILL_LOCS[i], abilityItem);
 		}
-		ItemStack passiveItem = createSkillItem(mCurrentClass.mPassive);
+		ItemStack passiveItem = createSkillItem(mCurrentClass.passive());
 		mInventory.setItem(CosmeticSkillGUIConfig.PASSIVE_LOC, passiveItem);
 
 		// Display spec items
 		{
-			ItemStack pageItem = GUIUtils.createBasicItem(mCurrentClass.mSpecOne.mDisplayItem, mCurrentClass.mSpecOne.mSpecName, mCurrentClass.mClassColor,
-				true, "Click to edit cosmetics for " + mCurrentClass.mSpecOne.mSpecName + "!", NamedTextColor.GRAY);
+			ItemStack pageItem = GUIUtils.createBasicItem(mCurrentClass.specOne().displayItem(), mCurrentClass.specOne().specName(), mCurrentClass.color(),
+				true, "Click to edit cosmetics for " + mCurrentClass.specOne().specName() + "!", NamedTextColor.GRAY);
 			mInventory.setItem(CosmeticSkillGUIConfig.SPEC_ONE_LOC, pageItem);
 		}
 
 		{
-			ItemStack pageItem = GUIUtils.createBasicItem(mCurrentClass.mSpecTwo.mDisplayItem, mCurrentClass.mSpecTwo.mSpecName, mCurrentClass.mClassColor,
-				true, "Click to edit cosmetics for " + mCurrentClass.mSpecTwo.mSpecName + "!", NamedTextColor.GRAY);
+			ItemStack pageItem = GUIUtils.createBasicItem(mCurrentClass.specTwo().displayItem(), mCurrentClass.specTwo().specName(), mCurrentClass.color(),
+				true, "Click to edit cosmetics for " + mCurrentClass.specTwo().specName() + "!", NamedTextColor.GRAY);
 			mInventory.setItem(CosmeticSkillGUIConfig.SPEC_TWO_LOC, pageItem);
 		}
 
@@ -523,14 +518,14 @@ public class CosmeticsGUI extends CustomInventory {
 
 		//Display intro items
 		{
-			ItemStack pageItem = GUIUtils.createBasicItem(mCurrentSpec.mDisplayItem, mCurrentSpec.mSpecName, mCurrentClass.mClassColor,
+			ItemStack pageItem = GUIUtils.createBasicItem(mCurrentSpec.displayItem(), mCurrentSpec.specName(), mCurrentClass.color(),
 				true, "Click to edit cosmetics for a skill!", NamedTextColor.YELLOW);
 			mInventory.setItem(CosmeticSkillGUIConfig.INTRO_LOC, pageItem);
 		}
 
 		// Display skill items
 		for (int i = 0; i < CosmeticSkillGUIConfig.SPEC_SKILL_LOCS.length; i++) {
-			ItemStack abilityItem = createSkillItem(mCurrentSpec.mAbilities.get(i));
+			ItemStack abilityItem = createSkillItem(mCurrentSpec.abilities().get(i));
 			mInventory.setItem(CosmeticSkillGUIConfig.SPEC_SKILL_LOCS[i], abilityItem);
 		}
 
@@ -551,8 +546,8 @@ public class CosmeticsGUI extends CustomInventory {
 	}
 
 	private ItemStack createClassItem(PlayerClass classToItemize) {
-		return GUIUtils.createBasicItem(classToItemize.mDisplayItem, classToItemize.mClassName, classToItemize.mClassColor,
-			true, "Click to choose cosmetics for " + classToItemize.mClassName + "!", NamedTextColor.GRAY);
+		return GUIUtils.createBasicItem(classToItemize.displayItem(), classToItemize.className(), classToItemize.color(),
+			true, "Click to choose cosmetics for " + classToItemize.className() + "!", NamedTextColor.GRAY);
 	}
 
 	private ItemStack createSkillItem(AbilityInfo<?> abilityToItemize) {
@@ -566,7 +561,7 @@ public class CosmeticsGUI extends CustomInventory {
 	private ItemStack createItem(AbilityInfo<?> abilityToItemize, String desc, NamedTextColor loreColor) {
 		Objects.requireNonNull(mCurrentClass);
 		Material baseItem = Objects.requireNonNull(abilityToItemize.getDisplayItem());
-		return GUIUtils.createBasicItem(baseItem, Objects.requireNonNull(abilityToItemize.getDisplayName()), mCurrentClass.mClassColor,
+		return GUIUtils.createBasicItem(baseItem, Objects.requireNonNull(abilityToItemize.getDisplayName()), mCurrentClass.color(),
 			true, desc, loreColor);
 	}
 

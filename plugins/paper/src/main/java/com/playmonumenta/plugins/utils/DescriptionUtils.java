@@ -51,6 +51,16 @@ public class DescriptionUtils {
 	public static final Style WARRIOR_ARROW = Style.style(TextColor.color(0x76100B));
 	public static final Style WARRIOR_LORE = Style.style(TextColor.color(0xE08787), TextDecoration.ITALIC);
 
+	public static final Style ALCHEMIST_BRUTAL = Style.style(TextColor.color(0xC697E6));
+	public static final Style ALCHEMIST_GRUESOME = Style.style(TextColor.color(0x94E622));
+	public static final Style CLERIC_HERETIC = Style.style(TextColor.color(0xAD2E00));
+	public static final Style MAGE_ARCANE = Style.style(TextColor.color(0xB548E8));
+	public static final Style MAGE_FIRE = Style.style(TextColor.color(0xE26928));
+	public static final Style MAGE_ICE = Style.style(TextColor.color(0x7CEBFF));
+	public static final Style MAGE_THUNDER = Style.style(TextColor.color(0xF0D330));
+	public static final Style ROGUE_STEALTH = Style.style(TextColor.color(0x68388C));
+	public static final Style SHAMAN_TOTEM = Style.style(TextColor.color(0xC6927));
+
 	/**
 	 * Gets the longest width of a line in this component, in Minecraft font pixels.
 	 * Not related to string length; this represents how wide the text will appear on your screen.

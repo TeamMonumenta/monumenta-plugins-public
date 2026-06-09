@@ -13,8 +13,8 @@ import com.playmonumenta.plugins.abilities.IndependentIframeTracker;
 import com.playmonumenta.plugins.abilities.alchemist.apothecary.TransmutationRing;
 import com.playmonumenta.plugins.abilities.alchemist.harbinger.EsotericEnhancements;
 import com.playmonumenta.plugins.abilities.alchemist.harbinger.ScorchedEarth;
-import com.playmonumenta.plugins.classes.Alchemist;
 import com.playmonumenta.plugins.classes.ClassAbility;
+import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.alchemist.GruesomeAlchemyCS;
 import com.playmonumenta.plugins.events.DamageEvent;
@@ -25,7 +25,6 @@ import com.playmonumenta.plugins.itemstats.enums.AttributeType;
 import com.playmonumenta.plugins.itemstats.enums.Operation;
 import com.playmonumenta.plugins.itemstats.enums.Slot;
 import com.playmonumenta.plugins.network.ClientModHandler;
-import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
@@ -69,6 +68,8 @@ import org.jetbrains.annotations.Nullable;
 
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.abilities.alchemist.PotionAbility.HOLDING_ALCHEMIST_BAG_RESTRICTION;
+import static com.playmonumenta.plugins.utils.DescriptionUtils.ALCHEMIST_BRUTAL;
+import static com.playmonumenta.plugins.utils.DescriptionUtils.ALCHEMIST_GRUESOME;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.TRIGGER_TEXT;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.WHITE;
 
@@ -107,7 +108,7 @@ public class AlchemistPotions extends Ability implements AbilityWithChargesOrSta
 			.hotbarName("A") // Have this as "A" to make it sorted in front of everything (alphabetically)
 			.linkedSpell(ClassAbility.ALCHEMIST_POTION)
 			.description(getDescription())
-			.canUse(player -> AbilityUtils.getClassNum(player) == Alchemist.CLASS_ID)
+			.canUse(x -> PlayerClass.getPlayerClass(x) == PlayerClass.ALCHEMIST)
 			.addTrigger(new AbilityTriggerInfo<>("throwOpposite", "throw opposite potion", "Throws a potion of the opposite type, e.g. a gruesome potion if brutal potions are selected.",
 				AlchemistPotions::throwOpposite, new AbilityTrigger(AbilityTrigger.Key.LEFT_CLICK).sneaking(false), HOLDING_ALCHEMIST_BAG_RESTRICTION))
 			.addTrigger(new AbilityTriggerInfo<>("toggle", "toggle", "Toggles between throwing gruesome or brutal potions.",
@@ -683,10 +684,10 @@ public class AlchemistPotions extends Ability implements AbilityWithChargesOrSta
 			.addLine("a maximum of %d potions.")
 				.statValues(stat(a -> a.mMaxCharges, MAX_CHARGES))
 			.addLine()
-			.addLine("*Right Button* to throw *Brutal* potions").styles(TRIGGER_TEXT, Alchemist.BRUTAL_COLOR)
+			.addLine("*Right Button* to throw *Brutal* potions").styles(TRIGGER_TEXT, ALCHEMIST_BRUTAL)
 			.addLine("that deal magic damage (s) in an area.")
 			.addLine()
-			.addLine("*Left Button* to throw *Gruesome* potions").styles(TRIGGER_TEXT, Alchemist.GRUESOME_COLOR)
+			.addLine("*Left Button* to throw *Gruesome* potions").styles(TRIGGER_TEXT, ALCHEMIST_GRUESOME)
 			.addLine("that deal %p of regular damage, but ")
 				.statValues(stat(a -> a.mGruesomeDamageMultiplier, GruesomeAlchemy.GRUESOME_POTION_DAMAGE_MULTIPLIER))
 			.addLine("inflict %p *Slowness*, %p *Vulnerability*,").styles(WHITE, WHITE)

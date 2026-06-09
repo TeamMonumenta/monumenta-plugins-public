@@ -7,15 +7,7 @@ import com.playmonumenta.plugins.Constants;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.warlock.reaper.VoodooBonds;
-import com.playmonumenta.plugins.classes.Alchemist;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Cleric;
-import com.playmonumenta.plugins.classes.Mage;
-import com.playmonumenta.plugins.classes.Rogue;
-import com.playmonumenta.plugins.classes.Scout;
-import com.playmonumenta.plugins.classes.Shaman;
-import com.playmonumenta.plugins.classes.Warlock;
-import com.playmonumenta.plugins.classes.Warrior;
 import com.playmonumenta.plugins.depths.abilities.curses.CurseOfDependency;
 import com.playmonumenta.plugins.effects.RespawnStasis;
 import com.playmonumenta.plugins.effects.Stasis;
@@ -617,37 +609,7 @@ public class PlayerUtils {
 		return cylinderPlayers;
 	}
 
-	public static boolean isMage(Player player) {
-		return AbilityUtils.getClassNum(player) == Mage.CLASS_ID;
-	}
 
-	public static boolean isWarrior(Player player) {
-		return AbilityUtils.getClassNum(player) == Warrior.CLASS_ID;
-	}
-
-	public static boolean isCleric(Player player) {
-		return AbilityUtils.getClassNum(player) == Cleric.CLASS_ID;
-	}
-
-	public static boolean isRogue(Player player) {
-		return AbilityUtils.getClassNum(player) == Rogue.CLASS_ID;
-	}
-
-	public static boolean isAlchemist(Player player) {
-		return AbilityUtils.getClassNum(player) == Alchemist.CLASS_ID;
-	}
-
-	public static boolean isScout(Player player) {
-		return AbilityUtils.getClassNum(player) == Scout.CLASS_ID;
-	}
-
-	public static boolean isWarlock(Player player) {
-		return AbilityUtils.getClassNum(player) == Warlock.CLASS_ID;
-	}
-
-	public static boolean isShaman(Player player) {
-		return AbilityUtils.getClassNum(player) == Shaman.CLASS_ID;
-	}
 
 	public static void resetAttackCooldown(Player player) {
 		NmsUtils.getVersionAdapter().setAttackCooldown(player, 0);

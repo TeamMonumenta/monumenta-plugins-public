@@ -39,7 +39,7 @@ import org.jetbrains.annotations.Nullable;
 
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
-import static com.playmonumenta.plugins.classes.Rogue.STEALTH_COLOR;
+import static com.playmonumenta.plugins.utils.DescriptionUtils.ROGUE_STEALTH;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
 public class BodkinBlitz extends MultipleChargeAbility {
@@ -249,10 +249,10 @@ public class BodkinBlitz extends MultipleChargeAbility {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addTrigger()
 			.addDashedLine()
-			.addLine("Teleport forwards and gain *Stealth*").styles(STEALTH_COLOR)
+			.addLine("Teleport forwards and gain *Stealth*").styles(ROGUE_STEALTH)
 			.addLine("for a short period of time.")
 			.addLine()
-			.addLine("Your next *Stealthed* attack deals").styles(STEALTH_COLOR)
+			.addLine("Your next *Stealthed* attack deals").styles(ROGUE_STEALTH)
 			.addLine("bonus damage.")
 			.addLine()
 			.addStat("Bonus Damage: +%d1 (m)")
@@ -272,7 +272,7 @@ public class BodkinBlitz extends MultipleChargeAbility {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 2)
 			.addDashedLine()
 			.addLine("Increase *Bodkin Blitz*'s bonus damage,").styles(UNDERLINED)
-			.addLine("*Stealth* duration, and teleport distance,").styles(STEALTH_COLOR)
+			.addLine("*Stealth* duration, and teleport distance,").styles(ROGUE_STEALTH)
 			.addLine("and reduce its cooldown.")
 			.addLine()
 			.addStatComparison("Damage: +%d1 -> +%d2 (m)")

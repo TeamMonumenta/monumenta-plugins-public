@@ -27,6 +27,7 @@ import com.playmonumenta.plugins.bosses.spells.lich.SpellRaiseDead;
 import com.playmonumenta.plugins.bosses.spells.lich.SpellSalientOfDecay;
 import com.playmonumenta.plugins.bosses.spells.lich.SpellShadowRealm;
 import com.playmonumenta.plugins.bosses.spells.lich.SpellSoulShackle;
+import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.cosmetics.VanityManager;
 import com.playmonumenta.plugins.effects.Effect;
 import com.playmonumenta.plugins.effects.LichCurseEffect;
@@ -1094,19 +1095,16 @@ public final class Lich extends SerializedLocationBossAbilityGroup {
 		PlayerInventory inv = player.getInventory();
 		String summonNbt;
 
-		// get class
-		String c = AbilityUtils.getClass(player);
-
 		// set spawn nbt
-		summonNbt = switch (c) {
-			case "Mage" -> "MageUndead";
-			case "Warlock" -> "WarlockUndead";
-			case "Alchemist" -> "AlchUndead";
-			case "Cleric" -> "ClericUndead";
-			case "Warrior" -> "WarriorUndead";
-			case "Rogue" -> "RogueUndead";
-			case "Scout" -> "ScoutUndead";
-			case "Shaman" -> "ShamanUndead";
+		summonNbt = switch (PlayerClass.getPlayerClass(player)) {
+			case MAGE -> "MageUndead";
+			case WARLOCK -> "WarlockUndead";
+			case ALCHEMIST -> "AlchUndead";
+			case CLERIC -> "ClericUndead";
+			case WARRIOR -> "WarriorUndead";
+			case ROGUE -> "RogueUndead";
+			case SCOUT -> "ScoutUndead";
+			case SHAMAN -> "ShamanUndead";
 			default -> "AdventurerUndead";
 		};
 

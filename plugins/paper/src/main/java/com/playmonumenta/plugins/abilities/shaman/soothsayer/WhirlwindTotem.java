@@ -10,13 +10,13 @@ import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.abilities.shaman.ChainLightning;
 import com.playmonumenta.plugins.abilities.shaman.TotemAbility;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Shaman;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.shaman.soothsayer.WhirlwindTotemCS;
 import com.playmonumenta.plugins.effects.PercentSpeed;
 import com.playmonumenta.plugins.effects.ShamanCooldownDecreasePerSecond;
 import com.playmonumenta.plugins.itemstats.ItemStatManager;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -129,7 +129,7 @@ public class WhirlwindTotem extends TotemAbility {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addTrigger()
 			.addDashedLine()
-			.addLine("Summon a *Totem* that periodically reduces nearby").styles(Shaman.TOTEM_COLOR)
+			.addLine("Summon a *Totem* that periodically reduces nearby").styles(DescriptionUtils.SHAMAN_TOTEM)
 			.addLine("players' ability cooldowns while inside the totem's")
 			.addLine("area, and for %t after leaving.")
 				.statValues(stat(50))
@@ -141,7 +141,7 @@ public class WhirlwindTotem extends TotemAbility {
 			.addStat("Duration: %t1").statValues(stat(a -> a.mDuration, DURATION_1))
 			.addStat("Cooldown: %t").statValues(cooldown(COOLDOWN))
 			.addLine()
-			.addLine("*Totems* summoned while *Whirlwind Totem* is active").styles(Shaman.TOTEM_COLOR, UNDERLINED)
+			.addLine("*Totems* summoned while *Whirlwind Totem* is active").styles(DescriptionUtils.SHAMAN_TOTEM, UNDERLINED)
 			.addLine("gain +%p increased duration.")
 				.statValues(stat(a -> a.mDurationBoost, DURATION_BOOST))
 			.addDashedLine();

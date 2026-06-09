@@ -12,7 +12,6 @@ import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.abilities.cleric.Crusade;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Cleric;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.cleric.paladin.LuminousInfusionCS;
 import com.playmonumenta.plugins.effects.Blindness;
@@ -22,6 +21,7 @@ import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.network.ClientModHandler;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.MovementUtils;
@@ -263,9 +263,9 @@ public class LuminousInfusion extends Ability implements AbilityWithChargesOrSta
 			.addTrigger()
 			.addDashedLine()
 			.addLine("Activate to prime your next attack or ability")
-			.addLine("on a *Heretic* within %t to explode and deal").statValues(stat(EXPIRE_TICKS)).styles(Cleric.HERETIC_COLOR)
+			.addLine("on a *Heretic* within %t to explode and deal").statValues(stat(EXPIRE_TICKS)).styles(DescriptionUtils.CLERIC_HERETIC)
 			.addLine("damage to nearby mobs, knocking them away.")
-			.addLine("*Heretics* take increased damage.").styles(Cleric.HERETIC_COLOR)
+			.addLine("*Heretics* take increased damage.").styles(DescriptionUtils.CLERIC_HERETIC)
 			.addLine()
 			.addStat("Damage: %d1R (s) (to non-Heretics)")
 				.statValues(perRegion(a -> a.mDamage, DAMAGE_1[0], DAMAGE_1[1]))
@@ -297,7 +297,7 @@ public class LuminousInfusion extends Ability implements AbilityWithChargesOrSta
 			.addStat("Effect: Fire for %t")
 				.statValues(stat(a -> a.mFireDuration, FIRE_DURATION))
 			.addLine()
-			.addLine("Mobs close to the explosion center are").styles(Cleric.HERETIC_COLOR)
+			.addLine("Mobs close to the explosion center are").styles(DescriptionUtils.CLERIC_HERETIC)
 			.addLine("blinded.")
 			.addLine()
 			.addStat("Effect: Blindness for %t")

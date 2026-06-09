@@ -8,7 +8,6 @@ import com.playmonumenta.plugins.abilities.AbilityTriggerInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Cleric;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.cleric.CelestialBlessingCS;
 import com.playmonumenta.plugins.effects.Aesthetics;
@@ -17,6 +16,7 @@ import com.playmonumenta.plugins.effects.Effect;
 import com.playmonumenta.plugins.effects.PercentSpeed;
 import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.PlayerUtils;
 import java.util.List;
 import org.bukkit.Bukkit;
@@ -136,7 +136,7 @@ public class CelestialBlessing extends Ability {
 			.addLine("a temporary damage and speed boost.")
 			.addLine()
 			.addLine("Damage dealt to mobs during this effect")
-			.addLine("marks them as *Heretics*.").styles(Cleric.HERETIC_COLOR)
+			.addLine("marks them as *Heretics*.").styles(DescriptionUtils.CLERIC_HERETIC)
 			.addLine()
 			.addStat("Effect: +%p1 Damage for %t")
 				.statValues(

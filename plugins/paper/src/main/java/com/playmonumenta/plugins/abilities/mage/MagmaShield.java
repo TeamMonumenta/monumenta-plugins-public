@@ -8,7 +8,6 @@ import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.abilities.MultipleChargeAbility;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Mage;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.mage.MagmaShieldCS;
 import com.playmonumenta.plugins.effects.PercentAbilityDamageReceived;
@@ -18,6 +17,7 @@ import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.itemstats.attributes.SpellPower;
 import com.playmonumenta.plugins.itemstats.enchantments.Inferno;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.LocationUtils;
@@ -143,7 +143,7 @@ public class MagmaShield extends MultipleChargeAbility {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addTrigger()
 			.addDashedLine()
-			.addLine("Deal *Fire* damage, ignite, and").styles(Mage.FIRE_COLOR)
+			.addLine("Deal *Fire* damage, ignite, and").styles(DescriptionUtils.MAGE_FIRE)
 			.addLine("knock back mobs in front of you.")
 			.addLine()
 			.addStat("Damage: %d1 (s)")
@@ -176,7 +176,7 @@ public class MagmaShield extends MultipleChargeAbility {
 			.addLine("All charges are consumed at once. For each")
 			.addLine("extra charge consumed, *Magma Shield* deals").styles(UNDERLINED)
 			.addLine("increased damage and makes mobs take more")
-			.addLine("fire, *Inferno*, and *Fire* ability damage.").styles(Inferno.INFERNO_COLOR, Mage.FIRE_COLOR)
+			.addLine("fire, *Inferno*, and *Fire* ability damage.").styles(Inferno.INFERNO_COLOR, DescriptionUtils.MAGE_FIRE)
 			.addLine()
 			.addStat("Bonus Damage: +%d (s) (per extra charge)")
 				.statValues(stat(a -> a.mEnhancementDamageBonus, DAMAGE_ENHANCE))

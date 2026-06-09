@@ -3,6 +3,7 @@ package com.playmonumenta.plugins.itemstats;
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import com.playmonumenta.plugins.Constants;
 import com.playmonumenta.plugins.Plugin;
+import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.events.AbilityCastEvent;
 import com.playmonumenta.plugins.events.ArrowConsumeEvent;
 import com.playmonumenta.plugins.events.CustomEffectApplyEvent;
@@ -349,7 +350,7 @@ public class ItemStatManager implements Listener {
 					boolean appliedUnderstanding = false;
 
 					if (!ItemStatUtils.hasEnchantment(mainhand, EnchantmentType.ALCHEMICAL_ALEMBIC) ||
-						(ItemStatUtils.hasEnchantment(mainhand, EnchantmentType.ALCHEMICAL_ALEMBIC) && PlayerUtils.isAlchemist(player))) {
+							(ItemStatUtils.hasEnchantment(mainhand, EnchantmentType.ALCHEMICAL_ALEMBIC) && PlayerClass.getPlayerClass(player) == PlayerClass.ALCHEMIST)) {
 						for (ItemStat stat : ITEM_STATS) {
 							if (stat instanceof Attribute attribute) {
 								double multiplier = attribute.getAttributeType().isMainhandRegionScaled() ? regionScaling : 1.0;

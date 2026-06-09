@@ -4,7 +4,6 @@ import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.AbilityManager;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
-import com.playmonumenta.plugins.classes.MonumentaClasses;
 import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.classes.PlayerSpec;
 import com.playmonumenta.plugins.effects.AbilitySilence;
@@ -65,12 +64,8 @@ public class ClassSelectionGui extends NjolGui {
 		mWasYellowTessOnCooldown = fromYellowTess && YellowTesseractOverride.getCooldown(player) > 0;
 		mGuiTextures = GUIUtils.getGuiTextureObjective(player);
 
-		// this is awkward but once flowey's class cleanup pr gets merged it'll be cleaner
-		// whoever is resolving the inevitable merge conflict here, check branch `lucy/playerabilities2`
-		int classid = AbilityUtils.getClassNum(playerToView);
-		MonumentaClasses monumentaClasses = new MonumentaClasses();
-		PlayerClass pclass = monumentaClasses.getClassById(classid);
-		if (readOnly && pclass != null) {
+		PlayerClass pclass = PlayerClass.getPlayerClass(playerToView);
+		if (readOnly && pclass != PlayerClass.NONE) {
 			mPage = new SkillPage(this, pclass);
 		} else {
 			mPage = new ClassPage(this);
@@ -86,9 +81,7 @@ public class ClassSelectionGui extends NjolGui {
 	}
 
 	protected boolean isClassLocked(PlayerClass testClass) {
-		return testClass.mQuestReq != null
-			&& !AbilityUtils.getEffectiveSpecs(mPlayerToView)
-			&& ScoreboardUtils.getScoreboardValue(mPlayerToView, testClass.mQuestReq).orElse(0) < testClass.mQuestReqMin;
+		return !testClass.canPlayerUseClass(mPlayerToView);
 	}
 
 	protected int remainingSkillPoints() {
@@ -104,7 +97,7 @@ public class ClassSelectionGui extends NjolGui {
 	}
 
 	protected boolean hasSpecUnlocked(PlayerSpec spec) {
-		return ScoreboardUtils.getScoreboardValue(mPlayerToView, spec.mSpecQuestScoreboard).orElse(0) >= 100;
+		return ScoreboardUtils.getScoreboardValue(mPlayerToView, spec.questScoreName()).orElse(0) >= 100;
 	}
 
 	protected int remainingSpecPoints() {
@@ -265,11 +258,11 @@ public class ClassSelectionGui extends NjolGui {
 		}
 		Material item = ability.getDisplayItem();
 		if (item == null) {
-			item = displayedClass.mDisplayItem;
+			item = displayedClass.displayItem();
 		}
 		Component name = Component.empty();
 		if (ability.getDisplayName() != null) {
-			name = DescriptionUtils.centeredComponent(description, ability.getDisplayName(), displayedClass.mClassColor, true);
+			name = DescriptionUtils.centeredComponent(description, ability.getDisplayName(), displayedClass.color(), true);
 		}
 		ItemStack abilityIcon = GUIUtils.createBasicItem(item, 1, name, description, 99, true);
 		GUIUtils.setGuiNbtTag(abilityIcon, "texture", ability.getDisplayName(), mGuiTextures);
@@ -330,7 +323,7 @@ public class ClassSelectionGui extends NjolGui {
 		Component lore = ability.getDescription(level, mPlayerToView, true);
 		lore = lore.appendNewline().append(instruction);
 
-		Component name = Component.text(Objects.requireNonNull(ability.getDisplayName()), displayedClass.mClassColor)
+		Component name = Component.text(Objects.requireNonNull(ability.getDisplayName()), displayedClass.color())
 			.decoration(TextDecoration.ITALIC, false).decoration(TextDecoration.BOLD, true)
 			.append(Component.text(" [Lv. %s]".formatted(level), DescriptionUtils.GOLD).decoration(TextDecoration.BOLD, false));
 
@@ -391,7 +384,7 @@ public class ClassSelectionGui extends NjolGui {
 			default -> {
 				newMat = Material.BARRIER;
 				newItem = GUIUtils.createBasicItem(newMat, "Unknown Level",
-					displayedClass.mClassColor, true, "Unknown level for ability.", NamedTextColor.WHITE);
+					displayedClass.color(), true, "Unknown level for ability.", NamedTextColor.WHITE);
 				setItem(row, column, newItem);
 				return;
 			}
@@ -416,7 +409,7 @@ public class ClassSelectionGui extends NjolGui {
 		Component description = ability.getDescription(3, mPlayerToView, true).appendNewline().appendSpace();
 		description = description.append(instruction);
 
-		Component name = Component.text(Objects.requireNonNull(ability.getDisplayName()), displayedClass.mClassColor)
+		Component name = Component.text(Objects.requireNonNull(ability.getDisplayName()), displayedClass.color())
 			.decoration(TextDecoration.ITALIC, false).decoration(TextDecoration.BOLD, true)
 			.append(Component.text(" [Enhancement]", DescriptionUtils.GOLD).decoration(TextDecoration.BOLD, false));
 
@@ -626,17 +619,17 @@ public class ClassSelectionGui extends NjolGui {
 	}
 
 	protected boolean hasClass() {
-		return AbilityUtils.getClassNum(mPlayerToView) != 0;
+		return PlayerClass.getPlayerClass(mPlayerToView) != PlayerClass.NONE;
 	}
 
 	protected boolean hasSpec() {
-		return AbilityUtils.getSpecNum(mPlayerToView) != 0;
+		return PlayerSpec.getPlayerSpec(mPlayerToView) != PlayerSpec.NONE;
 	}
 
 	protected boolean isClass(PlayerClass displayedClass, @Nullable PlayerSpec displayedSpec) {
-		boolean isThisClass = displayedClass.mClass == AbilityUtils.getClassNum(mPlayerToView);
+		boolean isThisClass = displayedClass == PlayerClass.getPlayerClass(mPlayerToView);
 		if (isThisClass && displayedSpec != null) {
-			isThisClass = displayedSpec.mSpecialization == AbilityUtils.getSpecNum(mPlayerToView);
+			isThisClass = displayedSpec == PlayerSpec.getPlayerSpec(mPlayerToView);
 		}
 		return isThisClass;
 	}

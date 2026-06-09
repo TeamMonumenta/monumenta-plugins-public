@@ -7,7 +7,6 @@ import com.playmonumenta.plugins.abilities.AbilityTriggerInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Shaman;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.shaman.FlameTotemCS;
 import com.playmonumenta.plugins.events.AbilityCastEvent;
@@ -15,6 +14,7 @@ import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.itemstats.ItemStatManager;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import java.util.EnumSet;
@@ -196,7 +196,7 @@ public class FlameTotem extends TotemAbility {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addTrigger()
 			.addDashedLine()
-			.addLine("Summon a *Totem* that periodically deals").styles(Shaman.TOTEM_COLOR)
+			.addLine("Summon a *Totem* that periodically deals").styles(DescriptionUtils.SHAMAN_TOTEM)
 			.addLine("damage to nearby mobs.")
 			.addLine("(Will only damage mobs in line of sight)")
 			.addLine()
@@ -209,7 +209,7 @@ public class FlameTotem extends TotemAbility {
 			.addStat("Cooldown: %t")
 				.statValues(cooldown(COOLDOWN))
 			.addLine()
-			.addLine("Casting non-*Totem* abilities inside *Flame*").styles(Shaman.TOTEM_COLOR, UNDERLINED)
+			.addLine("Casting non-*Totem* abilities inside *Flame*").styles(DescriptionUtils.SHAMAN_TOTEM, UNDERLINED)
 			.addLine("*Totem*'s area increases its damage").styles(UNDERLINED)
 			.addLine("by +%d (s), up to %d1u times.")
 				.statValues(stat(a -> a.mBonusDamageFlat, ABILITY_FLAT_DMG_ADDITION), stat(a -> a.mAbilityLimit, ABILITY_LIMIT))
@@ -237,13 +237,13 @@ public class FlameTotem extends TotemAbility {
 			.addDashedLine()
 			.addLine("Increase the number of times *Flame Totem*'s").styles(UNDERLINED)
 			.addLine("damage can be increased by casting non-")
-			.addLine("*Totem* abilities.").styles(Shaman.TOTEM_COLOR)
+			.addLine("*Totem* abilities.").styles(DescriptionUtils.SHAMAN_TOTEM)
 			.addLine()
 			.addStatComparison("Max Increases: %d1e -> %d3")
 				.statValues(stat(ABILITY_LIMIT), stat(a -> a.mAbilityLimit, ABILITY_LIMIT_ENHANCE))
 			.addLine()
 			.addLine("Mobs within *Flame Totem*'s area take increased").styles(UNDERLINED)
-			.addLine("damage from non-*Totem* abilities.").styles(Shaman.TOTEM_COLOR)
+			.addLine("damage from non-*Totem* abilities.").styles(DescriptionUtils.SHAMAN_TOTEM)
 			.addLine()
 			.addLine("*Flame Totem*'s final pulse now ignites mobs.").styles(UNDERLINED)
 			.addLine()

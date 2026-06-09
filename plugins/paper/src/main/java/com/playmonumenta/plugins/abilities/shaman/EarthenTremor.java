@@ -8,13 +8,13 @@ import com.playmonumenta.plugins.abilities.AbilityTriggerInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Shaman;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.shaman.EarthenTremorCS;
 import com.playmonumenta.plugins.effects.CursedEarth;
 import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.MovementUtils;
@@ -175,7 +175,7 @@ public class EarthenTremor extends Ability {
 			.addStat("Tremor Radius: %r").statValues(stat(a -> a.mRadius, RADIUS))
 			.addStat("Cooldown: %t1").statValues(cooldown(COOLDOWN_1))
 			.addLine()
-			.addLine("*Totems* are also launched upwards by").styles(Shaman.TOTEM_COLOR)
+			.addLine("*Totems* are also launched upwards by").styles(DescriptionUtils.SHAMAN_TOTEM)
 			.addLine("the tremor and deal area damage when")
 			.addLine("they land.")
 			.addLine()

@@ -20,6 +20,7 @@ import com.playmonumenta.plugins.bosses.spells.sirius.SpellCosmicPortals;
 import com.playmonumenta.plugins.bosses.spells.sirius.SpellFromTheStars;
 import com.playmonumenta.plugins.bosses.spells.sirius.SpellSiriusBeams;
 import com.playmonumenta.plugins.bosses.spells.sirius.SpellSummonTheStars;
+import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.effects.CustomTimerEffect;
 import com.playmonumenta.plugins.effects.Effect;
 import com.playmonumenta.plugins.effects.EffectManager;
@@ -30,7 +31,6 @@ import com.playmonumenta.plugins.managers.GlowingManager;
 import com.playmonumenta.plugins.particle.PPCircle;
 import com.playmonumenta.plugins.particle.PPLine;
 import com.playmonumenta.plugins.particle.PartialParticle;
-import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.AdvancementUtils;
 import com.playmonumenta.plugins.utils.BossUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
@@ -718,14 +718,14 @@ public class Sirius extends SerializedLocationBossAbilityGroup {
 				mPlayers = new ArrayList<>(getPlayers());
 				if (mTicks == 0) {
 					mPlayers.forEach(p -> {
-						if (AbilityUtils.isClassless(p)) {
+						if (PlayerClass.getPlayerClass(p) == PlayerClass.NONE) {
 							mHs.add(p.getUniqueId());
 						}
 					});
 				}
 
 				mPlayers.forEach(p -> {
-					if (mHs.contains(p.getUniqueId()) && !AbilityUtils.isClassless(p)) {
+					if (mHs.contains(p.getUniqueId()) && PlayerClass.getPlayerClass(p) != PlayerClass.NONE) {
 						mHs.remove(p.getUniqueId());
 					}
 				});
@@ -733,7 +733,7 @@ public class Sirius extends SerializedLocationBossAbilityGroup {
 				if (mDone) {
 					this.cancel();
 					mPlayers.forEach(p -> {
-						if (mHs.contains(p.getUniqueId()) && AbilityUtils.isClassless(p)) {
+						if (mHs.contains(p.getUniqueId()) && PlayerClass.getPlayerClass(p) == PlayerClass.NONE) {
 							AdvancementUtils.grantAdvancement(p, "monumenta:challenges/r3/sirius/so_sirius");
 						}
 					});

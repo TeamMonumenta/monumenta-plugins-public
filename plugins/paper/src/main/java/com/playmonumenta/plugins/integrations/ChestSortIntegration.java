@@ -1,7 +1,6 @@
 package com.playmonumenta.plugins.integrations;
 
 import com.playmonumenta.plugins.Plugin;
-import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.depths.charmfactory.CharmFactory;
 import com.playmonumenta.plugins.itemstats.enums.EnchantmentType;
 import com.playmonumenta.plugins.itemstats.enums.Location;
@@ -169,13 +168,13 @@ public class ChestSortIntegration implements Listener {
 			boolean isZenithCharm = ItemStatUtils.isZenithCharm(item);
 
 			String strCharmClass;
-			PlayerClass playerClass = ItemStatUtils.getCharmClass(item);
+			var playerClass = ItemStatUtils.getCharmClass(item);
 			if (isZenithCharm) {
 				strCharmClass = "Zenith";
 			} else if (playerClass == null) {
 				strCharmClass = "~Generalist~";
 			} else {
-				strCharmClass = playerClass.mClassName;
+				strCharmClass = playerClass.className();
 			}
 
 			String strZenithCharmRarity;

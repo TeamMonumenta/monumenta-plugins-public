@@ -1,6 +1,8 @@
 package com.playmonumenta.plugins.integrations;
 
 import com.playmonumenta.plugins.Plugin;
+import com.playmonumenta.plugins.classes.PlayerClass;
+import com.playmonumenta.plugins.classes.PlayerSpec;
 import com.playmonumenta.plugins.cosmetics.Cosmetic;
 import com.playmonumenta.plugins.cosmetics.CosmeticType;
 import com.playmonumenta.plugins.cosmetics.CosmeticsManager;
@@ -199,11 +201,11 @@ public class PlaceholderAPIIntegration extends PlaceholderExpansion {
 
 		// %monumenta_class%
 		if (identifier.equalsIgnoreCase("class")) {
-			String cls = AbilityUtils.getClass(player);
+			var cls = PlayerClass.getPlayerClass(player).className();
 			if (ServerProperties.getClassSpecializationsEnabled(player)) {
-				String spec = AbilityUtils.getSpec(player);
-				if (!spec.equals("No Spec")) {
-					cls = cls + " (" + spec + ")";
+				final var spec = PlayerSpec.getPlayerSpec(player);
+				if (spec != PlayerSpec.NONE) {
+					cls = cls + " (" + spec.specName() + ")";
 				}
 			}
 			return cls;

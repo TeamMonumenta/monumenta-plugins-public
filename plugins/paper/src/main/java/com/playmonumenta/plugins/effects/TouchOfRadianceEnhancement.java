@@ -2,7 +2,7 @@ package com.playmonumenta.plugins.effects;
 
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.cleric.Crusade;
-import com.playmonumenta.plugins.abilities.cleric.TouchofRadiance;
+import com.playmonumenta.plugins.abilities.cleric.TouchOfRadiance;
 import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.utils.DamageUtils;
@@ -12,15 +12,15 @@ import java.util.Set;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 
-public class TouchofRadianceEnhancement extends Effect {
+public class TouchOfRadianceEnhancement extends Effect {
 	private final Plugin mPlugin;
 	private final double mDamage;
 	private final int mBlindDuration;
 	private final int mFireDuration;
 	private final Set<LivingEntity> mAffectedMobs = new HashSet<>();
 
-	public TouchofRadianceEnhancement(Plugin plugin, double damage, int blindDuration, int fireDuration, int duration) {
-		super(duration, TouchofRadiance.ENHANCEMENT_EFFECT_NAME);
+	public TouchOfRadianceEnhancement(Plugin plugin, double damage, int blindDuration, int fireDuration, int duration) {
+		super(duration, TouchOfRadiance.ENHANCEMENT_EFFECT_NAME);
 		mPlugin = plugin;
 		mDamage = damage;
 		mBlindDuration = blindDuration;
@@ -45,6 +45,6 @@ public class TouchofRadianceEnhancement extends Effect {
 
 	@Override
 	public String toString() {
-		return String.format(TouchofRadiance.ENHANCEMENT_EFFECT_NAME + " duration:%d", this.getDuration());
+		return String.format(TouchOfRadiance.ENHANCEMENT_EFFECT_NAME + " duration:%d", this.getDuration());
 	}
 }

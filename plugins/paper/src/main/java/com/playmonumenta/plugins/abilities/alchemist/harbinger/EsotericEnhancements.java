@@ -11,7 +11,6 @@ import com.playmonumenta.plugins.abilities.alchemist.BrutalAlchemy;
 import com.playmonumenta.plugins.abilities.alchemist.GruesomeAlchemy;
 import com.playmonumenta.plugins.abilities.alchemist.PotionAbility;
 import com.playmonumenta.plugins.bosses.bosses.abilities.AlchemicalAberrationBoss;
-import com.playmonumenta.plugins.classes.Alchemist;
 import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.alchemist.harbinger.EsotericEnhancementsCS;
@@ -23,6 +22,7 @@ import com.playmonumenta.plugins.network.ClientModHandler;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.BossUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.MMLog;
@@ -414,7 +414,7 @@ public class EsotericEnhancements extends Ability implements PotionAbility {
 	private static Description<EsotericEnhancements> getDescription1() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addDashedLine()
-			.addLine("Mixing *Gruesome* and *Brutal* in any location").styles(Alchemist.GRUESOME_COLOR, Alchemist.BRUTAL_COLOR)
+			.addLine("Mixing *Gruesome* and *Brutal* in any location").styles(DescriptionUtils.ALCHEMIST_GRUESOME, DescriptionUtils.ALCHEMIST_BRUTAL)
 			.addLine("within %t of each other summons an")
 				.statValues(stat(a -> a.mReactionTime, SUMMON_DURATION))
 			.addLine("*Aberration* that lasts for %t.").styles(ABERRATION_COLOR)
@@ -424,7 +424,7 @@ public class EsotericEnhancements extends Ability implements PotionAbility {
 			.addLine("within %d blocks and explodes on them, dealing")
 				.statValues(stat(a -> TARGET_RADIUS, TARGET_RADIUS))
 			.addLine("damage, knockback, slowness, and inflicting")
-			.addLine("*Level 1* *Brutal* onto mobs hit.").styles(WHITE, Alchemist.BRUTAL_COLOR)
+			.addLine("*Level 1* *Brutal* onto mobs hit.").styles(WHITE, DescriptionUtils.ALCHEMIST_BRUTAL)
 			.addLine()
 			.addIf((a, p) -> a != null && a.mCreeperCount != 1, desc -> desc
 				.addStat("Aberrations Spawned: %d")
@@ -444,7 +444,7 @@ public class EsotericEnhancements extends Ability implements PotionAbility {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 2)
 			.addDashedLine()
 			.addLine("Increase the *Aberration*'s damage, and").styles(ABERRATION_COLOR)
-			.addLine("it now inflicts *Level 2* *Brutal*.").styles(WHITE, Alchemist.BRUTAL_COLOR)
+			.addLine("it now inflicts *Level 2* *Brutal*.").styles(WHITE, DescriptionUtils.ALCHEMIST_BRUTAL)
 			.addLine()
 			.addStatComparison("Damage: %d1 + %p1 -> %d2 + %p2 (s)")
 				.statValues(stat(POTION_DAMAGE_RAW_1), stat(POTION_DAMAGE_MULTIPLIER_1), stat(a -> a.mDamageRaw, POTION_DAMAGE_RAW_2), stat(a -> a.mDamageMultiplier, POTION_DAMAGE_MULTIPLIER_2))

@@ -7,7 +7,6 @@ import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Mage;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.mage.ElementalArrowsCS;
 import com.playmonumenta.plugins.cosmetics.skills.mage.SpellshockCS;
@@ -28,6 +27,7 @@ import com.playmonumenta.plugins.itemstats.enums.Operation;
 import com.playmonumenta.plugins.itemstats.enums.Slot;
 import com.playmonumenta.plugins.listeners.DamageListener;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.ItemStatUtils;
@@ -247,7 +247,7 @@ public class ElementalArrows extends Ability {
 			.addLine("Your critical projectiles deal magic damage (s)")
 			.addLine("instead of projectile damage (p).")
 			.addLine()
-			.addLine("While not sneaking, they are imbued with *Fire*").styles(Mage.FIRE_COLOR)
+			.addLine("While not sneaking, they are imbued with *Fire*").styles(DescriptionUtils.MAGE_FIRE)
 			.addLine("and ignite mobs, dealing bonus damage to Strays.")
 			.addLine()
 			.addStat("Effect: Fire for %t")
@@ -255,7 +255,7 @@ public class ElementalArrows extends Ability {
 			.addStat("Bonus Damage: +%d (s) (to Strays)")
 				.statValues(stat(ELEMENTAL_ARROWS_BONUS_DAMAGE))
 			.addLine()
-			.addLine("While sneaking, they are imbued with *Ice* instead").styles(Mage.ICE_COLOR)
+			.addLine("While sneaking, they are imbued with *Ice* instead").styles(DescriptionUtils.MAGE_ICE)
 			.addLine("and slow mobs, dealing bonus damage to Blazes.")
 			.addLine()
 			.addStat("Effect: %p Slowness for %t")
@@ -285,7 +285,7 @@ public class ElementalArrows extends Ability {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 3)
 			.addDashedLine()
 			.addLine("Periodically, your next *Elemental Arrow*").styles(UNDERLINED)
-			.addLine("is infused with *Thunder*, dealing increased").styles(Mage.THUNDER_COLOR)
+			.addLine("is infused with *Thunder*, dealing increased").styles(DescriptionUtils.MAGE_THUNDER)
 			.addLine("damage and stunning mobs it hits.")
 			.addLine()
 			.addStat("Damage Boost: +%p (s)")

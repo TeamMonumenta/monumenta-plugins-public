@@ -5,11 +5,11 @@ import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
-import com.playmonumenta.plugins.classes.Alchemist;
 import com.playmonumenta.plugins.classes.ClassAbility;
+import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.itemstats.ItemStatManager;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
-import com.playmonumenta.plugins.utils.AbilityUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.MMLog;
 import java.util.UUID;
@@ -52,7 +52,7 @@ public class GruesomeAlchemy extends Ability implements PotionAbility {
 			.linkedSpell(ClassAbility.GRUESOME_ALCHEMY)
 			.scoreboardId("GruesomeAlchemy")
 			.shorthandName("GA")
-			.canUse(player -> AbilityUtils.getClassNum(player) == Alchemist.CLASS_ID)
+			.canUse(player -> PlayerClass.getPlayerClass(player) == PlayerClass.ALCHEMIST)
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
 			.simpleDescription("Throw potions that deal less damage, but apply slowness, weakness, and vulnerability to enemies.")
 			.displayItem(Material.SKELETON_SKULL);
@@ -208,7 +208,7 @@ public class GruesomeAlchemy extends Ability implements PotionAbility {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addDashedLine()
 			.addLine("Increase the slowness, vulnerability, and").styles(UNDERLINED)
-			.addLine("weakness applied by *Gruesome* potions.").styles(Alchemist.GRUESOME_COLOR)
+			.addLine("weakness applied by *Gruesome* potions.").styles(DescriptionUtils.ALCHEMIST_GRUESOME)
 			.addLine()
 			.addStatComparison("Effect: %p0 -> %p1 Slowness")
 				.statValues(stat(GRUESOME_ALCHEMY_0_SLOWNESS_AMPLIFIER), stat(a -> a.getSlownessAmplifier(1), GRUESOME_ALCHEMY_1_SLOWNESS_AMPLIFIER))
@@ -223,7 +223,7 @@ public class GruesomeAlchemy extends Ability implements PotionAbility {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 2)
 			.addDashedLine()
 			.addLine("Increase the slowness and vulnerability").styles(UNDERLINED)
-			.addLine("applied by *Gruesome* potions even further.").styles(Alchemist.GRUESOME_COLOR)
+			.addLine("applied by *Gruesome* potions even further.").styles(DescriptionUtils.ALCHEMIST_GRUESOME)
 			.addLine()
 			.addStatComparison("Effect: %p1 -> %p2 Slowness")
 				.statValues(stat(GRUESOME_ALCHEMY_1_SLOWNESS_AMPLIFIER), stat(a -> a.getSlownessAmplifier(2), GRUESOME_ALCHEMY_2_SLOWNESS_AMPLIFIER))
@@ -244,7 +244,7 @@ public class GruesomeAlchemy extends Ability implements PotionAbility {
 	private static Description<GruesomeAlchemy> getDescriptionEnhancement() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 3)
 			.addDashedLine()
-			.addLine("Hitting *Gruesome*-afflicted mobs with").styles(Alchemist.GRUESOME_COLOR)
+			.addLine("Hitting *Gruesome*-afflicted mobs with").styles(DescriptionUtils.ALCHEMIST_GRUESOME)
 			.addLine("powerful abilities stuns them.")
 			.addLine("Elites are staggered instead.")
 			.addLine()

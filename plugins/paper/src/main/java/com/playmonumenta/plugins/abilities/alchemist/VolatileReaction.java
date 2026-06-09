@@ -36,8 +36,8 @@ import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
-import static com.playmonumenta.plugins.classes.Alchemist.BRUTAL_COLOR;
-import static com.playmonumenta.plugins.classes.Alchemist.GRUESOME_COLOR;
+import static com.playmonumenta.plugins.utils.DescriptionUtils.ALCHEMIST_BRUTAL;
+import static com.playmonumenta.plugins.utils.DescriptionUtils.ALCHEMIST_GRUESOME;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.WHITE;
 
 public class VolatileReaction extends Ability implements PotionAbility {
@@ -437,12 +437,12 @@ public class VolatileReaction extends Ability implements PotionAbility {
 			.addStat("Cooldown: %t")
 			.statValues(FormattedDescriptionBuilder.StatValue.cooldown(COOLDOWN))
 			.addLine()
-			.addLine("Afflicting a *Volatile* mob with *Gruesome* or").styles(VOLATILE_COLOR, GRUESOME_COLOR)
-			.addLine("*Brutal* causes an explosion that damages that").styles(BRUTAL_COLOR)
+			.addLine("Afflicting a *Volatile* mob with *Gruesome* or").styles(VOLATILE_COLOR, ALCHEMIST_GRUESOME)
+			.addLine("*Brutal* causes an explosion that damages that").styles(ALCHEMIST_BRUTAL)
 			.addLine("mob and other nearby mobs, spreading the")
-			.addLine("*Gruesome*/*Brutal* effect to other mobs.").styles(GRUESOME_COLOR, BRUTAL_COLOR)
+			.addLine("*Gruesome*/*Brutal* effect to other mobs.").styles(ALCHEMIST_GRUESOME, ALCHEMIST_BRUTAL)
 			.addLine()
-			.addLine("Additionally, the level of the *Gruesome*/*Brutal*").styles(GRUESOME_COLOR, BRUTAL_COLOR)
+			.addLine("Additionally, the level of the *Gruesome*/*Brutal*").styles(ALCHEMIST_GRUESOME, ALCHEMIST_BRUTAL)
 			.addLine("effect applied to the main mob is increased by *1*.").styles(WHITE)
 			.addLine()
 			.addStat("Direct Damage: %p1 (s) (of potion damage)")
@@ -457,8 +457,8 @@ public class VolatileReaction extends Ability implements PotionAbility {
 	private static Description<VolatileReaction> getDescription2() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 2)
 			.addDashedLine()
-			.addLine("*Volatile* mobs afflicted with both *Gruesome*").styles(VOLATILE_COLOR, GRUESOME_COLOR)
-			.addLine("and *Brutal* now cause a second explosion.").styles(BRUTAL_COLOR)
+			.addLine("*Volatile* mobs afflicted with both *Gruesome*").styles(VOLATILE_COLOR, ALCHEMIST_GRUESOME)
+			.addLine("and *Brutal* now cause a second explosion.").styles(ALCHEMIST_BRUTAL)
 			.addLine()
 			.addLine("The direct damage of both explosions is increased.")
 			.addLine()
@@ -470,8 +470,8 @@ public class VolatileReaction extends Ability implements PotionAbility {
 	private static Description<VolatileReaction> getDescriptionEnhancement() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 3)
 			.addDashedLine()
-			.addLine("*Volatile* mobs hit with both *Gruesome* and").styles(VOLATILE_COLOR, GRUESOME_COLOR)
-			.addLine("*Brutal* now spread a damaging effect to the").styles(BRUTAL_COLOR)
+			.addLine("*Volatile* mobs hit with both *Gruesome* and").styles(VOLATILE_COLOR, ALCHEMIST_GRUESOME)
+			.addLine("*Brutal* now spread a damaging effect to the").styles(ALCHEMIST_BRUTAL)
 			.addLine("highest HP mob within %d blocks.")
 			.statValues(stat(a -> a.mEnhancementDotSpreadRadius, ENHANCEMENT_DOT_SPREAD_RADIUS))
 			.addLine()

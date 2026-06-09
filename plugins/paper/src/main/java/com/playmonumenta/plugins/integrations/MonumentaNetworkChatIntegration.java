@@ -12,11 +12,9 @@ import com.playmonumenta.networkchat.channel.ChannelGlobal;
 import com.playmonumenta.networkchat.channel.interfaces.ChannelPermissionNode;
 import com.playmonumenta.networkchat.channel.property.ChannelSettings;
 import com.playmonumenta.networkchat.inlinereplacements.InlineReplacement;
-import com.playmonumenta.plugins.classes.MonumentaClasses;
 import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.classes.PlayerSpec;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
-import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.ItemStatUtils;
 import com.playmonumenta.plugins.utils.ItemUtils;
 import com.playmonumenta.plugins.utils.MMLog;
@@ -64,13 +62,13 @@ public class MonumentaNetworkChatIntegration {
 					return Component.text("<abilities>");
 				}
 
-				PlayerClass playerClass = new MonumentaClasses().getClassById(AbilityUtils.getClassNum(player));
-				PlayerSpec playerSpec = playerClass == null ? null : playerClass.getSpecById(AbilityUtils.getSpecNum(player));
+				PlayerClass playerClass = PlayerClass.getPlayerClass(player);
+				PlayerSpec playerSpec = playerClass == PlayerClass.NONE ? PlayerSpec.NONE : PlayerSpec.getPlayerSpec(player);
 				StringBuilder abilityStrBuilder = new StringBuilder();
 
-				abilityStrBuilder.append(playerClass == null ? "No Class" : playerClass.mClassName + " (" + (playerSpec == null ? "No Specialization" : playerSpec.mSpecName) + ")");
-				if (playerClass != null) {
-					(playerSpec != null ? Stream.concat(playerClass.mAbilities.stream(), playerSpec.mAbilities.stream()) : playerClass.mAbilities.stream()).forEach(abilityInfo -> {
+				abilityStrBuilder.append(playerClass == PlayerClass.NONE ? "No Class" : playerClass.className() + " (" + (playerSpec == PlayerSpec.NONE ? "No Specialization" : playerSpec.specName()) + ")");
+				if (playerClass != PlayerClass.NONE) {
+					(playerSpec != PlayerSpec.NONE ? Stream.concat(playerClass.abilities().stream(), playerSpec.abilities().stream()) : playerClass.abilities().stream()).forEach(abilityInfo -> {
 						if (abilityInfo.getScoreboard() == null) {
 							return;
 						}

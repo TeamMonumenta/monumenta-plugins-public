@@ -6,10 +6,9 @@ import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Warrior;
+import com.playmonumenta.plugins.classes.PlayerSpec;
 import com.playmonumenta.plugins.events.DamageShieldedEvent;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
-import com.playmonumenta.plugins.utils.AbilityUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -27,7 +26,7 @@ public class Endurance extends Ability {
 		new AbilityInfo<>(Endurance.class, NAME, Endurance::new)
 			.linkedSpell(ClassAbility.ENDURANCE)
 			.description(getDescription())
-			.canUse(player -> AbilityUtils.getSpecNum(player) == Warrior.GUARDIAN_SPEC_ID);
+			.canUse(player -> PlayerSpec.getPlayerSpec(player) == PlayerSpec.GUARDIAN);
 
 	private final double mShieldStunReduction;
 

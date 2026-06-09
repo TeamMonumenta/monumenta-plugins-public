@@ -8,7 +8,6 @@ import com.google.gson.JsonPrimitive;
 import com.playmonumenta.plugins.Constants.Keybind;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
-import com.playmonumenta.plugins.classes.MonumentaClasses;
 import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.classes.PlayerSpec;
 import com.playmonumenta.plugins.cosmetics.VanityManager;
@@ -37,7 +36,6 @@ import com.playmonumenta.plugins.listeners.ShulkerEquipmentListener;
 import com.playmonumenta.plugins.overrides.YellowTesseractOverride;
 import com.playmonumenta.plugins.parrots.ParrotManager;
 import com.playmonumenta.plugins.server.properties.ServerProperties;
-import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DelveInfusionUtils;
 import com.playmonumenta.plugins.utils.InfusionUtils;
 import com.playmonumenta.plugins.utils.InventoryUtils;
@@ -553,10 +551,10 @@ public class LoadoutManager implements Listener {
 		if (full && loadout.mIncludeClass && !ServerProperties.getDepthsEnabled()) {
 			Loadout testLoadout = new Loadout(-1, "test");
 			testLoadout.setClassFromPlayer(player);
-			if (testLoadout.mClass.mClassId != loadout.mClass.mClassId
-				|| testLoadout.mClass.mSpecId != loadout.mClass.mSpecId
+			if (testLoadout.mClass.mClass != loadout.mClass.mClass
+				|| testLoadout.mClass.mSpec != loadout.mClass.mSpec
 				|| !testLoadout.mClass.mAbilityScores.equals(loadout.mClass.mAbilityScores)) {
-				boolean success = YellowTesseractOverride.loadClass(player, loadout.mClass.mClassId, loadout.mClass.mSpecId, loadout.mClass.mAbilityScores, false);
+				boolean success = YellowTesseractOverride.loadClass(player, loadout.mClass.mClass, loadout.mClass.mSpec, loadout.mClass.mAbilityScores, false);
 				swappedClass = true;
 				if (success) {
 					if (yellowCooldown != 0) {
@@ -706,8 +704,8 @@ public class LoadoutManager implements Listener {
 			}
 		}
 		if (loadout.mIncludeClass) {
-			if (loadout.mClass.mClassId != AbilityUtils.getClassNum(player)
-				|| loadout.mClass.mSpecId != AbilityUtils.getSpecNum(player)) {
+			if (loadout.mClass.mClass != PlayerClass.getPlayerClass(player)
+				|| loadout.mClass.mSpec != PlayerSpec.getPlayerSpec(player)) {
 				return false;
 			}
 			for (Map.Entry<String, Integer> entry : loadout.mClass.mAbilityScores.entrySet()) {
@@ -1048,15 +1046,13 @@ public class LoadoutManager implements Listener {
 
 		public void setClassFromPlayer(Player player) {
 			mClass.mAbilityScores.clear();
-			mClass.mClassId = AbilityUtils.getClassNum(player);
-			PlayerClass playerClass = new MonumentaClasses().getClassById(mClass.mClassId);
-			if (playerClass == null) {
-				mClass.mSpecId = 0;
+			mClass.mClass = PlayerClass.getPlayerClass(player);
+			if (mClass.mClass == PlayerClass.NONE) {
+				mClass.mSpec = PlayerSpec.NONE;
 				return;
 			}
-			mClass.mSpecId = AbilityUtils.getSpecNum(player);
-			PlayerSpec playerSpec = playerClass.getSpecById(mClass.mSpecId);
-			for (AbilityInfo<?> ability : playerClass.mAbilities) {
+			mClass.mSpec = PlayerSpec.getPlayerSpec(player);
+			for (AbilityInfo<?> ability : mClass.mClass.abilities()) {
 				String scoreboard = ability.getScoreboard();
 				if (scoreboard != null) {
 					int score = ScoreboardUtils.getScoreboardValue(player, scoreboard).orElse(0);
@@ -1065,8 +1061,8 @@ public class LoadoutManager implements Listener {
 					}
 				}
 			}
-			if (playerSpec != null) {
-				for (AbilityInfo<?> ability : playerSpec.mAbilities) {
+			mClass.mSpec.ifPresent(spec -> {
+				for (AbilityInfo<?> ability : spec.abilities()) {
 					String scoreboard = ability.getScoreboard();
 					if (scoreboard != null) {
 						int score = ScoreboardUtils.getScoreboardValue(player, scoreboard).orElse(0);
@@ -1075,7 +1071,7 @@ public class LoadoutManager implements Listener {
 						}
 					}
 				}
-			}
+			});
 		}
 
 		public JsonObject toJson() {
@@ -1296,14 +1292,14 @@ public class LoadoutManager implements Listener {
 	}
 
 	public static class LoadoutClass {
-		public int mClassId;
-		public int mSpecId;
+		public PlayerClass mClass = PlayerClass.NONE;
+		public PlayerSpec mSpec = PlayerSpec.NONE;
 		public final Map<String, Integer> mAbilityScores = new HashMap<>();
 
 		public JsonObject toJson() {
 			JsonObject json = new JsonObject();
-			json.addProperty("classId", mClassId);
-			json.addProperty("specId", mSpecId);
+			json.addProperty("classId", mClass.classId());
+			json.addProperty("specId", mSpec.specId());
 			JsonObject abilityScores = new JsonObject();
 			for (Map.Entry<String, Integer> entry : mAbilityScores.entrySet()) {
 				abilityScores.addProperty(entry.getKey(), entry.getValue());
@@ -1314,15 +1310,18 @@ public class LoadoutManager implements Listener {
 
 		public static LoadoutClass fromJson(JsonObject json) {
 			LoadoutClass result = new LoadoutClass();
-			result.mClassId = json.getAsJsonPrimitive("classId").getAsInt();
-			result.mSpecId = json.getAsJsonPrimitive("specId").getAsInt();
-			PlayerClass playerClass = new MonumentaClasses().getClassById(result.mClassId);
-			PlayerSpec playerSpec = playerClass == null ? null : playerClass.getSpecById(result.mSpecId);
+			result.mClass = PlayerClass.getById(json.get("classId").getAsInt());
+			result.mSpec = PlayerSpec.getById(json.get("specId").getAsInt());
+
+			if (result.mClass == PlayerClass.NONE) {
+				return result;
+			}
+
 			for (Map.Entry<String, JsonElement> entry : json.getAsJsonObject("abilityScores").entrySet()) {
 				// Only load ability score if the scoreboard name is still valid
-				if (playerClass != null
-					&& (playerClass.mAbilities.stream().anyMatch(info -> entry.getKey().equals(info.getScoreboard()))
-					|| (playerSpec != null && playerSpec.mAbilities.stream().anyMatch(info -> entry.getKey().equals(info.getScoreboard()))))) {
+				if (result.mClass != PlayerClass.NONE
+					&& (result.mClass.abilities().stream().anyMatch(info -> entry.getKey().equals(info.getScoreboard()))
+					|| (result.mSpec != PlayerSpec.NONE && result.mSpec.abilities().stream().anyMatch(info -> entry.getKey().equals(info.getScoreboard()))))) {
 					result.mAbilityScores.put(entry.getKey(), entry.getValue().getAsInt());
 				}
 			}

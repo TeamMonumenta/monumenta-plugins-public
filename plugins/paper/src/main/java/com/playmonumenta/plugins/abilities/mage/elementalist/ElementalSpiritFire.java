@@ -6,10 +6,10 @@ import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Mage;
 import com.playmonumenta.plugins.itemstats.ItemStatManager;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.particle.AbstractPartialParticle;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.LocationUtils;
 import java.util.EnumSet;
@@ -139,12 +139,12 @@ public class ElementalSpiritFire extends BaseElementalSpirit {
 	private static Description<ElementalSpiritFire> getDescription1() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addDashedLine()
-			.addLine("Gain a *Fire Spirit* and an *Ice Spirit*").styles(Mage.FIRE_COLOR, Mage.ICE_COLOR)
+			.addLine("Gain a *Fire Spirit* and an *Ice Spirit*").styles(DescriptionUtils.MAGE_FIRE, DescriptionUtils.MAGE_ICE)
 			.addLine("that follow you around.")
 			.addLine()
-			.addLine("After dealing *Fire* damage to a mob, the").styles(Mage.FIRE_COLOR)
-			.addLine("*Fire Spirit* dashes there and deals").styles(Mage.FIRE_COLOR)
-			.addLine("*Fire* damage to mobs in its path.").styles(Mage.FIRE_COLOR)
+			.addLine("After dealing *Fire* damage to a mob, the").styles(DescriptionUtils.MAGE_FIRE)
+			.addLine("*Fire Spirit* dashes there and deals").styles(DescriptionUtils.MAGE_FIRE)
+			.addLine("*Fire* damage to mobs in its path.").styles(DescriptionUtils.MAGE_FIRE)
 			.addLine()
 			.addStat("Damage: %d1 (s)")
 				.statValues(stat(a -> a.mLevelDamage, DAMAGE_1))
@@ -153,9 +153,9 @@ public class ElementalSpiritFire extends BaseElementalSpirit {
 			.addStat("Cooldown: %t")
 				.statValues(cooldown(COOLDOWN_TICKS))
 			.addLine()
-			.addLine("After dealing *Ice* damage to a mob, the").styles(Mage.ICE_COLOR)
-			.addLine("*Ice Spirit* teleports there and deals").styles(Mage.ICE_COLOR)
-			.addLine("*Ice* damage in the area over time.").styles(Mage.ICE_COLOR)
+			.addLine("After dealing *Ice* damage to a mob, the").styles(DescriptionUtils.MAGE_ICE)
+			.addLine("*Ice Spirit* teleports there and deals").styles(DescriptionUtils.MAGE_ICE)
+			.addLine("*Ice* damage in the area over time.").styles(DescriptionUtils.MAGE_ICE)
 			.addLine()
 			.addOtherAbility(() -> ElementalSpiritIce.INFO, ElementalSpiritIce.class, desc -> desc
 				.addStat("Damage: %d1 (s) every %t for %t")

@@ -10,15 +10,15 @@ import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.abilities.cleric.seraph.KeeperVirtue;
 import com.playmonumenta.plugins.abilities.cleric.seraph.KeeperVirtueShieldingFlare;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Cleric;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.cleric.TouchofRadianceCS;
 import com.playmonumenta.plugins.effects.AbilityCooldownRechargeRate;
 import com.playmonumenta.plugins.effects.PercentDamageDealt;
 import com.playmonumenta.plugins.effects.SingleArgumentEffect;
-import com.playmonumenta.plugins.effects.TouchofRadianceEnhancement;
+import com.playmonumenta.plugins.effects.TouchOfRadianceEnhancement;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.managers.GlowingManager;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import java.util.List;
 import java.util.Objects;
@@ -36,7 +36,7 @@ import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.St
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
-public class TouchofRadiance extends Ability {
+public class TouchOfRadiance extends Ability {
 	public static final String NAME = "Touch of Radiance";
 	public static final ClassAbility ABILITY = ClassAbility.TOUCH_OF_RADIANCE;
 
@@ -74,8 +74,8 @@ public class TouchofRadiance extends Ability {
 	public static final String CHARM_ENHANCE_FIRE_DURATION = "Touch of Radiance Enhancement Fire Duration";
 	public static final String CHARM_COOLDOWN = "Touch of Radiance Cooldown";
 
-	public static final AbilityInfo<TouchofRadiance> INFO =
-		new AbilityInfo<>(TouchofRadiance.class, NAME, TouchofRadiance::new)
+	public static final AbilityInfo<TouchOfRadiance> INFO =
+		new AbilityInfo<>(TouchOfRadiance.class, NAME, TouchOfRadiance::new)
 			.linkedSpell(ABILITY)
 			.scoreboardId("TouchofRadiance")
 			.shorthandName("ToR")
@@ -83,7 +83,7 @@ public class TouchofRadiance extends Ability {
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
 			.simpleDescription("Link with a player or a Heretic to speed up your cooldown recharge rate and weaken enemies.")
 			.cooldown(COOLDOWN, CHARM_COOLDOWN)
-			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", TouchofRadiance::cast,
+			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", TouchOfRadiance::cast,
 				new AbilityTrigger(AbilityTrigger.Key.DROP).sneaking(true)))
 			.displayItem(Material.GLOW_BERRIES);
 
@@ -104,7 +104,7 @@ public class TouchofRadiance extends Ability {
 	private @Nullable KeeperVirtue mKeeperVirtue;
 	private @Nullable KeeperVirtueShieldingFlare mKeeperVirtueShieldingFlare;
 
-	public TouchofRadiance(Plugin plugin, Player player) {
+	public TouchOfRadiance(Plugin plugin, Player player) {
 		super(plugin, player, INFO);
 		mWeakness = WEAKNESS + CharmManager.getLevelPercentDecimal(player, CHARM_WEAKNESS);
 		mCDR = (isLevelOne() ? CDR_1 : CDR_2) + CharmManager.getLevelPercentDecimal(player, CHARM_CDR);
@@ -150,7 +150,7 @@ public class TouchofRadiance extends Ability {
 				}
 			}.deleteOnAbilityUpdate(true));
 			if (isEnhanced()) {
-				mPlugin.mEffectManager.addEffect(targetPlayer, ENHANCEMENT_EFFECT_NAME, new TouchofRadianceEnhancement(mPlugin, mEnhanceDamage, mEnhanceBlindDuration, mEnhanceFireDuration, mBuffDuration));
+				mPlugin.mEffectManager.addEffect(targetPlayer, ENHANCEMENT_EFFECT_NAME, new TouchOfRadianceEnhancement(mPlugin, mEnhanceDamage, mEnhanceBlindDuration, mEnhanceFireDuration, mBuffDuration));
 			}
 			if (isLevelTwo()) {
 				List<LivingEntity> mobs = EntityUtils.getNearbyMobs(targetPlayer.getLocation(), mWeaknessRadius);
@@ -227,18 +227,18 @@ public class TouchofRadiance extends Ability {
 			}
 		}.deleteOnAbilityUpdate(true));
 		if (isEnhanced()) {
-			mPlugin.mEffectManager.addEffect(mPlayer, ENHANCEMENT_EFFECT_NAME, new TouchofRadianceEnhancement(mPlugin, mEnhanceDamage, mEnhanceBlindDuration, mEnhanceFireDuration, mBuffDuration));
+			mPlugin.mEffectManager.addEffect(mPlayer, ENHANCEMENT_EFFECT_NAME, new TouchOfRadianceEnhancement(mPlugin, mEnhanceDamage, mEnhanceBlindDuration, mEnhanceFireDuration, mBuffDuration));
 		}
 
 		putOnCooldown();
 		return true;
 	}
 
-	private static Description<TouchofRadiance> getDescription1() {
+	private static Description<TouchOfRadiance> getDescription1() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addTrigger()
 			.addDashedLine()
-			.addLine("Target a player or *Heretic* to gain faster").styles(Cleric.HERETIC_COLOR)
+			.addLine("Target a player or *Heretic* to gain faster").styles(DescriptionUtils.CLERIC_HERETIC)
 			.addLine("cooldown recharge rate for a short time.")
 			.addLine("(Doesn't reduce this ability's cooldown)")
 			.addLine()
@@ -255,7 +255,7 @@ public class TouchofRadiance extends Ability {
 					stat(a -> a.mCDRAlly, CDR_1_ALLY),
 					stat(a -> a.mBuffDuration, DURATION_1))
 			.addLine()
-			.addLine("If you targeted a *Heretic*, they get stunned.").styles(Cleric.HERETIC_COLOR)
+			.addLine("If you targeted a *Heretic*, they get stunned.").styles(DescriptionUtils.CLERIC_HERETIC)
 			.addStat("Heretic Effect: Stun for %t")
 				.statValues(stat(a -> a.mStunDuration, STUN_DURATION))
 			.addLine()
@@ -266,7 +266,7 @@ public class TouchofRadiance extends Ability {
 			.addDashedLine();
 	}
 
-	private static Description<TouchofRadiance> getDescription2() {
+	private static Description<TouchOfRadiance> getDescription2() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 2)
 			.addDashedLine()
 			.addLine("Increase *Touch of Radiance*'s cooldown").styles(UNDERLINED)
@@ -286,7 +286,7 @@ public class TouchofRadiance extends Ability {
 					stat(a -> a.mBuffDuration, DURATION_2))
 			.addLine()
 			.addLine("*Touch of Radiance* now weakens all mobs").styles(UNDERLINED)
-			.addLine("near the target player or *Heretic*.").styles(Cleric.HERETIC_COLOR)
+			.addLine("near the target player or *Heretic*.").styles(DescriptionUtils.CLERIC_HERETIC)
 			.addLine()
 			.addStat("Effect: %p Weakness for %t")
 				.statValues(
@@ -298,11 +298,11 @@ public class TouchofRadiance extends Ability {
 	}
 
 
-	private static Description<TouchofRadiance> getDescriptionEnhancement() {
+	private static Description<TouchOfRadiance> getDescriptionEnhancement() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 3)
 			.addDashedLine()
 			.addLine("A player's first attack or projectile against")
-			.addLine("*Heretics* during your *Touch of Radiance* deals").styles(Cleric.HERETIC_COLOR, UNDERLINED)
+			.addLine("*Heretics* during your *Touch of Radiance* deals").styles(DescriptionUtils.CLERIC_HERETIC, UNDERLINED)
 			.addLine("additional damage and blinds them.")
 			.addLine()
 			.addStat("Damage: %d (s)")

@@ -6,9 +6,8 @@ import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Scout;
+import com.playmonumenta.plugins.classes.PlayerSpec;
 import com.playmonumenta.plugins.events.DamageEvent;
-import com.playmonumenta.plugins.utils.AbilityUtils;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
@@ -22,7 +21,7 @@ public class Deadeye extends Ability {
 	public static final AbilityInfo<Deadeye> INFO =
 		new AbilityInfo<>(Deadeye.class, "Deadeye", Deadeye::new)
 			.description(getDescription())
-			.canUse(player -> AbilityUtils.getSpecNum(player) == Scout.HUNTER_SPEC_ID);
+			.canUse(player -> PlayerSpec.getPlayerSpec(player) == PlayerSpec.HUNTER);
 
 	private final double mDamageBonusPerBlock;
 	private final int mMaxDistance;

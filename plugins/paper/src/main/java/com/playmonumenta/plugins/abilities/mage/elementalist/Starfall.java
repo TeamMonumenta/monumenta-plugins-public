@@ -9,7 +9,6 @@ import com.playmonumenta.plugins.abilities.AbilityTriggerInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Mage;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.mage.elementalist.StarfallCS;
 import com.playmonumenta.plugins.events.DamageEvent;
@@ -18,6 +17,7 @@ import com.playmonumenta.plugins.itemstats.ItemStatManager;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.itemstats.attributes.SpellPower;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.LocationUtils;
@@ -210,7 +210,7 @@ public class Starfall extends Ability {
 			.addTrigger()
 			.addDashedLine()
 			.addLine("Call down a falling meteor that explodes")
-			.addLine("upon landing, dealing *Fire* damage,").styles(Mage.FIRE_COLOR)
+			.addLine("upon landing, dealing *Fire* damage,").styles(DescriptionUtils.MAGE_FIRE)
 			.addLine("igniting mobs, and knocking them away.")
 			.addLine()
 			.addStat("Damage: %d1 (s)")

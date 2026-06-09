@@ -8,9 +8,9 @@ import com.comphenix.protocol.events.PacketEvent;
 import com.comphenix.protocol.wrappers.EnumWrappers;
 import com.comphenix.protocol.wrappers.Pair;
 import com.playmonumenta.plugins.Plugin;
+import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.cosmetics.VanityManager;
 import com.playmonumenta.plugins.utils.ItemUtils;
-import com.playmonumenta.plugins.utils.PlayerUtils;
 import com.playmonumenta.plugins.utils.ScoreboardUtils;
 import java.util.List;
 import org.bukkit.Material;
@@ -70,7 +70,7 @@ public class EntityEquipmentReplacer extends PacketAdapter {
 				if (entity instanceof Player player
 					&& pair.getFirst() == EnumWrappers.ItemSlot.MAINHAND
 					&& itemStack != null
-					&& PlayerUtils.isAlchemist(player)
+					&& PlayerClass.getPlayerClass(player) == PlayerClass.ALCHEMIST
 					&& ItemUtils.isAlchemistItem(itemStack)) {
 					// Alchemical Utensils
 					itemStack = ItemUtils.clone(itemStack);

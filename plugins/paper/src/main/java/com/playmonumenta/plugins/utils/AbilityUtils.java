@@ -6,17 +6,9 @@ import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.AbilityManager;
 import com.playmonumenta.plugins.abilities.scout.Volley;
-import com.playmonumenta.plugins.classes.Alchemist;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Cleric;
-import com.playmonumenta.plugins.classes.Mage;
-import com.playmonumenta.plugins.classes.MonumentaClasses;
 import com.playmonumenta.plugins.classes.PlayerClass;
-import com.playmonumenta.plugins.classes.Rogue;
-import com.playmonumenta.plugins.classes.Scout;
-import com.playmonumenta.plugins.classes.Shaman;
-import com.playmonumenta.plugins.classes.Warlock;
-import com.playmonumenta.plugins.classes.Warrior;
+import com.playmonumenta.plugins.classes.PlayerSpec;
 import com.playmonumenta.plugins.cosmetics.skills.StealthCosmeticSkill;
 import com.playmonumenta.plugins.depths.DepthsUtils;
 import com.playmonumenta.plugins.depths.abilities.steelsage.DepthsVolley;
@@ -45,7 +37,6 @@ import com.playmonumenta.plugins.server.properties.ServerProperties;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Iterator;
-import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
@@ -83,7 +74,6 @@ import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
 public class AbilityUtils {
-
 	private static final String POTION_REFUNDED_METAKEY = "PotionRefunded";
 	public static final String TOTAL_LEVEL = "TotalLevel";
 	public static final String TOTAL_SPEC = "TotalSpec";
@@ -286,98 +276,6 @@ public class AbilityUtils {
 		return false;
 	}
 
-	public static int getClassNum(Player player) {
-		return ScoreboardUtils.getScoreboardValue(player, SCOREBOARD_CLASS_NAME).orElse(0);
-	}
-
-	public static String getClass(Player player) {
-		return getClass(getClassNum(player));
-	}
-
-	public static String getClass(int classId) {
-		return switch (classId) {
-			case Mage.CLASS_ID -> "Mage";
-			case Warrior.CLASS_ID -> "Warrior";
-			case Cleric.CLASS_ID -> "Cleric";
-			case Rogue.CLASS_ID -> "Rogue";
-			case Alchemist.CLASS_ID -> "Alchemist";
-			case Scout.CLASS_ID -> "Scout";
-			case Warlock.CLASS_ID -> "Warlock";
-			case Shaman.CLASS_ID -> "Shaman";
-			default -> "No Class";
-		};
-	}
-
-	public static int getClass(String str) {
-		return switch (str) {
-			case "Mage" -> Mage.CLASS_ID;
-			case "Warrior" -> Warrior.CLASS_ID;
-			case "Cleric" -> Cleric.CLASS_ID;
-			case "Rogue" -> Rogue.CLASS_ID;
-			case "Alchemist" -> Alchemist.CLASS_ID;
-			case "Scout" -> Scout.CLASS_ID;
-			case "Warlock" -> Warlock.CLASS_ID;
-			case "Shaman" -> Shaman.CLASS_ID;
-			default -> 0;
-		};
-	}
-
-	public static boolean isClassless(Player player) {
-		return getClassNum(player) == 0;
-	}
-
-	public static int getSpecNum(Player player) {
-		return ScoreboardUtils.getScoreboardValue(player, SCOREBOARD_SPEC_NAME).orElse(0);
-	}
-
-	public static String getSpec(Player player) {
-		return getSpec(getSpecNum(player));
-	}
-
-	public static String getSpec(int specId) {
-		return switch (specId) {
-			case Mage.ARCANIST_SPEC_ID -> "Arcanist";
-			case Mage.ELEMENTALIST_SPEC_ID -> "Elementalist";
-			case Warrior.BERSERKER_SPEC_ID -> "Berserker";
-			case Warrior.GUARDIAN_SPEC_ID -> "Guardian";
-			case Cleric.PALADIN_SPEC_ID -> "Paladin";
-			case Cleric.SERAPH_SPEC_ID -> "Seraph";
-			case Rogue.SWORDSAGE_SPEC_ID -> "Swordsage";
-			case Rogue.ASSASSIN_SPEC_ID -> "Assassin";
-			case Alchemist.HARBINGER_SPEC_ID -> "Harbinger";
-			case Alchemist.APOTHECARY_SPEC_ID -> "Apothecary";
-			case Scout.RANGER_SPEC_ID -> "Ranger";
-			case Scout.HUNTER_SPEC_ID -> "Hunter";
-			case Warlock.REAPER_SPEC_ID -> "Reaper";
-			case Warlock.TENEBRIST_SPEC_ID -> "Tenebrist";
-			case Shaman.SOOTHSAYER_ID -> "Soothsayer";
-			case Shaman.HEXBREAKER_ID -> "Hexbreaker";
-			default -> "No Spec";
-		};
-	}
-
-	public static int getSpec(String str) {
-		return switch (str) {
-			case "Arcanist" -> Mage.ARCANIST_SPEC_ID;
-			case "Elementalist" -> Mage.ELEMENTALIST_SPEC_ID;
-			case "Berserker" -> Warrior.BERSERKER_SPEC_ID;
-			case "Guardian" -> Warrior.GUARDIAN_SPEC_ID;
-			case "Paladin" -> Cleric.PALADIN_SPEC_ID;
-			case "Seraph" -> Cleric.SERAPH_SPEC_ID;
-			case "Swordsage" -> Rogue.SWORDSAGE_SPEC_ID;
-			case "Assassin" -> Rogue.ASSASSIN_SPEC_ID;
-			case "Harbinger" -> Alchemist.HARBINGER_SPEC_ID;
-			case "Apothecary" -> Alchemist.APOTHECARY_SPEC_ID;
-			case "Ranger" -> Scout.RANGER_SPEC_ID;
-			case "Hunter" -> Scout.HUNTER_SPEC_ID;
-			case "Reaper" -> Warlock.REAPER_SPEC_ID;
-			case "Tenebrist" -> Warlock.TENEBRIST_SPEC_ID;
-			case "Soothsayer" -> Shaman.SOOTHSAYER_ID;
-			case "Hexbreaker" -> Shaman.HEXBREAKER_ID;
-			default -> 0;
-		};
-	}
-
 	public static final ImmutableSet<PotionEffectType> DEBUFFS = ImmutableSet.of(
 		PotionEffectType.WITHER,
 		PotionEffectType.SLOW,
@@ -472,10 +370,11 @@ public class AbilityUtils {
 	}
 
 	public static void resetClass(Player player) {
-		if (getClassNum(player) == 0) {
+		if (PlayerClass.getPlayerClass(player) == PlayerClass.NONE) {
 			player.sendMessage(Component.text("You do not have a class.", NamedTextColor.WHITE).decoration(TextDecoration.BOLD, true));
 			return;
 		}
+
 		ScoreboardUtils.setScoreboardValue(player, SCOREBOARD_CLASS_NAME, 0);
 		ScoreboardUtils.setScoreboardValue(player, SCOREBOARD_SPEC_NAME, 0);
 		AbilityManager.getManager().resetPlayerAbilities(player);
@@ -486,7 +385,7 @@ public class AbilityUtils {
 	}
 
 	public static void resetSpec(Player player) {
-		if (getSpecNum(player) == 0) {
+		if (PlayerSpec.getPlayerSpec(player) == PlayerSpec.NONE) {
 			player.sendMessage(Component.text("You do not have a specialization.", NamedTextColor.WHITE).decoration(TextDecoration.BOLD, true));
 			return;
 		}
@@ -504,70 +403,60 @@ public class AbilityUtils {
 	}
 
 	public static void updateAbilityScores(Player player) {
-
 		// Remove any skills from other classes (this is also used to clear skills by first clearing selected class and/or spec)
+		var playerClass = PlayerClass.getPlayerClass(player);
+		final var playerSpec = PlayerSpec.getPlayerSpec(player);
 
-		int playerClass = getClassNum(player);
-		int playerSpec = getSpecNum(player);
-		MonumentaClasses classes = new MonumentaClasses();
-		for (PlayerClass aClass : classes.mClasses) {
-			if (playerClass != aClass.mClass) {
-				for (AbilityInfo<?> ability : aClass.mAbilities) {
-					String scoreboard = ability.getScoreboard();
-					if (scoreboard != null) {
-						ScoreboardUtils.setScoreboardValue(player, scoreboard, 0);
-					}
-				}
+		for (var aClass : PlayerClass.CLASS_DISPLAY_ORDER) {
+			if (playerClass == aClass) {
+				continue;
 			}
-			if (playerSpec != aClass.mSpecOne.mSpecialization) {
-				for (AbilityInfo<?> ability : aClass.mSpecOne.mAbilities) {
-					String scoreboard = ability.getScoreboard();
-					if (scoreboard != null) {
-						ScoreboardUtils.setScoreboardValue(player, scoreboard, 0);
-					}
-				}
-			}
-			if (playerSpec != aClass.mSpecTwo.mSpecialization) {
-				for (AbilityInfo<?> ability : aClass.mSpecTwo.mAbilities) {
-					String scoreboard = ability.getScoreboard();
-					if (scoreboard != null) {
-						ScoreboardUtils.setScoreboardValue(player, scoreboard, 0);
-					}
+
+			for (AbilityInfo<?> ability : aClass.abilities()) {
+				String scoreboard = ability.getScoreboard();
+				if (scoreboard != null) {
+					ScoreboardUtils.setScoreboardValue(player, scoreboard, 0);
 				}
 			}
 		}
 
-		PlayerClass chosenClass = classes.mClasses.stream().filter(c -> c.mClass == playerClass).findFirst().orElse(null);
+		for (var aSpec : PlayerClass.SPEC_DISPLAY_ORDER) {
+			if (playerSpec == aSpec) {
+				continue;
+			}
+
+			for (AbilityInfo<?> ability : aSpec.abilities()) {
+				String scoreboard = ability.getScoreboard();
+				if (scoreboard != null) {
+					ScoreboardUtils.setScoreboardValue(player, scoreboard, 0);
+				}
+			}
+		}
+
 
 		String errorMessage = null;
-		if (chosenClass != null &&
-			(chosenClass.mQuestReq != null && (ScoreboardUtils.getScoreboardValue(player, chosenClass.mQuestReq).orElse(0) < chosenClass.mQuestReqMin && !getEffectiveSpecs(player)))) {
+		if (!playerClass.canPlayerUseClass(player)) {
 			errorMessage = "You have not unlocked this class yet.";
-		} else if (chosenClass != null && playerSpec == chosenClass.mSpecOne.mSpecialization && ScoreboardUtils.getScoreboardValue(player, Objects.requireNonNull(chosenClass.mSpecOne.mSpecQuestScoreboard)).orElse(0) < 100 && !getEffectiveSpecs(player)) {
+		} else if (!playerSpec.canPlayerUseSpec(player)) {
 			errorMessage = "You have not unlocked this specialization yet.";
-		} else if (chosenClass != null && playerSpec == chosenClass.mSpecTwo.mSpecialization && ScoreboardUtils.getScoreboardValue(player, Objects.requireNonNull(chosenClass.mSpecTwo.mSpecQuestScoreboard)).orElse(0) < 100 && !getEffectiveSpecs(player)) {
-			errorMessage = "You have not unlocked this specialization yet.";
-		} else if (playerSpec != 0 && (chosenClass == null || (playerSpec != chosenClass.mSpecOne.mSpecialization && playerSpec != chosenClass.mSpecTwo.mSpecialization))) {
+		} else if (playerSpec != PlayerSpec.NONE && !playerClass.specs().contains(playerSpec)) {
 			errorMessage = "You had an invalid specialisation.";
 		}
+
 		if (errorMessage != null) {
 			player.sendMessage(Component.text(errorMessage, NamedTextColor.RED).decoration(TextDecoration.BOLD, true));
 			AbilityManager.getManager().resetPlayerAbilities(player);
 			player.sendMessage(Component.text("Your class has been reset!", NamedTextColor.RED));
-			chosenClass = null;
+			playerClass = PlayerClass.NONE;
 		}
-
-		// Update remaining skill point scores (and reset class if more skills are assigned than total skill points are available)
 
 		int remainingSkillPoints = getEffectiveTotalSkillPoints(player);
 		int remainingSpecPoints = getEffectiveTotalSpecPoints(player);
 		int remainingEnhancementPoints = ScoreboardUtils.getScoreboardValue(player, TOTAL_ENHANCE).orElse(0);
-		if (chosenClass != null) {
-			List<AbilityInfo<?>> abilities = chosenClass.mAbilities;
-			List<AbilityInfo<?>> specAbilities = chosenClass.mSpecOne.mAbilities;
-			specAbilities.addAll(chosenClass.mSpecTwo.mAbilities);
+
+		if (playerClass != PlayerClass.NONE) {
 			// Loop over base abilities
-			for (AbilityInfo<?> ability : abilities) {
+			for (AbilityInfo<?> ability : playerClass.abilities()) {
 				// Enhanced ability
 				String scoreboard = ability.getScoreboard();
 				if (scoreboard == null) {
@@ -581,8 +470,9 @@ public class AbilityUtils {
 					remainingSkillPoints -= score;
 				}
 			}
+
 			// Loop over specs
-			for (AbilityInfo<?> specAbility : specAbilities) {
+			for (AbilityInfo<?> specAbility : playerClass.specAbilities()) {
 				String scoreboard = specAbility.getScoreboard();
 				if (scoreboard == null) {
 					continue;
@@ -600,7 +490,6 @@ public class AbilityUtils {
 			ScoreboardUtils.setScoreboardValue(player, REMAINING_SPEC, remainingSpecPoints);
 			ScoreboardUtils.setScoreboardValue(player, REMAINING_ENHANCE, remainingEnhancementPoints);
 		}
-
 	}
 
 	private static final EnumSet<ClassAbility> TRIGGERS_ASPECTS = EnumSet.of(

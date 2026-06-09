@@ -6,8 +6,7 @@ import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.DescriptionBuilder;
 import com.playmonumenta.plugins.abilities.shaman.hexbreaker.SpiritcatcherOrbs;
-import com.playmonumenta.plugins.classes.Shaman;
-import com.playmonumenta.plugins.utils.AbilityUtils;
+import com.playmonumenta.plugins.classes.PlayerClass;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -26,7 +25,7 @@ public class ShamanPassiveManager extends Ability {
 	public static final AbilityInfo<ShamanPassiveManager> INFO =
 		new AbilityInfo<>(ShamanPassiveManager.class, "Shaman Passive Manager", ShamanPassiveManager::new)
 			.description(getDescription())
-			.canUse(player -> AbilityUtils.getClassNum(player) == Shaman.CLASS_ID);
+			.canUse(player -> PlayerClass.getPlayerClass(player) == PlayerClass.SHAMAN);
 
 	public ShamanPassiveManager(Plugin plugin, Player player) {
 		super(plugin, player, INFO);

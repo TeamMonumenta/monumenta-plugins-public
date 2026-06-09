@@ -10,7 +10,6 @@ import com.playmonumenta.plugins.abilities.KillTriggeredAbilityTracker;
 import com.playmonumenta.plugins.abilities.KillTriggeredAbilityTracker.KillTriggeredAbility;
 import com.playmonumenta.plugins.abilities.cleric.seraph.HallowedBeam;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Cleric;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.cleric.HeavenlyBoonCS;
 import com.playmonumenta.plugins.effects.AbilityCooldownRechargeRate;
@@ -23,6 +22,7 @@ import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.events.DamageEvent.DamageType;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.utils.AbsorptionUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.FastUtils;
 import com.playmonumenta.plugins.utils.ItemStatUtils;
@@ -258,7 +258,7 @@ public final class HeavenlyBoon extends Ability implements KillTriggeredAbility 
 			.addStat("Potion Sharing Radius: %r")
 				.statValues(stat(a -> a.mRadius, HEAVENLY_BOON_RADIUS))
 			.addLine()
-			.addLine("When a *Heretic* you've damaged in the last %t dies,").styles(Cleric.HERETIC_COLOR)
+			.addLine("When a *Heretic* you've damaged in the last %t dies,").styles(DescriptionUtils.CLERIC_HERETIC)
 				.statValues(stat(MOB_EFFECT_DURATION))
 			.addLine("or when you deal %d0R damage to Bosses, you")
 				.statValues(perRegion(BOSS_DAMAGE_THRESHOLD_R1, BOSS_DAMAGE_THRESHOLD_R2, BOSS_DAMAGE_THRESHOLD_R3))

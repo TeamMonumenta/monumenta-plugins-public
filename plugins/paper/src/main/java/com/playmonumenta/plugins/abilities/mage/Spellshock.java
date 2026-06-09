@@ -7,7 +7,6 @@ import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Mage;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.mage.SpellshockCS;
 import com.playmonumenta.plugins.effects.CustomDamageOverTime;
@@ -19,6 +18,7 @@ import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.itemstats.attributes.SpellPower;
 import com.playmonumenta.plugins.itemstats.enums.EnchantmentType;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.LocationUtils;
@@ -337,21 +337,21 @@ public class Spellshock extends Ability {
 			.addLine("Triggering a *Spellshock* performs additional").styles(STATIC_COLOR)
 			.addLine("effects based on the ability's element.")
 			.addLine()
-			.addLine("*Arcane* abilities inflict damage over time.").styles(Mage.ARCANE_COLOR)
+			.addLine("*Arcane* abilities inflict damage over time.").styles(DescriptionUtils.MAGE_ARCANE)
 			.addStat("Effect: %d (s) every %t for %t")
 				.statValues(stat(a -> a.mEnhanceDoTDamage, ENHANCE_DOT_DAMAGE), stat(20), stat(a -> a.mEnhanceDoTDuration, ENHANCE_DOT_DURATION))
 			.addLine()
-			.addLine("*Fire* abilities deal increased damage.").styles(Mage.FIRE_COLOR)
+			.addLine("*Fire* abilities deal increased damage.").styles(DescriptionUtils.MAGE_FIRE)
 			.addStat("Damage Boost: +%p (s)")
 				.statValues(stat(a -> a.mEnhanceDamageMult, ENHANCE_DAMAGE_MULT))
 			.addLine()
-			.addLine("*Ice* abilities inflict slowness and vulnerability.").styles(Mage.ICE_COLOR)
+			.addLine("*Ice* abilities inflict slowness and vulnerability.").styles(DescriptionUtils.MAGE_ICE)
 			.addStat("Effect: %p Slowness for %t")
 				.statValues(stat(a -> a.mEnhanceSlowPotency, ENHANCE_SLOW_POTENCY), stat(ENHANCEMENT_EFFECT_DURATION))
 			.addStat("Effect: %p Vulnerability for %t")
 				.statValues(stat(a -> a.mEnhanceVulnPotency, ENHANCE_VULN_POTENCY), stat(ENHANCEMENT_EFFECT_DURATION))
 			.addLine()
-			.addLine("*Thunder* abilities deal extra damage to a").styles(Mage.THUNDER_COLOR)
+			.addLine("*Thunder* abilities deal extra damage to a").styles(DescriptionUtils.MAGE_THUNDER)
 			.addLine("random nearby mob.")
 			.addLine("(Prioritizes Elites and Bosses)")
 			.addStat("Damage: %d (s)")

@@ -12,6 +12,7 @@ import com.playmonumenta.plugins.Constants;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.alchemist.AlchemistPotions;
 import com.playmonumenta.plugins.bosses.bosses.aurora.Aurora;
+import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.commands.VirtualFirmament;
 import com.playmonumenta.plugins.cosmetics.VanityManager;
 import com.playmonumenta.plugins.depths.DepthsManager;
@@ -38,7 +39,6 @@ import com.playmonumenta.plugins.overrides.WorldshaperOverride;
 import com.playmonumenta.plugins.utils.ItemStatUtils;
 import com.playmonumenta.plugins.utils.ItemUtils;
 import com.playmonumenta.plugins.utils.ParticleUtils;
-import com.playmonumenta.plugins.utils.PlayerUtils;
 import de.tr7zw.nbtapi.NBT;
 import de.tr7zw.nbtapi.iface.ReadWriteNBT;
 import de.tr7zw.nbtapi.iface.ReadWriteNBTCompoundList;
@@ -268,7 +268,7 @@ public class VirtualItemsReplacer extends PacketAdapter {
 			}
 
 			// Alchemical Utensils
-			if (isHotbarOrOffhandSlot && PlayerUtils.isAlchemist(player) && ItemUtils.isAlchemistItem(itemStack)) {
+			if (isHotbarOrOffhandSlot && PlayerClass.getPlayerClass(player) == PlayerClass.ALCHEMIST && ItemUtils.isAlchemistItem(itemStack)) {
 				handleAlchemistPotion(player, itemStack);
 				return itemStack;
 			}

@@ -9,7 +9,6 @@ import com.playmonumenta.plugins.abilities.AbilityTriggerInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Mage;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.mage.arcanist.CosmicMoonbladeCS;
 import com.playmonumenta.plugins.events.DamageEvent;
@@ -17,6 +16,7 @@ import com.playmonumenta.plugins.itemstats.ItemStatManager;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.itemstats.attributes.SpellPower;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import java.util.List;
 import org.bukkit.Bukkit;
@@ -146,7 +146,7 @@ public class CosmicMoonblade extends Ability {
 			.addDashedLine()
 			.addLine("Slash %d times in front of you, dealing")
 				.statValues(stat(a -> a.mTotalSwings, SWINGS))
-			.addLine("*Arcane* damage with each slash.").styles(Mage.ARCANE_COLOR)
+			.addLine("*Arcane* damage with each slash.").styles(DescriptionUtils.MAGE_ARCANE)
 			.addLine()
 			.addLine("Each slash reduces all your other ability")
 			.addLine("cooldowns if at least *1* mob was hit.").styles(WHITE)

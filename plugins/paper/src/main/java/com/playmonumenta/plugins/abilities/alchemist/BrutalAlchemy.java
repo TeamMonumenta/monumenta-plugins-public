@@ -5,13 +5,13 @@ import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
-import com.playmonumenta.plugins.classes.Alchemist;
 import com.playmonumenta.plugins.classes.ClassAbility;
+import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.itemstats.ItemStatManager;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
-import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.MMLog;
 import java.util.HashMap;
 import java.util.UUID;
@@ -63,7 +63,7 @@ public class BrutalAlchemy extends Ability implements PotionAbility {
 			.linkedSpell(ClassAbility.BRUTAL_ALCHEMY)
 			.scoreboardId("BrutalAlchemy")
 			.shorthandName("BA")
-			.canUse(player -> AbilityUtils.getClassNum(player) == Alchemist.CLASS_ID)
+			.canUse(player -> PlayerClass.getPlayerClass(player) == PlayerClass.ALCHEMIST)
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
 			.simpleDescription("Throw potions that apply a magic damage over time effect to enemies.")
 			.displayItem(Material.REDSTONE);
@@ -349,20 +349,20 @@ public class BrutalAlchemy extends Ability implements PotionAbility {
 	private static Description<BrutalAlchemy> getDescription1() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addDashedLine()
-			.addLine("*Brutal* potions now inflict mobs with an additional").styles(Alchemist.BRUTAL_COLOR)
+			.addLine("*Brutal* potions now inflict mobs with an additional").styles(DescriptionUtils.ALCHEMIST_BRUTAL)
 			.addLine("damage over time effect.")
 			.addLine()
 			.addStat("Base Damage: %d + %p (s) every %t for %t")
 				.statValues(stat(a -> a.mDotBaseFlatDamage, DOT_FLAT_BASE), stat(a -> a.mDotBaseMultDamage, DOT_MULT_BASE), stat(DOT_PERIOD), stat(a -> a.mDuration, DOT_DURATION))
 			.tab().addLine("(of potion damage)")
 			.addLine()
-			.addLine("Reapplying *Brutal* onto a mob refreshes its").styles(Alchemist.BRUTAL_COLOR)
+			.addLine("Reapplying *Brutal* onto a mob refreshes its").styles(DescriptionUtils.ALCHEMIST_BRUTAL)
 			.addLine("duration and increases the effect's damage.")
 			.addLine()
 			.addStat("Stack Damage: +%d1 + %p1 (s) per extra stack")
 				.statValues(stat(a -> a.getFlatIncrease(1), DOT_FLAT_INCREASE_1), stat(a -> a.getMultIncrease(1), DOT_MULT_INCREASE_1))
 			.addLine()
-			.addLine("Reaching %d stacks of *Brutal* on a mob causes").styles(Alchemist.BRUTAL_COLOR)
+			.addLine("Reaching %d stacks of *Brutal* on a mob causes").styles(DescriptionUtils.ALCHEMIST_BRUTAL)
 			.statValues(stat(a -> a.mRefreshesNeededToExplode + 1, REFRESHES_NEEDED_TO_EXPLODE + 1))
 			.addLine("the effect to explode, instantly dealing its")
 			.addLine("remaining damage, plus bonus damage, and")
@@ -376,7 +376,7 @@ public class BrutalAlchemy extends Ability implements PotionAbility {
 	private static Description<BrutalAlchemy> getDescription2() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 2)
 			.addDashedLine()
-			.addLine("Increase your *Brutal* potions' damage per").styles(Alchemist.BRUTAL_COLOR)
+			.addLine("Increase your *Brutal* potions' damage per").styles(DescriptionUtils.ALCHEMIST_BRUTAL)
 			.addLine("stack and the bonus damage on explosion.")
 			.addLine()
 			.addStatComparison("Stack Damage: +%d1 + %p1 -> +%d2 + %p2 (s)")
@@ -396,7 +396,7 @@ public class BrutalAlchemy extends Ability implements PotionAbility {
 	private static Description<BrutalAlchemy> getDescriptionEnhancement() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 3)
 			.addDashedLine()
-			.addLine("Hitting *Brutal*-afflicted mobs with powerful").styles(Alchemist.BRUTAL_COLOR)
+			.addLine("Hitting *Brutal*-afflicted mobs with powerful").styles(DescriptionUtils.ALCHEMIST_BRUTAL)
 			.addLine("abilities makes them instantly take %d")
 				.statValues(stat(a -> a.mEnhancementAdditionalTicks, ENHANCEMENT_ADDITIONAL_TICKS))
 			.addLine("additional tick of the effect's damage.")

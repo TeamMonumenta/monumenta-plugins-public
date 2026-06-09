@@ -10,7 +10,6 @@ import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.abilities.cleric.Crusade;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Cleric;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.cleric.paladin.ChoirBellsCS;
 import com.playmonumenta.plugins.events.DamageEvent.DamageType;
@@ -18,6 +17,7 @@ import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.network.ClientModHandler;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.LocationUtils;
@@ -196,7 +196,7 @@ public class ChoirBells extends Ability implements AbilityWithDuration {
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mRange, CHOIR_BELLS_RANGE))
 			.addLine()
-			.addLine("*Heretics* are also taunted, take damage, and").styles(Cleric.HERETIC_COLOR)
+			.addLine("*Heretics* are also taunted, take damage, and").styles(DescriptionUtils.CLERIC_HERETIC)
 			.addLine("are inflicted with weakness and vulnerability.")
 			.addLine()
 			.addStat("Damage: %d0R (s)")

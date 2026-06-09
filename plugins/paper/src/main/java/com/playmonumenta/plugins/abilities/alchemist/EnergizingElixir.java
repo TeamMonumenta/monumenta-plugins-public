@@ -8,7 +8,6 @@ import com.playmonumenta.plugins.abilities.AbilityTriggerInfo;
 import com.playmonumenta.plugins.abilities.AbilityWithDuration;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
-import com.playmonumenta.plugins.classes.Alchemist;
 import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.alchemist.EnergizingElixirCS;
@@ -19,6 +18,7 @@ import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.network.ClientModHandler;
 import com.playmonumenta.plugins.potion.PotionManager.PotionID;
 import com.playmonumenta.plugins.utils.AbsorptionUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.PotionUtils;
 import com.playmonumenta.plugins.utils.ScoreboardUtils;
@@ -279,13 +279,13 @@ public class EnergizingElixir extends Ability implements PotionAbility, AbilityW
 	private static Description<EnergizingElixir> getDescriptionEnhancement() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 3)
 			.addDashedLine()
-			.addLine("Clouds formed by *Brutal* potions grant").styles(Alchemist.BRUTAL_COLOR)
+			.addLine("Clouds formed by *Brutal* potions grant").styles(DescriptionUtils.ALCHEMIST_BRUTAL)
 			.addLine("other players absorption.")
 			.addLine()
 			.addStat("Effect: +%d Absorption for %t (max +%d)")
 				.statValues(stat(a -> a.mAbsorptionAmount, ENHANCEMENT_ABSORPTION_AMOUNT), stat(a -> a.mAbsorptionDuration, ENHANCEMENT_ABSORPTION_DURATION), stat(a -> a.mAbsorptionMax, ENHANCEMENT_ABSORPTION_MAX))
 			.addLine()
-			.addLine("Clouds formed by *Gruesome* potions reduce").styles(Alchemist.GRUESOME_COLOR)
+			.addLine("Clouds formed by *Gruesome* potions reduce").styles(DescriptionUtils.ALCHEMIST_GRUESOME)
 			.addLine("the duration of other players' debuffs.")
 			.addLine()
 			.addStat("Effect: -%t Debuff Duration")

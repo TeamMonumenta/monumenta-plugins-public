@@ -3,7 +3,6 @@ package com.playmonumenta.plugins.inventories;
 import com.google.common.collect.ImmutableMap;
 import com.google.gson.JsonObject;
 import com.playmonumenta.plugins.Plugin;
-import com.playmonumenta.plugins.classes.MonumentaClasses;
 import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.commands.CharmBagCommand;
 import com.playmonumenta.plugins.commands.MonumentaTrigger;
@@ -17,9 +16,7 @@ import com.playmonumenta.plugins.utils.ScoreboardUtils;
 import com.playmonumenta.redissync.MonumentaRedisSyncAPI;
 import com.playmonumenta.redissync.event.PlayerSaveEvent;
 import dev.jorel.commandapi.exceptions.WrapperCommandSyntaxException;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
@@ -32,7 +29,6 @@ import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
@@ -59,23 +55,18 @@ public class CharmBagManager implements Listener {
 	private static final String SKR_COMBAT_ROOM_SCORE = "SKRCombatRooms";
 	private static final String SKR_PUZZLE_ROOM_SCORE = "SKRPuzzleRooms";
 
-	public static final List<PlayerClass> classList = new MonumentaClasses().getClasses();
-	public static final List<String> classListString = new ArrayList<>();
+	public static final @MonotonicNonNull ImmutableMap<String, ItemStack> CLASS_ICONS;
 
-	public static @MonotonicNonNull ImmutableMap<String, ItemStack> CLASS_ICONS;
-
-	public static void initialize(Location loc) {
+	static {
 		// Build a map that contains all the classes with their icons:
 		ImmutableMap.Builder<String, ItemStack> mapBuilder = ImmutableMap.builder();
-		for (PlayerClass pClass : classList) {
-			mapBuilder.put(pClass.mClassName, GUIUtils.createBasicItem(pClass.mDisplayItem, 1, pClass.mClassName,
-				pClass.mClassColor, true, Component.empty(), 30, true));
-			classListString.add(pClass.mClassName);
+		for (PlayerClass pClass : PlayerClass.CLASS_DISPLAY_ORDER) {
+			mapBuilder.put(pClass.className(), GUIUtils.createBasicItem(pClass.displayItem(), 1, pClass.className(),
+				pClass.color(), true, Component.empty(), 30, true));
 		}
 		// Include Generalist charms:
 		mapBuilder.put("Generalist", GUIUtils.createBasicItem(Material.ANVIL, 1, "Generalist",
 			NamedTextColor.GRAY, true, Component.empty(), 30, true));
-		classListString.add("Generalist");
 		CLASS_ICONS = mapBuilder.build();
 	}
 

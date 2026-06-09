@@ -5,10 +5,9 @@ import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
-import com.playmonumenta.plugins.classes.Warlock;
+import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.effects.PercentDamageReceived;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
-import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.ItemUtils;
 import org.bukkit.Material;
@@ -30,7 +29,7 @@ public class Culling extends Ability {
 	public static final AbilityInfo<Culling> INFO =
 		new AbilityInfo<>(Culling.class, "Culling", Culling::new)
 			.description(getDescription())
-			.canUse(player -> AbilityUtils.getClassNum(player) == Warlock.CLASS_ID)
+			.canUse(player -> PlayerClass.getPlayerClass(player) == PlayerClass.WARLOCK)
 			.displayItem(Material.ANCIENT_DEBRIS);
 
 	private final double mResistancePotency;

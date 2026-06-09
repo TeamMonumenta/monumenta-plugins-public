@@ -5,9 +5,9 @@ import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.AbilityTrigger;
 import com.playmonumenta.plugins.abilities.AbilityTriggerInfo;
+import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.depths.guis.DepthsSummaryGUI;
 import com.playmonumenta.plugins.guis.classselection.ClassSelectionGui;
-import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.GUIUtils;
 import com.playmonumenta.plugins.utils.ItemUtils;
 import java.util.ArrayList;
@@ -160,7 +160,7 @@ public class AbilityTriggersGui extends NjolGui {
 			}
 
 			// trigger swap button(s) for shaman
-			if (AbilityUtils.getClassNum(mPlayer) == 8) {
+			if (PlayerClass.getPlayerClass(mPlayer) == PlayerClass.SHAMAN) {
 				setupTriggerPreset(7, Material.BOW,
 					"Set all triggers to preset: Projectile Shaman",
 					"This resets all of your Shaman triggers to the preset: Projectile Shaman.",

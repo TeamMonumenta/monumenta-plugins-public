@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.bosses.parameters;
 
+import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.PlayerUtils;
@@ -161,7 +162,7 @@ public class EntityTargets implements Cloneable {
 		IS_CLASSLESS {
 			@Override
 			public <V extends Entity> boolean filter(LivingEntity launcher, V entity) {
-				return entity instanceof Player player && AbilityUtils.getClassNum(player) == 0;
+				return entity instanceof Player player && PlayerClass.getPlayerClass(player) == PlayerClass.NONE;
 			}
 
 			@Override
@@ -172,7 +173,7 @@ public class EntityTargets implements Cloneable {
 		IS_MAGE {
 			@Override
 			public <V extends Entity> boolean filter(LivingEntity launcher, V entity) {
-				return entity instanceof Player player && PlayerUtils.isMage(player);
+				return entity instanceof Player player && PlayerClass.getPlayerClass(player) == PlayerClass.MAGE;
 			}
 
 			@Override
@@ -183,7 +184,7 @@ public class EntityTargets implements Cloneable {
 		IS_WARRIOR {
 			@Override
 			public <V extends Entity> boolean filter(LivingEntity launcher, V entity) {
-				return entity instanceof Player player && PlayerUtils.isWarrior(player);
+				return entity instanceof Player player && PlayerClass.getPlayerClass(player) == PlayerClass.WARRIOR;
 			}
 
 			@Override
@@ -194,7 +195,7 @@ public class EntityTargets implements Cloneable {
 		IS_CLERIC {
 			@Override
 			public <V extends Entity> boolean filter(LivingEntity launcher, V entity) {
-				return entity instanceof Player player && PlayerUtils.isCleric(player);
+				return entity instanceof Player player && PlayerClass.getPlayerClass(player) == PlayerClass.CLERIC;
 			}
 
 			@Override
@@ -205,7 +206,7 @@ public class EntityTargets implements Cloneable {
 		IS_ROGUE {
 			@Override
 			public <V extends Entity> boolean filter(LivingEntity launcher, V entity) {
-				return entity instanceof Player player && PlayerUtils.isRogue(player);
+				return entity instanceof Player player && PlayerClass.getPlayerClass(player) == PlayerClass.ROGUE;
 			}
 
 			@Override
@@ -216,7 +217,7 @@ public class EntityTargets implements Cloneable {
 		IS_ALCHEMIST {
 			@Override
 			public <V extends Entity> boolean filter(LivingEntity launcher, V entity) {
-				return entity instanceof Player player && PlayerUtils.isAlchemist(player);
+				return entity instanceof Player player && PlayerClass.getPlayerClass(player) == PlayerClass.ALCHEMIST;
 			}
 
 			@Override
@@ -227,7 +228,7 @@ public class EntityTargets implements Cloneable {
 		IS_SCOUT {
 			@Override
 			public <V extends Entity> boolean filter(LivingEntity launcher, V entity) {
-				return entity instanceof Player player && PlayerUtils.isScout(player);
+				return entity instanceof Player player && PlayerClass.getPlayerClass(player) == PlayerClass.SCOUT;
 			}
 
 			@Override
@@ -238,7 +239,7 @@ public class EntityTargets implements Cloneable {
 		IS_WARLOCK {
 			@Override
 			public <V extends Entity> boolean filter(LivingEntity launcher, V entity) {
-				return entity instanceof Player player && PlayerUtils.isWarlock(player);
+				return entity instanceof Player player && PlayerClass.getPlayerClass(player) == PlayerClass.WARLOCK;
 			}
 
 			@Override
@@ -249,7 +250,7 @@ public class EntityTargets implements Cloneable {
 		IS_SHAMAN {
 			@Override
 			public <V extends Entity> boolean filter(LivingEntity launcher, V entity) {
-				return entity instanceof Player player && PlayerUtils.isShaman(player);
+				return entity instanceof Player player && PlayerClass.getPlayerClass(player) == PlayerClass.SHAMAN;
 			}
 
 			@Override

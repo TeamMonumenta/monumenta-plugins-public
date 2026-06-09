@@ -36,7 +36,6 @@ import org.bukkit.scheduler.BukkitRunnable;
 /*
  * Volcanic Demise:
  * Death.
-=======
  * Volcanic Demise (CD: 20): Kaul starts summoning meteors that fall from the sky in random areas.
  * Each Meteor deals 42 damage in a 4 block radius on collision with the ground.
  * This ability lasts X seconds and continues spawning meteors until the ability duration runs out.

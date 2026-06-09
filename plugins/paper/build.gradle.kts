@@ -45,7 +45,7 @@ dependencies {
 	compileOnly("me.neznamy:tab-api:4.0.2")
 	compileOnly("com.vexsoftware:nuvotifier-universal:3.0.0:all")
 
-	errorprone("com.google.errorprone:error_prone_core:2.29.1")
+	errorprone("com.google.errorprone:error_prone_core:2.29.2")
 	errorprone("com.uber.nullaway:nullaway:0.10.18")
 }
 

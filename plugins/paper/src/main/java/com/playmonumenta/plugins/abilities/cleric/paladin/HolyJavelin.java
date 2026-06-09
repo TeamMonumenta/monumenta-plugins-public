@@ -11,7 +11,6 @@ import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.abilities.cleric.Crusade;
 import com.playmonumenta.plugins.abilities.cleric.DivineJustice;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Cleric;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.cleric.paladin.HolyJavelinCS;
 import com.playmonumenta.plugins.events.DamageEvent;
@@ -20,6 +19,7 @@ import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.network.ClientModHandler;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.LocationUtils;
@@ -214,7 +214,7 @@ public class HolyJavelin extends Ability implements AbilityWithDuration {
 			.addDashedLine()
 			.addLine("Throw a spear of light that deals damage")
 			.addLine("and ignites mobs in a line in front of you.")
-			.addLine("*Heretics* take increased damage.").styles(Cleric.HERETIC_COLOR)
+			.addLine("*Heretics* take increased damage.").styles(DescriptionUtils.CLERIC_HERETIC)
 			.addLine()
 			.addLine("Attacking a mob while throwing the spear")
 			.addLine("will also deal *Divine Justice*'s damage").styles(UNDERLINED)

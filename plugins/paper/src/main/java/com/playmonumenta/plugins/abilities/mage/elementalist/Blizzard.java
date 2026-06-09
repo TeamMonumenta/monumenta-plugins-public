@@ -9,7 +9,6 @@ import com.playmonumenta.plugins.abilities.AbilityTriggerInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Mage;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.mage.elementalist.BlizzardCS;
 import com.playmonumenta.plugins.effects.PercentDamageReceived;
@@ -19,6 +18,7 @@ import com.playmonumenta.plugins.itemstats.ItemStatManager;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.itemstats.attributes.SpellPower;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.LocationUtils;
@@ -153,7 +153,7 @@ public class Blizzard extends Ability {
 			.addTrigger()
 			.addDashedLine()
 			.addLine("Create a blizzard around you that deals")
-			.addLine("*Ice* damage to nearby mobs and slows them.").styles(Mage.ICE_COLOR)
+			.addLine("*Ice* damage to nearby mobs and slows them.").styles(DescriptionUtils.MAGE_ICE)
 			.addLine()
 			.addLine("Players inside the blizzard are extinguished.")
 			.addLine()

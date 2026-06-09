@@ -1,15 +1,7 @@
 package com.playmonumenta.plugins.itemstats.enums;
 
 import com.playmonumenta.plugins.Constants;
-import com.playmonumenta.plugins.classes.Alchemist;
-import com.playmonumenta.plugins.classes.Cleric;
-import com.playmonumenta.plugins.classes.Mage;
 import com.playmonumenta.plugins.classes.PlayerClass;
-import com.playmonumenta.plugins.classes.Rogue;
-import com.playmonumenta.plugins.classes.Scout;
-import com.playmonumenta.plugins.classes.Shaman;
-import com.playmonumenta.plugins.classes.Warlock;
-import com.playmonumenta.plugins.classes.Warrior;
 import com.playmonumenta.plugins.depths.DepthsTree;
 import com.playmonumenta.plugins.server.properties.ServerProperties;
 import com.playmonumenta.plugins.utils.ItemStatUtils;
@@ -156,14 +148,14 @@ public enum Location {
 	UGANDA("uganda", "Uganda 2018", TextColor.fromHexString("#D02E28")),
 
 	// classes
-	ALCHEMIST(new Alchemist()),
-	CLERIC(new Cleric()),
-	MAGE(new Mage()),
-	ROGUE(new Rogue()),
-	SCOUT(new Scout()),
-	SHAMAN(new Shaman()),
-	WARLOCK(new Warlock()),
-	WARRIOR(new Warrior()),
+	ALCHEMIST(PlayerClass.ALCHEMIST),
+	CLERIC(PlayerClass.CLERIC),
+	MAGE(PlayerClass.MAGE),
+	ROGUE(PlayerClass.ROGUE),
+	SCOUT(PlayerClass.SCOUT),
+	SHAMAN(PlayerClass.SHAMAN),
+	WARLOCK(PlayerClass.WARLOCK),
+	WARRIOR(PlayerClass.WARRIOR),
 
 	// depths trees
 	DAWNBRINGER(DepthsTree.DAWNBRINGER),
@@ -208,7 +200,7 @@ public enum Location {
 	}
 
 	Location(PlayerClass cls) {
-		this(cls.mClassName.toLowerCase(Locale.getDefault()), cls.mClassName, cls.mClassColor);
+		this(cls.className().toLowerCase(Locale.getDefault()), cls.className(), cls.color());
 	}
 
 	Location(DepthsTree tree) {

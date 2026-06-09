@@ -5,13 +5,14 @@ import com.google.gson.JsonObject;
 import com.playmonumenta.plugins.Constants;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.AbilityManager;
+import com.playmonumenta.plugins.classes.PlayerClass;
+import com.playmonumenta.plugins.classes.PlayerSpec;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.itemstats.enums.AttributeType;
 import com.playmonumenta.plugins.itemstats.enums.InfusionType;
 import com.playmonumenta.plugins.itemstats.enums.Operation;
 import com.playmonumenta.plugins.itemstats.enums.Slot;
 import com.playmonumenta.plugins.server.properties.ServerProperties;
-import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.FileUtils;
 import com.playmonumenta.plugins.utils.ItemStatUtils;
 import com.playmonumenta.plugins.utils.ItemUtils;
@@ -239,9 +240,9 @@ public class DataCollectionManager {
 		private final Map<String, Integer> mSkills;
 		private final String mWorldName;
 		private final String mPlayerName;
-		private final String mClass;
-		private final String mSpec;
 		private final String mRegionName;
+		private final PlayerClass mClass;
+		private final PlayerSpec mSpec;
 
 		public PlayerInformation(String worldName, Player player) {
 			mGearData = getPlayerGear(player);
@@ -251,9 +252,9 @@ public class DataCollectionManager {
 			mSkills = getPlayerSkills(player);
 			mWorldName = worldName;
 			mPlayerName = player.getName();
-			mClass = AbilityUtils.getClass(player);
-			mSpec = AbilityUtils.getSpec(player);
 			mRegionName = ServerProperties.getRegion(player).getName();
+			mClass = PlayerClass.getPlayerClass(player);
+			mSpec = PlayerSpec.getPlayerSpec(player);
 		}
 
 		public JsonObject toJson() {
@@ -267,9 +268,9 @@ public class DataCollectionManager {
 			JsonObject obj = new JsonObject();
 			obj.addProperty("player_name", mPlayerName);
 			obj.addProperty("world_name", mWorldName);
-			obj.addProperty("class_name", mClass);
-			obj.addProperty("spec_name", mSpec);
 			obj.addProperty("region_name", mRegionName);
+			obj.addProperty("class_name", mClass.className());
+			obj.addProperty("spec_name", mSpec.specName());
 			obj.addProperty("selected_item", mGearData.get("selected_item").getAsString());
 			obj.addProperty("charm_type", mCharmType.name());
 			obj.add("skills", skills);

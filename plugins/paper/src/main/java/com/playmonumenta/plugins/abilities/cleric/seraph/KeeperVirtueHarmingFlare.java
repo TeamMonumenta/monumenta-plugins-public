@@ -4,7 +4,7 @@ import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.AbilityWithCustomDisplay;
 import com.playmonumenta.plugins.abilities.MultipleChargeAbility;
-import com.playmonumenta.plugins.abilities.cleric.TouchofRadiance;
+import com.playmonumenta.plugins.abilities.cleric.TouchOfRadiance;
 import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.effects.Effect;
 import com.playmonumenta.plugins.events.DamageEvent;
@@ -77,7 +77,7 @@ public class KeeperVirtueHarmingFlare extends MultipleChargeAbility implements A
 						if (mKeeperVirtue == null || mKeeperVirtue.mBoss == null) {
 							return;
 						}
-						Effect tor = mPlugin.mEffectManager.getPriorityEffects(mKeeperVirtue.mBoss).get(TouchofRadiance.VIRTUE_EFFECT_NAME);
+						Effect tor = mPlugin.mEffectManager.getPriorityEffects(mKeeperVirtue.mBoss).get(TouchOfRadiance.VIRTUE_EFFECT_NAME);
 						if (tor != null) {
 							EntityUtils.applyStun(mPlugin, (int) tor.getMagnitude(), finalTarget);
 						}

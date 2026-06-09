@@ -13,13 +13,13 @@ import com.playmonumenta.plugins.abilities.shaman.LightningTotem;
 import com.playmonumenta.plugins.abilities.shaman.ShamanPassiveManager;
 import com.playmonumenta.plugins.abilities.shaman.TotemAbility;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Shaman;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.shaman.hexbreaker.DevastationCS;
 import com.playmonumenta.plugins.effects.PercentDamageDealt;
 import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.MovementUtils;
@@ -198,10 +198,10 @@ public class Devastation extends Ability {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addTrigger()
 			.addDashedLine()
-			.addLine("Destroy a targeted *Totem*, dealing damage").styles(Shaman.TOTEM_COLOR)
+			.addLine("Destroy a targeted *Totem*, dealing damage").styles(DescriptionUtils.SHAMAN_TOTEM)
 			.addLine("to mobs near it and knocking them away.")
 			.addLine()
-			.addLine("Reduce the cooldown of the destroyed *Totem*.").styles(Shaman.TOTEM_COLOR)
+			.addLine("Reduce the cooldown of the destroyed *Totem*.").styles(DescriptionUtils.SHAMAN_TOTEM)
 			.addLine()
 			.addStat("Damage: %d1 (s)").statValues(stat(a -> a.mDamage, DAMAGE_1))
 			.addStat("Radius: %r").statValues(stat(a -> a.mRadius, RADIUS_1))
@@ -219,7 +219,7 @@ public class Devastation extends Ability {
 			.addStatComparison("Radius: %r1 -> %r2").statValues(stat(RADIUS_1), stat(a -> a.mRadius, RADIUS_2))
 			.addLine()
 			.addLine("*Devastation* performs additional effects").styles(UNDERLINED)
-			.addLine("depending on which *Totem* was destroyed.").styles(Shaman.TOTEM_COLOR)
+			.addLine("depending on which *Totem* was destroyed.").styles(DescriptionUtils.SHAMAN_TOTEM)
 			.addLine()
 			.addLine("*Cleansing Totem*: Devastation now weakens mobs.").styles(UNDERLINED)
 			.addStat("Effect: %p Weakness for %t")

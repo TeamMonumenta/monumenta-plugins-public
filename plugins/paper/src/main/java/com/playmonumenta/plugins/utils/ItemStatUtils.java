@@ -3,9 +3,6 @@ package com.playmonumenta.plugins.utils;
 import com.playmonumenta.plugins.Constants;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
-import com.playmonumenta.plugins.classes.Alchemist;
-import com.playmonumenta.plugins.classes.Mage;
-import com.playmonumenta.plugins.classes.MonumentaClasses;
 import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.effects.AbsorptionSickness;
 import com.playmonumenta.plugins.effects.Effect;
@@ -618,20 +615,19 @@ public class ItemStatUtils {
 		if (charmLore == null) {
 			return null;
 		}
-		List<PlayerClass> classes = new MonumentaClasses().getClasses();
 
 		for (String line : charmLore) {
-			for (PlayerClass playerClass : classes) {
+			for (PlayerClass playerClass : PlayerClass.CLASS_DISPLAY_ORDER) {
 				List<AbilityInfo<?>> abilities = new ArrayList<>();
-				abilities.addAll(playerClass.mAbilities);
-				abilities.addAll(playerClass.mSpecOne.mAbilities);
-				abilities.addAll(playerClass.mSpecTwo.mAbilities);
-				abilities.add(playerClass.mPassive);
-				if (playerClass.mSpecOne.mPassive != null) {
-					abilities.add(playerClass.mSpecOne.mPassive);
+				abilities.addAll(playerClass.abilities());
+				abilities.addAll(playerClass.specOne().abilities());
+				abilities.addAll(playerClass.specTwo().abilities());
+				abilities.add(playerClass.passive());
+				if (playerClass.specOne().passive() != null) {
+					abilities.add(playerClass.specOne().passive());
 				}
-				if (playerClass.mSpecTwo.mPassive != null) {
-					abilities.add(playerClass.mSpecTwo.mPassive);
+				if (playerClass.specTwo().passive() != null) {
+					abilities.add(playerClass.specTwo().passive());
 				}
 
 				for (AbilityInfo<?> ability : abilities) {
@@ -642,10 +638,10 @@ public class ItemStatUtils {
 			}
 			// The real ability name is "Alchemist Potions", but charms don't use the "s"
 			if (line.contains("Alchemist Potion")) {
-				return new Alchemist();
+				return PlayerClass.ALCHEMIST;
 			}
 			if (line.contains("Fire Elemental Spirit") || line.contains("Ice Elemental Spirit")) {
-				return new Mage();
+				return PlayerClass.MAGE;
 			}
 		}
 		return null;
@@ -657,7 +653,7 @@ public class ItemStatUtils {
 			ReadableNBTList<String> charmLore = monumenta.getStringList(CHARM_KEY);
 			PlayerClass playerClass = getCharmClass(charmLore);
 			if (playerClass != null) {
-				return Component.text(playerClass.mClassName, playerClass.mClassColor).decoration(TextDecoration.ITALIC, false);
+				return Component.text(playerClass.className(), playerClass.color()).decoration(TextDecoration.ITALIC, false);
 			}
 		}
 		return Component.text("Generalist", TextColor.fromHexString("#9F8F91"));

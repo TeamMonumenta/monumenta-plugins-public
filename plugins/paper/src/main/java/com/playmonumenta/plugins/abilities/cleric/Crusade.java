@@ -6,13 +6,13 @@ import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Cleric;
+import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.cleric.CrusadeCS;
 import com.playmonumenta.plugins.effects.CrusadeTag;
 import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
-import com.playmonumenta.plugins.utils.AbilityUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
@@ -29,7 +29,7 @@ public class Crusade extends Ability {
 		new AbilityInfo<>(Crusade.class, "Crusade", Crusade::new)
 			.linkedSpell(ClassAbility.CRUSADE)
 			.description(getDescription())
-			.canUse(player -> AbilityUtils.getClassNum(player) == Cleric.CLASS_ID)
+			.canUse(player -> PlayerClass.getPlayerClass(player) == PlayerClass.CLERIC)
 			.displayItem(Material.WOODEN_SWORD);
 
 	private final int mDuration;
@@ -73,7 +73,7 @@ public class Crusade extends Ability {
 		return new FormattedDescriptionBuilder<>(() -> INFO)
 			.addLine("After being damaged or debuffed by one")
 			.addLine("of your abilities, any mob will be treated")
-			.addLine("as a *Heretic* for %t.").styles(Cleric.HERETIC_COLOR)
+			.addLine("as a *Heretic* for %t.").styles(DescriptionUtils.CLERIC_HERETIC)
 				.statValues(stat(a -> a.mDuration, TAG_DURATION));
 	}
 }

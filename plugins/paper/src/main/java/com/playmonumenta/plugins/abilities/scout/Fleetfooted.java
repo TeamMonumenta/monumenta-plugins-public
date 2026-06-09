@@ -5,10 +5,9 @@ import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
-import com.playmonumenta.plugins.classes.Scout;
+import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
-import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.ZoneUtils;
 import org.bukkit.Bukkit;
@@ -33,7 +32,7 @@ public class Fleetfooted extends Ability {
 	public static final AbilityInfo<Fleetfooted> INFO =
 		new AbilityInfo<>(Fleetfooted.class, "Fleetfooted", Fleetfooted::new)
 			.description(getDescription())
-			.canUse(player -> AbilityUtils.getClassNum(player) == Scout.CLASS_ID)
+			.canUse(player -> PlayerClass.getPlayerClass(player) == PlayerClass.SCOUT)
 			.remove(Fleetfooted::removeMovementSpeed)
 			.displayItem(Material.LEATHER);
 

@@ -25,6 +25,7 @@ import com.playmonumenta.plugins.bosses.spells.frostgiant.SpellHailstorm;
 import com.playmonumenta.plugins.bosses.spells.frostgiant.SpellSpinDown;
 import com.playmonumenta.plugins.bosses.spells.frostgiant.SpellTitanicRupture;
 import com.playmonumenta.plugins.bosses.spells.frostgiant.UltimateSeismicRuin;
+import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.effects.PercentDamageReceived;
 import com.playmonumenta.plugins.effects.PercentSpeed;
 import com.playmonumenta.plugins.events.DamageEvent;
@@ -894,14 +895,14 @@ public final class FrostGiant extends SerializedLocationBossAbilityGroup {
 				mPlayers = getArenaParticipants();
 				if (mTicks == 0) {
 					mPlayers.forEach(p -> {
-						if (AbilityUtils.isClassless(p)) {
+						if (PlayerClass.getPlayerClass(p) == PlayerClass.NONE) {
 							mHs.add(p.getUniqueId());
 						}
 					});
 				}
 
 				mPlayers.forEach(p -> {
-					if (mHs.contains(p.getUniqueId()) && !AbilityUtils.isClassless(p)) {
+					if (mHs.contains(p.getUniqueId()) && PlayerClass.getPlayerClass(p) != PlayerClass.NONE) {
 						mHs.remove(p.getUniqueId());
 					}
 				});
@@ -909,7 +910,7 @@ public final class FrostGiant extends SerializedLocationBossAbilityGroup {
 				if (mFightOver) {
 					this.cancel();
 					mPlayers.forEach(p -> {
-						if (mHs.contains(p.getUniqueId()) && AbilityUtils.isClassless(p)) {
+						if (mHs.contains(p.getUniqueId()) && PlayerClass.getPlayerClass(p) == PlayerClass.NONE) {
 							AdvancementUtils.grantAdvancement(p, "monumenta:challenges/r2/fg/ice_cold_vanilla");
 						}
 					});

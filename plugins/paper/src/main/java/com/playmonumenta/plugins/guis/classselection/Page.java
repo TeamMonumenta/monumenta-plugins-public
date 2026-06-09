@@ -1,6 +1,5 @@
 package com.playmonumenta.plugins.guis.classselection;
 
-import com.playmonumenta.plugins.classes.MonumentaClasses;
 import com.playmonumenta.plugins.guis.NjolGuiItem;
 import com.playmonumenta.plugins.utils.GUIUtils;
 import org.bukkit.inventory.ItemStack;
@@ -11,7 +10,6 @@ public abstract class Page {
 	protected static final int RIGHT = 8;
 	protected static final int COMMON_BACK_COLUMN = 0;
 	protected static final int COMMON_SUMMARY_COLUMN = 4;
-	protected static final MonumentaClasses mClasses = new MonumentaClasses();
 
 	protected final ClassSelectionGui mGui;
 

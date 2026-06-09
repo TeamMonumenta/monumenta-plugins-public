@@ -7,7 +7,6 @@ import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Mage;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.mage.ArcaneStrikeCS;
 import com.playmonumenta.plugins.events.DamageEvent;
@@ -17,6 +16,7 @@ import com.playmonumenta.plugins.itemstats.attributes.SpellPower;
 import com.playmonumenta.plugins.itemstats.enums.EnchantmentType;
 import com.playmonumenta.plugins.particle.PartialParticle;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.ItemStatUtils;
@@ -184,7 +184,7 @@ public class ArcaneStrike extends Ability {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addDashedLine()
 			.addLine("When you attack a mob with a wand,")
-			.addLine("create an explosion that deals *Arcane*").styles(Mage.ARCANE_COLOR)
+			.addLine("create an explosion that deals *Arcane*").styles(DescriptionUtils.MAGE_ARCANE)
 			.addLine("damage to that mob and nearby mobs.")
 			.addLine()
 			.addLine("Mobs that are on fire or slowed take")

@@ -15,7 +15,7 @@ import org.bukkit.command.CommandSender;
 
 public class ReAsyncCommand {
 	private static void execute(CommandSender sender, Executor async, Executor sync, boolean rescan) {
-		sender.sendMessage(Component.text("Begin reload async..."));
+		sender.sendMessage(Component.translatable("Begin reload async..."));
 
 		NmsUtils.getVersionAdapter().reloadAsync(
 			ServerResourcesReloadedEvent.Cause.COMMAND,
@@ -26,7 +26,7 @@ public class ReAsyncCommand {
 				MMLog.severe("Failed to execute reload", throwable);
 				sender.sendMessage(Component.translatable("commands.reload.failure", NamedTextColor.RED));
 			} else {
-				sender.sendMessage(Component.text("Done reload async..."));
+				sender.sendMessage(Component.translatable("Done reload async..."));
 			}
 		}, sync);
 	}

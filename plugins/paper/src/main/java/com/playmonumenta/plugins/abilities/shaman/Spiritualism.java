@@ -6,12 +6,12 @@ import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Shaman;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.shaman.SpiritualismCS;
 import com.playmonumenta.plugins.effects.PercentHeal;
 import com.playmonumenta.plugins.events.AbilityCastEvent;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import java.util.List;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -140,7 +140,7 @@ public class Spiritualism extends Ability {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addDashedLine()
 			.addLine("Gain increased healing. Other players")
-			.addLine("inside a *Totem's* area gain increased").styles(Shaman.TOTEM_COLOR)
+			.addLine("inside a *Totem's* area gain increased").styles(DescriptionUtils.SHAMAN_TOTEM)
 			.addLine("healing as well.")
 			.addLine()
 			.addStat("Self Effect: +%p1 Healing")
@@ -148,7 +148,7 @@ public class Spiritualism extends Ability {
 			.addStat("Ally Effect: +%p Healing")
 				.statValues(stat(a -> a.mBonusHealing, TOTEM_HEALING))
 			.addLine()
-			.addLine("*Totems* deal increased damage while").styles(Shaman.TOTEM_COLOR)
+			.addLine("*Totems* deal increased damage while").styles(DescriptionUtils.SHAMAN_TOTEM)
 			.addLine("a player is within their area.")
 			.addLine()
 			.addStat("Damage Boost: +%p1 (s)")
@@ -160,7 +160,7 @@ public class Spiritualism extends Ability {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 2)
 			.addDashedLine()
 			.addLine("Increase *Spiritualism*'s healing boost").styles(UNDERLINED)
-			.addLine("and *Totem* damage boost.").styles(Shaman.TOTEM_COLOR)
+			.addLine("and *Totem* damage boost.").styles(DescriptionUtils.SHAMAN_TOTEM)
 			.addLine()
 			.addStatComparison("Self Effect: +%p1 -> +%p2 Healing")
 				.statValues(stat(BASE_HEALING_L1), stat(a -> a.mHealing, BASE_HEALING_L2))
@@ -172,8 +172,8 @@ public class Spiritualism extends Ability {
 	private static Description<Spiritualism> getDescriptionEnhancement() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 3)
 			.addDashedLine()
-			.addLine("Casting a non-*Totem* ability while inside").styles(Shaman.TOTEM_COLOR)
-			.addLine("a *Totem's* area reduces the cooldown").styles(Shaman.TOTEM_COLOR)
+			.addLine("Casting a non-*Totem* ability while inside").styles(DescriptionUtils.SHAMAN_TOTEM)
+			.addLine("a *Totem's* area reduces the cooldown").styles(DescriptionUtils.SHAMAN_TOTEM)
 			.addLine("of that ability.")
 			.addLine()
 			.addStat("Cooldown Reduction: %p (max %t)")

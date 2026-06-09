@@ -26,7 +26,7 @@ import com.playmonumenta.plugins.abilities.cleric.HandOfLight;
 import com.playmonumenta.plugins.abilities.cleric.HeavenlyBoon;
 import com.playmonumenta.plugins.abilities.cleric.Illuminate;
 import com.playmonumenta.plugins.abilities.cleric.SanctifiedArmor;
-import com.playmonumenta.plugins.abilities.cleric.TouchofRadiance;
+import com.playmonumenta.plugins.abilities.cleric.TouchOfRadiance;
 import com.playmonumenta.plugins.abilities.cleric.paladin.ChoirBells;
 import com.playmonumenta.plugins.abilities.cleric.paladin.HolyJavelin;
 import com.playmonumenta.plugins.abilities.cleric.paladin.LuminousInfusion;
@@ -144,6 +144,8 @@ import com.playmonumenta.plugins.abilities.warrior.guardian.Challenge;
 import com.playmonumenta.plugins.abilities.warrior.guardian.Endurance;
 import com.playmonumenta.plugins.abilities.warrior.guardian.ShieldWall;
 import com.playmonumenta.plugins.classes.ClassAbility;
+import com.playmonumenta.plugins.classes.PlayerClass;
+import com.playmonumenta.plugins.classes.PlayerSpec;
 import com.playmonumenta.plugins.commands.experiencinator.ExperiencinatorUtils;
 import com.playmonumenta.plugins.depths.DepthsManager;
 import com.playmonumenta.plugins.effects.AbilitySilence;
@@ -169,7 +171,6 @@ import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.ItemUtils;
 import com.playmonumenta.plugins.utils.MMLog;
 import com.playmonumenta.plugins.utils.MetadataUtils;
-import com.playmonumenta.plugins.utils.ScoreboardUtils;
 import com.playmonumenta.redissync.MonumentaRedisSyncAPI;
 import com.playmonumenta.redissync.event.PlayerSaveEvent;
 import java.util.ArrayList;
@@ -274,12 +275,12 @@ public class AbilityManager {
 		}
 		if (!ServerProperties.getShardName().contains("depths") && !ServerProperties.getShardName().contains("zenith")) {
 			//Normal class and spec abilities
-			mReferenceAbilities.addAll(getBaseOverworldAbilities());
+			mReferenceAbilities.addAll(PlayerClass.CLASS_ABILITIES);
 
 			if (ServerProperties.getClassSpecializationsEnabled(null)) {
-				mReferenceAbilities.addAll(getSpecOverworldAbilities());
+				mReferenceAbilities.addAll(PlayerClass.SPEC_ABILITIES);
 			} else {
-				mDisabledSpecAbilities.addAll(getSpecOverworldAbilities());
+				mDisabledSpecAbilities.addAll(PlayerClass.SPEC_ABILITIES);
 			}
 		}
 
@@ -454,7 +455,7 @@ public class AbilityManager {
 			CelestialBlessing.INFO,
 			CleansingRain.INFO,
 			HandOfLight.INFO,
-			TouchofRadiance.INFO,
+			TouchOfRadiance.INFO,
 			DivineJustice.INFO,
 			HeavenlyBoon.INFO,
 			Crusade.INFO,
@@ -1051,8 +1052,8 @@ public class AbilityManager {
 	}
 
 	public void resetPlayerAbilities(Player player) {
-		ScoreboardUtils.setScoreboardValue(player, AbilityUtils.SCOREBOARD_CLASS_NAME, 0);
-		ScoreboardUtils.setScoreboardValue(player, AbilityUtils.SCOREBOARD_SPEC_NAME, 0);
+		PlayerClass.NONE.setClassForPlayer(player);
+		PlayerSpec.NONE.setSpecForPlayer(player);
 		AbilityUtils.updateAbilityScores(player);
 
 		// Run updatePlayerAbilities to clear existing ability effects.

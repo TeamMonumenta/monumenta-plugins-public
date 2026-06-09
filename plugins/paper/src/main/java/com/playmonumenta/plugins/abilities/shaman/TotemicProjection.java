@@ -9,12 +9,13 @@ import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.abilities.MultipleChargeAbility;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Shaman;
+import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.shaman.TotemicProjectionCS;
 import com.playmonumenta.plugins.itemstats.ItemStatManager;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.utils.AbilityUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.VectorUtils;
 import java.util.List;
 import java.util.Map;
@@ -49,7 +50,7 @@ public class TotemicProjection extends MultipleChargeAbility {
 			.scoreboardId("TotemicProjection")
 			.shorthandName("TP")
 			.description(getDescription())
-			.canUse(player -> AbilityUtils.getClassNum(player) == Shaman.CLASS_ID)
+			.canUse(player -> PlayerClass.getPlayerClass(player) == PlayerClass.SHAMAN)
 			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", TotemicProjection::cast, new AbilityTrigger(AbilityTrigger.Key.RIGHT_CLICK).doubleClick().enabled(false)
 				.keyOptions(AbilityTrigger.KeyOptions.NO_PICKAXE, AbilityTrigger.KeyOptions.NO_BLOCKS, AbilityTrigger.KeyOptions.NO_POTION, AbilityTrigger.KeyOptions.NO_FOOD)))
 			.cooldown(COOLDOWN, CHARM_COOLDOWN)
@@ -83,6 +84,7 @@ public class TotemicProjection extends MultipleChargeAbility {
 		new BukkitRunnable() {
 			int mT = 0;
 			final Location mPlayerLocation = mPlayer.getLocation();
+
 			@Override
 			public void run() {
 				if (mProjectionProjectiles.get(proj) != playerItemStats) {
@@ -189,8 +191,8 @@ public class TotemicProjection extends MultipleChargeAbility {
 
 	public static Description<TotemicProjection> getDescription() {
 		return new FormattedDescriptionBuilder<>(() -> INFO)
-			.addLine("Recast a *Totem* ability to fire a projectile").styles(Shaman.TOTEM_COLOR)
-			.addLine("that teleports *Totems* to its landing point,").styles(Shaman.TOTEM_COLOR)
+			.addLine("Recast a *Totem* ability to fire a projectile").styles(DescriptionUtils.SHAMAN_TOTEM)
+			.addLine("that teleports *Totems* to its landing point,").styles(DescriptionUtils.SHAMAN_TOTEM)
 			.addLine("with a spread of %d blocks.")
 				.statValues(stat(a -> a.mDistributionRadius, DISTRIBUTION_RADIUS))
 			.addStat("Charges: %d")

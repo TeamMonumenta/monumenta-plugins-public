@@ -2,12 +2,12 @@ package com.playmonumenta.plugins.guis.classselection;
 
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.PlayerClass;
+import com.playmonumenta.plugins.classes.PlayerSpec;
 import com.playmonumenta.plugins.guis.AbilityTriggersGui;
 import com.playmonumenta.plugins.integrations.MonumentaNetworkRelayIntegration;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.GUIUtils;
-import com.playmonumenta.plugins.utils.ScoreboardUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
@@ -30,23 +30,16 @@ public class ClassPage extends Page {
 		setGuiIdentifier("gui_class_1");
 
 		// Get the current class, if they have one.
-		int currentClass = AbilityUtils.getClassNum(mGui.mPlayerToView);
-		PlayerClass playerClass = null;
-		for (PlayerClass oneClass : mClasses.mClasses) {
-			if (currentClass == oneClass.mClass) {
-				playerClass = oneClass;
-				break;
-			}
-		}
+		final var playerClass = PlayerClass.getPlayerClass(mGui.mPlayerToView);
 
 		int classIndex = 0;
 		// If classless, show all as the items. otherwise, barrier the choices but keep names
-		for (PlayerClass oneClass : mClasses.mClasses) {
+		for (PlayerClass oneClass : PlayerClass.CLASS_DISPLAY_ORDER) {
 			setClassIcon(
 				2 + Math.floorDiv(classIndex, 4),
 				1 + Math.floorMod(classIndex, 4) * 2,
 				oneClass,
-				playerClass != null && playerClass != oneClass,
+				playerClass != PlayerClass.NONE && playerClass != oneClass,
 				playerClass == oneClass
 			);
 
@@ -91,8 +84,8 @@ public class ClassPage extends Page {
 				"class_select_reset_class",
 				mGui.mGuiTextures
 			);
-			if (playerClass != null) {
-				GUIUtils.setGuiNbtTag(resetItem, "Class", playerClass.mClassName, mGui.mGuiTextures);
+			if (playerClass != PlayerClass.NONE) {
+				GUIUtils.setGuiNbtTag(resetItem, "Class", playerClass.className(), mGui.mGuiTextures);
 			}
 			mGui.setItem(5, 2, resetItem)
 				.onClick(event -> {
@@ -105,7 +98,7 @@ public class ClassPage extends Page {
 				});
 
 			// Possibly create reset spec item
-			int spec = AbilityUtils.getSpecNum(mGui.mPlayer);
+			final var spec = PlayerSpec.getPlayerSpec(mGui.mPlayer);
 			if (mGui.hasSpec()) {
 				Component specResetDescription = new FormattedDescriptionBuilder<>()
 					.addDashedLine()
@@ -117,11 +110,11 @@ public class ClassPage extends Page {
 				Component specResetName = DescriptionUtils.centeredComponent(specResetDescription, "Reset Specialization", WHITE, true);
 				ItemStack specResetItem = GUIUtils.createBasicItem(Material.RED_BANNER, 1, specResetName, specResetDescription, 99, true);
 				GUIUtils.setGuiNbtTag(specResetItem, "texture", "cross_gui_reset_spec", mGui.mGuiTextures);
-				if (playerClass != null) {
+				if (playerClass != PlayerClass.NONE) {
 					GUIUtils.setGuiNbtTag(
 						specResetItem,
 						"Spec",
-						(spec == playerClass.mSpecOne.mSpecialization ? playerClass.mSpecOne : playerClass.mSpecTwo).mSpecName,
+						spec.specName(),
 						mGui.mGuiTextures
 					);
 				}
@@ -173,8 +166,8 @@ public class ClassPage extends Page {
 				column,
 				GUIUtils.createBasicItem(
 					Material.BARRIER,
-					classToItemize.mClassName,
-					classToItemize.mClassColor,
+					classToItemize.className(),
+					classToItemize.color(),
 					true,
 					"You don't have the requirements to choose this class.",
 					NamedTextColor.RED
@@ -189,16 +182,16 @@ public class ClassPage extends Page {
 		if (chosen) {
 			instruction = DescriptionUtils.centeredComponent(description, "Click to view your skills!", ACTION_COMPLETED);
 		} else if (otherChosen || mGui.mReadOnly) {
-			instruction = DescriptionUtils.centeredComponent(description, "Click to view %s's skills!".formatted(classToItemize.mClassName), ACTION_SELECT);
+			instruction = DescriptionUtils.centeredComponent(description, "Click to view %s's skills!".formatted(classToItemize.className()), ACTION_SELECT);
 		} else {
-			instruction = DescriptionUtils.centeredComponent(description, "Click to choose %s!".formatted(classToItemize.mClassName), ACTION_SELECT);
+			instruction = DescriptionUtils.centeredComponent(description, "Click to choose %s!".formatted(classToItemize.className()), ACTION_SELECT);
 		}
 		description = description.append(instruction);
 
-		Component name = DescriptionUtils.centeredComponent(description, classToItemize.mClassName, classToItemize.mClassColor, true);
+		Component name = DescriptionUtils.centeredComponent(description, classToItemize.className(), classToItemize.color(), true);
 
 		ItemStack classItem = GUIUtils.createBasicItem(
-			otherChosen ? Material.BARRIER : classToItemize.mDisplayItem, 1,
+			otherChosen ? Material.BARRIER : classToItemize.displayItem(), 1,
 			name, description, 99, true);
 
 		mGui.setItem(
@@ -215,11 +208,7 @@ public class ClassPage extends Page {
 					return;
 				}
 				if (!mGui.hasClass() && !mGui.mReadOnly) {
-					ScoreboardUtils.setScoreboardValue(
-						mGui.mPlayer,
-						AbilityUtils.SCOREBOARD_CLASS_NAME,
-						classToItemize.mClass
-					);
+					classToItemize.setClassForPlayer(mGui.mPlayer);
 					mGui.updatePlayerAbilities();
 					MonumentaNetworkRelayIntegration.refreshPlayer(mGui.mPlayer);
 

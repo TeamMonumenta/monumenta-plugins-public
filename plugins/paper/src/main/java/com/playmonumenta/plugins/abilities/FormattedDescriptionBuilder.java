@@ -2,7 +2,6 @@ package com.playmonumenta.plugins.abilities;
 
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.mage.elementalist.ElementalSpiritIce;
-import com.playmonumenta.plugins.classes.MonumentaClasses;
 import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.server.properties.ServerProperties;
@@ -50,11 +49,7 @@ import static com.playmonumenta.plugins.utils.DescriptionUtils.actionLine;
 
 @SuppressWarnings("PMD.TooManyStaticImports")
 public class FormattedDescriptionBuilder<T extends Ability> extends DescriptionBuilder<T> {
-
-	// We need to defer accessing MonumentaClasses(), otherwise leads to an infinite static initialization loop
-	@SuppressWarnings("UnnecessaryLambda")
-	private final Supplier<List<PlayerClass>> CLASSES = () -> new MonumentaClasses().getClasses();
-	private final List<Style> ARROW_COLORS = List.of(ALCHEMIST_ARROW, CLERIC_ARROW, MAGE_ARROW, ROGUE_ARROW, SCOUT_ARROW, SHAMAN_ARROW, WARLOCK_ARROW, WARRIOR_ARROW);
+	private static final List<Style> ARROW_COLORS = List.of(ALCHEMIST_ARROW, CLERIC_ARROW, MAGE_ARROW, ROGUE_ARROW, SCOUT_ARROW, SHAMAN_ARROW, WARLOCK_ARROW, WARRIOR_ARROW);
 
 	private final int mDescriptionLevel;
 	private @Nullable Style mArrowColor = null;
@@ -563,11 +558,11 @@ public class FormattedDescriptionBuilder<T extends Ability> extends DescriptionB
 			return MAGE_ARROW;
 		}
 
-		for (int i = 0; i < CLASSES.get().size(); i++) {
-			PlayerClass playerClass = CLASSES.get().get(i);
-			if (playerClass.mAbilities.contains(ability) || playerClass.mPassive == ability
-				|| playerClass.mSpecOne.mAbilities.contains(ability) || playerClass.mSpecOne.mPassive == ability
-				|| playerClass.mSpecTwo.mAbilities.contains(ability) || playerClass.mSpecTwo.mPassive == ability) {
+		for (int i = 0; i < PlayerClass.CLASS_DISPLAY_ORDER.size(); i++) {
+			PlayerClass playerClass = PlayerClass.CLASS_DISPLAY_ORDER.get(i);
+			if (playerClass.abilities().contains(ability) || playerClass.passive() == ability
+				|| playerClass.specOne().abilities().contains(ability) || playerClass.specOne().passive() == ability
+				|| playerClass.specTwo().abilities().contains(ability) || playerClass.specTwo().passive() == ability) {
 				return ARROW_COLORS.get(i);
 			}
 		}

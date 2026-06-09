@@ -5,10 +5,9 @@ import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
-import com.playmonumenta.plugins.classes.Cleric;
+import com.playmonumenta.plugins.classes.PlayerSpec;
 import com.playmonumenta.plugins.effects.RejuvenationHealing;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
-import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.PlayerUtils;
 import org.bukkit.entity.Player;
 
@@ -30,7 +29,7 @@ public class Rejuvenation extends Ability {
 	public static final AbilityInfo<Rejuvenation> INFO =
 		new AbilityInfo<>(Rejuvenation.class, "Rejuvenation", Rejuvenation::new)
 			.description(getDescription())
-			.canUse(player -> AbilityUtils.getSpecNum(player) == Cleric.SERAPH_SPEC_ID);
+			.canUse(x -> PlayerSpec.getPlayerSpec(x) == PlayerSpec.SERAPH);
 
 	private final double mRadius;
 	private final double mHealing;

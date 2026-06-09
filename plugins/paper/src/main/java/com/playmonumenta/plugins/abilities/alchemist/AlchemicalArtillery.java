@@ -9,7 +9,6 @@ import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue;
 import com.playmonumenta.plugins.abilities.alchemist.harbinger.EsotericEnhancements;
-import com.playmonumenta.plugins.classes.Alchemist;
 import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.alchemist.AlchemicalArtilleryCS;
@@ -18,6 +17,7 @@ import com.playmonumenta.plugins.integrations.LibraryOfSoulsIntegration;
 import com.playmonumenta.plugins.itemstats.ItemStatManager;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.LocationUtils;
@@ -410,7 +410,7 @@ public class AlchemicalArtillery extends Ability {
 			.addLine("Spend %d potions to launch a bomb that")
 				.statValues(stat(a -> a.mCost, POTION_COST))
 			.addLine("explodes on contact, dealing damage and")
-			.addLine("applying *1* stack of *Brutal* to mobs hit.").styles(WHITE, Alchemist.BRUTAL_COLOR)
+			.addLine("applying *1* stack of *Brutal* to mobs hit.").styles(WHITE, DescriptionUtils.ALCHEMIST_BRUTAL)
 			.addLine()
 			.addIf((a, p) -> a != null && a.mBaseVelocityMult != VELOCITY_MULTIPLIER, desc -> desc
 				.addStat("Velocity: %p")
@@ -429,7 +429,7 @@ public class AlchemicalArtillery extends Ability {
 			.addDashedLine()
 			.addLine("Increase *Alchemical Artillery*'s damage").styles(UNDERLINED)
 			.addLine("and radius, and it now applies *2* stacks").styles(WHITE)
-			.addLine("of *Brutal*.").styles(Alchemist.BRUTAL_COLOR)
+			.addLine("of *Brutal*.").styles(DescriptionUtils.ALCHEMIST_BRUTAL)
 			.addLine()
 			.addStatComparison("Damage: %d1 + %p1 -> %d2 + %p2 (s)")
 				.statValues(stat(DAMAGE_RAW_1), stat(DAMAGE_MULTIPLIER_1), stat(a -> a.mDamageRaw, DAMAGE_RAW_2), stat(a -> a.mDamageMult, DAMAGE_MULTIPLIER_2))

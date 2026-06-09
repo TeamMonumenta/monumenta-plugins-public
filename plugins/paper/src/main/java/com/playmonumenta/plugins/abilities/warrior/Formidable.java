@@ -5,8 +5,7 @@ import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
-import com.playmonumenta.plugins.classes.Warrior;
-import com.playmonumenta.plugins.utils.AbilityUtils;
+import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
@@ -24,7 +23,7 @@ public class Formidable extends Ability {
 	public static final AbilityInfo<Formidable> INFO =
 		new AbilityInfo<>(Formidable.class, "Formidable", Formidable::new)
 			.description(getDescription())
-			.canUse(player -> AbilityUtils.getClassNum(player) == Warrior.CLASS_ID)
+			.canUse(player -> PlayerClass.getPlayerClass(player) == PlayerClass.WARRIOR)
 			.remove(player -> EntityUtils.removeAttribute(player, Attribute.GENERIC_KNOCKBACK_RESISTANCE, MODIFIER_NAME))
 			.displayItem(Material.IRON_INGOT);
 

@@ -11,7 +11,7 @@ import com.playmonumenta.plugins.bosses.bosses.bluestrike.BlueStrikeDaggerCrafti
 import com.playmonumenta.plugins.bosses.bosses.sirius.SiriusNPCBoss;
 import com.playmonumenta.plugins.bosses.spells.SpellDetectionCircle;
 import com.playmonumenta.plugins.chunk.ChunkManager;
-import com.playmonumenta.plugins.classes.MonumentaClasses;
+import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.commands.*;
 import com.playmonumenta.plugins.commands.experiencinator.ExperiencinatorCommand;
 import com.playmonumenta.plugins.cosmetics.CosmeticsCommand;
@@ -615,7 +615,6 @@ public class Plugin extends JavaPlugin {
 		GuildPlotUtils.initialize(spawn);
 		WalletManager.initialize(spawn);
 		manager.registerEvents(new WalletManager(), this);
-		CharmBagManager.initialize(new Location(Bukkit.getWorlds().get(0), 0, 0, 0));
 		manager.registerEvents(new CharmBagManager(), this);
 		manager.registerEvents(new CustomContainerItemManager(), this);
 		manager.registerEvents(StatTrackManager.getInstance(), this);
@@ -832,8 +831,7 @@ public class Plugin extends JavaPlugin {
 
 		try {
 			String skillExportPath = exportedFolder + "skills.json";
-			MonumentaClasses classes = new MonumentaClasses();
-			FileUtils.writeJson(skillExportPath, classes.toJson());
+			FileUtils.writeJson(skillExportPath, PlayerClass.dumpJson());
 		} catch (Exception e) {
 			MMLog.severe("Failed to export skills", e);
 		}

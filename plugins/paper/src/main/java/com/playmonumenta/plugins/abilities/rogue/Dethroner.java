@@ -5,9 +5,8 @@ import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
-import com.playmonumenta.plugins.classes.Rogue;
+import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.events.DamageEvent;
-import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.InventoryUtils;
 import org.bukkit.Material;
@@ -24,7 +23,7 @@ public class Dethroner extends Ability {
 	public static final AbilityInfo<Dethroner> INFO =
 		new AbilityInfo<>(Dethroner.class, "Dethroner", Dethroner::new)
 			.description(getDescription())
-			.canUse(player -> AbilityUtils.getClassNum(player) == Rogue.CLASS_ID)
+			.canUse(player -> PlayerClass.getPlayerClass(player) == PlayerClass.ROGUE)
 			.displayItem(Material.NETHERITE_SWORD);
 
 	public Dethroner(Plugin plugin, Player player) {

@@ -2,9 +2,8 @@ package com.playmonumenta.plugins.bosses.spells.intruder;
 
 import com.playmonumenta.plugins.bosses.bosses.intruder.IntruderBoss;
 import com.playmonumenta.plugins.bosses.spells.Spell;
-import com.playmonumenta.plugins.classes.Rogue;
+import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.integrations.LibraryOfSoulsIntegration;
-import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.AdvancementUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.ItemUtils;
@@ -33,7 +32,7 @@ public class SpellIntruderAdvancements extends Spell {
 	@Override
 	public void run() {
 		if (mPlayers.size() != 2 || mPlayers.stream()
-			.anyMatch(player -> AbilityUtils.getClassNum(player) != Rogue.CLASS_ID)) {
+			.anyMatch(player -> PlayerClass.getPlayerClass(player) != PlayerClass.ROGUE)) {
 			mShadowscapeDuo = false;
 		}
 	}

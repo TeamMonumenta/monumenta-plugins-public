@@ -21,6 +21,7 @@ import com.playmonumenta.plugins.bosses.spells.kaul.SpellLightningStrike;
 import com.playmonumenta.plugins.bosses.spells.kaul.SpellPutridPlague;
 import com.playmonumenta.plugins.bosses.spells.kaul.SpellRaiseJungle;
 import com.playmonumenta.plugins.bosses.spells.kaul.SpellVolcanicDemise;
+import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.events.DamageEvent.DamageType;
 import com.playmonumenta.plugins.integrations.LibraryOfSoulsIntegration;
@@ -30,7 +31,6 @@ import com.playmonumenta.plugins.particle.PPCircle;
 import com.playmonumenta.plugins.particle.PPLine;
 import com.playmonumenta.plugins.particle.PPSpiral;
 import com.playmonumenta.plugins.particle.PartialParticle;
-import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.AdvancementUtils;
 import com.playmonumenta.plugins.utils.BlockUtils;
 import com.playmonumenta.plugins.utils.BossUtils;
@@ -1218,7 +1218,7 @@ public class Kaul extends SerializedLocationBossAbilityGroup {
 			@Override
 			void onBossSpawn() {
 				getArenaParticipants().forEach(p -> {
-					if (AbilityUtils.isClassless(p)) {
+					if (PlayerClass.getPlayerClass(p) == PlayerClass.NONE) {
 						mHs.add(p.getUniqueId());
 					}
 				});
@@ -1231,7 +1231,7 @@ public class Kaul extends SerializedLocationBossAbilityGroup {
 					return;
 				}
 				getArenaParticipants().forEach(p -> {
-					if (mHs.contains(p.getUniqueId()) && !AbilityUtils.isClassless(p)) {
+					if (mHs.contains(p.getUniqueId()) && PlayerClass.getPlayerClass(p) != PlayerClass.NONE) {
 						mHs.remove(p.getUniqueId());
 					}
 				});
@@ -1240,7 +1240,7 @@ public class Kaul extends SerializedLocationBossAbilityGroup {
 			@Override
 			void onBossDeath() {
 				getArenaParticipants().forEach(p -> {
-					if (mHs.contains(p.getUniqueId()) && AbilityUtils.isClassless(p)) {
+					if (mHs.contains(p.getUniqueId()) && PlayerClass.getPlayerClass(p) == PlayerClass.NONE) {
 						AdvancementUtils.grantAdvancement(p, "monumenta:challenges/r1/kaul/vanilla");
 					}
 				});

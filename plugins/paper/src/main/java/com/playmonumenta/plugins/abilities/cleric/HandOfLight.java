@@ -9,7 +9,6 @@ import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.abilities.cleric.seraph.KeeperVirtueShieldingFlare;
 import com.playmonumenta.plugins.classes.ClassAbility;
-import com.playmonumenta.plugins.classes.Cleric;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.cleric.HandOfLightCS;
 import com.playmonumenta.plugins.events.DamageEvent;
@@ -17,6 +16,7 @@ import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.potion.PotionManager;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.PlayerUtils;
@@ -200,11 +200,11 @@ public class HandOfLight extends Ability {
 					stat(a -> a.mRegenerationLevel + 1, REGEN_LEVEL + 1),
 					stat(REGEN_DURATION))
 			.addLine()
-			.addLine("If there's at least *1* *Heretic* in the").styles(WHITE, Cleric.HERETIC_COLOR)
+			.addLine("If there's at least *1* *Heretic* in the").styles(WHITE, DescriptionUtils.CLERIC_HERETIC)
 			.addLine("area, deal damage to all mobs there, plus")
-			.addLine("bonus damage for each *Heretic* in the area.").styles(Cleric.HERETIC_COLOR)
+			.addLine("bonus damage for each *Heretic* in the area.").styles(DescriptionUtils.CLERIC_HERETIC)
 			.addLine()
-			.addStat("Damage: %d1R (s), +%d1R per *Heretic* (max %d1)").styles(Cleric.HERETIC_COLOR)
+			.addStat("Damage: %d1R (s), +%d1R per *Heretic* (max %d1)").styles(DescriptionUtils.CLERIC_HERETIC)
 				.statValues(
 					perRegion(a -> a.mDamage, DAMAGE_1[0], DAMAGE_1[1], DAMAGE_1[2]),
 					perRegion(a -> a.mDamagePer, DAMAGE_PER_1[0], DAMAGE_PER_1[1], DAMAGE_PER_1[2]),
@@ -228,7 +228,7 @@ public class HandOfLight extends Ability {
 					stat(PERCENT_1),
 					stat(a -> a.mFlat, FLAT_2),
 					stat(a -> a.mPercent, PERCENT_2))
-			.addStatComparison("Damage: %d1, +%d1 -> %d2R (s), +%d2R per *Heretic* (max %d2)").styles(Cleric.HERETIC_COLOR)
+			.addStatComparison("Damage: %d1, +%d1 -> %d2R (s), +%d2R per *Heretic* (max %d2)").styles(DescriptionUtils.CLERIC_HERETIC)
 				.statValues(
 					perRegion(DAMAGE_1[0], DAMAGE_1[1], DAMAGE_1[2]),
 					perRegion(DAMAGE_PER_1[0], DAMAGE_PER_1[1], DAMAGE_PER_1[2]),
@@ -248,7 +248,7 @@ public class HandOfLight extends Ability {
 			.addLine("*Hand of Light* now affects a full sphere").styles(UNDERLINED)
 			.addLine("around you instead of only a frontal cone.")
 			.addLine()
-			.addLine("All *Heretics* hit by *Hand of Light* are stunned.").styles(Cleric.HERETIC_COLOR, UNDERLINED)
+			.addLine("All *Heretics* hit by *Hand of Light* are stunned.").styles(DescriptionUtils.CLERIC_HERETIC, UNDERLINED)
 			.addLine()
 			.addLine("Reduce *Hand of Light*'s cooldown by %p").styles(UNDERLINED)
 				.statValues(stat(ENHANCEMENT_COOLDOWN_REDUCTION_PER_4_HP_HEALED))

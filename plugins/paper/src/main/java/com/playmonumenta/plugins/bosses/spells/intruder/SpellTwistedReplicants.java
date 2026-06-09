@@ -4,24 +4,18 @@ import com.google.common.collect.ImmutableMap;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.bosses.bosses.intruder.IntruderBoss;
 import com.playmonumenta.plugins.bosses.spells.Spell;
-import com.playmonumenta.plugins.classes.Alchemist;
-import com.playmonumenta.plugins.classes.Cleric;
-import com.playmonumenta.plugins.classes.Mage;
-import com.playmonumenta.plugins.classes.Rogue;
-import com.playmonumenta.plugins.classes.Scout;
-import com.playmonumenta.plugins.classes.Shaman;
-import com.playmonumenta.plugins.classes.Warlock;
-import com.playmonumenta.plugins.classes.Warrior;
+import com.playmonumenta.plugins.classes.PlayerClass;
+import com.playmonumenta.plugins.classes.PlayerSpec;
 import com.playmonumenta.plugins.effects.PercentDamageDealt;
 import com.playmonumenta.plugins.integrations.LibraryOfSoulsIntegration;
 import com.playmonumenta.plugins.particle.PPBezier;
 import com.playmonumenta.plugins.particle.PartialParticle;
-import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.FastUtils;
 import com.playmonumenta.plugins.utils.LocationUtils;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
@@ -42,36 +36,34 @@ public class SpellTwistedReplicants extends Spell {
 	private final Plugin mPlugin;
 	private final LivingEntity mBoss;
 	private List<Player> mPlayers;
-	private final List<Integer> mSpecs = new ArrayList<>();
 	private final int mYLevel;
 	private final IntruderBoss.Dialogue mDialogue;
 	private final IntruderBoss.Narration mNarration;
 
 	public static final String SPAWNED_TAG = "TwistedReplicantSpawn";
-	private static final ImmutableMap<Integer, String> REPLICANT_NAMES = ImmutableMap.<Integer, String>builder()
-		.put(Mage.ARCANIST_SPEC_ID, "TwistedMoonweaver")
-		.put(Mage.ELEMENTALIST_SPEC_ID, "TwistedPrimordialist")
-		.put(Warrior.BERSERKER_SPEC_ID, "TwistedRevenant")
-		.put(Warrior.GUARDIAN_SPEC_ID, "TwistedVanguard")
-		.put(Cleric.PALADIN_SPEC_ID, "TwistedCrusader")
-		.put(Cleric.SERAPH_SPEC_ID, "TwistedBishop")
-		.put(Rogue.SWORDSAGE_SPEC_ID, "TwistedTempest")
-		.put(Rogue.ASSASSIN_SPEC_ID, "TwistedShadestepper")
-		.put(Alchemist.HARBINGER_SPEC_ID, "TwistedAbomination")
-		.put(Alchemist.APOTHECARY_SPEC_ID, "TwistedArtificer")
-		.put(Scout.RANGER_SPEC_ID, "TwistedWatchman")
-		.put(Scout.HUNTER_SPEC_ID, "TwistedDeadeye")
-		.put(Warlock.REAPER_SPEC_ID, "TwistedProsecutor")
-		.put(Warlock.TENEBRIST_SPEC_ID, "TwistedGravecaller")
-		.put(Shaman.SOOTHSAYER_ID, "TwistedSpiritcaller")
-		.put(Shaman.HEXBREAKER_ID, "TwistedOmenspeaker")
+	private static final Map<PlayerSpec, String> REPLICANT_BY_SPEC = ImmutableMap.<PlayerSpec, String>builder()
+		.put(PlayerSpec.ARCANIST, "TwistedMoonweaver")
+		.put(PlayerSpec.ELEMENTALIST, "TwistedPrimordialist")
+		.put(PlayerSpec.BERSERKER, "TwistedRevenant")
+		.put(PlayerSpec.GUARDIAN, "TwistedVanguard")
+		.put(PlayerSpec.PALADIN, "TwistedCrusader")
+		.put(PlayerSpec.SERAPH, "TwistedBishop")
+		.put(PlayerSpec.SWORDSAGE, "TwistedTempest")
+		.put(PlayerSpec.ASSASSIN, "TwistedShadestepper")
+		.put(PlayerSpec.HARBINGER, "TwistedAbomination")
+		.put(PlayerSpec.APOTHECARY, "TwistedArtificer")
+		.put(PlayerSpec.RANGER, "TwistedWatchman")
+		.put(PlayerSpec.HUNTER, "TwistedDeadeye")
+		.put(PlayerSpec.REAPER, "TwistedProsecutor")
+		.put(PlayerSpec.TENEBRIST, "TwistedGravecaller")
+		.put(PlayerSpec.SOOTHSAYER, "TwistedSpiritcaller")
+		.put(PlayerSpec.HEXBREAKER, "TwistedOmenspeaker")
 		.build();
 
 	private static final int SUMMONING_DURATION = 20;
 	private static final double Y_OFFSET = 2.5;
 
 	int mSpecCounter = 0;
-
 
 	public SpellTwistedReplicants(Plugin plugin, LivingEntity boss, List<Player> players, int yLevel, IntruderBoss.Dialogue dialogue, IntruderBoss.Narration narration) {
 		mPlugin = plugin;
@@ -88,22 +80,22 @@ public class SpellTwistedReplicants extends Spell {
 		Location location = mBoss.getLocation();
 		location.setY(mYLevel);
 		mPlayers = IntruderBoss.playersInRange(location);
-		mSpecs.clear();
-		mPlayers.forEach(player -> {
-			int spec = AbilityUtils.getSpecNum(player);
-			if (spec == 0) {
-				spec = AbilityUtils.getClassNum(player) * 2 - FastUtils.randomIntInRange(0, 1);
-			}
-			mSpecs.add(spec);
-		});
+
+		final var specs = mPlayers.stream()
+			.map(player -> PlayerSpec.getPlayerSpec(player)
+				.map(x -> x)
+				.orElseGet(() -> FastUtils.getRandomElement(PlayerClass.SPEC_DISPLAY_ORDER))
+			)
+			.toList();
+
 		mBoss.setInvisible(true);
 		mBoss.setInvulnerable(true);
 		mBoss.setAI(false);
 
-		mSpecCounter = mSpecs.size();
-		mSpecs.forEach(spec -> {
+		mSpecCounter = specs.size();
+		specs.forEach(spec -> {
 				Mob replicant = (Mob) Objects.requireNonNull(LibraryOfSoulsIntegration.summon(LocationUtils.randomSafeLocationInCircle(location, 3, loc -> !loc.getBlock().isSolid()).subtract(0, Y_OFFSET, 0),
-					REPLICANT_NAMES.getOrDefault(spec, FastUtils.getRandomElement(REPLICANT_NAMES.values().stream().toList()))));
+					REPLICANT_BY_SPEC.getOrDefault(spec, FastUtils.getRandomElement(REPLICANT_BY_SPEC.values().stream().toList()))));
 				bossRise(replicant);
 
 				mPlugin.mEffectManager.addEffect(replicant, "TwistedReplicantDamage", new PercentDamageDealt(99999999, 0.5));
