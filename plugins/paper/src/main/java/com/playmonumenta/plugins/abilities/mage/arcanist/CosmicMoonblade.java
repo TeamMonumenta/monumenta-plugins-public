@@ -79,11 +79,11 @@ public class CosmicMoonblade extends Ability {
 	public CosmicMoonblade(Plugin plugin, Player player) {
 		super(plugin, player, INFO);
 		mDamage = CharmManager.calculateFlatAndPercentValue(mPlayer, CHARM_DAMAGE, isLevelOne() ? DAMAGE_1 : DAMAGE_2);
-		mLevelReduction = (int) CharmManager.calculateFlatAndPercentValue(mPlayer, CHARM_SPELL_COOLDOWN, isLevelOne() ? CDR_TICKS_1 : CDR_TICKS_2);
+		mLevelReduction = CharmManager.getDuration(player, CHARM_SPELL_COOLDOWN, isLevelOne() ? CDR_TICKS_1 : CDR_TICKS_2);
 		mRange = CharmManager.getRadius(mPlayer, CHARM_RANGE, RADIUS);
 		mSlashInterval = (int) CharmManager.calculateFlatAndPercentValue(mPlayer, CHARM_SLASH_INTERVAL, SLASH_INTERVAL_TICKS);
 		mTotalSwings = (int) CharmManager.getLevel(mPlayer, CHARM_SLASH) + SWINGS;
-		mKillCDR = (int) CharmManager.calculateFlatAndPercentValue(mPlayer, CHARM_DEATH_COOLDOWN, CDR_TICKS_KILL);
+		mKillCDR = CharmManager.getDuration(player, CHARM_DEATH_COOLDOWN, CDR_TICKS_KILL);
 		mCosmetic = CosmeticSkills.getPlayerCosmeticSkill(player, new CosmicMoonbladeCS());
 	}
 
@@ -133,7 +133,7 @@ public class CosmicMoonblade extends Ability {
 			mTriggered = true;
 			// update all abil cd, 1 tick delay to make sure moon blade is also reduced
 			Bukkit.getScheduler().runTaskLater(mPlugin, () ->
-					mPlugin.mTimers.updateCooldowns(mKillCDR),
+					mPlugin.mTimers.updateCooldowns(mPlayer, mKillCDR),
 				1);
 		}
 
