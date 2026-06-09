@@ -633,7 +633,9 @@ public class BlockUtils {
 	}
 
 	public static BlockFace getCardinalBlockFace(Entity entity) {
-		return getCardinalBlockFace(entity.getLocation().getDirection());
+		Location loc = entity.getLocation().clone();
+		loc.setPitch(0.0f);
+		return getCardinalBlockFace(loc.getDirection());
 	}
 
 	// Returns NORTH, EAST, SOUTH, or WEST closest to the direction given

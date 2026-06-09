@@ -293,7 +293,7 @@ public class WorldshaperOverride {
 			if (structureGrowEvent.isCancelled() || blockList.isEmpty()) {
 				break;
 			} else {
-				if (placeOneBlock(player, item, location, occludingException)) {
+				if (placeOneBlock(player, item, mode, location, occludingException)) {
 					blocksPlaced++;
 				} else {
 					if (blocksPlaced == 0) {
@@ -316,11 +316,10 @@ public class WorldshaperOverride {
 		return false;
 	}
 
-	public static boolean placeOneBlock(Player player, ItemStack worldShaper, Location location, @Nullable Predicate<Material> occludingException) {
+	public static boolean placeOneBlock(Player player, ItemStack worldShaper, Mode mode, Location location, @Nullable Predicate<Material> occludingException) {
 		BlockStateMeta shulkerMeta = (BlockStateMeta) worldShaper.getItemMeta();
 		ShulkerBox shulkerBox = (ShulkerBox) shulkerMeta.getBlockState();
 		Inventory shulkerInventory = shulkerBox.getInventory();
-		Mode mode = getMode(worldShaper);
 
 		BlockFace facing = BlockUtils.getCardinalBlockFace(player);
 		Block block = location.getBlock();
