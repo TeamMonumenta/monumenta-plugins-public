@@ -107,7 +107,7 @@ enum PSGUIStat {
 		stats -> (stats.get(AttributeType.ATTACK_DAMAGE_MULTIPLY)
 			+ stats.getAdditiveDamageDealtMultiplier() - 1
 			+ Vigor.getDamageForRegion(stats.mPlayer) * stats.getInfusion(InfusionType.VIGOR)) * stats.getMultiplicativeDamageDealtMultiplier()),
-	TOTAL_ATTACK_DAMAGE("Total Attack Damage", Formatting.NUMBER, stats -> (1 + stats.get(AttributeType.ATTACK_DAMAGE_ADD)) * ATTACK_DAMAGE_MULTIPLY.get(stats)),
+	TOTAL_ATTACK_DAMAGE("Total Attack Damage", Formatting.NUMBER, stats -> stats.get(AttributeType.ATTACK_DAMAGE_ADD) * ATTACK_DAMAGE_MULTIPLY.get(stats)),
 	ATTACK_SPEED("Attack Speed", Formatting.NUMBER, stats -> stats.getAttributeAmount(AttributeType.ATTACK_SPEED, 4)
 		* (1 + (Grace.ATKS_BONUS * stats.getInfusion(InfusionType.GRACE)))),
 
