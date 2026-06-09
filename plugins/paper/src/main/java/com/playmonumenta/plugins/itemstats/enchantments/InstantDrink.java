@@ -35,7 +35,7 @@ public class InstantDrink implements Enchantment {
 	@Override
 	public void onPlayerInteract(Plugin plugin, Player player, double level, PlayerInteractEvent event) {
 		Block block = event.getClickedBlock();
-		if (event.getAction() == Action.RIGHT_CLICK_AIR || (event.getAction() == Action.RIGHT_CLICK_BLOCK && block != null && !ItemUtils.interactableBlocks.contains(block.getBlockData().getMaterial()))) {
+		if (event.getAction() == Action.RIGHT_CLICK_AIR || (event.getAction() == Action.RIGHT_CLICK_BLOCK && block != null && !ItemUtils.INTERACTABLE_BLOCKS.contains(block.getBlockData().getMaterial()))) {
 			ItemStack item = player.getInventory().getItemInMainHand();
 			if (item.getType() == Material.POTION && item.getItemMeta() instanceof PotionMeta meta) {
 				ItemStatUtils.applyCustomEffects(plugin, player, item);

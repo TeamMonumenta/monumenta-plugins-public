@@ -167,11 +167,11 @@ public class VirtualItemsReplacer extends PacketAdapter {
 									}
 									String id = itemNBT.getString("id"); // minecraft:tag
 									Byte amount = itemNBT.getByte("Count"); // count
-									Material mat = Material.matchMaterial(id); // use bukkit's material system to check if it is a block
+									Material mat = Material.matchMaterial(id); // use Bukkit's material system to check if it is a block
 									// check copied from FirmanentOverride
 									if (mat == null
 										|| mat.isAir()
-										|| ItemUtils.notAllowedTreeReplace.contains(mat)
+										|| ItemUtils.PROTECTED_BLOCKS.contains(mat)
 										|| (!mat.isOccluding() && !ItemUtils.GOOD_OCCLUDERS.contains(mat))) {
 										continue;
 									}
@@ -185,7 +185,7 @@ public class VirtualItemsReplacer extends PacketAdapter {
 							}
 							return count;
 						});
-						itemStack.setAmount(Math.max(1, Math.min(blockCountInsideFirm, 64)));
+						itemStack.setAmount(Math.clamp(blockCountInsideFirm, 1, 64));
 						// ? Add shulker box id here for resourcepack team when they need dyed support
 						itemStack = itemStack.withType("Firmament".equals(plainName) ? Material.PRISMARINE : Material.BLACKSTONE);
 						markVirtual(itemStack);

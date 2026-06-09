@@ -153,7 +153,7 @@ public class WorldshaperOverride {
 			origin.add(xIterAdd, 0, zIterAdd);
 
 			for (int i = 0; i < 6; i++) {
-				if (ItemUtils.noPassthrough.contains(origin.getBlock().getType())) {
+				if (ItemUtils.NO_PASSTHROUGH.contains(origin.getBlock().getType())) {
 					break;
 				}
 
@@ -266,7 +266,7 @@ public class WorldshaperOverride {
 			}
 
 			for (int i = 0; i < 6; i++) {
-				if (ItemUtils.noPassthrough.contains(origin.getBlock().getType())) {
+				if (ItemUtils.NO_PASSTHROUGH.contains(origin.getBlock().getType())) {
 					break;
 				}
 
@@ -278,7 +278,7 @@ public class WorldshaperOverride {
 		int blocksPlaced = 0;
 		World world = player.getWorld();
 		for (Location location : blockPlacePattern) {
-			if (location.getBlock().isSolid() || ItemUtils.interactableBlocks.contains(location.getBlock().getType()) || !ZoneUtils.playerCanMineBlock(player, location) || ZoneUtils.hasZoneProperty(location, ZoneUtils.ZoneProperty.NO_QUICK_BUILDING)) {
+			if (location.getBlock().isSolid() || ItemUtils.INTERACTABLE_BLOCKS.contains(location.getBlock().getType()) || !ZoneUtils.playerCanMineBlock(player, location) || ZoneUtils.hasZoneProperty(location, ZoneUtils.ZoneProperty.NO_QUICK_BUILDING)) {
 				continue;
 			}
 
@@ -336,11 +336,11 @@ public class WorldshaperOverride {
 
 			Material type = currentItem.getType();
 			if (
-				type.isAir() ||
-				ItemUtils.isShulkerBox(type) ||
-				ItemUtils.notAllowedTreeReplace.contains(type) ||
-				(!type.isOccluding() && !ItemUtils.GOOD_OCCLUDERS.contains(type) && !(occludingException != null && occludingException.test(type))) ||
-				(currentItem.getItemMeta().hasLore() && !WaterloggedOverride.mayPlaceWaterloggable(currentItem))
+					type.isAir() ||
+					ItemUtils.isShulkerBox(type) ||
+					ItemUtils.PROTECTED_BLOCKS.contains(type) ||
+					(!type.isOccluding() && !ItemUtils.GOOD_OCCLUDERS.contains(type) && !(occludingException != null && occludingException.test(type))) ||
+					(currentItem.getItemMeta().hasLore() && !WaterloggedOverride.mayPlaceWaterloggable(currentItem))
 			) {
 				// Air breaks it, skip over it. Also, the banned items break it, skip over those.
 				continue;

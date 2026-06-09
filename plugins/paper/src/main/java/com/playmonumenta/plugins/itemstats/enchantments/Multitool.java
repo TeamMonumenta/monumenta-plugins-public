@@ -87,7 +87,7 @@ public class Multitool implements Enchantment {
 				return;
 			}
 			// Does not swap when clicking an interactable
-			if (ItemUtils.interactableBlocks.contains(eventMat) && !Material.PUMPKIN.equals(eventMat)) {
+			if (ItemUtils.INTERACTABLE_BLOCKS.contains(eventMat) && !Material.PUMPKIN.equals(eventMat)) {
 				return;
 			}
 		} else if (!eventAction.equals(Action.RIGHT_CLICK_AIR)) {

@@ -632,7 +632,7 @@ public class LootingLimiter implements Listener {
 			}
 
 			// If block is unbreakable, immediately reject
-			if (ServerProperties.getUnbreakableBlocks().contains(b.getType()) || ItemUtils.noPassthrough.contains(b.getType())) {
+			if (ServerProperties.getUnbreakableBlocks().contains(b.getType()) || ItemUtils.NO_PASSTHROUGH.contains(b.getType())) {
 				return Double.MAX_VALUE;
 			}
 

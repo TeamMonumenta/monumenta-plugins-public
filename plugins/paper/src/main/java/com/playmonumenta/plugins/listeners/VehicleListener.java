@@ -133,7 +133,7 @@ public class VehicleListener implements Listener {
 			for (int xi = 0; xi < 5; xi++) {
 				for (int yi = 0; yi < 5; yi++) {
 					for (int zi = 0; zi < 5; zi++) {
-						if (ItemUtils.noPassthrough.contains(world.getBlockAt(x + xi, y + yi, z + zi).getType())) {
+						if (ItemUtils.NO_PASSTHROUGH.contains(world.getBlockAt(x + xi, y + yi, z + zi).getType())) {
 							return true;
 						}
 					}

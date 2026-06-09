@@ -89,7 +89,7 @@ public class FirmamentOverride {
 			if (
 				currentItem == null ||
 				currentItem.getType().isAir() ||
-				ItemUtils.notAllowedTreeReplace.contains(currentItem.getType()) ||
+				ItemUtils.PROTECTED_BLOCKS.contains(currentItem.getType()) ||
 				(!currentItem.getType().isOccluding() && !ItemUtils.GOOD_OCCLUDERS.contains(currentItem.getType())) ||
 				(currentItem.getItemMeta().hasLore() && !WaterloggedOverride.mayPlaceWaterloggable(currentItem))
 			) {

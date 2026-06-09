@@ -96,12 +96,12 @@ public class ItemUtils {
 	public static final String NAME_KEY = "Name";
 	private static final Pattern NON_PLAIN_REGEX = Pattern.compile("[^ -~]");
 
-	private static final String plainNamePath = PLAIN_KEY + "." + DISPLAY_KEY + "." + NAME_KEY;
 	// resolveOrDefault doesn't support NBTCompoundList or StringList
-	private static final String plainDisplayPath = PLAIN_KEY + "." + DISPLAY_KEY;
+	private static final String PLAIN_DISPLAY_PATH = PLAIN_KEY + "." + DISPLAY_KEY;
+	private static final String PLAIN_NAME_PATH = PLAIN_DISPLAY_PATH + "." + NAME_KEY;
 
 	// List of materials that trees can't replace when they grow
-	public static final Set<Material> notAllowedTreeReplace = EnumSet.of(
+	public static final Set<Material> PROTECTED_BLOCKS = EnumSet.of(
 		// Basically #minecraft:wither_immune + chests, barrels, shulker boxes, spawners
 		Material.BARRIER,
 		Material.BEDROCK,
@@ -117,6 +117,7 @@ public class ItemUtils {
 		Material.CHEST,
 		Material.BARREL,
 		Material.SPAWNER,
+		Material.ENCHANTING_TABLE,
 		Material.SHULKER_BOX,
 		Material.WHITE_SHULKER_BOX,
 		Material.ORANGE_SHULKER_BOX,
@@ -136,8 +137,10 @@ public class ItemUtils {
 		Material.BLACK_SHULKER_BOX
 	);
 
+	public static final Set<Material> TREE_REPLACEABLE = EnumSet.noneOf(Material.class);
+
 	// List of blocks that can be interacted with using right click and generally perform some functionality
-	public static final Set<Material> interactableBlocks = EnumSet.of(
+	public static final Set<Material> INTERACTABLE_BLOCKS = EnumSet.of(
 		Material.ACACIA_BUTTON,
 		Material.ACACIA_DOOR,
 		Material.ACACIA_FENCE_GATE,
@@ -307,7 +310,7 @@ public class ItemUtils {
 		Material.MANGROVE_BUTTON
 	);
 
-	public static final Set<Material> ranged = EnumSet.of(
+	public static final Set<Material> RANGED = EnumSet.of(
 		Material.BOW,
 		Material.CROSSBOW,
 		Material.TRIDENT,
@@ -316,7 +319,7 @@ public class ItemUtils {
 		Material.SNOWBALL
 	);
 
-	public static final Set<Material> dyes = EnumSet.of(
+	public static final Set<Material> DYES = EnumSet.of(
 		Material.RED_DYE,
 		Material.GREEN_DYE,
 		Material.PURPLE_DYE,
@@ -461,7 +464,7 @@ public class ItemUtils {
 	);
 
 	// list of blocks that are supposedly used as limits to player movements
-	public static final Set<Material> noPassthrough = EnumSet.of(
+	public static final Set<Material> NO_PASSTHROUGH = EnumSet.of(
 		Material.BARRIER,
 		Material.BEDROCK
 	);
@@ -498,6 +501,10 @@ public class ItemUtils {
 	private static final Map<Material, Material> BANNER_TO_WALL_BANNER = new HashMap<>();
 
 	static {
+		TREE_REPLACEABLE.addAll(Tag.REPLACEABLE.getValues());
+		// Includes leaves
+		TREE_REPLACEABLE.addAll(Tag.REPLACEABLE_BY_TREES.getValues());
+
 		DEFAULT_ATTRIBUTE_MATERIALS.addAll(Materials.ARMOR);
 		DEFAULT_ATTRIBUTE_MATERIALS.addAll(Tag.ITEMS_AXES.getValues());
 		DEFAULT_ATTRIBUTE_MATERIALS.addAll(Materials.BOWS); // technically doesn't apply to bows since it's melee attack damage
@@ -699,6 +706,9 @@ public class ItemUtils {
 	}
 
 	public static void addPotionEffect(ItemStack potion, PotionInfo info) {
+		if (info.mType == null) {
+			return;
+		}
 		PotionMeta meta = (PotionMeta) potion.getItemMeta();
 		meta.addCustomEffect(new PotionEffect(info.mType, info.mDuration, info.mAmplifier, false, true), false);
 		potion.setItemMeta(meta);
@@ -718,7 +728,7 @@ public class ItemUtils {
 	}
 
 	public static boolean isAllowedTreeReplace(@Nullable Material mat) {
-		return mat == null || !notAllowedTreeReplace.contains(mat);
+		return mat == null || TREE_REPLACEABLE.contains(mat);
 	}
 
 	public static boolean isShulkerBox(@Nullable Material mat) {
@@ -751,12 +761,12 @@ public class ItemUtils {
 
 	//Returns true if the item material is something a player can launch an AbstractArrow/Projectile from
 	public static boolean isRanged(@Nullable Material mat) {
-		return mat != null && ranged.contains(mat);
+		return mat != null && RANGED.contains(mat);
 	}
 
 	//Returns true if the item material is a dye
 	public static boolean isDye(@Nullable Material mat) {
-		return mat != null && dyes.contains(mat);
+		return mat != null && DYES.contains(mat);
 	}
 
 	public static boolean isStrippable(@Nullable Material mat) {
@@ -933,7 +943,7 @@ public class ItemUtils {
 	}
 
 	public static String getPlainNameIfExists(ReadableNBT nbt) {
-		return nbt.resolveOrDefault(plainNamePath, "");
+		return nbt.resolveOrDefault(PLAIN_NAME_PATH, "");
 	}
 
 	public static String getPlainNameOrDefault(@Nullable ItemStack itemStack) {
@@ -952,7 +962,7 @@ public class ItemUtils {
 			return false;
 		}
 		return NBT.get(itemStack, nbt -> {
-			ReadableNBT display = nbt.resolveCompound(plainDisplayPath);
+			ReadableNBT display = nbt.resolveCompound(PLAIN_DISPLAY_PATH);
 			if (display == null) {
 				return false;
 			}
@@ -1032,7 +1042,7 @@ public class ItemUtils {
 			return new ArrayList<>(0);
 		}
 		return NBT.get(itemStack, nbt -> {
-			ReadableNBT display = nbt.resolveCompound(plainDisplayPath);
+			ReadableNBT display = nbt.resolveCompound(PLAIN_DISPLAY_PATH);
 			if (display == null) {
 				return new ArrayList<>(0);
 			}
@@ -1049,7 +1059,7 @@ public class ItemUtils {
 			return false;
 		}
 		return NBT.get(itemStack, nbt -> {
-			ReadableNBT display = nbt.resolveCompound(plainDisplayPath);
+			ReadableNBT display = nbt.resolveCompound(PLAIN_DISPLAY_PATH);
 			if (display == null) {
 				return false;
 			}
