@@ -18,6 +18,7 @@ import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.particle.PartialParticle;
 import com.playmonumenta.plugins.utils.DamageUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
+import com.playmonumenta.plugins.utils.LocationUtils;
 import com.playmonumenta.plugins.utils.ParticleUtils;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -150,7 +151,7 @@ public class Avalanche extends DepthsAbility {
 
 	private Set<Location> getNearbyIce(Location loc, double radius) {
 		Set<Location> nearbyIce = new HashSet<>(DepthsUtils.frostActive.keySet());
-		nearbyIce.removeIf(l -> !l.isWorldLoaded() || l.getWorld() != loc.getWorld() || l.distance(loc) > radius);
+		nearbyIce.removeIf(l -> !LocationUtils.withinRange(l, loc, radius));
 		return nearbyIce;
 	}
 

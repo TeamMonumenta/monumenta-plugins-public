@@ -34,7 +34,7 @@ import static com.playmonumenta.plugins.cosmetics.skills.warrior.BruteForceCS.ge
 
 public class ShieldWallCS implements CosmeticSkill {
 
-	public static final double NOT_MOVING_COSMETIC_THRESHOLD_SQUARED = 0.2 * 0.2;
+	public static final double NOT_MOVING_COSMETIC_THRESHOLD = 0.2;
 
 	@Nullable
 	protected Location mLastTickLoc;
@@ -77,7 +77,10 @@ public class ShieldWallCS implements CosmeticSkill {
 
 	public List<Pair<Float, Double>> wallParticles(Player player, Location center, double radius, double angle, double height, int ticks) {
 		List<Pair<Float, Double>> arcHeights = subdivide(center, radius, angle, height);
-		if (mLastTickLoc != null && mLastTickLoc.getWorld() != null && mLastTickLoc.getWorld().equals(center.getWorld()) && mLastTickLoc.distanceSquared(center) > NOT_MOVING_COSMETIC_THRESHOLD_SQUARED) {
+		if (!LocationUtils.isLoaded(center)) {
+			return arcHeights;
+		}
+		if (!LocationUtils.withinRange(mLastTickLoc, center, NOT_MOVING_COSMETIC_THRESHOLD)) {
 			movingWallLine(player, center, arcHeights, radius, angle, height, ticks);
 		} else {
 			stationaryWallLine(player, center, arcHeights, radius, height);

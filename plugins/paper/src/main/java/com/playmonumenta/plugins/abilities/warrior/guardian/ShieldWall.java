@@ -20,6 +20,7 @@ import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
+import com.playmonumenta.plugins.utils.LocationUtils;
 import com.playmonumenta.plugins.utils.MovementUtils;
 import com.playmonumenta.plugins.utils.ZoneUtils;
 import it.unimi.dsi.fastutil.Pair;
@@ -184,6 +185,10 @@ public class ShieldWall extends Ability implements AbilityWithChargesOrStacks {
 
 	public void shieldWallTick() {
 		Location loc = mPlayer.getLocation();
+		if (!LocationUtils.isLoaded(loc)) {
+			disableShieldWall();
+			return;
+		}
 		Hitbox hitbox = Hitbox.approximateHollowCylinderSegment(loc.clone().add(0, -1, 0), mHeight + 1, mBashing ? 0 : 0.7 * mRadius - 0.5, 1.15 * mRadius, Math.toRadians(mAngle) / 2);
 		List<Pair<Float, Double>> mArcHeights = mCosmetic.wallParticles(mPlayer, loc, mRadius, mAngle, mHeight, mT++);
 

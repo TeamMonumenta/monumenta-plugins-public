@@ -9,6 +9,7 @@ import com.playmonumenta.structures.managers.RespawningStructure;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.OptionalDouble;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -725,6 +726,44 @@ public class LocationUtils {
 		Location flat1 = loc1.clone();
 		flat1.setY(loc2.getY());
 		return flat1.distance(loc2);
+	}
+
+	// Whether loc is safe to use for world/block/distance operations. Prefer this over calling
+	// isWorldLoaded() + isChunkLoaded() directly -- the order matters and is easy to get wrong.
+	public static boolean isLoaded(@Nullable Location loc) {
+		return loc != null && loc.isWorldLoaded() && loc.isChunkLoaded();
+	}
+
+	// Null-safe world equality. Returns false for null or unloaded-world locations.
+	public static boolean sameWorld(@Nullable Location a, @Nullable Location b) {
+		if (a == null || b == null || !a.isWorldLoaded() || !b.isWorldLoaded()) {
+			return false;
+		}
+		return a.getWorld().equals(b.getWorld());
+	}
+
+	// Whether two locations are within radius of each other. Null, unloaded, or cross-world
+	// locations return false. Use the 4-arg overload to override that default.
+	public static boolean withinRange(@Nullable Location a, @Nullable Location b, double radius) {
+		return withinRange(a, b, radius, false);
+	}
+
+	// Whether two locations are within radius of each other. defaultIfInvalid is returned for
+	// null, unloaded, or cross-world locations.
+	public static boolean withinRange(@Nullable Location a, @Nullable Location b, double radius, boolean defaultIfInvalid) {
+		if (a == null || b == null || !sameWorld(a, b)) {
+			return defaultIfInvalid;
+		}
+		return a.distanceSquared(b) <= radius * radius;
+	}
+
+	// Squared distance between two locations, or empty when null/unloaded/cross-world.
+	// ONLY USE THIS IF withinRange() ABSOLUTELY WILL NOT WORK
+	public static OptionalDouble safeDistanceSquared(@Nullable Location a, @Nullable Location b) {
+		if (a == null || b == null || !sameWorld(a, b)) {
+			return OptionalDouble.empty();
+		}
+		return OptionalDouble.of(a.distanceSquared(b));
 	}
 
 	public static Location randomLocationInDonut(Location center, double minRadius, double maxRadius) {

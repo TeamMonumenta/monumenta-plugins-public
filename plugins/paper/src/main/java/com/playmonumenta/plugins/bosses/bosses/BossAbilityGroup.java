@@ -16,6 +16,7 @@ import com.playmonumenta.plugins.events.EntityGlowEvent;
 import com.playmonumenta.plugins.events.HemorrhageEvent;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.FastUtils;
+import com.playmonumenta.plugins.utils.LocationUtils;
 import com.playmonumenta.plugins.utils.MMLog;
 import com.playmonumenta.plugins.utils.PlayerUtils;
 import com.playmonumenta.plugins.utils.SerializationUtils;
@@ -492,12 +493,7 @@ public abstract class BossAbilityGroup {
 	}
 
 	public boolean nearbyEntityDeathWithinRange(Location location) {
-		try {
-			return location.distanceSquared(mBoss.getLocation()) <= nearbyEntityDeathMaxRange() * nearbyEntityDeathMaxRange();
-		} catch (IllegalArgumentException e) {
-			// The locations are on different worlds
-			return false;
-		}
+		return LocationUtils.withinRange(location, mBoss.getLocation(), nearbyEntityDeathMaxRange());
 	}
 
 	/**
@@ -520,12 +516,7 @@ public abstract class BossAbilityGroup {
 	}
 
 	public boolean nearbyEntityHurtWithinRange(Location location) {
-		try {
-			return location.distanceSquared(mBoss.getLocation()) <= nearbyEntityHurtMaxRange() * nearbyEntityHurtMaxRange();
-		} catch (IllegalArgumentException e) {
-			// The locations are on different worlds
-			return false;
-		}
+		return LocationUtils.withinRange(location, mBoss.getLocation(), nearbyEntityHurtMaxRange());
 	}
 
 	/*
@@ -557,12 +548,7 @@ public abstract class BossAbilityGroup {
 	}
 
 	public boolean deadPlayerWithinRange(Location location) {
-		try {
-			return location.distanceSquared(mBoss.getLocation()) <= maxPlayerDeathRange() * maxPlayerDeathRange();
-		} catch (IllegalArgumentException e) {
-			// The locations are on different worlds
-			return false;
-		}
+		return LocationUtils.withinRange(location, mBoss.getLocation(), maxPlayerDeathRange());
 	}
 
 	/*

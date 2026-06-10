@@ -106,7 +106,7 @@ public class FrigidCombos extends DepthsAbility {
 		Location playerLoc = player.getLocation().add(0, 1, 0);
 		if (isOnIce) {
 			HashSet<Location> iceToBreak = new HashSet<>(DepthsUtils.frostActive.keySet());
-			iceToBreak.removeIf(l -> !l.isWorldLoaded() || l.getWorld() != targetLoc.getWorld() || l.clone().add(0.5, 0.5, 0.5).distance(targetLoc) > 1.5);
+			iceToBreak.removeIf(l -> !LocationUtils.withinRange(l.clone().add(0.5, 0.5, 0.5), targetLoc, 1.5));
 			for (Location l : iceToBreak) {
 				DepthsUtils.unfreezeGround(l);
 
