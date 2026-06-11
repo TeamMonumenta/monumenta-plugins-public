@@ -28,7 +28,7 @@ public class LichJudgementBoss extends BossAbilityGroup {
 		mCenter = Lich.getLichSpawn();
 
 		Location loc = mBoss.getLocation().clone().add(23, 0, 0);
-		int playercount = Lich.playersInRange(loc, detectionRange, true).size();
+		int playercount = Math.max(1, Lich.playersInRange(loc, detectionRange, true).size());
 		double hpdel = 375;
 		double hp = (int) (hpdel * (1 + (1 - 1 / Math.E) * Math.log(playercount)));
 		EntityUtils.setMaxHealthAndHealth(mBoss, hp);
