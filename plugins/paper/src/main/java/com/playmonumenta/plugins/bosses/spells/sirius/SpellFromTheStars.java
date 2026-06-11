@@ -23,13 +23,14 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.FallingBlock;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Transformation;
-import org.joml.Quaternionf;
+import org.bukkit.util.Vector;
 import org.joml.Vector3f;
 
 public class SpellFromTheStars extends Spell {
@@ -168,7 +169,6 @@ public class SpellFromTheStars extends Spell {
 							final Location mLoc = mSirius.mBoss.getLocation().subtract(0, 2, 0);
 							final double mMinY = mLoc.getY() - 1;
 							final double mBlockDensity = 0.4;
-							final Display.Brightness mBrightness = new Display.Brightness(8, 8);
 							final List<Material> mPossibleMaterials = List.of(Material.WARPED_WART_BLOCK, Material.STRIPPED_WARPED_HYPHAE);
 							int mT = 0;
 
@@ -187,41 +187,22 @@ public class SpellFromTheStars extends Spell {
 									}
 
 									blockLocations.removeIf(location -> location.clone().subtract(0, 1, 0).getBlock().getType() == Material.AIR || location.getX() > mSirius.mBoss.getLocation().getX());
-
+									List<FallingBlock> displays = new ArrayList<>(blockLocations.size());
 									blockLocations.forEach(l -> {
-										BlockDisplay blockDisplay = mLoc.getWorld().spawn(l.clone().add(-0.5, -0.3, -0.5), BlockDisplay.class);
-										blockDisplay.setBlock(mPossibleMaterials.get(FastUtils.randomIntInRange(0, mPossibleMaterials.size() - 1)).createBlockData());
-										blockDisplay.setBrightness(mBrightness);
-										blockDisplay.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(1.0f, 1.0f, 1.0f), new Quaternionf()));
-										blockDisplay.setInterpolationDuration(2);
-										blockDisplay.addScoreboardTag("SiriusDisplay");
-										EntityUtils.setRemoveEntityOnUnload(blockDisplay);
+										FallingBlock fallingBlock = mLoc.getWorld().spawn(l.clone().subtract(0, 0.5, 0), FallingBlock.class);
+										fallingBlock.setBlockData(mPossibleMaterials.get(FastUtils.randomIntInRange(0, mPossibleMaterials.size() - 1)).createBlockData());
+										fallingBlock.addScoreboardTag("SiriusDisplay");
+										fallingBlock.setCancelDrop(true);
+										fallingBlock.setVelocity(new Vector(0, 0.2, 0));
 
-										BukkitRunnable runnable = new BukkitRunnable() {
-											int mTicks = 0;
-											final double mMaxHeight = 0.3;
-
-											@Override
-											public void run() {
-												double currentHeight = mMaxHeight * (-0.3 * ((mTicks - 3) * (mTicks - 3)) + 1);
-												blockDisplay.setTransformation(new Transformation(new Vector3f(0, (float) currentHeight, 0), blockDisplay.getTransformation().getLeftRotation(), blockDisplay.getTransformation().getScale(), blockDisplay.getTransformation().getRightRotation()));
-												blockDisplay.setInterpolationDelay(-1);
-
-												mTicks++;
-												if (mTicks > 12 || mSirius.mDone) {
-													this.cancel();
-												}
-											}
-
-											@Override
-											public synchronized void cancel() throws IllegalStateException {
-												super.cancel();
-												blockDisplay.remove();
-											}
-										};
-										runnable.runTaskTimer(mPlugin, 0, 1);
-										mActiveRunnables.add(runnable);
+										EntityUtils.disableBlockPlacement(fallingBlock);
+										EntityUtils.setRemoveEntityOnUnload(fallingBlock);
+										displays.add(fallingBlock);
 									});
+									Bukkit.getScheduler().runTaskLater(mPlugin, () -> {
+										displays.forEach(Entity::remove);
+										displays.clear();
+									}, 14);
 
 									BukkitRunnable groundQuakeDelayForDamageRunnable = new BukkitRunnable() {
 										final double mHitRadius = mR;
