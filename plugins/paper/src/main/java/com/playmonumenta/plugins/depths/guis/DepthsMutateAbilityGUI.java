@@ -4,6 +4,7 @@ import com.playmonumenta.plugins.depths.DepthsManager;
 import com.playmonumenta.plugins.depths.DepthsPlayer;
 import com.playmonumenta.plugins.depths.abilities.DepthsAbilityInfo;
 import com.playmonumenta.plugins.depths.abilities.DepthsTrigger;
+import com.playmonumenta.plugins.depths.abilities.prismatic.Convergence;
 import com.playmonumenta.plugins.depths.abilities.prismatic.Generosity;
 import com.playmonumenta.plugins.utils.MessagingUtils;
 import org.bukkit.Material;
@@ -25,9 +26,11 @@ public class DepthsMutateAbilityGUI extends AbstractDepthsAbilityUtilityGUI {
 			String removedAbility = ability.getDisplayName();
 			DepthsManager.getInstance().setPlayerLevelInAbility(removedAbility, player, dp, 0, true, false);
 			// Special case for mutating Convergence: remove all wildcards
-			for (DepthsAbilityInfo<?> otherInfo : DepthsManager.getInstance().getPlayerAbilities(dp)) {
-				if (otherInfo.getDepthsTrigger() == DepthsTrigger.WILDCARD) {
-					DepthsManager.getInstance().setPlayerLevelInAbility(otherInfo.getDisplayName(), player, dp, 0, true, true);
+			if (ability.equals(Convergence.INFO)) {
+				for (DepthsAbilityInfo<?> otherInfo : DepthsManager.getInstance().getPlayerAbilities(dp)) {
+					if (otherInfo.getDepthsTrigger() == DepthsTrigger.WILDCARD) {
+						DepthsManager.getInstance().setPlayerLevelInAbility(otherInfo.getDisplayName(), player, dp, 0, true, true);
+					}
 				}
 			}
 			player.closeInventory();
