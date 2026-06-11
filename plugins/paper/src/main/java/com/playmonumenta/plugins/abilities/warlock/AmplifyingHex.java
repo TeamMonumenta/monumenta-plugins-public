@@ -17,7 +17,6 @@ import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.events.DamageEvent.DamageType;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.itemstats.enchantments.Inferno;
-import com.playmonumenta.plugins.server.properties.ServerProperties;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.AbsorptionUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
@@ -30,7 +29,6 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -38,6 +36,7 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.WHITE;
@@ -45,15 +44,11 @@ import static com.playmonumenta.plugins.utils.DescriptionUtils.WHITE;
 
 public class AmplifyingHex extends Ability {
 
-	private static final float FLAT_DAMAGE = 2f;
-	private static final float DAMAGE_PER_SKILL_POINT = 0.5f;
+	private static final double[] DAMAGE = {6, 9, 12};
 	private static final int AMPLIFIER_DAMAGE_1 = 1;
 	private static final int AMPLIFIER_DAMAGE_2 = 2;
 	private static final int AMPLIFIER_CAP_1 = 2;
 	private static final int AMPLIFIER_CAP_2 = 3;
-	private static final float R1_CAP = 3.5f;
-	private static final float R2_CAP = 7f;
-	private static final float R3_CAP = 10.5f;
 	private static final int RADIUS_1 = 8;
 	private static final int RADIUS_2 = 10;
 	private static final double ANGLE = 70;
@@ -86,12 +81,9 @@ public class AmplifyingHex extends Ability {
 				AbilityTriggerInfo.HOLDING_SCYTHE_RESTRICTION))
 			.displayItem(Material.DRAGON_BREATH);
 
-	private final double mFlatDamage;
+	private final double mDamage;
 	private final double mAmplifierDamage;
-	private final double mRegionCap;
 	private final int mAmplifierCap;
-	private final double mDamagePerPoint;
-	private double mDamage = 0;
 	private final double mRadius;
 	private final double mConeAngle;
 	private final double mEnhanceHealthThreshold;
@@ -102,9 +94,7 @@ public class AmplifyingHex extends Ability {
 
 	public AmplifyingHex(Plugin plugin, Player player) {
 		super(plugin, player, INFO);
-		mFlatDamage = CharmManager.calculateFlatAndPercentValue(mPlayer, CHARM_DAMAGE, FLAT_DAMAGE);
-		mDamagePerPoint = CharmManager.calculateFlatAndPercentValue(mPlayer, CHARM_DAMAGE, DAMAGE_PER_SKILL_POINT);
-		mRegionCap = CharmManager.calculateFlatAndPercentValue(mPlayer, CHARM_DAMAGE, ServerProperties.getAbilityEnhancementsEnabled(player) ? R3_CAP : ServerProperties.getClassSpecializationsEnabled(player) ? R2_CAP : R1_CAP);
+		mDamage = CharmManager.calculateFlatAndPercentValue(mPlayer, CHARM_DAMAGE, AbilityUtils.getRegionScaled(player, DAMAGE));
 		mAmplifierDamage = CharmManager.calculateFlatAndPercentValue(mPlayer, CHARM_DAMAGE, 1) * CharmManager.calculateFlatAndPercentValue(player, CHARM_POTENCY, isLevelOne() ? AMPLIFIER_DAMAGE_1 : AMPLIFIER_DAMAGE_2);
 		mAmplifierCap = (isLevelOne() ? AMPLIFIER_CAP_1 : AMPLIFIER_CAP_2) + (int) CharmManager.getLevel(player, CHARM_POTENCY_CAP);
 		mRadius = CharmManager.getRadius(player, CHARM_RANGE, isLevelOne() ? RADIUS_1 : RADIUS_2);
@@ -113,10 +103,6 @@ public class AmplifyingHex extends Ability {
 		mEnhanceDamageBonus = CharmManager.calculateFlatAndPercentValue(player, CHARM_ENHANCE_DAMAGE, ENHANCEMENT_DAMAGE_MOD);
 		// Special implementation: Set to 1000, unless charmed, in which case set to whatever the charm stat is
 		mMaxDebuffs = (int) CharmManager.calculateFlatAndPercentValue(player, CHARM_MAX_DEBUFFS, MAX_DEBUFFS) - (CharmManager.calculateFlatAndPercentValue(player, CHARM_MAX_DEBUFFS, MAX_DEBUFFS) != MAX_DEBUFFS ? MAX_DEBUFFS : 0);
-
-		Bukkit.getScheduler().runTask(plugin, () -> {
-			mDamage = mFlatDamage + Math.min(mDamagePerPoint * AbilityUtils.getPlayerLevel(mPlayer), mRegionCap);
-		});
 
 		mCosmetic = CosmeticSkills.getPlayerCosmeticSkill(player, new AmplifyingHexCS());
 	}
@@ -273,14 +259,7 @@ public class AmplifyingHex extends Ability {
 			.addLine("(Fire, Slowness, Weakness, Bleed, etc.)")
 			.addLine()
 			.addStat("Damage: %d (s) per debuff")
-				.statValues(stat((a, p) -> a.mDamage, (a, p) -> {
-					double regionCap = switch (ServerProperties.getRegion(p)) {
-						case RING -> R3_CAP;
-						case ISLES -> R2_CAP;
-						default -> R1_CAP;
-					};
-					return FLAT_DAMAGE + Math.min(DAMAGE_PER_SKILL_POINT * AbilityUtils.getPlayerLevel(p), regionCap);
-				}))
+				.statValues(perRegion(a -> a.mDamage, DAMAGE[0], DAMAGE[1], DAMAGE[2]))
 			.tab().addLine("+%d1 per *extra debuff level* (max level %d1)").styles(WHITE)
 				.statValues(stat(a -> a.mAmplifierDamage, AMPLIFIER_DAMAGE_1), stat(a -> a.mAmplifierCap + 1, AMPLIFIER_CAP_1 + 1))
 			.addStat("Radius: %r1 (Cone-Shaped)")

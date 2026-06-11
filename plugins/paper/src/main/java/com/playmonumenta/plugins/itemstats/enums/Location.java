@@ -107,7 +107,7 @@ public enum Location {
 	INDIGO("indigo", "Phyrrys, City of Fallen Stars", TextColor.fromHexString("#6F00FF")),
 	GREEN("green", "Green Dungeon", TextColor.fromHexString("#4D6E23")),
 	RED("red", "Red Dungeon", TextColor.fromHexString("#D02E28")),
-	BLACK("black", "Black Dungeon", TextColor.fromHexString("#454040")),
+	BLACK("black", "Black Dungeon", TextColor.fromHexString("#18181D")),
 	SCIENCE("science", "P.O.R.T.A.L.", TextColor.fromHexString("#DCE8E3")),
 	BLUESTRIKE("bluestrike", "Masquerader's Ruin", TextColor.fromHexString("#326DA8")),
 	GODSPORE("godspore", "The Godspore's Domain", TextColor.fromHexString("#426B29")),

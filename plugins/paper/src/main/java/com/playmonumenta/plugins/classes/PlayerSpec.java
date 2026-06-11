@@ -68,7 +68,9 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.Style;
+import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -97,7 +99,7 @@ public enum PlayerSpec {
 	 * like {@link PlayerSpec#map(Function)}.
 	 * </p>
 	 */
-	NONE(null, "No Spec", Material.BARRIER, List.of(), 0) {
+	NONE(null, "No Spec", NamedTextColor.WHITE, Material.BARRIER, List.of(), 0) {
 		@Override
 		public <T> Optional<T> map(Function<PlayerSpec, T> mapper) {
 			return Optional.empty();
@@ -120,6 +122,7 @@ public enum PlayerSpec {
 	ARCANIST(
 		"Quest103i",
 		"Arcanist",
+		TextColor.fromHexString("#5d0d80"),
 		Material.DRAGON_BREATH,
 		List.of(AstralOmen.INFO, CosmicMoonblade.INFO, SagesInsight.INFO),
 		1
@@ -140,6 +143,7 @@ public enum PlayerSpec {
 	ELEMENTALIST(
 		"Quest103b",
 		"Elementalist",
+		TextColor.fromHexString("#5d0d80"),
 		Material.BLAZE_POWDER,
 		List.of(Blizzard.INFO, ElementalSpiritFire.INFO, Starfall.INFO),
 		2
@@ -159,6 +163,7 @@ public enum PlayerSpec {
 	BERSERKER(
 		"Quest103a",
 		"Berserker",
+		TextColor.fromHexString("#80160e"),
 		Material.WITHER_SKELETON_SKULL,
 		Bloodlust.INFO,
 		List.of(GloriousBattle.INFO, MeteorSlam.INFO, Rampage.INFO),
@@ -182,6 +187,7 @@ public enum PlayerSpec {
 	GUARDIAN(
 		"Quest103h",
 		"Guardian",
+		TextColor.fromHexString("#80160e"),
 		Material.SHIELD,
 		List.of(Bodyguard.INFO, Challenge.INFO, ShieldWall.INFO),
 		4
@@ -201,6 +207,7 @@ public enum PlayerSpec {
 	PALADIN(
 		"Quest103d",
 		"Paladin",
+		TextColor.fromHexString("#805b0d"),
 		Material.GHAST_TEAR,
 		Unwavering.INFO,
 		List.of(HolyJavelin.INFO, ChoirBells.INFO, LuminousInfusion.INFO),
@@ -224,6 +231,7 @@ public enum PlayerSpec {
 	SERAPH(
 		"Quest103k",
 		"Seraph",
+		TextColor.fromHexString("#805b0d"),
 		Material.OCHRE_FROGLIGHT,
 		Rejuvenation.INFO,
 		List.of(EtherealAscension.INFO, HallowedBeam.INFO, KeeperVirtue.INFO),
@@ -247,6 +255,7 @@ public enum PlayerSpec {
 	SWORDSAGE(
 		"Quest103c",
 		"Swordsage",
+		TextColor.fromHexString("#494C51"),
 		Material.IRON_HELMET,
 		List.of(BladeDance.INFO, DeadlyRonde.INFO, WindWalk.INFO),
 		7
@@ -267,6 +276,7 @@ public enum PlayerSpec {
 	ASSASSIN(
 		"Quest103j",
 		"Assassin",
+		TextColor.fromHexString("#494C51"),
 		Material.WITHER_ROSE,
 		List.of(BodkinBlitz.INFO, CloakAndDagger.INFO, CoupDeGrace.INFO),
 		8
@@ -286,6 +296,7 @@ public enum PlayerSpec {
 	HARBINGER(
 		"Quest103m",
 		"Harbinger",
+		TextColor.fromHexString("#50800e"),
 		Material.DEAD_BUSH,
 		List.of(Taboo.INFO, ScorchedEarth.INFO, EsotericEnhancements.INFO),
 		9
@@ -306,6 +317,7 @@ public enum PlayerSpec {
 	APOTHECARY(
 		"Quest103f",
 		"Apothecary",
+		TextColor.fromHexString("#50800e"),
 		Material.BLUE_ORCHID,
 		List.of(Panacea.INFO, TransmutationRing.INFO, WardingRemedy.INFO),
 		10
@@ -325,6 +337,7 @@ public enum PlayerSpec {
 	RANGER(
 		"Quest103e",
 		"Ranger",
+		TextColor.fromHexString("#1b5b80"),
 		Material.WHEAT,
 		Elusive.INFO,
 		List.of(GaleShot.INFO, RendingRazor.INFO, TacticalManeuver.INFO),
@@ -348,6 +361,7 @@ public enum PlayerSpec {
 	HUNTER(
 		"Quest103l",
 		"Hunter",
+		TextColor.fromHexString("#1b5b80"),
 		Material.LEATHER,
 		Deadeye.INFO,
 		List.of(Lockdown.INFO, QuiverStorm.INFO, PredatorStrike.INFO),
@@ -372,6 +386,7 @@ public enum PlayerSpec {
 	REAPER(
 		"Quest103n",
 		"Reaper",
+		TextColor.fromHexString("#8c1553"),
 		Material.WITHER_SKELETON_SKULL,
 		List.of(DarkPact.INFO, JudgementChain.INFO, VoodooBonds.INFO),
 		13
@@ -391,6 +406,7 @@ public enum PlayerSpec {
 	TENEBRIST(
 		"Quest103g",
 		"Tenebrist",
+		TextColor.fromHexString("#8c1553"),
 		Material.CRIMSON_NYLIUM,
 		List.of(HauntingShades.INFO, RestlessSouls.INFO, WitheringGaze.INFO),
 		14
@@ -410,6 +426,7 @@ public enum PlayerSpec {
 	SOOTHSAYER(
 		"Quest103o",
 		"Soothsayer",
+		TextColor.fromHexString("#056615"),
 		Material.OAK_SAPLING,
 		List.of(SpiritualCombos.INFO, WhirlwindTotem.INFO, TotemicConsecration.INFO),
 		15
@@ -429,6 +446,7 @@ public enum PlayerSpec {
 	HEXBREAKER(
 		"Quest103p",
 		"Hexbreaker",
+		TextColor.fromHexString("#056615"),
 		Material.MAGMA_BLOCK,
 		List.of(SpiritcatcherOrbs.INFO, DecayedTotem.INFO, Devastation.INFO),
 		16
@@ -449,25 +467,27 @@ public enum PlayerSpec {
 	@Nullable
 	private final String mQuestScoreName;
 	private final String mSpecName;
+	private final TextColor mSpecColor;
 	private final Material mDisplayItem;
 	@Nullable
 	private final AbilityInfo<?> mPassive;
 	private final List<AbilityInfo<?>> mAbilities;
 	private final int mSpecId;
 
-	PlayerSpec(@Nullable String quest, String name, Material displayItem,
+	PlayerSpec(@Nullable String quest, String name, TextColor color, Material displayItem,
 			   @Nullable AbilityInfo<?> passive, List<AbilityInfo<?>> mAbilities, int specId) {
 		this.mQuestScoreName = quest;
 		this.mSpecName = name;
+		this.mSpecColor = color;
 		this.mDisplayItem = displayItem;
 		this.mPassive = passive;
 		this.mAbilities = mAbilities;
 		this.mSpecId = specId;
 	}
 
-	PlayerSpec(@Nullable String quest, String name, Material displayItem,
+	PlayerSpec(@Nullable String quest, String name, TextColor color, Material displayItem,
 			   List<AbilityInfo<?>> mAbilities, int specId) {
-		this(quest, name, displayItem, null, mAbilities, specId);
+		this(quest, name, color, displayItem, null, mAbilities, specId);
 	}
 
 	public String questScoreName() {
@@ -476,6 +496,10 @@ public enum PlayerSpec {
 
 	public String specName() {
 		return mSpecName;
+	}
+
+	public TextColor color() {
+		return mSpecColor;
 	}
 
 	public Material displayItem() {

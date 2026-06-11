@@ -46,7 +46,7 @@ public class TransmutationRingCS implements CosmeticSkill {
 
 		int offset = (int) (getInstabilityPercent(killCount, maxKills) * MAX_COLOR_OFFSET);
 		double sizeCoefficient = (double) killCount / (double) maxKills;
-		Particle.DustOptions dustOptions = new Particle.DustOptions(ParticleUtils.getOffsetColor(GOLD_COLOR.getColor(), -offset), 1.2f);
+		Particle.DustOptions dustOptions = new Particle.DustOptions(ParticleUtils.changeHue(GOLD_COLOR.getColor(), -offset), 1.2f);
 		Location centerElevated = center.clone().add(0, 0.1, 0);
 		// Center circle
 		new PPCircle(Particle.REDSTONE, centerElevated, 0.75)
@@ -80,7 +80,7 @@ public class TransmutationRingCS implements CosmeticSkill {
 			player,
 			100,
 			centerLoc.clone().add(0, -0.5, 0),
-			new Particle.DustOptions(ParticleUtils.getOffsetColor(GOLD_COLOR.getColor(), -offset), isElite ? 3f : 1f),
+			new Particle.DustOptions(ParticleUtils.changeHue(GOLD_COLOR.getColor(), -offset), isElite ? 3f : 1f),
 			(mob) -> { }
 		);
 	}

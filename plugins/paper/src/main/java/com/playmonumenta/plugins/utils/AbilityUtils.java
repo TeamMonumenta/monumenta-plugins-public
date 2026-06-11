@@ -37,6 +37,7 @@ import com.playmonumenta.plugins.server.properties.ServerProperties;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
@@ -745,10 +746,14 @@ public class AbilityUtils {
 			return 0;
 		}
 
-		int charmLevel = ScoreboardUtils.getScoreboardValue(player, CHARM_POWER).orElse(0);
-		charmLevel = (charmLevel > 0) ? (charmLevel / 3) - 2 : 0;
-
-		return getEffectiveTotalSkillPoints(player) + getEffectiveTotalSpecPoints(player) + ScoreboardUtils.getScoreboardValue(player, TOTAL_ENHANCE).orElse(0) + charmLevel;
+		int level = 1;
+		List<String> woolDungeonScores = List.of("White", "Orange", "Magenta", "LightBlue", "Yellow", "Lime", "Pink", "Gray", "LightGray", "Cyan", "Purple", "Blue", "Brown", "Indigo", "Green", "Red", "Black");
+		for (String score : woolDungeonScores) {
+			if (ScoreboardUtils.getScoreboardValue(player, score).orElse(0) >= 1) {
+				level++;
+			}
+		}
+		return level;
 	}
 
 	public static void inheritProjectileStats(Player player, Projectile newProj, Projectile oldProj) {

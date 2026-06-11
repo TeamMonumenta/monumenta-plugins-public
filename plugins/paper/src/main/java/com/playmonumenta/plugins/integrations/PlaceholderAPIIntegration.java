@@ -8,6 +8,7 @@ import com.playmonumenta.plugins.cosmetics.CosmeticType;
 import com.playmonumenta.plugins.cosmetics.CosmeticsManager;
 import com.playmonumenta.plugins.effects.DisplayableEffect;
 import com.playmonumenta.plugins.integrations.monumentanetworkrelay.BroadcastedEvents;
+import com.playmonumenta.plugins.itemstats.enums.Location;
 import com.playmonumenta.plugins.server.properties.ServerProperties;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.InventoryUtils;
@@ -21,6 +22,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import me.clip.placeholderapi.PlaceholderAPI;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import net.kyori.adventure.text.Component;
@@ -201,19 +203,56 @@ public class PlaceholderAPIIntegration extends PlaceholderExpansion {
 
 		// %monumenta_class%
 		if (identifier.equalsIgnoreCase("class")) {
-			var cls = PlayerClass.getPlayerClass(player).className();
+			PlayerClass cls = PlayerClass.getPlayerClass(player);
+			if (cls == PlayerClass.NONE) {
+				return "No Class";
+			}
+
+			String classString = "<%s>%s".formatted(cls.color().asHexString(), cls.className());
 			if (ServerProperties.getClassSpecializationsEnabled(player)) {
-				final var spec = PlayerSpec.getPlayerSpec(player);
+				PlayerSpec spec = PlayerSpec.getPlayerSpec(player);
 				if (spec != PlayerSpec.NONE) {
-					cls = cls + " (" + spec.specName() + ")";
+					classString += " <%s>(%s)".formatted(spec.color().asHexString(), spec.specName());
 				}
 			}
-			return cls;
+			return classString;
 		}
 
 		// %monumenta_level%
 		if (identifier.equalsIgnoreCase("level")) {
 			return Integer.toString(AbilityUtils.getPlayerLevel(player));
+		}
+
+		// %monumenta_wools%
+		if (identifier.equalsIgnoreCase("wools")) {
+			List<String> woolScores = List.of("White", "Orange", "Magenta", "LightBlue", "Yellow", "Lime", "Pink", "Gray", "LightGray", "Cyan", "Purple", "Blue", "Brown", "Indigo", "Green", "Red", "Black");
+			List<String> woolColors = Stream.of(Location.WHITE, Location.ORANGE, Location.MAGENTA, Location.LIGHTBLUE, Location.YELLOW, Location.LIME, Location.PINK, Location.GRAY, Location.LIGHTGRAY, Location.CYAN, Location.PURPLE, Location.BLUE, Location.BROWN, Location.INDIGO, Location.GREEN, Location.RED, Location.BLACK)
+				.map(l -> l.getColor().asHexString()).toList();
+
+			StringBuilder wools = new StringBuilder();
+			boolean foundDungeon = false;
+			for (int i = woolScores.size() - 1; i >= 0; i--) {
+				if (foundDungeon && (i == 10 || i == 4)) {
+					wools.insert(0, " ");
+				}
+
+				if (ScoreboardUtils.getScoreboardValue(player, woolScores.get(i)).orElse(0) >= 1) {
+					foundDungeon = true;
+					wools.insert(0, "<bold><%s>▒<reset>".formatted(woolColors.get(i)));
+				} else {
+					if (foundDungeon) {
+						wools.insert(0, "<#181818>░<reset>");
+					}
+				}
+			}
+			// if no wools found at all
+			if (!foundDungeon) {
+				wools.append("<#181818>░░░░░<reset>");
+			}
+
+			wools.insert(0, "<font:minecraft:include/default><#404040>◆  ");
+			wools.append("<font:minecraft:include/default><#404040>  ◆<reset>");
+			return wools.toString();
 		}
 
 		//Player equipped title

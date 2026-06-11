@@ -1138,26 +1138,39 @@ public class ParticleUtils {
 		return new Particle.DustOptions(Color.fromRGB(FastUtils.randomIntInRange(min, 255), FastUtils.randomIntInRange(min, 255), FastUtils.randomIntInRange(min, 255)), size);
 	}
 
-	public static Color getOffsetColor(Color baseColor, int delta) {
-		float[] hsbValues = java.awt.Color.RGBtoHSB(baseColor.getRed(), baseColor.getGreen(), baseColor.getBlue(), null);
-		float hue = hsbValues[0];
-		float saturation = hsbValues[1];
-		float brightness = hsbValues[2];
+	public static Color changeHue(Color baseColor, int amount) {
+		float[] hsb = java.awt.Color.RGBtoHSB(baseColor.getRed(), baseColor.getGreen(), baseColor.getBlue(), null);
+		float hue = hsb[0];
 
 		int hueInt = (int) (hue * 255);
-		hueInt = hueInt + delta;
+		hueInt = hueInt + amount;
 		if (hueInt < 0) {
 			hueInt += 255;
 		} else {
 			hueInt -= 255;
 		}
 
-		return Color.fromARGB(java.awt.Color.HSBtoRGB(((float) hueInt) / 255.0f, saturation, brightness));
+		return Color.fromARGB(java.awt.Color.HSBtoRGB(((float) hueInt) / 255.0f, hsb[1], hsb[2]));
+	}
+
+	public static Color changeSaturation(Color baseColor, int amount) {
+		float[] hsb = java.awt.Color.RGBtoHSB(baseColor.getRed(), baseColor.getGreen(), baseColor.getBlue(), null);
+		hsb[1] = Math.clamp(hsb[1] * 100 + amount, 0f, 100f) / 100f;
+		return Color.fromARGB(java.awt.Color.HSBtoRGB(hsb[0], hsb[1], hsb[2]));
+	}
+
+	public static Color changeBrightness(Color baseColor, int amount) {
+		float[] hsb = java.awt.Color.RGBtoHSB(baseColor.getRed(), baseColor.getGreen(), baseColor.getBlue(), null);
+		hsb[2] = Math.clamp(hsb[2] * 100 + amount, 0f, 100f) / 100f;
+		return Color.fromARGB(java.awt.Color.HSBtoRGB(hsb[0], hsb[1], hsb[2]));
+	}
+
+	public static Color changeHSB(Color baseColor, int hue, int saturation, int brightness) {
+		return changeHue(changeSaturation(changeBrightness(baseColor, brightness), saturation), hue);
 	}
 
 	public static Color getRandomCloseColor(Color baseColor, int variance) {
 		int randShift = FastUtils.randomIntInRange(0, variance * 2) - variance;
-		return getOffsetColor(baseColor, randShift);
+		return changeHue(baseColor, randShift);
 	}
-
 }
