@@ -29,7 +29,9 @@ import com.playmonumenta.plugins.utils.ItemUtils;
 import com.playmonumenta.plugins.utils.MetadataUtils;
 import com.playmonumenta.plugins.utils.PlayerUtils;
 import com.playmonumenta.plugins.utils.VectorUtils;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import java.util.Objects;
 import org.bukkit.Bukkit;
@@ -53,6 +55,10 @@ import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.St
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
 public class QuiverStorm extends Ability implements AbilityWithChargesOrStacks {
+	private interface ProjectileInStack {
+		void shoot();
+	}
+
 	public static final String ARROW_METADATA = "QuiverStormArrow_HasConvertedDamage"; // false if the arrow is a QStorm arrow that has not hit its enemy, true if it has already hit its enemy. Used in Explosive.
 	public static final double ENCHANT_RATIO = 0.35;
 	private static final String LOCKDOWN_HIT = "LockdownHitThisTick";
@@ -60,6 +66,7 @@ public class QuiverStorm extends Ability implements AbilityWithChargesOrStacks {
 	private static final String SPAWN_TICK = "SpawnTick";
 	private static final String STRUCK_ENEMY_TICK = "QuiverStormStruckEnemyTick";
 	private static final String SHOT_QSTORM_THIS_TICK = "QuiverStormThisTick";
+	private static final String QSTORM_SHOT_INSTANCE = "QuiverStormShotTick";
 
 	// List of Enchantments to reduce
 	// Piercing is included, but is handled separately
@@ -112,6 +119,9 @@ public class QuiverStorm extends Ability implements AbilityWithChargesOrStacks {
 	private final int mLockdownRefund;
 	private final QuiverStormCS mCosmetic;
 
+	private final Deque<List<ProjectileInStack>> mQuiver = new ArrayDeque<>(10);
+	private final List<ProjectileInStack> mArrowList = new ArrayList<>();
+	private @Nullable BukkitRunnable mStormRunnable = null;
 	private @Nullable Sharpshooter mSharpshooter;
 
 	public QuiverStorm(Plugin plugin, Player player) {
@@ -191,20 +201,46 @@ public class QuiverStorm extends Ability implements AbilityWithChargesOrStacks {
 		}
 		projVelocity.subtract(playerVelocity);
 
-		cancelOnDeath(new BukkitRunnable() {
-			int mArrows = arrows;
+		// Quiver Storm now queues arrows instead of firing instantly (up to 10 in a queue)
+		// Track arrows shot within the tick (ie multishot)
+		mArrowList.add(() -> shootProjectile(projType, projVelocity, playerDirection, projItem, stats));
 
-			@Override
-			public void run() {
-				if (mArrows <= 0) {
-					this.cancel();
-					return;
+		if (MetadataUtils.checkOnceThisTick(mPlugin, mPlayer, QSTORM_SHOT_INSTANCE)) {
+			Bukkit.getScheduler().runTaskLater(mPlugin, () -> {
+				for (int i = 0; i < arrows; i++) {
+					mQuiver.offerLast(new ArrayList<>(mArrowList));
 				}
-				mCosmetic.arrowLaunch(mPlayer);
-				shootProjectile(projType, projVelocity, playerDirection, projItem, stats);
-				mArrows--;
-			}
-		}.runTaskTimer(mPlugin, mDelay, mDelay));
+				mArrowList.clear();
+			}, 0);
+		}
+
+		if (mStormRunnable == null) {
+			mStormRunnable = new BukkitRunnable() {
+				@Override
+				public void run() {
+					List<ProjectileInStack> task = mQuiver.pollFirst();
+
+					if (task == null
+						|| AbilityManager.getManager().getPlayerAbilities(mPlayer).isSilenced()) {
+						this.cancel();
+						return;
+					}
+
+					mCosmetic.arrowLaunch(mPlayer);
+					for (ProjectileInStack shot : task) {
+						shot.shoot();
+					}
+				}
+
+				@Override
+				public synchronized void cancel() {
+					super.cancel();
+					mStormRunnable = null;
+					mQuiver.clear();
+				}
+			};
+			cancelOnDeath(mStormRunnable.runTaskTimer(mPlugin, mDelay, mDelay));
+		}
 
 		return true;
 	}
