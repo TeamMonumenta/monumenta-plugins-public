@@ -22,7 +22,7 @@ public class StatTrackShielded implements Infusion {
 	}
 
 	@Override
-	public void onHurt(Plugin plugin, Player player, double value, DamageEvent event, @Nullable Entity damager, @Nullable LivingEntity source) {
+	public void onHurtDelayed(Plugin plugin, Player player, double value, DamageEvent event, @Nullable Entity damager, @Nullable LivingEntity source) {
 		if (event.isBlockedByShield()) {
 			PlayerInventory inv = player.getInventory();
 			StatTrackManager.getInstance().incrementStatImmediately(inv.getItemInOffHand(), player, InfusionType.STAT_TRACK_SHIELD_BLOCKED, 1);

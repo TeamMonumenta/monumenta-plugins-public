@@ -56,7 +56,7 @@ public class Rebound implements Enchantment {
 	}
 
 	@Override
-	public void onHurt(Plugin plugin, Player player, double value, DamageEvent event, @Nullable Entity damager, @Nullable LivingEntity source) {
+	public void onHurtDelayed(Plugin plugin, Player player, double value, DamageEvent event, @Nullable Entity damager, @Nullable LivingEntity source) {
 		if (event.isBlockedByShield()) {
 			checkShieldStatus(plugin, player);
 		}
@@ -232,15 +232,13 @@ public class Rebound implements Enchantment {
 	}
 
 	private void checkShieldStatus(Plugin plugin, Player player) {
-		Bukkit.getScheduler().runTask(plugin, () -> {
-			if (player.getCooldown(Material.SHIELD) > 0) {
-				if (ItemStatUtils.getEnchantmentLevel(player.getInventory().getItemInMainHand(), EnchantmentType.REBOUND) > 0) {
-					activate(plugin, player, ItemStatUtils.getEnchantmentLevel(player.getInventory().getItemInMainHand(), EnchantmentType.REBOUND), player.getInventory().getItemInMainHand());
-				} else if (player.getInventory().getItemInMainHand().getType() != Material.SHIELD) {
-					activate(plugin, player, ItemStatUtils.getEnchantmentLevel(player.getInventory().getItemInOffHand(), EnchantmentType.REBOUND), player.getInventory().getItemInOffHand());
-				}
+		if (player.getCooldown(Material.SHIELD) > 0) {
+			if (ItemStatUtils.getEnchantmentLevel(player.getInventory().getItemInMainHand(), EnchantmentType.REBOUND) > 0) {
+				activate(plugin, player, ItemStatUtils.getEnchantmentLevel(player.getInventory().getItemInMainHand(), EnchantmentType.REBOUND), player.getInventory().getItemInMainHand());
+			} else if (player.getInventory().getItemInMainHand().getType() != Material.SHIELD) {
+				activate(plugin, player, ItemStatUtils.getEnchantmentLevel(player.getInventory().getItemInOffHand(), EnchantmentType.REBOUND), player.getInventory().getItemInOffHand());
 			}
-		});
+		}
 	}
 
 	private void applyAspectEffects(Plugin plugin, Player player, LivingEntity enemy, int fire, int ice, int thunder, int decay, int bleed, int wind, @Nullable ItemStatManager.PlayerItemStats playerItemStats) {

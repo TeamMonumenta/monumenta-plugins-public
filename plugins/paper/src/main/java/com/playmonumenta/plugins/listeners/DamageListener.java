@@ -230,7 +230,9 @@ public class DamageListener implements Listener {
 			|| proj.hasMetadata(QuiverStorm.ARROW_METADATA));
 
 		// Reverb custom enchant needs to calculate final damage after effects are applied.
-		if (source instanceof Player player) {
+		if (damagee instanceof Player player) {
+			mPlugin.mItemStatManager.onHurtDelayed(mPlugin, player, event, damager, source);
+		} else if (source instanceof Player player) {
 			PlayerItemStats eventPlayerItemStats = event.getPlayerItemStats();
 			if (eventPlayerItemStats != null) {
 				mPlugin.mItemStatManager.onDamageDelayed(mPlugin, player, eventPlayerItemStats, event, damagee);

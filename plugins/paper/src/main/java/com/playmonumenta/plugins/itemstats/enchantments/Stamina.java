@@ -41,7 +41,7 @@ public class Stamina implements Enchantment {
 	}
 
 	@Override
-	public void onHurt(Plugin plugin, Player player, double value, DamageEvent event, @Nullable Entity damager, @Nullable LivingEntity source) {
+	public void onHurtDelayed(Plugin plugin, Player player, double value, DamageEvent event, @Nullable Entity damager, @Nullable LivingEntity source) {
 		if (event.isBlocked()) {
 			return;
 		}

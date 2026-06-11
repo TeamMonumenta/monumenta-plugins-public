@@ -121,6 +121,20 @@ public interface ItemStat {
 	}
 
 	/**
+	 * Player received damage.
+	 *
+	 * @param plugin  monumenta plugin
+	 * @param player  the Player receiving damage
+	 * @param value   the value of ItemStat possessed by the Player
+	 * @param event   the associated DamageEvent
+	 * @param damager the Entity directly dealing damage
+	 * @param source  the LivingEntity directly or indirectly dealing damage
+	 */
+	default void onHurtDelayed(Plugin plugin, Player player, double value, DamageEvent event, @Nullable Entity damager, @Nullable LivingEntity source) {
+
+	}
+
+	/**
 	 * Player received damage which was fatal.
 	 * <br>
 	 * This is called in addition to onHurt() and related methods.

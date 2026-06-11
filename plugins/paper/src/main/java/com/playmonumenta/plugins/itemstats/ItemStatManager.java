@@ -727,6 +727,14 @@ public class ItemStatManager implements Listener {
 		}
 	}
 
+	public void onHurtDelayed(Plugin plugin, Player player, DamageEvent event, @Nullable Entity damager, @Nullable LivingEntity source) {
+		if (mPlayerItemStatsMappings.containsKey(player.getUniqueId())) {
+			for (Entry<ItemStat, Double> entry : mPlayerItemStatsMappings.get(player.getUniqueId()).getItemStats()) {
+				entry.getKey().onHurtDelayed(plugin, player, entry.getValue(), event, damager, source);
+			}
+		}
+	}
+
 	public void onHurtFatal(Plugin plugin, Player player, DamageEvent event) {
 		if (mPlayerItemStatsMappings.containsKey(player.getUniqueId())) {
 			for (Entry<ItemStat, Double> entry : mPlayerItemStatsMappings.get(player.getUniqueId()).getItemStats()) {

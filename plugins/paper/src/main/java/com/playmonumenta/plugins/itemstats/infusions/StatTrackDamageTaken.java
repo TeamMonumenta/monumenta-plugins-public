@@ -30,7 +30,7 @@ public class StatTrackDamageTaken implements Infusion {
 	}
 
 	@Override
-	public void onHurt(Plugin plugin, Player player, double value, DamageEvent event, @Nullable Entity damager, @Nullable LivingEntity source) {
+	public void onHurtDelayed(Plugin plugin, Player player, double value, DamageEvent event, @Nullable Entity damager, @Nullable LivingEntity source) {
 		PlayerInventory inv = player.getInventory();
 
 		// Ensures no overkill damage is added on to the stat track, important in cases where 1,000,000+ damage is dealt by some attacks.
