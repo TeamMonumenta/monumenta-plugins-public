@@ -7,6 +7,7 @@ import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.AbilityManager;
 import com.playmonumenta.plugins.bosses.bosses.abilities.PhantomForceBoss;
 import com.playmonumenta.plugins.classes.ClassAbility;
+import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.cosmetics.VanityManager;
 import com.playmonumenta.plugins.cosmetics.poses.GravePose;
 import com.playmonumenta.plugins.cosmetics.poses.GravePoses;
@@ -850,10 +851,7 @@ public class DepthsListener implements Listener {
 		player.getScoreboardTags().remove(DISCONNECT_ANTICHEESE_BOSS_TAG);
 
 		// Run remove of all overworld abilities, prevents smuggling of base stat multipliers (Formidable KBR, etc.)
-		for (AbilityInfo<?> ability : AbilityManager.getBaseOverworldAbilities()) {
-			ability.onRemove(player);
-		}
-		for (AbilityInfo<?> ability : AbilityManager.getSpecOverworldAbilities()) {
+		for (AbilityInfo<?> ability : PlayerClass.ALL_ABILITIES) {
 			ability.onRemove(player);
 		}
 

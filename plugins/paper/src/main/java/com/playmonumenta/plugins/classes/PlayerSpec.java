@@ -57,6 +57,7 @@ import com.playmonumenta.plugins.abilities.warrior.berserker.MeteorSlam;
 import com.playmonumenta.plugins.abilities.warrior.berserker.Rampage;
 import com.playmonumenta.plugins.abilities.warrior.guardian.Bodyguard;
 import com.playmonumenta.plugins.abilities.warrior.guardian.Challenge;
+import com.playmonumenta.plugins.abilities.warrior.guardian.Endurance;
 import com.playmonumenta.plugins.abilities.warrior.guardian.ShieldWall;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.MMLog;
@@ -194,14 +195,17 @@ public enum PlayerSpec {
 	) {
 		@Override
 		public Component getDescription(Player player) {
-			return new FormattedDescriptionBuilder<>()
+			return new FormattedDescriptionBuilder<>(() -> Endurance.INFO)
 				.addDashedLine()
 				.addLine("*Guardians are known for their resilience,*").styles(WARRIOR_LORE)
 				.addLine("*acting as a shield for allies and a*").styles(WARRIOR_LORE)
 				.addLine("*fortress that will withstand any foe.*").styles(WARRIOR_LORE)
 				.addLine("(Tank, Absorption)")
+				.addLine()
+				.addLine("*" + Endurance.NAME + " (Spec. Passive):*").styles(Style.style(PlayerClass.WARRIOR.color()))
+				.add(Endurance.getDescription())
 				.addDashedLine()
-				.get();
+				.get(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, Endurance.class), player);
 		}
 	},
 	PALADIN(

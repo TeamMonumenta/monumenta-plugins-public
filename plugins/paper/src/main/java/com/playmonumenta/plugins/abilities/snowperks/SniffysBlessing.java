@@ -3,9 +3,9 @@ package com.playmonumenta.plugins.abilities.snowperks;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
-import com.playmonumenta.plugins.abilities.AbilityManager;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
+import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.guis.SnowPerkGui;
 import com.playmonumenta.plugins.utils.AdvancementUtils;
 import com.playmonumenta.plugins.utils.DescriptionUtils;
@@ -38,7 +38,7 @@ public class SniffysBlessing extends Ability {
 		// will make all base class abilities count as Level 2 until their abilities are refreshed.
 		// Coalrupted runs a /refreshclass on anyone exiting the instance, so this should not be able to smuggled out... hopefully
 		Bukkit.getScheduler().runTask(plugin, () -> {
-			List<AbilityInfo<?>> baseClassAbilities = AbilityManager.getBaseOverworldAbilities();
+			List<AbilityInfo<?>> baseClassAbilities = PlayerClass.CLASS_ABILITIES;
 			Collection<Ability> playerAbilities = plugin.mAbilityManager.getPlayerAbilities(player).getAbilities();
 			for (Ability ability : playerAbilities) {
 				if (baseClassAbilities.contains(ability.getInfo())) {

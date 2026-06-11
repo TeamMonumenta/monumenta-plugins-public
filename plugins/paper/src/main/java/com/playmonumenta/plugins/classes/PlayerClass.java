@@ -124,7 +124,6 @@ import com.playmonumenta.plugins.abilities.warrior.guardian.Challenge;
 import com.playmonumenta.plugins.abilities.warrior.guardian.ShieldWall;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.scriptedquests.utils.ScoreboardUtils;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
@@ -392,7 +391,7 @@ public enum PlayerClass {
 			TransmutationRing.INFO,
 			WardingRemedy.INFO,
 
-			GruesomeAlchemy.INFO, // after Taboo, Warding Remedy, and Panacea
+			AlchemistPotions.INFO,
 			IronTincture.INFO,
 			AlchemicalArtillery.INFO, // after Taboo
 			UnstableAmalgam.INFO,
@@ -587,23 +586,10 @@ public enum PlayerClass {
 	 * A list of all abilities for every class.
 	 */
 	public static final List<AbilityInfo<?>> CLASS_ABILITIES = CLASS_DISPLAY_ORDER.stream()
-		.flatMap(playerClass -> playerClass.abilities().stream())
-		.toList();
-
-	/**
-	 * A list of all abilities for every specialization.
-	 */
-	public static final List<AbilityInfo<?>> SPEC_ABILITIES = Arrays.stream(values())
-		.skip(1)
-		.flatMap(c -> Stream.of(c.specOne().abilities(), c.specTwo().abilities()))
-		.flatMap(Collection::stream)
-		.toList();
-
-	/**
-	 * A list of all abilities for every class & specialization.
-	 */
-	public static final List<AbilityInfo<?>> ALL_ABILITIES = Stream.of(CLASS_ABILITIES, SPEC_ABILITIES)
-		.flatMap(Collection::stream)
+		.flatMap(c -> Stream.concat(
+			c.abilities().stream(),
+			Stream.of(c.passive())
+		))
 		.toList();
 
 	/**
@@ -617,6 +603,24 @@ public enum PlayerClass {
 		.stream()
 		.flatMap(x -> x.specs().stream())
 		.toList();
+
+	/**
+	 * A list of all abilities for every specialization.
+	 */
+	public static final List<AbilityInfo<?>> SPEC_ABILITIES = SPEC_DISPLAY_ORDER.stream()
+		.flatMap(c -> Stream.concat(
+			c.abilities().stream(),
+			Optional.ofNullable(c.passive()).stream()
+		))
+		.toList();
+
+	/**
+	 * A list of all abilities for every class & specialization.
+	 */
+	public static final List<AbilityInfo<?>> ALL_ABILITIES = Stream.of(CLASS_ABILITIES, SPEC_ABILITIES)
+		.flatMap(Collection::stream)
+		.toList();
+
 
 	static {
 		final var missingInTriggerOrder = ALL_ABILITIES
