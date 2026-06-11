@@ -315,7 +315,11 @@ public class PlotManager implements Listener {
 					PlayerProfile profile = entry.getValue().mProfile;
 
 					if (profile != null) {
-						profile.complete();
+						try {
+							profile.complete();
+						} catch (Exception ex) {
+							MMLog.warning("Failed to complete player profile for UUID " + entry.getKey() + " while loading plot heads", ex);
+						}
 					}
 				}
 
@@ -323,7 +327,11 @@ public class PlotManager implements Listener {
 					PlayerProfile profile = entry.getValue().mProfile;
 
 					if (profile != null) {
-						profile.complete();
+						try {
+							profile.complete();
+						} catch (Exception ex) {
+							MMLog.warning("Failed to complete player profile for UUID " + entry.getKey() + " while loading plot heads", ex);
+						}
 					}
 				}
 
