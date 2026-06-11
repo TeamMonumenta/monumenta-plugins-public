@@ -108,6 +108,7 @@ import org.bukkit.craftbukkit.v1_20_R3.CraftServer;
 import org.bukkit.craftbukkit.v1_20_R3.CraftWorld;
 import org.bukkit.craftbukkit.v1_20_R3.entity.CraftCreature;
 import org.bukkit.craftbukkit.v1_20_R3.entity.CraftEntity;
+import org.bukkit.craftbukkit.v1_20_R3.entity.CraftEntityType;
 import org.bukkit.craftbukkit.v1_20_R3.entity.CraftHoglin;
 import org.bukkit.craftbukkit.v1_20_R3.entity.CraftLivingEntity;
 import org.bukkit.craftbukkit.v1_20_R3.entity.CraftMob;
@@ -943,11 +944,8 @@ public class VersionAdapter_v1_20_R3 implements VersionAdapter {
 
 	@Override
 	public Entity spawnWorldlessEntity(EntityType type, World world) {
-		Optional<net.minecraft.world.entity.EntityType<?>> entityTypes = net.minecraft.world.entity.EntityType.byString(type.name().toLowerCase(Locale.ROOT));
-		if (entityTypes.isEmpty()) {
-			throw new IllegalArgumentException("Unknown entity type: " + type.name());
-		}
-		net.minecraft.world.entity.Entity entity = entityTypes.get().create(((CraftWorld) world).getHandle());
+		@Nullable
+		net.minecraft.world.entity.Entity entity = CraftEntityType.bukkitToMinecraft(type).create(((CraftWorld) world).getHandle());
 		if (entity == null) {
 			throw new IllegalArgumentException("Failed to create entity of type: " + type.name());
 		}

@@ -54,6 +54,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
+import org.bukkit.Color;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -151,12 +152,14 @@ public class CursedListener extends PacketAdapter {
 		}
 	}
 
-	private record NametagData(int entityId, UUID entityUuid, DataWatcher dataWatcher, Vector worldPos) {
+	private record NametagData(int entityId, UUID entityUuid, PacketContainer metadataPacket, Vector worldPos) {
 		public static NametagData of(TextDisplay nameTag, Location loc) {
+			int entityId = nameTag.getEntityId();
+			DataWatcher dataWatcher = DisplayHandle.TextDisplayHandle.fromBukkit(nameTag).getDataWatcher();
 			return new NametagData(
-				nameTag.getEntityId(),
+				entityId,
 				nameTag.getUniqueId(),
-				DisplayHandle.TextDisplayHandle.fromBukkit(nameTag).getDataWatcher(),
+				PacketContainer.fromPacket(PacketPlayOutEntityMetadataHandle.createNew(entityId, dataWatcher, true).getRaw()),
 				loc.toVector()
 			);
 		}
@@ -413,15 +416,17 @@ public class CursedListener extends PacketAdapter {
 		sendPacketNoFilters(recievingPlayer, playerPacket);
 	}
 
-	private static NametagData getNametagData(Entity entity, Component customName, @Nullable Integer distanceInBlocks) {
+	private static NametagData getNametagData(Entity entity, Component customName, int distanceInBlocks) {
 		TextDisplay nameTag = (TextDisplay) NmsUtils.getVersionAdapter().spawnWorldlessEntity(EntityType.TEXT_DISPLAY, entity.getWorld());
 		nameTag.setAlignment(TextDisplay.TextAlignment.CENTER);
 		nameTag.text(customName);
 		nameTag.setInterpolationDuration(0);
 		nameTag.setInterpolationDelay(-1);
 		nameTag.setBillboard(Billboard.CENTER);
+		nameTag.setDefaultBackground(false);
+		nameTag.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
 		nameTag.setBrightness(new Display.Brightness(15, 15));
-		nameTag.setViewRange(distanceInBlocks != null ? ((float) distanceInBlocks / 64f) : 1f);
+		nameTag.setViewRange(distanceInBlocks / 64f);
 		Location loc = entity.getLocation().add(0, entity.getHeight() + nameTag.getDisplayHeight(), 0);
 		float ridingHeight = nameTag.getDisplayHeight() + 0.25f;
 		Transformation base = nameTag.getTransformation();
@@ -440,12 +445,8 @@ public class CursedListener extends PacketAdapter {
 		entityHandle.setPosZ(data.worldPos.getZ());
 		entityHandle.setCommonEntityType(CommonEntityType.byEntityType(EntityType.TEXT_DISPLAY));
 		sendPacketNoFilters(player, entityPacket);
-		sendNametagMetadataPacket(player, data);
-	}
 
-	private static void sendNametagMetadataPacket(Player player, NametagData data) {
-		PacketPlayOutEntityMetadataHandle handle = PacketPlayOutEntityMetadataHandle.createNew(data.entityId, data.dataWatcher, true);
-		sendPacketNoFilters(player, handle);
+		sendPacketNoFilters(player, data.metadataPacket);
 	}
 
 	@SuppressWarnings("EnumOrdinal")
