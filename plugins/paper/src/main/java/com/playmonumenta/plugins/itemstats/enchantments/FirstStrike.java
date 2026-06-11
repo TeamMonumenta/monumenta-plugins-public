@@ -19,7 +19,6 @@ import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Projectile;
 
 public class FirstStrike implements Enchantment {
 
@@ -28,7 +27,7 @@ public class FirstStrike implements Enchantment {
 	private static final String SOURCE = "FirstStrikeDisable";
 	private static final Particle.DustOptions COLOR = new Particle.DustOptions(Color.fromRGB(244, 141, 123), 0.75f);
 
-	private static final EnumSet<DamageEvent.DamageType> SAME_TICK_DAMAGE_TYPES = EnumSet.of(
+	private static final EnumSet<DamageType> SAME_TICK_DAMAGE_TYPES = EnumSet.of(
 		DamageType.MELEE,
 		DamageType.MELEE_SKILL,
 		DamageType.MELEE_ENCH,
@@ -36,20 +35,14 @@ public class FirstStrike implements Enchantment {
 		DamageType.PROJECTILE_ENCH
 	);
 
-	private static final EnumSet<DamageEvent.DamageType> ACTIVATION_DAMAGE_TYPES = EnumSet.of(
+	private static final EnumSet<DamageType> ACTIVATION_DAMAGE_TYPES = EnumSet.of(
 		DamageType.MELEE,
 		DamageType.MELEE_ENCH,
 		DamageType.PROJECTILE,
 		DamageType.PROJECTILE_SKILL
 	);
 
-	private static final EnumSet<DamageEvent.DamageType> AFFECTED_TYPES = EnumSet.noneOf(DamageEvent.DamageType.class);
-
-	static {
-		AFFECTED_TYPES.addAll(ACTIVATION_DAMAGE_TYPES);
-		AFFECTED_TYPES.addAll(SAME_TICK_DAMAGE_TYPES);
-		AFFECTED_TYPES.addAll(DamageEvent.DamageType.getAllMagicTypes());
-	}
+	private static final EnumSet<DamageType> ALCHEMIST_POTION_DAMAGE_TYPES = DamageType.getAllMagicTypes();
 
 	private static final EnumSet<ClassAbility> IGNORED_ABILITIES = EnumSet.of(
 		ClassAbility.HUNTING_COMPANION
@@ -82,37 +75,32 @@ public class FirstStrike implements Enchantment {
 	@Override
 	public void onDamage(Plugin plugin, Player player, double level, DamageEvent event, LivingEntity enemy) {
 		DamageType type = event.getType();
-		if (ACTIVATION_DAMAGE_TYPES.contains(type) && !IGNORED_ABILITIES.contains(event.getAbility())) {
+		boolean isMeleeProjActivation = ACTIVATION_DAMAGE_TYPES.contains(type)
+			&& plugin.mEffectManager.getEffects(enemy, SOURCE + player.getName()) == null
+			&& !IGNORED_ABILITIES.contains(event.getAbility());
+		boolean isSameTickBuff = SAME_TICK_DAMAGE_TYPES.contains(type) && mAttacked;
+		boolean isAlchemistPotion = event.getAbility() == ClassAbility.ALCHEMIST_POTION;
+		EnumSet<DamageType> affectedTypes;
+		// Generally, we can assume this is before any skills activate
+		if (isMeleeProjActivation) {
 			mAttacked = true;
 			Bukkit.getScheduler().runTaskLater(plugin, () -> mAttacked = false, 1);
+			affectedTypes = ACTIVATION_DAMAGE_TYPES;
+		} else if (isSameTickBuff) {
+			affectedTypes = SAME_TICK_DAMAGE_TYPES;
+		} else if (isAlchemistPotion) {
+			affectedTypes = ALCHEMIST_POTION_DAMAGE_TYPES;
+		} else {
+			return;
 		}
 
-		//onDamageDelayed does not include potion damage
-		// For some godforsaken reason, onDamageDelayed does not play nice with projectiles. It does not accurately update the damage despite passing through the triggerFirstStrike method.
-		// As a workaround, projectiles will mark the mob to take increased damage that tick but will instead have its damage boost handled here.
-		if ((event.getAbility() == ClassAbility.ALCHEMIST_POTION || event.getDamager() instanceof Projectile) &&
-			plugin.mEffectManager.getEffects(enemy, SOURCE + player.getName()) == null) {
-			double bonus = DAMAGE_PER_LEVEL * level;
-			triggerFirstStrike(plugin, player, bonus, event, enemy);
-		}
+		// has attacked in the same tick, trigger first strike
+		double bonus = DAMAGE_PER_LEVEL * level;
+		triggerFirstStrike(plugin, player, bonus, event, enemy, affectedTypes);
 	}
 
-	@Override
-	public void onDamageDelayed(Plugin plugin, Player player, double level, DamageEvent event, LivingEntity enemy) {
-		DamageType type = event.getType();
-
-		if (SAME_TICK_DAMAGE_TYPES.contains(type)
-			&& plugin.mEffectManager.getEffects(enemy, SOURCE + player.getName()) == null
-			&& mAttacked) {
-			double bonus = DAMAGE_PER_LEVEL * level;
-
-			// has attacked in the same tick, trigger first strike
-			triggerFirstStrike(plugin, player, bonus, event, enemy);
-		}
-	}
-
-	public void triggerFirstStrike(Plugin plugin, Player player, double bonus, DamageEvent event, LivingEntity enemy) {
-		event.updateGearDamageWithMultiplier(1 + bonus, AFFECTED_TYPES);
+	public void triggerFirstStrike(Plugin plugin, Player player, double bonus, DamageEvent event, LivingEntity enemy, EnumSet<DamageType> affectedTypes) {
+		event.updateGearDamageWithMultiplier(1 + bonus, affectedTypes);
 
 		double widthDelta = PartialParticle.getWidthDelta(enemy);
 		double doubleWidthDelta = widthDelta * 2;
