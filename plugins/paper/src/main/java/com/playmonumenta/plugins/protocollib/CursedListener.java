@@ -36,6 +36,7 @@ import com.playmonumenta.plugins.managers.PlayerSkinManager;
 import com.playmonumenta.plugins.managers.PlayerSkinManager.SkinData;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.MMLog;
+import com.playmonumenta.plugins.utils.MessagingUtils;
 import com.playmonumenta.plugins.utils.NmsUtils;
 import com.playmonumenta.plugins.utils.ScoreboardUtils;
 import dev.jorel.commandapi.CommandAPICommand;
@@ -239,39 +240,28 @@ public class CursedListener extends PacketAdapter {
 			} else {
 				newNameTag = null;
 			}
-			EntityData data = entityDataMap.compute(entity.getEntityId(), (id, oldData) -> {
-				if (oldData == null) {
-					return generateEntityData(entity);
+			entityDataMap.compute(entity.getEntityId(), (id, oldData) -> {
+				var data = oldData;
+				if (data == null) {
+					data = generateEntityData(entity);
+					if (data == null) {
+						// Someone likely tried updating a non-fake-player
+						IllegalArgumentException ex = new IllegalArgumentException("Entity %s is not a fake player!".formatted(MessagingUtils.plainText(entity.name())));
+						MMLog.severe("Failed to generate data when updating a fake player skin/name: ", ex);
+						return null;
+					}
 				}
 				final FakePlayerBoss.Parameters parameters = BossParameters.getParameters(entity, FakePlayerBoss.identityTag, new FakePlayerBoss.Parameters());
 
 				return new EntityData(
-					oldData.entityUuid,
-					oldData.fakeName,
-					newSkin == null ? oldData.entitySkin : newSkin,
+					data.entityUuid,
+					data.fakeName,
+					newSkin == null ? data.entitySkin : newSkin,
 					parameters,
-					oldData.visibleToPlayers,
+					data.visibleToPlayers,
 					newNameTag
 				);
 			});
-			if (data == null) {
-				return;
-			}
-			if (newNameTag == null) {
-				return;
-			}
-			for (UUID uuid : data.visibleToPlayers) {
-				@Nullable
-				Player player = Bukkit.getPlayer(uuid);
-				if (player == null) {
-					continue;
-				}
-				if (data.nametag != null) {
-					sendDestroyNametagPacket(player, data);
-					sendSpawnNametagPacket(player, newNameTag);
-					sendPassengerPacket(player, entity, newNameTag);
-				}
-			}
 		}
 
 		private static @Nullable EntityData generateEntityData(Entity entity) {
@@ -775,7 +765,9 @@ public class CursedListener extends PacketAdapter {
 	}
 
 	/**
-	 * Updates the fake player for CustomName or Skin changes
+	 * Updates the fake player for CustomName or Skin changes, entity must be hidden to have the changes show
+	 * Note: if the fake player is hidden or unloaded after this method call, this skin change will be lost.
+	 * This exists soley because bosstags are annoying
 	 * @param entity  the fake player entity
 	 */
 	public static void updateFakePlayer(LivingEntity entity, @Nullable SkinData newSkin) {

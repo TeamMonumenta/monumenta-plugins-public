@@ -425,9 +425,9 @@ public class Aurora extends SerializedLocationBossAbilityGroup {
 								voidSpell.setSupernova(false);
 							}, delay));
 						});
-
+						// This is janky and is kind of ad-hoc for aurora but it's fine I think, bosses changing skins is cool :3
 						CursedListener.updateFakePlayer(mBoss, PlayerSkinManager.textureMap.get("aurora2"));
-						// show players after tp to not show the tp animation
+						// Show players after tp to not show the tp animation
 						players.forEach(player -> player.showEntity(mPlugin, mBoss));
 					});
 				}, dialogueDelay);
