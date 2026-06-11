@@ -22,6 +22,7 @@ import com.playmonumenta.plugins.bosses.parameters.phases.HealthTrigger;
 import com.playmonumenta.plugins.bosses.parameters.phases.NearbyPlayersTrigger;
 import com.playmonumenta.plugins.bosses.parameters.phases.OnDamageTrigger;
 import com.playmonumenta.plugins.bosses.parameters.phases.OnDeathTrigger;
+import com.playmonumenta.plugins.bosses.parameters.phases.OnHurtPercentTrigger;
 import com.playmonumenta.plugins.bosses.parameters.phases.OnHurtTrigger;
 import com.playmonumenta.plugins.bosses.parameters.phases.OnShootTrigger;
 import com.playmonumenta.plugins.bosses.parameters.phases.OnSpawnTrigger;
@@ -216,6 +217,7 @@ public class Parser {
 		.put(OnDeathTrigger.IDENTIFIER, tokens -> Result.of(new OnDeathTrigger()))
 		.put(OnDamageTrigger.IDENTIFIER, tokens -> parseObject(tokens, OnDamageTrigger.class, false))
 		.put(OnHurtTrigger.IDENTIFIER, tokens -> parseObject(tokens, OnHurtTrigger.class, false))
+		.put(OnHurtPercentTrigger.IDENTIFIER, tokens -> parseObject(tokens, OnHurtPercentTrigger.class, false))
 		.put(BossCastTrigger.IDENTIFIER, tokens -> parseObject(tokens, BossCastTrigger.class, false))
 		.put(NearbyPlayersTrigger.IDENTIFIER, tokens -> parseObject(tokens, NearbyPlayersTrigger.class, false))
 		.put(HealthTrigger.IDENTIFIER, tokens -> parseObject(tokens, HealthTrigger.class, false))
@@ -420,6 +422,19 @@ public class Parser {
 					return new OnHurtTrigger(ability, (double) parameterMap.nonNullValue("threshold"));
 				} else {
 					return new OnHurtTrigger((double) parameterMap.nonNullValue("threshold"));
+				}
+			}))
+		.put(OnHurtPercentTrigger.class, () -> ObjectConstructor.builder()
+			.put("type", (tokens, parameters) -> parseEnumOrString(tokens, List.of("ALL"), true, "All damage dealt", DamageEvent.DamageType.class, ClassAbility.class))
+			.put("threshold", ParameterParserMethod.of(Parser::parseDouble), 0.4)
+			.build(parameterMap -> {
+				Object type = parameterMap.nonNullValue("type");
+				if (type instanceof DamageEvent.DamageType damageType) {
+					return new OnHurtPercentTrigger(damageType, (double) parameterMap.nonNullValue("threshold"));
+				} else if (type instanceof ClassAbility ability) {
+					return new OnHurtPercentTrigger(ability, (double) parameterMap.nonNullValue("threshold"));
+				} else {
+					return new OnHurtPercentTrigger((double) parameterMap.nonNullValue("threshold"));
 				}
 			}))
 		.put(BossCastTrigger.class, () -> ObjectConstructor.builder()
