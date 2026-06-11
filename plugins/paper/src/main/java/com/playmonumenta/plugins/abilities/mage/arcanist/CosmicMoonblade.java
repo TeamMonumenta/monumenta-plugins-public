@@ -175,7 +175,7 @@ public class CosmicMoonblade extends Ability {
 			.addStatComparison("Damage: %d1 -> %d2 (s)")
 				.statValues(stat(DAMAGE_1), stat(a -> a.mDamage, DAMAGE_2))
 			.addStatComparison("Cooldown Reduction: %t1 -> %t2")
-				.statValues(stat(CDR_TICKS_2), stat(a -> a.mLevelReduction, CDR_TICKS_2))
+				.statValues(stat(CDR_TICKS_1), stat(a -> a.mLevelReduction, CDR_TICKS_2))
 			.addStat("Kill Cooldown Reduction: %t")
 				.statValues(stat(a -> a.mKillCDR, CDR_TICKS_KILL))
 			.addDashedLine();

@@ -30,6 +30,7 @@ import java.util.Set;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -90,7 +91,7 @@ public class ShieldWall extends Ability implements AbilityWithChargesOrStacks {
 				new AbilityTrigger(AbilityTrigger.Key.SWAP), RESTRICTION))
 			.addTrigger(new AbilityTriggerInfo<>("castbash", "cast bash", ShieldWall::shieldWallBash,
 				new AbilityTrigger(AbilityTrigger.Key.DROP), RESTRICTION))
-			.cooldown(SHIELD_WALL_COOLDOWN_L1, CHARM_COOLDOWN)
+			.cooldown(SHIELD_WALL_COOLDOWN_L1, SHIELD_WALL_COOLDOWN_L2, CHARM_COOLDOWN)
 			.displayItem(Material.STONE_BRICK_WALL);
 
 	private final double mHeight;
@@ -194,13 +195,15 @@ public class ShieldWall extends Ability implements AbilityWithChargesOrStacks {
 
 		List<Projectile> projectiles = hitbox.getHitEntitiesByClass(Projectile.class);
 		for (Projectile proj : projectiles) {
-			if (proj.getShooter() instanceof LivingEntity shooter && !(shooter instanceof Player)) {
+			if (proj.getShooter() instanceof LivingEntity shooter
+				&& !(shooter instanceof Player)
+				&& !(proj instanceof AbstractArrow arrow && arrow.isInBlock())) {
 				proj.remove();
 				mCosmetic.shieldOnBlock(mPlayer, loc, proj.getLocation(), mRadius);
-			}
 
-			if (breakShield()) {
-				return;
+				if (breakShield()) {
+					return;
+				}
 			}
 		}
 

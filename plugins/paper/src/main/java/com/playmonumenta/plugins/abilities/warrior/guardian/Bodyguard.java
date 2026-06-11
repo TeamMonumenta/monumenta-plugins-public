@@ -112,7 +112,7 @@ public class Bodyguard extends Ability {
 		mRange = CharmManager.getRadius(mPlayer, CHARM_RANGE, RANGE);
 		mKnockback = (float) CharmManager.calculateFlatAndPercentValue(mPlayer, CHARM_KNOCKBACK, KNOCKBACK);
 		mKnockbackRadius = CharmManager.getRadius(mPlayer, CHARM_RADIUS, RADIUS);
-		mDamageTransferPercentage = Math.clamp(CharmManager.calculateFlatAndPercentValue(mPlayer, CHARM_DAMAGE_TRANSFER_AMOUNT, TRANSFER_PERCENTAGE), 0, 1);
+		mDamageTransferPercentage = Math.clamp(TRANSFER_PERCENTAGE + CharmManager.getLevelPercentDecimal(mPlayer, CHARM_DAMAGE_TRANSFER_AMOUNT), 0, 1);
 		mDamageTransferDuration = CharmManager.getDuration(mPlayer, CHARM_DAMAGE_TRANSFER_DURATION, TRANSFER_DURATION);
 		mDamageTransferRadius = CharmManager.getRadius(mPlayer, CHARM_DAMAGE_TRANSFER_RADIUS, TRANSFER_RADIUS);
 		mDamageTransferReduction = Math.clamp(CharmManager.calculateFlatAndPercentValue(mPlayer, CHARM_DAMAGE_TRANSFER_REDUCTION, TRANSFER_REDUCTION), 0, 1);

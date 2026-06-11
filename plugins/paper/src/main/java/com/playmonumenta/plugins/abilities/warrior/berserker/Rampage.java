@@ -204,7 +204,6 @@ public final class Rampage extends Ability implements AbilityWithChargesOrStacks
 			}
 		}
 
-
 		World world = mPlayer.getWorld();
 
 		Hitbox hitbox = new Hitbox.SphereHitbox(LocationUtils.getHalfHeightLocation(mPlayer), mRadius);
@@ -327,7 +326,7 @@ public final class Rampage extends Ability implements AbilityWithChargesOrStacks
 			.addDashedLine()
 			.addLine("Increase *Rampage*'s max recast.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Max Recast: %d1 ->  %d2")
+			.addStatComparison("Max Recast: %d1 -> %d2")
 				.statValues(stat(MAX_EXTENSIONS_L1), stat(a -> a.mMaxExtensions, MAX_EXTENSIONS_L2))
 			.addLine()
 			.addLine("Gain speed and increased melee damage")
