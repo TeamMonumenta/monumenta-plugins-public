@@ -91,7 +91,8 @@ public class KeeperVirtue extends Ability implements AbilityWithCustomDisplay {
 			.shorthandName("KV")
 			.descriptions(getDescription1(), getDescription2())
 			.simpleDescription("An angelic spirit follows you, supporting nearby players and attacking mobs.")
-			.displayItem(Material.MUSIC_DISC_RELIC);
+			.displayItem(Material.MUSIC_DISC_RELIC)
+			.secondaryAbilities(KeeperVirtueHarmingFlare.INFO, KeeperVirtueShieldingFlare.INFO);
 
 	public final double mDamage;
 	public final double mDamageToR;

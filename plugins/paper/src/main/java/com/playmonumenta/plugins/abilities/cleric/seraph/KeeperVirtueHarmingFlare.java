@@ -9,10 +9,8 @@ import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.effects.Effect;
 import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
-import com.playmonumenta.plugins.server.properties.ServerProperties;
 import com.playmonumenta.plugins.utils.DamageUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
-import com.playmonumenta.redissync.utils.ScoreboardUtils;
 import java.util.Objects;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -29,7 +27,6 @@ public class KeeperVirtueHarmingFlare extends MultipleChargeAbility implements A
 			.scoreboardId("KeeperVirtue")
 			.shorthandName("KV")
 			.simpleDescription("An angelic spirit follows you, supporting nearby players and attacking mobs.")
-			.canUse(p -> ScoreboardUtils.getScoreboardValue(p.getName(), "KeeperVirtue") > 0 && ServerProperties.getClassSpecializationsEnabled(p))
 			.cooldown(KeeperVirtue.HARMING_COOLDOWN_1, KeeperVirtue.HARMING_COOLDOWN_2, KeeperVirtue.CHARM_HARMING_COOLDOWN);
 
 	private @Nullable KeeperVirtue mKeeperVirtue;

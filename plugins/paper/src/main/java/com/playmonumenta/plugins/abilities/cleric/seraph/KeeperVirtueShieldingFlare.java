@@ -8,10 +8,8 @@ import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.effects.NegateDamage;
 import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
-import com.playmonumenta.plugins.server.properties.ServerProperties;
 import com.playmonumenta.plugins.utils.AbsorptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
-import com.playmonumenta.redissync.utils.ScoreboardUtils;
 import java.util.EnumSet;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -28,7 +26,6 @@ public class KeeperVirtueShieldingFlare extends MultipleChargeAbility implements
 			.scoreboardId("KeeperVirtue")
 			.shorthandName("KV")
 			.simpleDescription("An angelic spirit follows you, supporting nearby players and attacking mobs.")
-			.canUse(p -> ScoreboardUtils.getScoreboardValue(p.getName(), "KeeperVirtue") > 0 && ServerProperties.getClassSpecializationsEnabled(p))
 			.cooldown(KeeperVirtue.SHIELDING_COOLDOWN_1, KeeperVirtue.SHIELDING_COOLDOWN_2, KeeperVirtue.CHARM_SHIELDING_COOLDOWN);
 
 	private @Nullable KeeperVirtue mKeeperVirtue;
