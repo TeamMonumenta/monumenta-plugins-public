@@ -213,18 +213,12 @@ public class AbilityManager {
 		AbilityUtils.updateAbilityScores(player);
 
 		for (AbilityInfo<?> ability : mReferenceAbilities) {
-			if (ability.testCanUse(player)) {
-				Ability newAbility = ability.newInstance(mPlugin, player);
-				abilities.add(newAbility);
-			}
+			abilities.addAll(ability.createAbilities(mPlugin, player));
 		}
 
 		if (ServerProperties.getClassSpecializationsEnabled(player)) {
 			for (AbilityInfo<?> ability : mDisabledSpecAbilities) {
-				if (ability.testCanUse(player)) {
-					Ability newAbility = ability.newInstance(mPlugin, player);
-					abilities.add(newAbility);
-				}
+				abilities.addAll(ability.createAbilities(mPlugin, player));
 			}
 		}
 

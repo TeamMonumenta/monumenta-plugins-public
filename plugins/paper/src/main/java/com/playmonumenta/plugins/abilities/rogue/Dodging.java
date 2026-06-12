@@ -73,7 +73,8 @@ public class Dodging extends Ability {
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
 			.simpleDescription("Dodge a projectile that would otherwise hit you.")
 			.cooldown(DODGING_COOLDOWN_1, DODGING_COOLDOWN_2, CHARM_COOLDOWN)
-			.displayItem(Material.SHIELD);
+			.displayItem(Material.SHIELD)
+			.secondaryAbilities(MagicDodging.INFO);
 
 	private final double mSpeed;
 	private final int mDuration;

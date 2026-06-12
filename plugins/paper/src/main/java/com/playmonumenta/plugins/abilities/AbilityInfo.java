@@ -71,6 +71,7 @@ public class AbilityInfo<T extends Ability> {
 	public @Nullable List<Integer> mCooldowns;
 	public @Nullable String mCharmCooldown;
 	public @Nullable String mCharmCooldown2;
+	public AbilityInfo<?>[] mSecondaryAbilities = {};
 
 	private Predicate<Player> mCanUse = player -> mScoreboardId != null && getLevelScore(player) > 0;
 
@@ -96,6 +97,11 @@ public class AbilityInfo<T extends Ability> {
 
 	public AbilityInfo<T> linkedSpell(ClassAbility linkedSpell) {
 		mLinkedSpell = linkedSpell;
+		return this;
+	}
+
+	public AbilityInfo<T> secondaryAbilities(AbilityInfo<?>... abilityInfos) {
+		mSecondaryAbilities = abilityInfos;
 		return this;
 	}
 
@@ -343,8 +349,27 @@ public class AbilityInfo<T extends Ability> {
 		return mAbilityClass;
 	}
 
-	public T newInstance(Plugin plugin, Player player) {
-		return mConstructor.apply(plugin, player);
+	/**
+	 * Create ability if it can be used, does the same for its secondary abilities as well
+	 * @param plugin  Monumenta plugin
+	 * @param player  Player with the ability
+	 * @return        A list of this ability and any secondary abilities which can be used
+	 */
+	public List<Ability> createAbilities(Plugin plugin, Player player) {
+		List<Ability> abilities = new ArrayList<>();
+		// Add self
+		if (this.testCanUse(player)) {
+			abilities.add(this.mConstructor.apply(plugin, player));
+		}
+
+		for (AbilityInfo<?> mSecondaryAbility : mSecondaryAbilities) {
+			if (!mSecondaryAbility.testCanUse(player)) {
+				continue;
+			}
+			Ability newInstance = mSecondaryAbility.mConstructor.apply(plugin, player);
+			abilities.add(newInstance);
+		}
+		return abilities;
 	}
 
 	public List<AbilityTriggerInfo<T>> getTriggers() {

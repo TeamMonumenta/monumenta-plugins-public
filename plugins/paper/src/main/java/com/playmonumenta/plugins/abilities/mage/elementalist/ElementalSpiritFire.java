@@ -54,7 +54,8 @@ public class ElementalSpiritFire extends BaseElementalSpirit {
 			.descriptions(getDescription1(), getDescription2())
 			.simpleDescription("Deal extra damage in a radius upon dealing fire or ice damage.")
 			.cooldown(COOLDOWN_TICKS, CHARM_COOLDOWN, CHARM_COOLDOWN2)
-			.displayItem(Material.SUNFLOWER);
+			.displayItem(Material.SUNFLOWER)
+			.secondaryAbilities(ElementalSpiritIce.INFO);
 
 	private final double mSize;
 

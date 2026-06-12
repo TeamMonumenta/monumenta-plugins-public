@@ -519,7 +519,7 @@ public enum PlayerClass {
 	SHAMAN(
 		"Shaman",
 		TextColor.fromHexString("#009900"),
-		Material.OAK_SAPLING,
+		Material.TOTEM_OF_UNDYING,
 		TotemicProjection.INFO,
 		List.of(
 			CleansingTotem.INFO,
