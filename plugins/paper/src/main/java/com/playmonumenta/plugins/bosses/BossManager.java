@@ -193,6 +193,7 @@ public class BossManager implements Listener {
 		/* Stateless bosses are those that have no end location set where a redstone block would be spawned when they die */
 		registerStatelessBoss(AbilityMarkerEntityBoss.identityTag, AbilityMarkerEntityBoss::new);
 		registerStatelessBoss(AlchemicalAberrationBoss.identityTag, AlchemicalAberrationBoss::new);
+		registerStatelessBoss(AnniversaryGuestDisplayBoss.identityTag, AnniversaryGuestDisplayBoss::new, new AnniversaryGuestDisplayBoss.Parameters());
 		registerStatelessBoss(AntiCrammingBoss.identityTag, AntiCrammingBoss::new);
 		registerStatelessBoss(AntiMeleeBoss.identityTag, AntiMeleeBoss::new, new AntiMeleeBoss.Parameters());
 		registerStatelessBoss(AntiRangeBoss.identityTag, AntiRangeBoss::new, new AntiRangeBoss.Parameters());
@@ -416,7 +417,7 @@ public class BossManager implements Listener {
 		registerStatelessBoss(SwapOnDismountBoss.identityTag, SwapOnDismountBoss::new);
 		registerStatelessBoss(SwingBoss.identityTag, SwingBoss::new, new SwingBoss.Parameters());
 		registerStatelessBoss(SwingHandBoss.identityTag, SwingHandBoss::new, new SwingHandBoss.Parameters());
-		registerStatelessBoss(SystemMonitorDisplayBoss.identityTag, SystemMonitorDisplayBoss::new);
+		registerStatelessBoss(SystemMonitorDisplayBoss.identityTag, SystemMonitorDisplayBoss::new, new SystemMonitorDisplayBoss.Parameters());
 		registerStatelessBoss(TagScalingBoss.identityTag, TagScalingBoss::new, new TagScalingBoss.Parameters());
 		registerStatelessBoss(TemporalShieldBoss.identityTag, TemporalShieldBoss::new);
 		registerStatelessBoss(TextDisplayBoss.identityTag, TextDisplayBoss::new, new TextDisplayBoss.Parameters());

@@ -16,12 +16,10 @@ import net.luckperms.api.model.group.Group;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Display;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Transformation;
 import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
@@ -32,8 +30,6 @@ public class GuildDisplayBoss extends BossAbilityGroup {
 
 	public static final String identityTag = "boss_guild_display";
 	private static final String scoreboardTag = "guild_display";
-	private final List<Pair> mPairs;
-
 
 	public static class Parameters extends BossParameters {
 		@BossParam(help = "Y Offset")
@@ -52,23 +48,16 @@ public class GuildDisplayBoss extends BossAbilityGroup {
 		public int SCALE_TICKS = 0;
 	}
 
+	private final BukkitRunnable mRunnable;
+	private final List<Pair> mPairs = new ArrayList<>();
 	private final List<Group> mAllGuilds = new ArrayList<>();
 	private int mCurrentPos = 0;
-	private static final int EXTRA = 5;
 
 	public GuildDisplayBoss(Plugin plugin, LivingEntity boss) {
 		super(plugin, identityTag, boss);
-		mPairs = new ArrayList<>();
 		Parameters p = BossParameters.getParameters(boss, identityTag, new GuildDisplayBoss.Parameters());
 		int period = (int) (p.WIDTH * 20) + 2;
-		for (Entity e : boss.getLocation().getWorld().getNearbyEntities(
-			new BoundingBox(p.X_OFFSET + p.WIDTH + EXTRA, p.Y_OFFSET - EXTRA, p.Z_OFFSET + p.WIDTH + EXTRA,
-				p.X_OFFSET - p.WIDTH - EXTRA, p.Y_OFFSET + p.HEIGHT + EXTRA, p.Z_OFFSET - p.WIDTH - EXTRA))) {
-			if ((e instanceof ItemDisplay || e instanceof TextDisplay) && e.getScoreboardTags().contains(scoreboardTag)) {
-				e.remove();
-			}
-		}
-		new BukkitRunnable() {
+		mRunnable = new BukkitRunnable() {
 			int mTicks = 0;
 			int mLastHeight = 0;
 
@@ -141,7 +130,8 @@ public class GuildDisplayBoss extends BossAbilityGroup {
 				}
 				mTicks++;
 			}
-		}.runTaskTimer(plugin, 0, 1);
+		};
+		mRunnable.runTaskTimer(plugin, 0, 1);
 	}
 
 	private static class Pair {
@@ -223,6 +213,8 @@ public class GuildDisplayBoss extends BossAbilityGroup {
 
 	@Override
 	public void unload() {
+		super.unload();
+		mRunnable.cancel();
 		// Would really like to remove the entities here, but removal isn't allowed during chunk unloading
 		// Instead just clear the list, the entities have REMOVE_ON_UNLOAD tag so they'll be removed when the chunk loads next
 		mPairs.clear();
