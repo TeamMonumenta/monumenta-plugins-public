@@ -105,15 +105,12 @@ public class AnniversaryGuestDisplayBoss extends BossAbilityGroup {
 				return;
 			}
 
+			for (Map.Entry<String, Integer> entry : entries.entrySet()) {
+				mUpcomingEntries.add(new UpcomingGuestEntry(entry.getValue(), entry.getKey()));
+			}
 			if (entries.size() < LEADERBOARD_BATCH_SIZE) {
 				// Reached the end of the list, start from the beginning
 				mLeaderboardIndex = 0;
-				mLeaderboardFuture = null;
-				return;
-			}
-
-			for (Map.Entry<String, Integer> entry : entries.entrySet()) {
-				mUpcomingEntries.add(new UpcomingGuestEntry(entry.getValue(), entry.getKey()));
 			}
 			mLeaderboardFuture = null;
 		});
