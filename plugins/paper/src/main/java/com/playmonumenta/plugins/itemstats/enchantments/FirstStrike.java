@@ -11,6 +11,7 @@ import com.playmonumenta.plugins.itemstats.enums.Slot;
 import com.playmonumenta.plugins.itemstats.enums.StatPriority;
 import com.playmonumenta.plugins.particle.PartialParticle;
 import com.playmonumenta.plugins.utils.LocationUtils;
+import com.playmonumenta.plugins.utils.MetadataUtils;
 import java.util.EnumSet;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
@@ -25,6 +26,7 @@ public class FirstStrike implements Enchantment {
 	private static final double DAMAGE_PER_LEVEL = 0.1;
 	private static final int DURATION = 3 * 20;
 	private static final String SOURCE = "FirstStrikeDisable";
+	private static final String ATTACKED_THIS_TICK = "FirstStrikeThisTick";
 	private static final Particle.DustOptions COLOR = new Particle.DustOptions(Color.fromRGB(244, 141, 123), 0.75f);
 
 	private static final EnumSet<DamageType> SAME_TICK_DAMAGE_TYPES = EnumSet.of(
@@ -47,8 +49,6 @@ public class FirstStrike implements Enchantment {
 	private static final EnumSet<ClassAbility> IGNORED_ABILITIES = EnumSet.of(
 		ClassAbility.HUNTING_COMPANION
 	);
-
-	private boolean mAttacked = false;
 
 	@Override
 	public String getName() {
@@ -75,20 +75,15 @@ public class FirstStrike implements Enchantment {
 	@Override
 	public void onDamage(Plugin plugin, Player player, double level, DamageEvent event, LivingEntity enemy) {
 		DamageType type = event.getType();
-		boolean isMeleeProjActivation = ACTIVATION_DAMAGE_TYPES.contains(type)
-			&& plugin.mEffectManager.getEffects(enemy, SOURCE + player.getName()) == null
-			&& !IGNORED_ABILITIES.contains(event.getAbility());
-		boolean isSameTickBuff = SAME_TICK_DAMAGE_TYPES.contains(type) && mAttacked;
-		boolean isAlchemistPotion = event.getAbility() == ClassAbility.ALCHEMIST_POTION;
+		boolean offCooldown = plugin.mEffectManager.getEffects(enemy, SOURCE + player.getName()) == null;
 		EnumSet<DamageType> affectedTypes;
 		// Generally, we can assume this is before any skills activate
-		if (isMeleeProjActivation) {
-			mAttacked = true;
-			Bukkit.getScheduler().runTaskLater(plugin, () -> mAttacked = false, 1);
+		if (offCooldown && ACTIVATION_DAMAGE_TYPES.contains(type) && !IGNORED_ABILITIES.contains(event.getAbility())) {
+			MetadataUtils.markThisTick(plugin, player, ATTACKED_THIS_TICK);
 			affectedTypes = ACTIVATION_DAMAGE_TYPES;
-		} else if (isSameTickBuff) {
+		} else if (SAME_TICK_DAMAGE_TYPES.contains(type) && MetadataUtils.happenedThisTick(player, ATTACKED_THIS_TICK)) {
 			affectedTypes = SAME_TICK_DAMAGE_TYPES;
-		} else if (isAlchemistPotion) {
+		} else if (offCooldown && event.getAbility() == ClassAbility.ALCHEMIST_POTION) {
 			affectedTypes = ALCHEMIST_POTION_DAMAGE_TYPES;
 		} else {
 			return;
