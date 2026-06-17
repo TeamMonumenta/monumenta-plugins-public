@@ -158,6 +158,14 @@ public class BodkinBlitz extends MultipleChargeAbility {
 				// Attempt to teleport player
 				mTick++;
 				if (mTick >= TELEPORT_TICKS) {
+					tpLoc.setDirection(mPlayer.getLocation().getDirection());
+					if (mPlayer.getWorld() == tpLoc.getWorld()
+						&& !mInterruptedTeleport) {
+						PlayerUtils.playerTeleport(mPlayer, tpLoc);
+					}
+
+					mTeleporting = false;
+
 					// passthrough damage (ARTIFACT CHARM STAT)
 					if (mPassthroughDamage > 0) {
 						double halfHeight = mPlayer.getHeight() / 2;
@@ -169,14 +177,6 @@ public class BodkinBlitz extends MultipleChargeAbility {
 							mCosmetic.blitzOnDamage(mob.getWorld(), mPlayer, entityLoc, true);
 						}
 					}
-
-					tpLoc.setDirection(mPlayer.getLocation().getDirection());
-					if (mPlayer.getWorld() == tpLoc.getWorld()
-						&& !mInterruptedTeleport) {
-						PlayerUtils.playerTeleport(mPlayer, tpLoc);
-					}
-
-					mTeleporting = false;
 
 					mCosmetic.blitzEndEffect(world, mPlayer, tpLoc);
 
