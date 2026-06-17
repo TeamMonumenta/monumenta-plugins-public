@@ -23,6 +23,7 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.Transformation;
 import org.jetbrains.annotations.Nullable;
 
 public class TelekinesisCS extends EtherealAscensionCS {
@@ -125,17 +126,20 @@ public class TelekinesisCS extends EtherealAscensionCS {
 	}
 
 	public ItemDisplay spawnTelekinesisBoulder(Player player) {
-		Location loc = player.getLocation().add(0, 3.5 + 0.75 * FastUtils.sinDeg(mDegree), 0);
-		ItemDisplay display = loc.getWorld().spawn(loc.clone().add(0, 4, 0), ItemDisplay.class);
+		Location loc = player.getLocation().add(0, 2.5, 0);
+		ItemDisplay display = loc.getWorld().spawn(loc, ItemDisplay.class);
 		display.setItemStack(DisplayEntityUtils.generateRPItem(Material.TUFF, "Telekinesis Boulder"));
 		EntityUtils.setRemoveEntityOnUnload(display);
+		player.addPassenger(display);
 		GlowingManager.startGlowing(display, Color.fromRGB(0, 180, 180), -1, 0, p -> p == player);
 
 		new BukkitRunnable() {
+			final Transformation mTransform = display.getTransformation();
+
 			@Override
 			public void run() {
-				Location loc = player.getLocation().add(0, 3.5 + 0.35 * FastUtils.sinDeg(0.75 * mDegree), 0);
-				display.teleport(loc);
+				mTransform.getTranslation().set(0, 1.5 + 0.3 * FastUtils.sinDeg(0.75 * mDegree), 0);
+				display.setTransformation(mTransform);
 				display.setRotation(mDegree, 0);
 
 				if (!player.isOnline() || player.isDead() || AbilityUtils.isSilenced(player) || display.isDead() || !display.isValid()) {
