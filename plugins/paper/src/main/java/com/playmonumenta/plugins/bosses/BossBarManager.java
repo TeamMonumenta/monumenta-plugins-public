@@ -100,15 +100,11 @@ public class BossBarManager {
 
 		double maxHealth = EntityUtils.getMaxHealth(mBoss);
 		OptionalDouble forceProgress = progressEvents();
-		double progress = forceProgress.orElse(mBoss.getHealth() / maxHealth);
+		// Due to float to double conversion, this can sometimes be more than 1
+		double progress = Math.clamp(forceProgress.orElse(mBoss.getHealth() / maxHealth), 0, 1);
 
-		if (!Double.isFinite(progress) || progress > 1.0f || progress < 0f) {
-			MMLog.warning("Boss '" + mBoss.getName() + "' has invalid health " +
-				mBoss.getHealth() + " out of max " + maxHealth);
-		} else {
-			forceProgress.ifPresent(p -> mBoss.setHealth(maxHealth * p));
-			mBar.progress((float) progress);
-		}
+		forceProgress.ifPresent(p -> mBoss.setHealth(maxHealth * p));
+		mBar.progress((float) progress);
 	}
 
 	public OptionalDouble progressEvents() {
