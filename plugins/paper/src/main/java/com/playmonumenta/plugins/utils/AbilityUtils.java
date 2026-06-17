@@ -147,7 +147,9 @@ public class AbilityUtils {
 		if (player == null) {
 			return false;
 		}
-		return INVISIBLE_PLAYERS.containsKey(player) || Plugin.getInstance().mEffectManager.hasEffect(player, RespawnStasis.class);
+		return INVISIBLE_PLAYERS.containsKey(player)
+			|| Plugin.getInstance().mEffectManager.hasEffect(player, RespawnStasis.class)
+			|| ZoneUtils.hasZoneProperty(player, ZoneUtils.ZoneProperty.SPECTATOR_BOX);
 	}
 
 	public static void removeStealth(Plugin plugin, Player player, boolean inflictPenalty, @Nullable StealthCosmeticSkill cosmetic) {

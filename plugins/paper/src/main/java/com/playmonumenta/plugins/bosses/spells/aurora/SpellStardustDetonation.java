@@ -94,7 +94,15 @@ public class SpellStardustDetonation extends Spell implements CooldownReducible 
 				}
 
 				for (LivingEntity target : targets) {
-					telegraph(target, mChargeUpManager.getTime());
+					boolean intersetcts = false;
+					Location targetLoc = target.getLocation();
+					for (LivingEntity other : targets) {
+						if (other == target) {
+							continue;
+						}
+						intersetcts |= LocationUtils.xzDistance(targetLoc, other.getLocation()) <= mRadius;
+					}
+					telegraph(target, mChargeUpManager.getTime(), intersetcts);
 				}
 				targets.removeIf(target -> target instanceof Player player && Aurora.isDead(player));
 			}
@@ -157,7 +165,7 @@ public class SpellStardustDetonation extends Spell implements CooldownReducible 
 		mBlockDestroyer.destroy(blocks);
 	}
 
-	private void telegraph(LivingEntity target, int ticks) {
+	private void telegraph(LivingEntity target, int ticks, boolean intersects) {
 		if (ticks % 5 == 0) {
 			Location location = Aurora.withSurfaceY(target.getLocation(), mCenter);
 			for (int i = 0; i < 4; i++) {
@@ -168,12 +176,14 @@ public class SpellStardustDetonation extends Spell implements CooldownReducible 
 					.spawnAsBoss();
 			}
 
-			new PPCircle(Particle.FLAME, location, mRadius)
-				.count(20 + 50 * ticks / DURATION)
-				.delta(0, 0.2, 0)
-				.extra(0.025)
-				.spawnAsBoss();
-			target.getWorld().playSound(location, Sound.ENTITY_BLAZE_SHOOT, SoundCategory.HOSTILE, 0.8f, 1.5f * ticks / DURATION);
+			if (intersects) {
+				new PPCircle(Particle.FLAME, location, mRadius)
+					.count(25 + 50 * ticks / DURATION)
+					.delta(0, 0.2, 0)
+					.extra(0.1 * ticks / DURATION)
+					.spawnAsBoss();
+				target.getWorld().playSound(location, Sound.ENTITY_BLAZE_SHOOT, SoundCategory.HOSTILE, 0.8f, 1.5f * ticks / DURATION);
+			}
 			target.getWorld().playSound(location, Sound.ITEM_FLINTANDSTEEL_USE, SoundCategory.HOSTILE, 1.5f, 1.5f * ticks / DURATION);
 		}
 	}

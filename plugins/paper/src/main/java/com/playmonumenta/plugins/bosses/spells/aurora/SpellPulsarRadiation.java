@@ -45,6 +45,7 @@ public class SpellPulsarRadiation extends Spell {
 	private static final double DEGREE_INC = 0.45;
 	private static final String TAG = "AuroraPulsar";
 	private static final Transformation TRANSFORM_ZERO = new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(), new Quaternionf());
+	private static final int BEAM_LENGTH = 200;
 
 	private final Plugin mPlugin;
 	private final LivingEntity mBoss;
@@ -292,14 +293,14 @@ public class SpellPulsarRadiation extends Spell {
 				mBeamCore.setTransformation(new Transformation(
 					new Vector3f(),
 					leftRotation,
-					new Vector3f(Aurora.ARENA_RADIUS * 2 + 8, 0.55f + offset, 0.55f + offset),
+					new Vector3f(BEAM_LENGTH, 0.55f + offset, 0.55f + offset),
 					new Quaternionf()
 				));
 				mBeamGlow.setInterpolationDelay(-1);
 				mBeamGlow.setTransformation(new Transformation(
 					new Vector3f(),
 					leftRotation,
-					new Vector3f(Aurora.ARENA_RADIUS * 2 + 8, 0.8f + offset, 0.8f + offset),
+					new Vector3f(BEAM_LENGTH, 0.8f + offset, 0.8f + offset),
 					new Quaternionf()
 				));
 

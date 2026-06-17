@@ -65,10 +65,7 @@ public class SpellFocusedMoonbeams extends Spell {
 		world.playSound(mRaisedCenter, Sound.BLOCK_ENCHANTMENT_TABLE_USE, SoundCategory.HOSTILE, 3.0f, 0.6f);
 		world.playSound(mRaisedCenter, Sound.ENTITY_ILLUSIONER_CAST_SPELL, SoundCategory.HOSTILE, 3.0f, 0.6f);
 
-		Location tpLoc = mRaisedCenter.clone().add(0, 1.5, 0);
-		Aurora.fancyTp(mBoss, tpLoc, 4, () -> {
-			mBoss.setGravity(false);
-		});
+		mBoss.setGravity(false);
 		mBoss.setInvulnerable(true);
 
 		new BukkitRunnable() {

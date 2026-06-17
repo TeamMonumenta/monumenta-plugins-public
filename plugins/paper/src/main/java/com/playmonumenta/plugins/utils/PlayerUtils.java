@@ -853,7 +853,9 @@ public class PlayerUtils {
 	}
 
 	public static boolean isDead(Player player) {
-		return player.isDead() || Plugin.getInstance().mEffectManager.hasEffect(player, RespawnStasis.class);
+		return player.isDead()
+			|| Plugin.getInstance().mEffectManager.hasEffect(player, RespawnStasis.class)
+			|| ZoneUtils.hasZoneProperty(player, ZoneUtils.ZoneProperty.SPECTATOR_BOX);
 	}
 
 	/**

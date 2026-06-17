@@ -85,6 +85,7 @@ public class ZoneUtils {
 		SPECTATE_AVAILABLE("Spectate Available"),
 		SPEED_2("Speed II"),
 		WINTER_SNOWBALLS_ONLY("Winter Snowballs Only"),
+		SPECTATOR_BOX("Spectator Box"),
 		;
 
 		private final String mPropertyName;

@@ -587,7 +587,11 @@ public class Aurora extends SerializedLocationBossAbilityGroup {
 					mBoss.swingMainHand();
 					mBoss.setInvulnerable(false);
 					mBoss.setAI(true);
-					fancyTp(mSpawnLoc.clone().add(VectorUtils.randomHorizontalUnitVector().multiply(10)), 20);
+					List<Player> players = playersInRange(mSpawnLoc);
+					if (players.isEmpty()) {
+						return;
+					}
+					fancyTp(FastUtils.getRandomElement(players).getLocation(), 20);
 
 					changePhase(new SpellManager(actives), passives, null);
 					forceCastSpell(SpellAstralCollapse.class);
@@ -651,6 +655,7 @@ public class Aurora extends SerializedLocationBossAbilityGroup {
 
 		mStarlightSurge.cancel();
 		mMoonbeams.run();
+		fancyTp(mSpawnLoc.clone().add(0, 11.5, 0), 5);
 
 		List<CelestialPillar> pillars = mCelestialPillars.getPillars();
 		int extraSlices = pillars.size() / 2;
@@ -776,30 +781,26 @@ public class Aurora extends SerializedLocationBossAbilityGroup {
 	}
 
 	private void fancyTp(Location loc, int delay) {
-		fancyTp(mBoss, loc, delay, () -> {
+		fancyTp(loc, delay, () -> {
 		});
 	}
 
-	private void fancyTp(Location loc, int delay, Runnable postTpAction) {
-		fancyTp(mBoss, loc, delay, postTpAction);
-	}
-
-	public static void fancyTp(LivingEntity boss, Location loc, int delay, Runnable postTpAction) {
-		new PPLine(Particle.REDSTONE, LocationUtils.getHalfHeightLocation(boss), loc.clone().add(0, boss.getHeight() * 0.5, 0))
+	public void fancyTp(Location loc, int delay, Runnable postTpAction) {
+		new PPLine(Particle.REDSTONE, LocationUtils.getHalfHeightLocation(mBoss), loc.clone().add(0, mBoss.getHeight() * 0.5, 0))
 			.data(new Particle.DustOptions(Color.FUCHSIA, 1.1f + delay / 12.0f))
 			.countPerMeter(6)
 			.delta(0.1, 0.6, 0.1)
 			.delay(delay)
 			.spawnAsBoss();
 
-		boss.setAI(false);
+		mBoss.setAI(false);
 
-		EntityUtils.setDirection(loc.clone().subtract(boss.getLocation()).toVector(), boss);
+		EntityUtils.setDirection(loc.clone().subtract(mBoss.getLocation()).toVector(), mBoss);
 
-		Bukkit.getScheduler().runTaskLater(Plugin.getInstance(), () -> {
-			boss.setAI(true);
+		mActiveTasks.add(Bukkit.getScheduler().runTaskLater(mPlugin, () -> {
+			mBoss.setAI(true);
 
-			new PPPillar(Particle.END_ROD, boss.getLocation(), 2)
+			new PPPillar(Particle.END_ROD, mBoss.getLocation(), 2)
 				.count(25)
 				.spawnAsBoss();
 
@@ -807,12 +808,12 @@ public class Aurora extends SerializedLocationBossAbilityGroup {
 				.count(25)
 				.spawnAsBoss();
 
-			boss.getWorld().playSound(loc, Sound.ENTITY_ENDERMAN_TELEPORT, 1.7f, 0.8f);
-			boss.getWorld().playSound(boss.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 1.7f, 0.8f);
+			mBoss.getWorld().playSound(loc, Sound.ENTITY_ENDERMAN_TELEPORT, 1.7f, 0.8f);
+			mBoss.getWorld().playSound(mBoss.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 1.7f, 0.8f);
 
-			boss.teleport(loc);
+			mBoss.teleport(loc);
 			postTpAction.run();
-		}, delay);
+		}, delay));
 	}
 
 	private static double getMultiplier(double rage) {
@@ -1081,6 +1082,7 @@ public class Aurora extends SerializedLocationBossAbilityGroup {
 		Location bossLoc = mBoss.getLocation();
 		world.playSound(bossLoc, Sound.BLOCK_BELL_RESONATE, SoundCategory.HOSTILE, 1.6f, 2.0f);
 		world.playSound(bossLoc, Sound.BLOCK_BELL_RESONATE, SoundCategory.HOSTILE, 1.6f, 1.5f);
+		world.playSound(bossLoc, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, SoundCategory.HOSTILE, 1.0f, 1.2f);
 
 		ParticleUtils.launchOrb(VectorUtils.randomHorizontalUnitVector().setY(0.6),
 			player.getLocation(),
