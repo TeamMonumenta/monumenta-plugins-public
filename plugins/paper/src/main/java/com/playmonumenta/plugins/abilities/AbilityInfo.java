@@ -71,6 +71,7 @@ public class AbilityInfo<T extends Ability> {
 	public @Nullable List<Integer> mCooldowns;
 	public @Nullable String mCharmCooldown;
 	public @Nullable String mCharmCooldown2;
+	// These secondary abilities are effectively extensions of this ability and only are enabled if this ability is enabled
 	public AbilityInfo<?>[] mSecondaryAbilities = {};
 
 	private Predicate<Player> mCanUse = player -> mScoreboardId != null && getLevelScore(player) > 0;
@@ -356,11 +357,12 @@ public class AbilityInfo<T extends Ability> {
 	 * @return        A list of this ability and any secondary abilities which can be used
 	 */
 	public List<Ability> createAbilities(Plugin plugin, Player player) {
-		List<Ability> abilities = new ArrayList<>();
-		// Add self
-		if (this.testCanUse(player)) {
-			abilities.add(this.mConstructor.apply(plugin, player));
+		// If can't use this ability, return an empty list
+		if (!this.testCanUse(player)) {
+			return List.of();
 		}
+		List<Ability> abilities = new ArrayList<>();
+		abilities.add(this.mConstructor.apply(plugin, player));
 
 		for (AbilityInfo<?> mSecondaryAbility : mSecondaryAbilities) {
 			if (!mSecondaryAbility.testCanUse(player)) {

@@ -54,7 +54,8 @@ public class TotemicProjection extends MultipleChargeAbility {
 			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", TotemicProjection::cast, new AbilityTrigger(AbilityTrigger.Key.RIGHT_CLICK).doubleClick().enabled(false)
 				.keyOptions(AbilityTrigger.KeyOptions.NO_PICKAXE, AbilityTrigger.KeyOptions.NO_BLOCKS, AbilityTrigger.KeyOptions.NO_POTION, AbilityTrigger.KeyOptions.NO_FOOD)))
 			.cooldown(COOLDOWN, CHARM_COOLDOWN)
-			.displayItem(Material.ENDER_PEARL);
+			.displayItem(Material.ENDER_PEARL)
+			.secondaryAbilities(ShamanPassiveManager.INFO); // Here because projection is the passive!
 
 	public final double mDistributionRadius;
 	public final TotemicProjectionCS mCosmetic;
