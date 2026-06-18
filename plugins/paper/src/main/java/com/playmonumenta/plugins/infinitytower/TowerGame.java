@@ -2,6 +2,7 @@ package com.playmonumenta.plugins.infinitytower;
 
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.bosses.BossManager;
+import com.playmonumenta.plugins.bosses.bosses.BossAbilityGroup;
 import com.playmonumenta.plugins.infinitytower.guis.TowerGuiBuyMob;
 import com.playmonumenta.plugins.infinitytower.mobs.TowerMobInfo;
 import com.playmonumenta.plugins.particle.PartialParticle;
@@ -218,7 +219,7 @@ public class TowerGame {
 					for (LivingEntity mob : new ArrayList<>(mMobAbilities)) {
 						try {
 							if (mob.isValid() && !mob.isDead()) {
-								mBossManager.unload(mob, false);
+								mBossManager.unload(mob, false, BossAbilityGroup.UnloadReason.ABILITY_REMOVE);
 								mMobAbilities.remove(mob);
 							} else {
 								mMobAbilities.remove(mob);

@@ -19,6 +19,9 @@ public class LacerateBoss extends BossAbilityGroup {
 	public static final String identityTag = "boss_lacerate";
 
 	public static class Parameters extends BossParameters {
+		@BossParam(help = "Name of the spell")
+		public String SPELL_NAME = "";
+
 		@BossParam(help = "Radius of the spell")
 		public int RADIUS = 4;
 

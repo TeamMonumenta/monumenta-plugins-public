@@ -124,14 +124,14 @@ public class SpellLacerate extends Spell {
 					mParameters.SOUND_FLURRY_BACKGROUND.play(loc);
 					for (Player p : PlayerUtils.playersInRange(loc, mParameters.RADIUS, true)) {
 						new PartialParticle(mParameters.ON_HIT_PARTICLE, p.getLocation(), 5, 0.1, 0.1, 0.1, 0.75).spawnAsEntityActive(mLauncher);
+						DamageUtils.damage(mLauncher, p, mParameters.DAMAGE_TYPE, mParameters.DAMAGE, null, true, false, mParameters.SPELL_NAME);
 						MovementUtils.knockAwayRealistic(mLauncher.getLocation(), p, 0.1f, 0.03f, false);
-						DamageUtils.damage(mLauncher, p, mParameters.DAMAGE_TYPE, mParameters.DAMAGE, null, true);
 					}
 				} else {
 					for (Player p : PlayerUtils.playersInRange(loc, mParameters.RADIUS, true)) {
 						new PartialParticle(mParameters.FINISHER_PARTICLE, p.getLocation(), 3, 0.1, 0.1, 0.1, 0.75).spawnAsEntityActive(mLauncher);
 						if (!mParameters.RESPECT_IFRAMES || p.getNoDamageTicks() == 0) {
-							DamageUtils.damage(mLauncher, p, mParameters.DAMAGE_TYPE, mParameters.FINISHER_DAMAGE, null, !mParameters.RESPECT_IFRAMES);
+							DamageUtils.damage(mLauncher, p, mParameters.DAMAGE_TYPE, mParameters.FINISHER_DAMAGE, null, !mParameters.RESPECT_IFRAMES, false, mParameters.SPELL_NAME);
 							MovementUtils.knockAwayRealistic(mLauncher.getLocation(), p, (float) mParameters.KNOCK_AWAY, (float) mParameters.KNOCK_UP, false);
 						}
 					}

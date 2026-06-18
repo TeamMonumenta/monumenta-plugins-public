@@ -50,8 +50,8 @@ public class ToughBoss extends BossAbilityGroup {
 	}
 
 	@Override
-	public void unload() {
-		super.unload();
+	public void unload(UnloadReason reason) {
+		super.unload(reason);
 		EntityUtils.removeAttribute(mBoss, Attribute.GENERIC_MAX_HEALTH, "vengeance_modifier");
 	}
 }

@@ -6,7 +6,6 @@ import com.playmonumenta.plugins.bosses.parameters.EffectsList;
 import com.playmonumenta.plugins.bosses.parameters.EntityTargets;
 import com.playmonumenta.plugins.bosses.parameters.ParticlesList;
 import com.playmonumenta.plugins.bosses.parameters.SoundsList;
-import com.playmonumenta.plugins.bosses.spells.Spell;
 import com.playmonumenta.plugins.bosses.spells.SpellRiptide;
 import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.utils.BossUtils;
@@ -99,12 +98,14 @@ public class RiptideBoss extends BossAbilityGroup {
 			.build();
 	}
 
+	private final SpellRiptide mRiptide;
+
 	public RiptideBoss(Plugin plugin, LivingEntity boss) {
 		super(plugin, identityTag, boss);
 
 		Parameters p = BossParameters.getParameters(boss, identityTag, new Parameters());
 
-		Spell jump = new SpellRiptide(plugin, boss,
+		mRiptide = new SpellRiptide(plugin, boss,
 			p.COOLDOWN, p.MIN_RANGE, p.TARGETS, p.PREFER_TARGET, p.VELOCITY, p.HITBOX_SIZE, p.TELEGRAPH_DURATION, p.DURATION,
 			p.SOUND_TELEGRAPH, p.SOUND_JUMP_START, p.SOUND_HIT, p.SOUND_LANDING,
 			p.PARTICLE_TELEGRAPH, p.PARTICLE_START, p.PARTICLE_AIR, p.PARTICLE_HIT, p.PARTICLE_LAND_GROUND,
@@ -122,8 +123,13 @@ public class RiptideBoss extends BossAbilityGroup {
 				p.EFFECTS.apply(player, boss);
 				MovementUtils.knockAway(damageLocation, player, p.KNOCKBACK);
 			});
-		super.constructBoss(jump, p.DETECTION, null, p.DELAY);
+		super.constructBoss(mRiptide, p.DETECTION, null, p.DELAY);
 	}
 
-
+	@Override
+	public void bossStunned() {
+		// call this before to ensure that the spell is still considered running
+		mRiptide.onStun();
+		super.bossStunned();
+	}
 }

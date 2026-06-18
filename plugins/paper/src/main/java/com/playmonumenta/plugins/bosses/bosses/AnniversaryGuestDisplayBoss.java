@@ -80,8 +80,8 @@ public class AnniversaryGuestDisplayBoss extends BossAbilityGroup {
 	}
 
 	@Override
-	public void unload() {
-		super.unload();
+	public void unload(UnloadReason reason) {
+		super.unload(reason);
 		mDisplayRunnable.cancel();
 		// This is more to remove them than to tick them
 		mCurrentlyDisplayed.removeIf(GuestEntry::tickAndReturnIfDone);

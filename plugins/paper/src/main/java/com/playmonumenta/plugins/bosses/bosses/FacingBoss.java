@@ -8,8 +8,11 @@ import com.playmonumenta.plugins.bosses.spells.Spell;
 import com.playmonumenta.plugins.bosses.spells.SpellRunAction;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.NmsUtils;
+import com.playmonumenta.plugins.utils.PlayerUtils;
 import com.playmonumenta.plugins.utils.VectorUtils;
 import java.util.List;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
@@ -38,6 +41,12 @@ public final class FacingBoss extends BossAbilityGroup {
 		super(plugin, identityTag, boss);
 
 		final Parameters p = BossParameters.getParameters(boss, identityTag, new Parameters());
+		if (p.HEAD_ROTATION && FakePlayerBoss.is(boss) && !Plugin.IS_PLAY_SERVER) {
+			for (Player player : PlayerUtils.playersInRange(boss.getLocation(), 250, true, true)) {
+				player.sendMessage(Component.text("Warning for: ", NamedTextColor.RED).append(boss.name()));
+				player.sendMessage(Component.text("Fake players should NOT have headrotation set to true!", NamedTextColor.WHITE));
+			}
+		}
 
 		List<Spell> passiveSpells = List.of(new SpellRunAction(() -> {
 			if (p.PREFER_TARGET && boss instanceof Mob mob && mob.getTarget() != null) {

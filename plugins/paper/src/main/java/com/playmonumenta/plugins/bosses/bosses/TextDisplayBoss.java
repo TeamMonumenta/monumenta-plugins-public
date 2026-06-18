@@ -116,8 +116,8 @@ public class TextDisplayBoss extends BossAbilityGroup {
 	}
 
 	@Override
-	public void unload() {
-		super.unload();
+	public void unload(UnloadReason reason) {
+		super.unload(reason);
 		// If unload is triggered because the boss is dead, remove the display.
 		// Otherwise, don't remove it - mDisplay has setPersistent(false) so it won't be saved
 		if (mBoss.isDead()) {

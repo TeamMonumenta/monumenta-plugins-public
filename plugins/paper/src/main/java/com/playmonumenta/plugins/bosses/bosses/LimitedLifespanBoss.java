@@ -54,8 +54,8 @@ public class LimitedLifespanBoss extends BossAbilityGroup {
 	}
 
 	@Override
-	public void unload() {
-		super.unload();
+	public void unload(UnloadReason reason) {
+		super.unload(reason);
 		if (mTask != null) {
 			mTask.cancel();
 			mTask = null;

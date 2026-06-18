@@ -933,8 +933,8 @@ public class Aurora extends SerializedLocationBossAbilityGroup {
 	}
 
 	@Override
-	public void unload() {
-		super.unload();
+	public void unload(UnloadReason reason) {
+		super.unload(reason);
 
 		clearPillarItems(mSpawnLoc);
 

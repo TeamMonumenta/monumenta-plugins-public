@@ -169,8 +169,8 @@ public class AlocAcoc extends Quarry {
 	}
 
 	@Override
-	public void unload() {
-		super.unload();
+	public void unload(UnloadReason reason) {
+		super.unload(reason);
 		mAura.clearFrostbiteBars();
 	}
 

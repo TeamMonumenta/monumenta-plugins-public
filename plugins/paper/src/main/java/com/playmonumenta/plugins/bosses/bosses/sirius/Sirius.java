@@ -506,7 +506,7 @@ public class Sirius extends SerializedLocationBossAbilityGroup {
 	}
 
 	@Override
-	public void unload() {
+	public void unload(UnloadReason reason) {
 		mStarBlightConverter.restoreAll();
 		mSpawner.wipeMobs();
 		for (Player p : getPlayersInArena(false)) { // fine, better safe than sorry
@@ -518,7 +518,7 @@ public class Sirius extends SerializedLocationBossAbilityGroup {
 		mTuulen.remove();
 		mAurora.remove();
 		removeGate();
-		super.unload();
+		super.unload(reason);
 	}
 
 	private BlockDisplay createBlockDisplay(BlockData data, Matrix4f matrix) {

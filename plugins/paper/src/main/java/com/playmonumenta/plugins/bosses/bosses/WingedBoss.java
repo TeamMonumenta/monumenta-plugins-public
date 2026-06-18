@@ -483,8 +483,8 @@ public final class WingedBoss extends BossAbilityGroup {
 	}
 
 	@Override
-	public void unload() {
-		super.unload();
+	public void unload(UnloadReason reason) {
+		super.unload(reason);
 		if (mParams.HAS_WINGS) {
 			destroyWings();
 		}

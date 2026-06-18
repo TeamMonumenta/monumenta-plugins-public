@@ -2,6 +2,7 @@ package com.playmonumenta.plugins.overrides;
 
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.bosses.BossManager;
+import com.playmonumenta.plugins.bosses.bosses.BossAbilityGroup;
 import com.playmonumenta.plugins.bosses.bosses.FestiveTesseractSnowmanBoss;
 import com.playmonumenta.plugins.bosses.bosses.PlayerTargetBoss;
 import com.playmonumenta.plugins.bosses.bosses.WinterSnowmanEventBoss;
@@ -141,7 +142,7 @@ public class FestiveTesseractOverride extends BaseOverride implements Listener {
 					lootable.clearLootTable();
 				}
 				if (checkTesseractName(item) == 1) {
-					BossManager.getInstance().unload(summon, false);
+					BossManager.getInstance().unload(summon, false, BossAbilityGroup.UnloadReason.ABILITY_REMOVE);
 					try {
 						BossManager.createBoss(null, summon, FestiveTesseractSnowmanBoss.identityTag);
 					} catch (Exception ex) {

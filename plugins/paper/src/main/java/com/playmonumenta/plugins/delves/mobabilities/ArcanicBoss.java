@@ -288,8 +288,8 @@ public class ArcanicBoss extends BossAbilityGroup {
 	}
 
 	@Override
-	public void unload() {
-		super.unload();
+	public void unload(UnloadReason reason) {
+		super.unload(reason);
 		if (!mBoss.isDead()) {
 			mArcaneRune = null;
 		}

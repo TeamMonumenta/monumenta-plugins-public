@@ -143,12 +143,12 @@ public final class Varcosa extends SerializedLocationBossAbilityGroup {
 	}
 
 	@Override
-	public void unload() {
+	public void unload(UnloadReason reason) {
 		if (mCoefTask != null) {
 			mCoefTask.cancel();
 			mCoefTask = null;
 		}
-		super.unload();
+		super.unload(reason);
 	}
 
 	//Reduce damage taken for each player by a percent

@@ -523,9 +523,9 @@ public class IntruderBoss extends SerializedLocationBossAbilityGroup {
 	}
 
 	@Override
-	public void unload() {
+	public void unload(UnloadReason reason) {
 		resetBoss();
-		super.unload();
+		super.unload(reason);
 	}
 
 	@Override

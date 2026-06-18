@@ -226,8 +226,6 @@ public interface VersionAdapter {
 
 	void setSelectionHint(InventoryView view, int index);
 
-	float getEntityHeadRotation(Entity entity);
-
 	CompletableFuture<Void> reloadAsync(ServerResourcesReloadedEvent.Cause cause, Executor async, boolean rescan);
 
 	boolean hasBonusRolls(LootTable table);

@@ -85,7 +85,6 @@ public class CursedListener extends PacketAdapter {
 			PacketType.Play.Server.ENTITY_DESTROY,
 			PacketType.Play.Server.ENTITY_METADATA,
 			PacketType.Play.Server.ENTITY_EQUIPMENT,
-			PacketType.Play.Server.ENTITY_HEAD_ROTATION,
 			PacketType.Play.Server.SCOREBOARD_TEAM
 		);
 	}
@@ -322,8 +321,6 @@ public class CursedListener extends PacketAdapter {
 			rewriteFakePlayerMetadata(event, packet, player);
 		} else if (packetType.equals(PacketType.Play.Server.ENTITY_EQUIPMENT)) {
 			handleEntityEquipmentPacket(event, packet, player);
-		} else if (packetType.equals(PacketType.Play.Server.ENTITY_HEAD_ROTATION)) {
-			handleEntityRotationPacket(event, packet, player);
 		} else if (packetType.equals(PacketType.Play.Server.SCOREBOARD_TEAM)) {
 			handleTeamPacket(event, packet, player);
 		}
@@ -411,7 +408,7 @@ public class CursedListener extends PacketAdapter {
 		playerHandle.setPosZ(loc.getZ());
 		playerHandle.setPitch(loc.getPitch());
 		playerHandle.setYaw(loc.getYaw());
-		playerHandle.setHeadYaw(NmsUtils.getVersionAdapter().getEntityHeadRotation(entity));
+		playerHandle.setHeadYaw(entity.getYaw());
 		playerHandle.setCommonEntityType(CommonEntityType.PLAYER);
 		sendPacketNoFilters(recievingPlayer, playerPacket);
 	}
@@ -602,25 +599,6 @@ public class CursedListener extends PacketAdapter {
 		}
 		PacketPlayOutEntityDestroyHandle handle = PacketPlayOutEntityDestroyHandle.createNewSingle(data.nametag.entityId);
 		sendPacket(player, handle);
-	}
-
-	/**
-	 * Hacky code to make sure the body rotates with the head
-	 */
-	private static void handleEntityRotationPacket(PacketEvent event, PacketContainer packet, Player player) {
-		Entity entity = packet.getEntityModifier(event).readSafely(0);
-		if (entity == null || !PlayerData.containsEntityForPlayer(player.getUniqueId(), entity.getEntityId())) {
-			return;
-		}
-		// this is the only solution I could find for force-updating the body to match the head's rotation for fake players
-		// this technically shouldn't be noticable but is a really hacky fix
-		Location loc = entity.getLocation();
-		// get the entity headrotation
-		float headRotation = NmsUtils.getVersionAdapter().getEntityHeadRotation(entity);
-		if (headRotation == loc.getYaw()) {
-			return;
-		}
-		entity.setRotation(loc.getYaw(), loc.getPitch());
 	}
 
 	/**

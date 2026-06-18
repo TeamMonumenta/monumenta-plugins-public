@@ -159,8 +159,8 @@ public class LucidRendBoss extends BossAbilityGroup {
 	}
 
 	@Override
-	public void unload() {
-		super.unload();
+	public void unload(UnloadReason reason) {
+		super.unload(reason);
 		onRemovedOrDeath();
 	}
 

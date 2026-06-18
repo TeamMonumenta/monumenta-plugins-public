@@ -14,7 +14,7 @@ public class InvisibleBoss extends BossAbilityGroup {
 	}
 
 	@Override
-	public void unload() {
+	public void unload(UnloadReason reason) {
 		if (!mBoss.isDead()) {
 			mBoss.setInvisible(false);
 		}

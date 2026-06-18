@@ -212,8 +212,8 @@ public class GuildDisplayBoss extends BossAbilityGroup {
 	}
 
 	@Override
-	public void unload() {
-		super.unload();
+	public void unload(UnloadReason reason) {
+		super.unload(reason);
 		mRunnable.cancel();
 		// Would really like to remove the entities here, but removal isn't allowed during chunk unloading
 		// Instead just clear the list, the entities have REMOVE_ON_UNLOAD tag so they'll be removed when the chunk loads next

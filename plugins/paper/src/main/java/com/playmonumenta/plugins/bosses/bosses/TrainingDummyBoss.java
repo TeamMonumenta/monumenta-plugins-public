@@ -189,8 +189,8 @@ public class TrainingDummyBoss extends BossAbilityGroup {
 
 
 	@Override
-	public void unload() {
-		super.unload();
+	public void unload(UnloadReason reason) {
+		super.unload(reason);
 		ArmorStand hologram = mHologram;
 		if (hologram != null && hologram.isValid() && mPlugin.isEnabled()) {
 			Bukkit.getScheduler().runTask(mPlugin, () -> {

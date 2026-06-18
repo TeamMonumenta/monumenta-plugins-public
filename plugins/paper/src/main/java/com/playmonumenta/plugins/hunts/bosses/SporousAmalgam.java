@@ -293,8 +293,8 @@ public class SporousAmalgam extends Quarry {
 	}
 
 	@Override
-	public void unload() {
-		super.unload();
+	public void unload(UnloadReason reason) {
+		super.unload(reason);
 
 		if (mUprootedBeast != null) {
 			mUprootedBeast.setHealth(0);

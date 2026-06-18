@@ -56,6 +56,8 @@ public class SpellRiptide extends Spell {
 	public final BiConsumer<Location, Player> mHitAction;
 	private final HashSet<UUID> mHitPlayers = new HashSet<>();
 
+	private boolean mIsRunning = false;
+
 	public SpellRiptide(Plugin plugin, LivingEntity boss, int cooldown, double minRange, EntityTargets target,
 	                    boolean preferTarget, double velocity, double hitboxSize, int telegraphDuration, int duration,
 	                    SoundsList soundTelegraph, SoundsList soundsStart, SoundsList soundsHit, SoundsList soundsLand,
@@ -134,6 +136,7 @@ public class SpellRiptide extends Spell {
 				mVelocity + (distance + 5) * 0.08
 			));
 			mBoss.setVelocity(velocity);
+			mIsRunning = true;
 
 			// Aesthetics
 			Effect noMelee = new Blindness(mDuration, null);
@@ -176,10 +179,18 @@ public class SpellRiptide extends Spell {
 					if (mBoss instanceof Mob mob) {
 						mob.getPathfinder().findPath(dashTarget);
 					}
+					sendRiptidePacket(false);
+					mIsRunning = false;
 				}
 			};
 			mActiveRunnables.add(runnable);
 			runnable.runTaskTimer(mPlugin, 1, 1);
+		}
+	}
+
+	public void onStun() {
+		if (mIsRunning) {
+			mBoss.setPose(Pose.STANDING);
 		}
 	}
 
@@ -205,9 +216,7 @@ public class SpellRiptide extends Spell {
 		mParticlesStart.spawn(mBoss, bossLocation);
 
 		mBoss.setPose(Pose.SPIN_ATTACK, true);
-		for (Player viewer : mBoss.getTrackedBy()) {
-			sendMetadataPacket(viewer, mBoss.getEntityId(), true);
-		}
+		sendRiptidePacket(true);
 	}
 
 	private void playAirAesthetics() {
@@ -243,8 +252,11 @@ public class SpellRiptide extends Spell {
 		);
 
 		mBoss.setPose(Pose.STANDING);
+	}
+
+	private void sendRiptidePacket(boolean riptiding) {
 		for (Player viewer : mBoss.getTrackedBy()) {
-			sendMetadataPacket(viewer, mBoss.getEntityId(), false);
+			sendMetadataPacket(viewer, mBoss.getEntityId(), riptiding);
 		}
 	}
 }

@@ -51,6 +51,23 @@ import static com.playmonumenta.plugins.bosses.BossManager.DEFAULT_MAXIMUM_PLAYE
 
 
 public abstract class BossAbilityGroup {
+	public enum UnloadReason {
+		SHUTTING_DOWN(false),
+		ENTITY_UNLOAD(false),
+		DEATH(true),
+		ABILITY_REMOVE(true),
+		;
+		private final boolean mEnityValid;
+
+		UnloadReason(boolean enityValid) {
+			mEnityValid = enityValid;
+		}
+
+		public boolean entityStillValid() {
+			return mEnityValid;
+		}
+	}
+
 	public static final int PASSIVE_RUN_INTERVAL_DEFAULT = Constants.QUARTER_TICKS_PER_SECOND;
 	public final LivingEntity mBoss;
 	protected final Plugin mPlugin;
@@ -269,7 +286,7 @@ public abstract class BossAbilityGroup {
 	private void handleMissingBoss() {
 		MMLog.warning("Boss " + mIdentityTag + " is missing" + (mBoss.isValid() ? " (but valid)" : "") +
 			" but still registered as an active boss. It has been removed and untracked via the fallback system.");
-		BossManager.getInstance().unload(mBoss, true);
+		BossManager.getInstance().unload(mBoss, true, UnloadReason.ENTITY_UNLOAD);
 		// usb: this is triggering when it shouldn't, don't remove bosses if they might be persistant
 		// mBoss.remove();
 	}
@@ -594,7 +611,7 @@ public abstract class BossAbilityGroup {
 	 * Probably don't need to override this method, but if you do, call it
 	 * via super.unload()
 	 */
-	public void unload() {
+	public void unload(UnloadReason reason) {
 		/* Even if we unload twice, really cancel these tasks */
 		if (mTaskPassive != null && !mTaskPassive.isCancelled()) {
 			mTaskPassive.cancel();

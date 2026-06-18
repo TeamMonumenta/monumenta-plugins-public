@@ -41,8 +41,8 @@ public final class BlockLockBoss extends BossAbilityGroup {
 	}
 
 	@Override
-	public void unload() {
-		super.unload();
+	public void unload(UnloadReason reason) {
+		super.unload(reason);
 		mLoc.getBlock().removeMetadata(METADATA_KEY, mPlugin);
 	}
 }

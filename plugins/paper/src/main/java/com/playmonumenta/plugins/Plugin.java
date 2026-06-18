@@ -931,7 +931,7 @@ public class Plugin extends JavaPlugin {
 		if (mHttpManager != null) {
 			mHttpManager.stop();
 		}
-		mBossManager.unloadAll(true);
+		mBossManager.unloadAll();
 		MonumentaNetworkRelayIntegration.disable();
 		MetadataUtils.removeAllMetadata(this);
 		PlayerTitleManager.getInstance().onDisable();

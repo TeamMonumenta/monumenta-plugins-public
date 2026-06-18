@@ -1100,11 +1100,6 @@ public class VersionAdapter_v1_20_R3 implements VersionAdapter {
 	}
 
 	@Override
-	public float getEntityHeadRotation(Entity entity) {
-		return ((CraftEntity) entity).getHandle().getYRot();
-	}
-
-	@Override
 	public CompletableFuture<Void> reloadAsync(ServerResourcesReloadedEvent.Cause cause, Executor async,
 											   boolean rescan) {
 		final var server = MinecraftServer.getServer();

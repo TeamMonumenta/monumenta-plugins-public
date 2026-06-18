@@ -308,6 +308,7 @@ public class BossManager implements Listener {
 		registerStatelessBoss(InfestedBoss.identityTag, InfestedBoss::new);
 		registerStatelessBoss(InvisibleBoss.identityTag, InvisibleBoss::new);
 		registerStatelessBoss(JumpBoss.identityTag, JumpBoss::new, new JumpBoss.Parameters());
+		registerStatelessBoss(JumpCritBoss.identityTag, JumpCritBoss::new, new JumpCritBoss.Parameters());
 		registerStatelessBoss(KamikazeBoss.identityTag, KamikazeBoss::new, new KamikazeBoss.Parameters());
 		registerStatelessBoss(LacerateBoss.identityTag, LacerateBoss::new, new LacerateBoss.Parameters());
 		registerStatelessBoss(LandSlowBoss.identityTag, LandSlowBoss::new, new LandSlowBoss.Parameters());
@@ -399,6 +400,7 @@ public class BossManager implements Listener {
 		registerStatelessBoss(SizeDeathBoss.identityTag, SizeDeathBoss::new, new SizeDeathBoss.Parameters());
 		registerStatelessBoss(SlamAttackBoss.identityTag, SlamAttackBoss::new, new SlamAttackBoss.Parameters());
 		registerStatelessBoss(SlashAttackBoss.identityTag, SlashAttackBoss::new, new SlashAttackBoss.Parameters());
+		registerStatelessBoss(SneakBoss.identityTag, SneakBoss::new);
 		registerStatelessBoss(SnowballDamageBoss.identityTag, SnowballDamageBoss::new, new SnowballDamageBoss.Parameters());
 		registerStatelessBoss(SoulLinkBoss.identityTag, SoulLinkBoss::new, new SoulLinkBoss.Parameters());
 		registerStatelessBoss(SoundBoss.identityTag, SoundBoss::new, new SoundBoss.Parameters());
@@ -434,6 +436,7 @@ public class BossManager implements Listener {
 		registerStatelessBoss(UnseenBoss.identityTag, UnseenBoss::new, new UnseenBoss.Parameters());
 		registerStatelessBoss(UnstableBoss.identityTag, UnstableBoss::new, new UnstableBoss.Parameters());
 		registerStatelessBoss(UnyieldingBoss.identityTag, UnyieldingBoss::new, new UnyieldingBoss.Parameters());
+		registerStatelessBoss(UseItemBoss.identityTag, UseItemBoss::new);
 		registerStatelessBoss(VanguardChallengeBoss.identityTag, VanguardChallengeBoss::new, new VanguardChallengeBoss.Parameters());
 		registerStatelessBoss(VesperidysBlockPlacerBoss.identityTag, VesperidysBlockPlacerBoss::construct);
 		registerStatelessBoss(VesperidysVoidCrystalDawn.identityTag, VesperidysVoidCrystalDawn::construct);
@@ -603,7 +606,7 @@ public class BossManager implements Listener {
 	public void chunkPartialUnloadEvent(ChunkPartialUnloadEvent event) {
 		for (Entity entity : event.getEntities()) {
 			if (entity instanceof LivingEntity living) {
-				unload(living, false);
+				unload(living, false, BossAbilityGroup.UnloadReason.ENTITY_UNLOAD);
 			}
 		}
 	}
@@ -624,7 +627,7 @@ public class BossManager implements Listener {
 	public void entityRemoveFromWorldEvent(EntityRemoveFromWorldEvent event) {
 		Entity entity = event.getEntity();
 		if (entity instanceof LivingEntity living) {
-			unload(living, false);
+			unload(living, false, BossAbilityGroup.UnloadReason.ENTITY_UNLOAD);
 		}
 	}
 
@@ -651,7 +654,7 @@ public class BossManager implements Listener {
 			boss.death(event);
 			ShowMyDpsCommand.onDeath(entity);
 			if (entity.getHealth() <= 0) {
-				unload(boss, false);
+				unload(boss, false, BossAbilityGroup.UnloadReason.DEATH);
 				mBosses.remove(entity.getUniqueId());
 			}
 		}
@@ -728,7 +731,7 @@ public class BossManager implements Listener {
 			Boss boss = mBosses.remove(entity.getUniqueId());
 			if (boss != null) {
 				boss.death(null);
-				unload(boss, false);
+				unload(boss, false, BossAbilityGroup.UnloadReason.DEATH);
 			}
 		}
 	}
@@ -1097,24 +1100,24 @@ public class BossManager implements Listener {
 	 * Every way to unload a boss needs to bounce through this function to ensure
 	 * state is updated correctly!
 	 */
-	public void unload(Boss boss, boolean shuttingDown) {
+	public void unload(Boss boss, boolean shuttingDown, BossAbilityGroup.UnloadReason unloadReason) {
 		if (!shuttingDown) {
 			checkDisablePerformanceEvents(boss);
 		}
-		boss.unload(shuttingDown);
+		boss.unload(shuttingDown, unloadReason);
 	}
 
-	public void unload(LivingEntity entity, boolean shuttingDown) {
+	public void unload(LivingEntity entity, boolean shuttingDown, BossAbilityGroup.UnloadReason unloadReason) {
 		Boss boss = mBosses.remove(entity.getUniqueId());
 		if (boss != null) {
-			unload(boss, shuttingDown);
+			unload(boss, shuttingDown, unloadReason);
 		}
 		ShowMyDpsCommand.onUnload(entity);
 	}
 
-	public void unloadAll(boolean shuttingDown) {
+	public void unloadAll() {
 		for (Map.Entry<UUID, Boss> entry : mBosses.entrySet()) {
-			unload(entry.getValue(), shuttingDown);
+			unload(entry.getValue(), true, BossAbilityGroup.UnloadReason.SHUTTING_DOWN);
 		}
 		mBosses.clear();
 	}

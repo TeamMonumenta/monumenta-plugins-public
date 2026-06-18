@@ -255,11 +255,6 @@ public class VersionAdapter_unsupported implements VersionAdapter {
 	}
 
 	@Override
-	public float getEntityHeadRotation(Entity entity) {
-		return 0.0f;
-	}
-
-	@Override
 	public CompletableFuture<Void> reloadAsync(ServerResourcesReloadedEvent.Cause cause, Executor async, boolean rescan) {
 		return CompletableFuture.runAsync(() -> Bukkit.getServer().reloadData(), Runnable::run);
 	}

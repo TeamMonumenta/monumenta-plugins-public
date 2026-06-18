@@ -242,7 +242,7 @@ public class Boss {
 		return new ArrayList<>(mAbilities);
 	}
 
-	public void unload(boolean shuttingDown) {
+	public void unload(boolean shuttingDown, BossAbilityGroup.UnloadReason reason) {
 		/* NOTE
 		 *
 		 * Unload will cause state to be serialized to the mob's equipment. This is fine if
@@ -253,7 +253,7 @@ public class Boss {
 		 * Overcoming this limitation requires substantial refactoring.
 		 */
 		for (BossAbilityGroup ability : mAbilities) {
-			ability.unload();
+			ability.unload(reason);
 		}
 
 		if (!shuttingDown) {
@@ -272,13 +272,13 @@ public class Boss {
 	public void removeAbility(String identityTag) {
 		for (BossAbilityGroup abilityGroup : getAbilities()) {
 			if (abilityGroup.getIdentityTag().equals(identityTag)) {
-				abilityGroup.unload();
+				abilityGroup.unload(BossAbilityGroup.UnloadReason.ABILITY_REMOVE);
 				mAbilities.remove(abilityGroup);
 			}
 		}
 
 		if (mAbilities.isEmpty()) {
-			BossManager.getInstance().unload(this, false);
+			BossManager.getInstance().unload(this, false, BossAbilityGroup.UnloadReason.ABILITY_REMOVE);
 		}
 	}
 
