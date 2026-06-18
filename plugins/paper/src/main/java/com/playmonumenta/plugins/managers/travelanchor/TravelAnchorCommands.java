@@ -9,11 +9,17 @@ import dev.jorel.commandapi.CommandAPICommand;
 import dev.jorel.commandapi.CommandPermission;
 import dev.jorel.commandapi.arguments.Argument;
 import dev.jorel.commandapi.arguments.EntitySelectorArgument;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.apache.commons.lang3.StringUtils;
+import org.bukkit.Location;
+import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
+import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Player;
@@ -164,13 +170,40 @@ public class TravelAnchorCommands {
 				}
 
 				Entity anchorEntity = Objects.requireNonNull(args.getByArgument(ANCHOR_ARG));
+				World world = anchorEntity.getWorld();
 				EntityTravelAnchor anchor = TravelAnchorManager
 					.getInstance()
-					.anchorsInWorld(anchorEntity.getWorld())
+					.anchorsInWorld(world)
 					.getAnchor(anchorEntity);
 
 				if (anchor == null) {
 					sender.sendMessage(Component.text("That entity is not a travel anchor right now.", NamedTextColor.RED));
+					return;
+				}
+
+				UUID anchorId = anchorEntity.getUniqueId();
+				List<EntityTravelAnchor> otherVisibleAnchors = new ArrayList<>();
+				for (EntityTravelAnchor otherAnchor : TravelAnchorManager.getInstance().anchorsInWorld(world).getAnchors()) {
+					if (otherAnchor.getEntityId().equals(anchorId)) {
+						// Don't include self
+						continue;
+					}
+					if (anchor.cannotAccess(otherAnchor)) {
+						continue;
+					}
+					otherVisibleAnchors.add(otherAnchor);
+				}
+				if (otherVisibleAnchors.size() == 1) {
+					Location playerPrevLoc = player.getLocation();
+					EntityTravelAnchor otherAnchor = otherVisibleAnchors.getFirst();
+					Location destLoc = otherAnchor.lastLocation();
+					if (destLoc == null || !playerPrevLoc.getWorld().equals(destLoc.getWorld())) {
+						return;
+					}
+					destLoc.setDirection(playerPrevLoc.getDirection());
+					player.teleport(destLoc);
+					world.playSound(playerPrevLoc, Sound.ENTITY_ENDERMAN_TELEPORT, SoundCategory.PLAYERS, 1.0f, 1.0f);
+					world.playSound(destLoc, Sound.ENTITY_ENDERMAN_TELEPORT, SoundCategory.PLAYERS, 1.0f, 1.0f);
 					return;
 				}
 
