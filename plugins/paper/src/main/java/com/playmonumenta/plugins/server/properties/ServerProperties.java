@@ -78,6 +78,7 @@ public class ServerProperties {
 	private final Set<String> mFormattingFreeBlockNames = new TreeSet<>();
 	private final List<NamespacedKey> mDroppedItemReplacements = new ArrayList<>();
 	private final List<NamespacedKey> mEggifySpawnEggs = new ArrayList<>();
+	private final Map<String, Integer> mWorldDaylightCycles = new HashMap<>();
 
 	// AntiLR
 	private int mLootingLimiterMobKills = 0;
@@ -329,7 +330,6 @@ public class ServerProperties {
 		return INSTANCE.mLootingLimiterSpawnerCountThresholdStrike;
 	}
 
-
 	public static boolean getLootingLimiterIgnoreBreakingChests() {
 		return INSTANCE.mLootingLimiterIgnoreBreakingChests;
 	}
@@ -348,6 +348,10 @@ public class ServerProperties {
 
 	public static boolean getSkinManagerWritable() {
 		return !INSTANCE.mSkinManagerReadonly;
+	}
+
+	public static Map<String, Integer> getWorldDaylightCycles() {
+		return INSTANCE.mWorldDaylightCycles;
 	}
 
 	public static boolean getMasterworkRefundEnabled() {
@@ -514,6 +518,7 @@ public class ServerProperties {
 			getPropertyValueCollection(object, "formattingFreeBlockNames", sender, String::toString, mFormattingFreeBlockNames);
 			getPropertyValueCollection(object, "droppedItemReplacements", sender, NamespacedKeyUtils::fromString, mDroppedItemReplacements);
 			getPropertyValueCollection(object, "eggifySpawnEggs", sender, NamespacedKeyUtils::fromString, mEggifySpawnEggs);
+			getPropertyValueMap(object, "worldDaylightCycles", sender, Integer::parseInt, mWorldDaylightCycles);
 
 			mLootingLimiterMobKills = getPropertyValueInt(object, "lootingLimiterMobKills", mLootingLimiterMobKills);
 			mLootingLimiterSpawners = getPropertyValueInt(object, "lootingLimiterSpawners", mLootingLimiterSpawners);
@@ -623,6 +628,8 @@ public class ServerProperties {
 		out.add("zenithCharmDupeCheckEnabled = " + mZenithCharmDupeCheckEnabled);
 
 		out.add("trickyCreepersEnabled = " + mTrickyCreepersEnabled);
+		out.add("skinManagerReadonly = " + mSkinManagerReadonly);
+		out.add("worldDaylightCycles = [" + mWorldDaylightCycles.toString() + "]");
 
 		out.add("debugParameters = " + mDebugParameters.toString());
 
@@ -697,6 +704,29 @@ public class ServerProperties {
 
 					if (sender != null) {
 						sender.sendMessage(Component.text("Invalid " + propertyName + " element: '" + iter + "'", NamedTextColor.RED));
+						MessagingUtils.sendStackTrace(sender, e);
+					}
+				}
+			}
+		}
+	}
+
+	private <T> void getPropertyValueMap(JsonObject object, String propertyName, @Nullable CommandSender sender,
+										 Function<String, T> parser, Map<String, T> map) {
+		JsonObject obj = object.getAsJsonObject(propertyName);
+		if (obj != null) {
+			map.clear();
+			for (Map.Entry<String, JsonElement> entry : obj.entrySet()) {
+				try {
+					T value = parser.apply(String.valueOf(entry.getValue()));
+					if (value != null) {
+						map.put(entry.getKey(), value);
+					}
+				} catch (Exception e) {
+					MMLog.severe("Invalid " + propertyName + " element: '" + entry.getKey() + "'", e);
+
+					if (sender != null) {
+						sender.sendMessage(Component.text("Invalid " + propertyName + " element: '" + entry.getKey() + "'", NamedTextColor.RED));
 						MessagingUtils.sendStackTrace(sender, e);
 					}
 				}

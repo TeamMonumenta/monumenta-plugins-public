@@ -70,6 +70,7 @@ import com.playmonumenta.plugins.itemupdater.ItemUpdateManager;
 import com.playmonumenta.plugins.listeners.*;
 import com.playmonumenta.plugins.mail.MailMan;
 import com.playmonumenta.plugins.managers.DataCollectionManager;
+import com.playmonumenta.plugins.managers.DaylightManager;
 import com.playmonumenta.plugins.managers.DoubleJumpManager;
 import com.playmonumenta.plugins.managers.LoadoutManager;
 import com.playmonumenta.plugins.managers.LootboxManager;
@@ -640,6 +641,7 @@ public class Plugin extends JavaPlugin {
 		PlayerTitleManager.getInstance().onEnable(this, manager);
 		manager.registerEvents(mPlayerSkinManager, this);
 		manager.registerEvents(mDoubleJumpManager, this);
+		manager.registerEvents(new DaylightManager(this), this);
 
 		if (ServerProperties.getDepthsEnabled()) {
 			manager.registerEvents(new DepthsListener(), this);
