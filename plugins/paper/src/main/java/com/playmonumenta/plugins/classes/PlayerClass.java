@@ -254,7 +254,10 @@ public enum PlayerClass {
 
 			Bodyguard.INFO,
 			Challenge.INFO,
-			ShieldWall.INFO
+			ShieldWall.INFO,
+
+			DefensiveLine.INFO,
+			ShieldBash.INFO
 		),
 		PlayerSpec.BERSERKER,
 		PlayerSpec.GUARDIAN,

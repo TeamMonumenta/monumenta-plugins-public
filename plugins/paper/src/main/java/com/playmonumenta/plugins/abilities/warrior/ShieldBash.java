@@ -3,6 +3,8 @@ package com.playmonumenta.plugins.abilities.warrior;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
+import com.playmonumenta.plugins.abilities.AbilityTrigger;
+import com.playmonumenta.plugins.abilities.AbilityTriggerInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.ClassAbility;
@@ -63,6 +65,10 @@ public class ShieldBash extends Ability {
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
 			.simpleDescription("Bash mobs with your shield, taunting them.")
 			.cooldown(SHIELD_BASH_COOLDOWN_L1, SHIELD_BASH_COOLDOWN_L2, CHARM_COOLDOWN)
+			.addTrigger(new AbilityTriggerInfo<>("bash", "bash", ShieldBash::cast,
+				new AbilityTrigger(AbilityTrigger.Key.RIGHT_CLICK).sneaking(false),
+				AbilityTriggerInfo.TriggerRestriction.HOLDING_SHIELD
+			))
 			.displayItem(Material.IRON_DOOR);
 
 	private final double mRange;
@@ -93,15 +99,14 @@ public class ShieldBash extends Ability {
 		Bukkit.getScheduler().runTask(plugin, () -> mCounterStrike = plugin.mAbilityManager.getPlayerAbilityIgnoringSilence(player, CounterStrike.class));
 	}
 
-	@Override
-	public void blockWithShieldEvent() {
-		if (isOnCooldown() || mPlayer.isSneaking()) {
-			return;
+	public boolean cast() {
+		if (isOnCooldown()) {
+			return false;
 		}
 
 		LivingEntity mob = EntityUtils.getHostileEntityAtCursor(mPlayer, mRange);
 		if (mob == null) {
-			return;
+			return false;
 		}
 
 		Location mobLoc = mob.getEyeLocation();
@@ -121,6 +126,7 @@ public class ShieldBash extends Ability {
 			mIsEnhancementUsed = false;
 		}
 		putOnCooldown();
+		return true;
 	}
 
 	@Override
@@ -177,7 +183,7 @@ public class ShieldBash extends Ability {
 
 	private static Description<ShieldBash> getDescription1() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
-			.addCustomTrigger("Shield Block")
+			.addTrigger()
 			.addDashedLine()
 			.addLine("Stun a target mob in front of you. The target")
 			.addLine("mob and nearby mobs are also damaged and taunted.")

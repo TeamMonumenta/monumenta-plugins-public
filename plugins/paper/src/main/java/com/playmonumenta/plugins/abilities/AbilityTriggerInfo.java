@@ -17,6 +17,7 @@ import java.util.function.Predicate;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.apache.commons.lang3.StringUtils;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
@@ -69,6 +70,10 @@ public class AbilityTriggerInfo<T extends Ability> {
 		private final String mDisplay;
 		private final Predicate<Player> mPredicate;
 		private final boolean mIncludeInDescription;
+
+		public static final TriggerRestriction HOLDING_SHIELD = new TriggerRestriction("Holding a Shield",
+			p -> p.getInventory().getItemInMainHand().getType().equals(Material.SHIELD)
+			     || p.getInventory().getItemInOffHand().getType().equals(Material.SHIELD));
 
 		public TriggerRestriction(String display, Predicate<Player> predicate) {
 			this(display, predicate, true);
@@ -225,7 +230,7 @@ public class AbilityTriggerInfo<T extends Ability> {
 				dirs = new ArrayList<>(EnumSet.complementOf(mTrigger.getLookDirections()));
 			}
 			// We now always have exactly one element left
-			desc += "looking " + dirs.get(0).mName;
+			desc += "looking " + dirs.getFirst().mName;
 			conditions.add(desc);
 		}
 
@@ -309,7 +314,7 @@ public class AbilityTriggerInfo<T extends Ability> {
 				dirs = new ArrayList<>(EnumSet.complementOf(mTrigger.getLookDirections()));
 			}
 			// We now always have exactly one element left
-			desc += "looking " + dirs.get(0).mName;
+			desc += "looking " + dirs.getFirst().mName;
 			conditions.add(desc);
 		}
 

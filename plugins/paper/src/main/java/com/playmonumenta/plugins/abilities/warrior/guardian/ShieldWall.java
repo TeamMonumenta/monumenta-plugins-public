@@ -39,6 +39,7 @@ import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.AbilityTriggerInfo.TriggerRestriction.HOLDING_SHIELD;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
@@ -46,10 +47,6 @@ import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.WHITE;
 
 public class ShieldWall extends Ability implements AbilityWithChargesOrStacks {
-	private static final AbilityTriggerInfo.TriggerRestriction RESTRICTION = new AbilityTriggerInfo.TriggerRestriction("Holding a Shield",
-		p -> p.getInventory().getItemInMainHand().getType().equals(Material.SHIELD)
-			|| p.getInventory().getItemInOffHand().getType().equals(Material.SHIELD));
-
 	private static final String ON_HIT_EFFECT = "ShieldWallHitCooldownEffect";
 	private static final int BASH_DURATION = 15;
 	private static final double[] SHIELD_WALL_DAMAGE_L1 = {15, 20};
@@ -88,9 +85,9 @@ public class ShieldWall extends Ability implements AbilityWithChargesOrStacks {
 			.descriptions(getDescription1(), getDescription2())
 			.simpleDescription("Block to generate wall that can block projectiles and mobs from entering.")
 			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", ShieldWall::cast,
-				new AbilityTrigger(AbilityTrigger.Key.SWAP), RESTRICTION))
+				new AbilityTrigger(AbilityTrigger.Key.SWAP), HOLDING_SHIELD))
 			.addTrigger(new AbilityTriggerInfo<>("castbash", "cast bash", ShieldWall::shieldWallBash,
-				new AbilityTrigger(AbilityTrigger.Key.DROP), RESTRICTION))
+				new AbilityTrigger(AbilityTrigger.Key.DROP), HOLDING_SHIELD))
 			.cooldown(SHIELD_WALL_COOLDOWN_L1, SHIELD_WALL_COOLDOWN_L2, CHARM_COOLDOWN)
 			.displayItem(Material.STONE_BRICK_WALL);
 
@@ -165,7 +162,7 @@ public class ShieldWall extends Ability implements AbilityWithChargesOrStacks {
 				public void run() {
 					if (!mPlayer.isOnline()
 						|| AbilityUtils.isSilenced(mPlayer)
-						|| !RESTRICTION.test(mPlayer)
+						|| !HOLDING_SHIELD.test(mPlayer)
 						|| (mDurability <= 0 && !mBashing)) {
 						disableShieldWall();
 						return;

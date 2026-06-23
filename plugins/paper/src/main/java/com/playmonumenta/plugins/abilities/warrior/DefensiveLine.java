@@ -3,6 +3,8 @@ package com.playmonumenta.plugins.abilities.warrior;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
+import com.playmonumenta.plugins.abilities.AbilityTrigger;
+import com.playmonumenta.plugins.abilities.AbilityTriggerInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.ClassAbility;
@@ -57,6 +59,10 @@ public class DefensiveLine extends Ability {
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
 			.simpleDescription("Increase resistance for you and surrounding players.")
 			.cooldown(COOLDOWN, CHARM_COOLDOWN)
+			.addTrigger(new AbilityTriggerInfo<>("defend", "defend", DefensiveLine::cast,
+				new AbilityTrigger(AbilityTrigger.Key.RIGHT_CLICK).sneaking(true),
+				AbilityTriggerInfo.TriggerRestriction.HOLDING_SHIELD
+			))
 			.displayItem(Material.CHAIN);
 
 	private final int mDuration;
@@ -77,10 +83,9 @@ public class DefensiveLine extends Ability {
 		mCosmetic = CosmeticSkills.getPlayerCosmeticSkill(player, new DefensiveLineCS());
 	}
 
-	@Override
-	public void blockWithShieldEvent() {
-		if (isOnCooldown() || !mPlayer.isSneaking()) {
-			return;
+	public boolean cast() {
+		if (isOnCooldown()) {
+			return false;
 		}
 		putOnCooldown();
 		World world = mPlayer.getWorld();
@@ -108,11 +113,13 @@ public class DefensiveLine extends Ability {
 				MovementUtils.knockAway(player, mob, (float) CharmManager.calculateFlatAndPercentValue(mPlayer, CHARM_KNOCKBACK, KNOCK_AWAY_SPEED), true);
 			}
 		}
+
+		return true;
 	}
 
 	private static Description<DefensiveLine> getDescription1() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
-			.addCustomTrigger("Shield Block while Sneaking")
+			.addTrigger()
 			.addDashedLine()
 			.addLine("Grant yourself and other nearby players")
 			.addLine("a temporary resistance boost and knock")
