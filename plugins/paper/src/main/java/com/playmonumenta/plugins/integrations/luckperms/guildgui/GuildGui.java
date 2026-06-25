@@ -23,6 +23,7 @@ import com.playmonumenta.plugins.server.properties.ServerProperties;
 import com.playmonumenta.plugins.utils.CommandUtils;
 import com.playmonumenta.plugins.utils.GUIUtils;
 import com.playmonumenta.plugins.utils.ItemUtils;
+import com.playmonumenta.plugins.utils.MetadataUtils;
 import dev.jorel.commandapi.CommandAPI;
 import dev.jorel.commandapi.CommandAPICommand;
 import dev.jorel.commandapi.CommandPermission;
@@ -162,6 +163,10 @@ public class GuildGui extends MailGui {
 		}
 
 		boolean openedAsModerator = targetName != null || guildName != null;
+		// TODO: usb hack to ratelimit guild gui to 1 open every 5 seconds
+		if (!openedAsModerator && !MetadataUtils.checkOnceInRecentTicks(plugin, player, "open_guild_gui", 100)) {
+			throw CommandAPI.failWithString("Slow down! You're opening this GUI too fast!");
+		}
 
 		UUID targetUuid;
 		if (targetName == null) {
