@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.abilities.cleric.seraph;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.AbilityWithCustomDisplay;
@@ -53,7 +54,7 @@ public class KeeperVirtueShieldingFlare extends MultipleChargeAbility implements
 				return;
 			}
 			// Wait a few ticks first as we don't want to fire flares at dead players
-			if (target.isValid() && mKeeperVirtue.mBoss != null && mPlayer.getWorld().equals(target.getWorld()) && mPlayer.getLocation().distance(target.getLocation()) <= mKeeperVirtue.mActionRange) {
+			if (target.isValid() && mKeeperVirtue.mBoss != null && LocUtil.withinRange(mPlayer.getLocation(), target.getLocation(), mKeeperVirtue.mActionRange)) {
 				if (consumeCharge()) {
 					mKeeperVirtue.mTarget = target;
 					mKeeperVirtue.mTicksSinceTargetChance = 0;

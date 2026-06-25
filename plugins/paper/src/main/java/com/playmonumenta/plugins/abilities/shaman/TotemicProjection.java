@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.abilities.shaman;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.AbilityManager;
@@ -95,7 +96,7 @@ public class TotemicProjection extends MultipleChargeAbility {
 				Location projLoc = proj.getLocation();
 				projLoc.setY(mPlayer.getLocation().getY());
 				if (mT >= TotemAbility.TIME_TO_DROP
-					|| projLoc.distance(mPlayerLocation) >= TotemAbility.XZ_DISTANCE_TO_DROP) {
+					|| LocUtil.notWithinRangeAnyWorld(projLoc, mPlayerLocation, TotemAbility.XZ_DISTANCE_TO_DROP)) {
 					proj.setVelocity(new Vector(0, -2, 0));
 				}
 
@@ -169,7 +170,7 @@ public class TotemicProjection extends MultipleChargeAbility {
 		if ((proj instanceof Snowball || proj instanceof Trident)
 			&& proj.getTicksLived() <= 160 && mProjectionProjectiles.containsKey(proj)) {
 			ItemStatManager.PlayerItemStats stats = mProjectionProjectiles.remove(proj);
-			if (!mPlayer.getWorld().equals(proj.getWorld()) || mPlayer.getLocation().distance(proj.getLocation()) >= 50) {
+			if (LocUtil.notWithinRangeAnyWorld(mPlayer.getLocation(), proj.getLocation(), 50)) {
 				return;
 			}
 			if (stats != null) {

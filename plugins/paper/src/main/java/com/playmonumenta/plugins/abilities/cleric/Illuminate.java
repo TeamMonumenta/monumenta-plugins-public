@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.abilities.cleric;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
@@ -161,7 +162,7 @@ public class Illuminate extends Ability {
 		mCastRunnable = new BukkitRunnable() {
 			@Override
 			public void run() {
-				if (!mPlayer.getWorld().equals(mLoc.getWorld())) {
+				if (!LocUtil.isLoaded(mLoc)) {
 					cancel();
 					return;
 				}
@@ -173,7 +174,7 @@ public class Illuminate extends Ability {
 					mLoc.add(mIncrement.clone().multiply(0.25));
 
 					final Hitbox hitbox = new Hitbox.SphereHitbox(mLoc, ILLUMINATE_HITBOX_RADIUS);
-					if (!hitbox.getHitMobs().isEmpty() || !mLoc.isChunkLoaded() ||
+					if (!hitbox.getHitMobs().isEmpty() || !LocUtil.isLoaded(mLoc) ||
 						LocationUtils.collidesWithBlocks(BoundingBox.of(mLoc.clone().add(ILLUMINATE_HITBOX_RADIUS / 2, ILLUMINATE_HITBOX_RADIUS / 2, ILLUMINATE_HITBOX_RADIUS / 2),
 								mLoc.clone().add(-ILLUMINATE_HITBOX_RADIUS / 2, -ILLUMINATE_HITBOX_RADIUS / 2, -ILLUMINATE_HITBOX_RADIUS / 2)),
 							mLoc.getWorld(), false) || mLoc.distance(startLoc) > mMaxRange) {

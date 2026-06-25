@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.abilities.shaman;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.AbilityTrigger;
@@ -162,7 +163,7 @@ public class LightningTotem extends TotemAbility {
 		}
 		// Check if mob is in totem radius
 		Location totemLocation = mTotem.getLocation();
-		if (enemy.getLocation().distanceSquared(totemLocation) > getTotemRadius() * getTotemRadius()) {
+		if (LocUtil.notWithinRangeAnyWorld(enemy.getLocation(), totemLocation, getTotemRadius())) {
 			return false;
 		}
 
@@ -213,7 +214,7 @@ public class LightningTotem extends TotemAbility {
 		if (isEnhanced() && mTotem != null && mTotem.isValid()) {
 			Location targetLoc = event.getEntity().getLocation();
 			List<Location> locsWithinKill = new ArrayList<>(mAllLocs);
-			locsWithinKill.removeIf(loc -> loc.distance(targetLoc) > mStormRadius);
+			locsWithinKill.removeIf(loc -> LocUtil.notWithinRangeAnyWorld(loc, targetLoc, mStormRadius));
 			if (locsWithinKill.isEmpty()) {
 				mAllLocs.add(targetLoc);
 				mStormTasks.add(new BukkitRunnable() {

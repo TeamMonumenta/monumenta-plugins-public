@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.abilities.mage;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
@@ -122,11 +123,10 @@ public class ThunderStep extends Ability {
 		if (isEnhanced()
 			&& Bukkit.getServer().getCurrentTick() <= mLastCastTick + mBackTeleportMaxDelay
 			&& mLastCastLocation != null
-			&& mLastCastLocation.getWorld() == mPlayer.getWorld()
-			&& mLastCastLocation.distance(mPlayer.getLocation()) < BACK_TELEPORT_MAX_DISTANCE) {
+			&& LocUtil.withinRange(mLastCastLocation, mPlayer.getLocation(), BACK_TELEPORT_MAX_DISTANCE)) {
 
 			if (mRewindMinDistance > 0
-				&& mLastCastLocation.distance(mPlayer.getLocation()) < mRewindMinDistance) {
+				&& LocUtil.withinRange(mLastCastLocation, mPlayer.getLocation(), mRewindMinDistance)) {
 				mCosmetic.tpSoundFail(mPlayer);
 				return true;
 			}

@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.abilities.warlock.tenebrist;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
@@ -164,6 +165,11 @@ public class HauntingShades extends Ability implements AbilityWithDuration {
 
 			@Override
 			public void run() {
+				if (!LocUtil.isLoaded(bLoc)) {
+					stand.remove();
+					this.cancel();
+					return;
+				}
 				mT++;
 				mCurrDuration++;
 				if (mT % 5 == 0) {

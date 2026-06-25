@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.abilities.cleric.seraph;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
@@ -353,10 +354,10 @@ public class EtherealAscension extends Ability implements AbilityWithDuration {
 					mCosmetic.orbTrail(mPlayer, mLoc, startLoc);
 					final Hitbox impactHitbox = new Hitbox.SphereHitbox(mLoc, 0.5);
 					final Hitbox playerHitbox = new Hitbox.SphereHitbox(mLoc, 0.75);
-					if (!impactHitbox.getHitMobs().isEmpty() || !playerHitbox.getHitPlayers(mPlayer, true).isEmpty() || !mLoc.isChunkLoaded() ||
+					if (!impactHitbox.getHitMobs().isEmpty() || !playerHitbox.getHitPlayers(mPlayer, true).isEmpty() || !LocUtil.isLoaded(mLoc) ||
 						LocationUtils.collidesWithBlocks(BoundingBox.of(mLoc.clone().add(0.25, 0.25, 0.25),
 								mLoc.clone().add(-0.25, -0.25, -0.25)),
-							mLoc.getWorld(), false) || mLoc.distance(startLoc) > 30) {
+							mLoc.getWorld(), false) || LocUtil.notWithinRangeAnyWorld(mLoc, startLoc, 30)) {
 
 						double radius = mAscensionOrbRadius * (isArrow && isLevelTwo() ? 1 + ASCENSION_ORB_RADIUS_PERCENT_BONUS : 1);
 						Hitbox aoeHitbox = new Hitbox.SphereHitbox(mLoc, radius);

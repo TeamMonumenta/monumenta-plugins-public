@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.abilities.rogue.swordsage;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.AbilityTrigger;
@@ -122,7 +123,7 @@ public class WindWalk extends MultipleChargeAbility {
 
 			@Override
 			public void run() {
-				if (mPlayer.isDead() || !mPlayer.isOnline() || !mPlayer.getLocation().isChunkLoaded() || mPlayer.getWorld() != world) {
+				if (mPlayer.isDead() || !mPlayer.isOnline() || !LocUtil.isLoaded(mPlayer.getLocation()) || !mPlayer.getWorld().equals(world)) {
 					this.cancel();
 					return;
 				}
@@ -133,7 +134,7 @@ public class WindWalk extends MultipleChargeAbility {
 				while (iter.hasNext()) {
 					LivingEntity mob = iter.next();
 
-					if (mob.getLocation().distance(mPlayer.getLocation()) < WIND_WALK_RADIUS) {
+					if (LocUtil.withinRange(mob.getLocation(), mPlayer.getLocation(), WIND_WALK_RADIUS)) {
 						if (!EntityUtils.isBoss(mob)) {
 							mCosmetic.enemyStunEffect(mPlayer, mob, world);
 

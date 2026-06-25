@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.abilities.cleric.seraph;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
@@ -169,7 +170,7 @@ public class KeeperVirtue extends Ability implements AbilityWithCustomDisplay {
 
 				@Override
 				public void run() {
-					if (mBoss == null || !mBoss.isValid() || !mPlayer.isValid() || !mPlayer.isOnline() || mBoss.getWorld() != mPlayer.getWorld()) {
+					if (mBoss == null || !mBoss.isValid() || !mPlayer.isValid() || !mPlayer.isOnline() || !LocUtil.sameWorld(mBoss.getLocation(), mPlayer.getLocation())) {
 						if (mBoss != null) {
 							invalidate();
 						}

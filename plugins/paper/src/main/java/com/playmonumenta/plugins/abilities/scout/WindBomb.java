@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.abilities.scout;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Constants;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.Ability;
@@ -406,7 +407,7 @@ public class WindBomb extends Ability {
 
 	@Override
 	public void playerTeleportEvent(PlayerTeleportEvent event) {
-		if (event.getFrom().getWorld() != event.getTo().getWorld()) {
+		if (!LocUtil.sameWorld(event.getFrom(), event.getTo())) {
 			removeWindBomb();
 		}
 	}

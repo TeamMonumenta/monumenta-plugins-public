@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.abilities.warlock;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
@@ -235,6 +236,9 @@ public class SanguineHarvest extends Ability implements AbilityWithDuration {
 					}
 
 					for (Location location : mMarkedLocations) {
+						if (!LocUtil.isLoaded(location)) {
+							continue;
+						}
 						BoundingBox boundingBox = BoundingBox.of(location, HITBOX_LENGTH, HITBOX_LENGTH, HITBOX_LENGTH);
 						mCosmetic.atMarkedLocation(mPlayer, location);
 

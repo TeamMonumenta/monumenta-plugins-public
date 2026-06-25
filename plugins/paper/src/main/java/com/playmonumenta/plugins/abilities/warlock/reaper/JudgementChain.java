@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.abilities.warlock.reaper;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Constants;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
@@ -198,7 +199,7 @@ public class JudgementChain extends MultipleChargeAbility {
 
 			@Override
 			public void run() {
-				if (mPlayer.isDead() || mTarget.isDead() || !mTarget.isValid() || !mPlayer.getWorld().equals(mTarget.getWorld()) || mPlayer.getLocation().distance(mTarget.getLocation()) > 30 || mT > mChainDuration) {
+				if (mPlayer.isDead() || mTarget.isDead() || !mTarget.isValid() || LocUtil.notWithinRangeAnyWorld(mPlayer.getLocation(), mTarget.getLocation(), 30) || mT > mChainDuration) {
 					mCosmetic.onBreakChain(mPlayer, mTarget);
 					mPlugin.mEffectManager.clearEffects(entity, EFFECT_NAME);
 					this.cancel();

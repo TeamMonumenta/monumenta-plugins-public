@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.abilities.warlock;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
@@ -212,6 +213,10 @@ public class GraspingClaws extends Ability implements AbilityWithDuration {
 
 			@Override
 			public void run() {
+				if (!LocUtil.isLoaded(loc)) {
+					this.cancel();
+					return;
+				}
 				mT++;
 				mCurrDuration++;
 
@@ -224,7 +229,7 @@ public class GraspingClaws extends Ability implements AbilityWithDuration {
 						mMobsAlreadyHit.add(le);
 						if (!EntityUtils.isCCImmuneMob(le)) {
 							Location eLoc = le.getLocation();
-							if (loc.distance(eLoc) > mCageRadius) {
+							if (LocUtil.notWithinRangeAnyWorld(loc, eLoc, mCageRadius)) {
 								MovementUtils.knockAway(loc, le, 0.3f, true);
 							} else {
 								MovementUtils.pullTowards(loc, le, 0.15f);

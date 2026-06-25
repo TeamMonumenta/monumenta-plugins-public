@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.abilities.alchemist.harbinger;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
@@ -398,8 +399,7 @@ public class ScorchedEarth extends Ability implements PotionAbility, AbilityWith
 
 		List<Instance> hitInstances = mActiveInstances.stream()
 			.filter(instance ->
-				instance.mLocation.getWorld() == loc.getWorld() &&
-				instance.mLocation.distanceSquared(loc) <= Math.pow(mRadius, 2) &&
+				LocUtil.withinRange(instance.mLocation, loc, mRadius) &&
 				currentTick - instance.mLastPotionSplashTick >= AlchemistPotions.IFRAME_BETWEEN_POT
 			)
 			.toList();

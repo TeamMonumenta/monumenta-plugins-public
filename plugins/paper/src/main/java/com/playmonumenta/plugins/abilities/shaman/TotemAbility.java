@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.abilities.shaman;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Constants;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.Ability;
@@ -110,7 +111,7 @@ public abstract class TotemAbility extends Ability implements AbilityWithDuratio
 				Location projLoc = proj.getLocation();
 				projLoc.setY(mPlayer.getLocation().getY());
 				if (mT >= TIME_TO_DROP
-					|| projLoc.distance(mPlayerLocation) >= XZ_DISTANCE_TO_DROP) {
+					|| LocUtil.notWithinRangeAnyWorld(projLoc, mPlayerLocation, XZ_DISTANCE_TO_DROP)) {
 					proj.setVelocity(new Vector(0, -2, 0));
 				}
 
@@ -151,7 +152,7 @@ public abstract class TotemAbility extends Ability implements AbilityWithDuratio
 		if ((proj instanceof Snowball || proj instanceof Trident)
 			&& proj.getTicksLived() <= 160 && mProjectiles.containsKey(proj)) {
 			ItemStatManager.PlayerItemStats stats = mProjectiles.remove(proj);
-			if (!mPlayer.getWorld().equals(proj.getWorld()) || mPlayer.getLocation().distance(proj.getLocation()) >= 50) {
+			if (LocUtil.notWithinRangeAnyWorld(mPlayer.getLocation(), proj.getLocation(), 50)) {
 				return;
 			}
 			if (stats != null) {
@@ -216,7 +217,7 @@ public abstract class TotemAbility extends Ability implements AbilityWithDuratio
 
 				if (((mWhirlwindBuffPercent != 0 && mT >= mDuration * mWhirlwindBuffPercent) || (mWhirlwindBuffPercent == 0 && mT >= mDuration))
 					|| mPlayer.isDead() || !mPlayer.isOnline()
-					|| !mPlayer.getWorld().equals(standLocation.getWorld())) {
+					|| !LocUtil.sameWorld(mPlayer.getLocation(), standLocation)) {
 					mWhirlwindBuffPercent = 0;
 					mDecayedBuffed = false;
 					onTotemExpire(world, standLocation);

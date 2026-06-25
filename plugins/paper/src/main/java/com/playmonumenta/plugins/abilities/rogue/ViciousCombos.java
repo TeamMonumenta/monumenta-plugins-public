@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.abilities.rogue;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
@@ -101,13 +102,13 @@ public class ViciousCombos extends Ability {
 						EntityUtils.applyWeaken(mPlugin, mDuration, mWeaken, mob);
 					}
 				}
-				if (mPlayer.getWorld().equals(loc.getWorld())) {
+				if (LocUtil.sameWorld(mPlayer.getLocation(), loc)) {
 					mCosmetic.comboOnElite(world, loc, mPlayer, mRadius, killedEntity);
 				}
 
 			} else if (EntityUtils.isHostileMob(killedEntity)) {
 				mPlugin.mTimers.updateCooldowns(mPlayer, mCDR);
-				if (mPlayer.getWorld().equals(loc.getWorld())) {
+				if (LocUtil.sameWorld(mPlayer.getLocation(), loc)) {
 					mCosmetic.comboOnKill(world, loc, mPlayer, mRadius, killedEntity);
 				}
 			}
@@ -127,7 +128,7 @@ public class ViciousCombos extends Ability {
 			&& Bukkit.getServer().getCurrentTick() < mAbilityCastTime + ENHANCEMENT_CHARGE_LIFETIME) {
 			event.updateDamageWithMultiplier(1 + mEnhancementDamage, EnumSet.of(DamageEvent.DamageType.MELEE));
 			mPlugin.mTimers.updateCooldown(mPlayer, mLastAbility, ENHANCEMENT_COOLDOWN_REDUCTION);
-			if (mPlayer.getWorld().equals(enemy.getWorld())) {
+			if (LocUtil.sameWorld(mPlayer.getLocation(), enemy.getLocation())) {
 				mCosmetic.enhancedCombo(enemy.getWorld(), mPlayer, enemy);
 			}
 

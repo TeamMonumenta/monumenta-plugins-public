@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.abilities.scout.ranger;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Constants;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
@@ -124,7 +125,7 @@ public class TacticalManeuver extends MultipleChargeAbility {
 				if ((mTicks > 5 && PlayerUtils.isOnGroundOrMountIsOnGround(mPlayer))
 					|| mPlayer.isDead()
 					|| !mPlayer.isOnline()
-					|| !mPlayer.getLocation().isChunkLoaded()
+					|| !LocUtil.isLoaded(mPlayer.getLocation())
 					|| mTicks > 30 * Constants.TICKS_PER_SECOND) {
 					this.cancel();
 					return;

@@ -1,6 +1,7 @@
 package com.playmonumenta.plugins.abilities.alchemist.harbinger;
 
 import com.destroystokyo.paper.entity.Pathfinder;
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
@@ -108,7 +109,7 @@ public class EsotericEnhancements extends Ability implements PotionAbility {
 		}
 
 		private boolean isWithinRadius(Location otherLoc) {
-			return mLoc.distanceSquared(otherLoc) <= Math.pow(mRadius, 2);
+			return LocUtil.withinRange(mLoc, otherLoc, mRadius);
 		}
 
 		private void refresh() {
@@ -340,14 +341,13 @@ public class EsotericEnhancements extends Ability implements PotionAbility {
 							aberration.setTarget(mTarget);
 							// Make the aberration immediately start moving
 							aberration.getPathfinder().moveTo(mTarget, 1);
-						} else if (aberration.getTarget() == null && aberration.getWorld() == mPlayer.getWorld()) {
+						} else if (aberration.getTarget() == null && LocUtil.sameWorld(aberration.getLocation(), mPlayer.getLocation())) {
 							// If there's no target to be found, and the aberration has no old target either, follow the player (but keep some distance)
-							double distanceSquared = aberration.getLocation().distanceSquared(mPlayer.getLocation());
-							if (distanceSquared > 4 * 4) {
-								// Slow down a bit near the player to get less jerky movement
-								aberration.getPathfinder().moveTo(mPlayer, distanceSquared > 6 * 6 ? 1 : 0.66);
-							} else {
+							if (LocUtil.withinRange(aberration.getLocation(), mPlayer.getLocation(), 4)) {
 								aberration.getPathfinder().stopPathfinding();
+							} else {
+								// Slow down a bit near the player to get less jerky movement
+								aberration.getPathfinder().moveTo(mPlayer, LocUtil.withinRange(aberration.getLocation(), mPlayer.getLocation(), 6) ? 0.66 : 1);
 							}
 						}
 					}
@@ -372,7 +372,7 @@ public class EsotericEnhancements extends Ability implements PotionAbility {
 			&& !targets.contains(mob)
 			&& !mob.getScoreboardTags().contains(AbilityUtils.IGNORE_TAG)
 			&& !DamageUtils.isImmuneToDamage(mob, DamageEvent.DamageType.MAGIC)
-			&& mob.getLocation().distance(aberration.getLocation()) <= 1.5 * TARGET_RADIUS
+			&& LocUtil.withinRange(mob.getLocation(), aberration.getLocation(), 1.5 * TARGET_RADIUS)
 			&& Math.abs(mob.getLocation().getY() - aberration.getLocation().getY()) <= 1.5 * MAX_TARGET_Y
 			&& (!withPathfinding || canPathfind(aberration, mob));
 	}

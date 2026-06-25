@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.abilities.alchemist.apothecary;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
@@ -166,7 +167,7 @@ public class Panacea extends Ability implements AbilityWithDuration {
 
 			@Override
 			public void run() {
-				if (!mPlayer.getWorld().equals(mLoc.getWorld())) {
+				if (!LocUtil.sameWorld(mPlayer.getLocation(), mLoc)) {
 					cancel();
 					return;
 				}
@@ -220,7 +221,7 @@ public class Panacea extends Ability implements AbilityWithDuration {
 
 				mCosmetic.projectileEffects(mPlayer, mLoc, mRadius, mTotalTicks, mMoveSpeed, mIncrement);
 
-				if (!mReverse && (!mLoc.isChunkLoaded() || LocationUtils.collidesWithSolid(mLoc) || mTicks >= mMaxDuration)) {
+				if (!mReverse && (!LocUtil.isLoaded(mLoc) || LocationUtils.collidesWithSolid(mLoc) || mTicks >= mMaxDuration)) {
 					mCosmetic.projectileReverseEffects(mPlayer, mLoc, mRadius);
 					mHitEntities.clear();
 					mReverse = true;

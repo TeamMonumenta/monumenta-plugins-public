@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.abilities.scout.ranger;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Constants;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.Ability;
@@ -146,7 +147,7 @@ public class RendingRazor extends Ability {
 
 			@Override
 			public void run() {
-				if (!mPlayer.getWorld().equals(mRazorLoc.getWorld()) ||
+				if (!LocUtil.sameWorld(mPlayer.getLocation(), mRazorLoc) ||
 					mTicks >= razorDuration) {
 					mCosmetic.removeDisplay(mStartingTick);
 					this.cancel();
@@ -162,7 +163,7 @@ public class RendingRazor extends Ability {
 
 				boolean hasCollided = !mRazorLoc.getBlock().isPassable();
 				boolean maxMobLimit = mPierceCount < 0;
-				boolean maxDistance = mRazorLoc.distanceSquared(mOrigin) > mRazorRange * mRazorRange;
+				boolean maxDistance = LocUtil.notWithinRangeAnyWorld(mRazorLoc, mOrigin, mRazorRange);
 
 				if (!mReturning && (hasCollided || maxMobLimit || maxDistance)) {
 					if (!maxDistance) {
@@ -210,7 +211,7 @@ public class RendingRazor extends Ability {
 					}
 				}
 
-				if (mReturning && mPlayer.getEyeLocation().distanceSquared(mRazorLoc) <= mRendSpeed * mRendSpeed) {
+				if (mReturning && LocUtil.withinRange(mPlayer.getEyeLocation(), mRazorLoc, mRendSpeed)) {
 					mCosmetic.razorReturned(mPlayer.getLocation(), mStartingTick);
 					mCosmetic.removeDisplay(mStartingTick);
 					this.cancel();

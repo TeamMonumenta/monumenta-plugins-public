@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.abilities.shaman;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
@@ -76,7 +77,7 @@ public class InterconnectedHavoc extends Ability {
 			Location startPoint = activeList.get(i);
 			for (int j = i; j < activeList.size(); j++) {
 				Location endPoint = activeList.get(j);
-				if (!startPoint.getWorld().equals(endPoint.getWorld()) || startPoint.distance(endPoint) >= mRange) {
+				if (LocUtil.notWithinRangeAnyWorld(startPoint, endPoint, mRange)) {
 					continue;
 				}
 				List<LivingEntity> targetMobs = EntityUtils.getMobsInLine(startPoint, endPoint, 0.5);

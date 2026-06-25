@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.abilities.shaman.hexbreaker;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
@@ -103,13 +104,13 @@ public class DecayedTotem extends TotemAbility {
 	@Override
 	public void onTotemTick(int ticks, ArmorStand stand, World world, Location standLocation, ItemStatManager.PlayerItemStats stats) {
 		mCosmetic.decayedTotemTick(mPlayer, stand);
-		mTargets.removeIf(mob -> !mob.getWorld().equals(standLocation.getWorld()) || standLocation.distance(mob.getLocation()) >= getTotemRadius() || mob.isDead());
+		mTargets.removeIf(mob -> LocUtil.notWithinRangeAnyWorld(standLocation, mob.getLocation(), getTotemRadius()) || mob.isDead());
 		if (mTargets.size() < mTargetCount) {
 			List<LivingEntity> affectedMobs = EntityUtils.getNearbyMobsInSphere(standLocation, getTotemRadius(), null);
 			Collections.shuffle(affectedMobs);
 
 			for (LivingEntity mob : affectedMobs) {
-				if (mTargets.contains(mob) || standLocation.distance(mob.getLocation()) >= getTotemRadius()) {
+				if (mTargets.contains(mob) || LocUtil.notWithinRangeAnyWorld(standLocation, mob.getLocation(), getTotemRadius())) {
 					continue;
 				}
 				impactMob(mob, mInterval + 5, false, false, stats);

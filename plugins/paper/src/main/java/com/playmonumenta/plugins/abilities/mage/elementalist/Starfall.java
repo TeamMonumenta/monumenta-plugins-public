@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.abilities.mage.elementalist;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Constants;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.Ability;
@@ -153,7 +154,7 @@ public class Starfall extends Ability {
 					double height = loc.getY() - ogLoc.getY(); // Height above the landing location
 					if (height <= 2) { // Meteor gains sentience
 						// Always stop on a block
-						if (!loc.isChunkLoaded() || loc.getBlock().isSolid()) {
+						if (!LocUtil.isLoaded(loc) || loc.getBlock().isSolid()) {
 							cancel();
 							break;
 						}

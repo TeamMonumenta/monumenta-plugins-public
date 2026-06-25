@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.abilities.warlock.tenebrist;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
@@ -114,7 +115,7 @@ public class RestlessSouls extends Ability {
 	public void entityDeathRadiusEvent(EntityDeathEvent event, boolean shouldGenDrops) {
 		Location summonLoc = event.getEntity().getLocation();
 
-		if (!summonLoc.isChunkLoaded()) {
+		if (!LocUtil.isLoaded(summonLoc)) {
 			// mob is standing somewhere that's not loaded, abort
 			return;
 		}
@@ -218,7 +219,7 @@ public class RestlessSouls extends Ability {
 						// will place vexes in a circle behind the player
 						Vector circle = up.clone().multiply(FastUtils.sinDeg(90 + mNumber * 360.0 / mVexCap)).add(right.clone().multiply(FastUtils.cosDeg(90 + mNumber * 360.0 / mVexCap)));
 						Location finalPlayerLoc = mPlayer.getEyeLocation().add(behind).add(circle);
-						if (vexLoc.getWorld() == finalPlayerLoc.getWorld()) {
+						if (LocUtil.sameWorld(vexLoc, finalPlayerLoc)) {
 							Vector direction = LocationUtils.getDirectionTo(finalPlayerLoc, vexLoc);
 							vexLoc.add(direction.multiply(mMoveSpeed * TICK_INTERVAL / 20 * Math.max(Math.min(vexLoc.distance(finalPlayerLoc) / 3, 1), 0)));
 							vexLoc.setDirection(direction.setY(0));

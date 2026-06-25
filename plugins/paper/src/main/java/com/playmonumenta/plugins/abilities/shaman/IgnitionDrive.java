@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.abilities.shaman;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
@@ -173,7 +174,7 @@ public class IgnitionDrive extends Ability {
 				while (iterator.hasNext() && mEnemiesStunned < mStunLimit) {
 					LivingEntity mob = iterator.next();
 
-					if (mob.getLocation().distance(mPlayer.getLocation()) < LAUNCH_STUN_RADIUS && !EntityUtils.isStunned(mob)) {
+					if (LocUtil.withinRange(mob.getLocation(), mPlayer.getLocation(), LAUNCH_STUN_RADIUS) && !EntityUtils.isStunned(mob)) {
 						EntityUtils.applyStun(mPlugin, mStunDuration, mob);
 						mCosmetic.ignitionDriveStunMobSFX(mPlayer);
 						iterator.remove();
@@ -195,7 +196,7 @@ public class IgnitionDrive extends Ability {
 				}
 
 				// Cancel if player is dead, offline, or chunk not loaded
-				if (mPlayer.isDead() || !mPlayer.isOnline() || !mPlayer.getLocation().isChunkLoaded()) {
+				if (mPlayer.isDead() || !mPlayer.isOnline() || !LocUtil.isLoaded(mPlayer.getLocation())) {
 					this.cancel();
 					return;
 				}

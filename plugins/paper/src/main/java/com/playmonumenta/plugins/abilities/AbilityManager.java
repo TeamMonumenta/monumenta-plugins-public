@@ -2,6 +2,7 @@ package com.playmonumenta.plugins.abilities;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.other.AttribaAttackDamage;
 import com.playmonumenta.plugins.abilities.other.AttribaAttackSpeed;
@@ -427,7 +428,7 @@ public class AbilityManager {
 		LivingEntity entity = event.getEntity();
 		conditionalCast(player, (ability) -> {
 			Location center = ability.entityDeathRadiusCenterLocation();
-			if (center != null && entity.getWorld() == center.getWorld() && entity.getLocation().distance(center) <= ability.entityDeathRadius()) {
+			if (LocUtil.withinRange(entity.getLocation(), center, ability.entityDeathRadius())) {
 				ability.entityDeathRadiusEvent(event, shouldGenDrops);
 			}
 		});
