@@ -15,10 +15,12 @@ import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.particle.PartialParticle;
 import com.playmonumenta.plugins.utils.BlockUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
+import com.playmonumenta.plugins.utils.Hitbox;
+import com.playmonumenta.plugins.utils.LocationUtils;
 import com.playmonumenta.plugins.utils.PlayerUtils;
 import com.playmonumenta.plugins.utils.PotionUtils;
-import java.util.Iterator;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -34,6 +36,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
@@ -44,7 +47,7 @@ public class DepthsWindWalk extends DepthsAbility {
 	private static final int LEVITATION_DURATION = 20 * 2;
 	private static final int VULN_DURATION = 20 * 5;
 	private static final int STUN_DURATION = 30;
-	private static final int WIND_WALK_RADIUS = 3;
+	private static final int WIND_WALK_RADIUS = 2;
 	public static final double WIND_WALK_Y_VELOCITY = 0.2;
 	public static final double WIND_WALK_Y_VELOCITY_MULTIPLIER = 0.2;
 	public static final double WIND_WALK_VELOCITY_BONUS = 1.5;
@@ -59,6 +62,7 @@ public class DepthsWindWalk extends DepthsAbility {
 			.displayItem(Material.WHITE_DYE)
 			.descriptions(DepthsWindWalk::getDescription);
 
+	private final Set<LivingEntity> mMobsHit = new HashSet<>();
 	private final double mVuln;
 	private final int mDuration;
 	private final int mLevitationDuration;
@@ -93,9 +97,9 @@ public class DepthsWindWalk extends DepthsAbility {
 		mIsWalking = true;
 		Bukkit.getScheduler().runTaskLater(mPlugin, () -> mIsWalking = false, 10);
 
+		mMobsHit.clear();
+
 		cancelOnDeath(new BukkitRunnable() {
-			final List<LivingEntity> mMobsNotHit = EntityUtils.getNearbyMobs(mPlayer.getLocation(), 32);
-			boolean mTickOne = true;
 			int mTicks = 0;
 
 			@Override
@@ -107,41 +111,52 @@ public class DepthsWindWalk extends DepthsAbility {
 
 				new PartialParticle(Particle.EXPLOSION_NORMAL, mPlayer.getLocation().add(0, 0.5, 0), (int) (7 / Math.pow(1.1, mTicks)), 0.15, 0.45, 0.15, 0).spawnAsPlayerPassive(mPlayer);
 
-				Iterator<LivingEntity> iter = mMobsNotHit.iterator();
-				while (iter.hasNext()) {
-					LivingEntity mob = iter.next();
-
-					if (mob.getLocation().distance(mPlayer.getLocation()) < WIND_WALK_RADIUS) {
-						if (!EntityUtils.isBoss(mob)) {
-							new PartialParticle(Particle.SWEEP_ATTACK, mob.getLocation().add(0, 1, 0), 16, 0.5, 0.5, 0.5, 0).spawnAsPlayerActive(mPlayer);
-							new PartialParticle(Particle.CLOUD, mob.getLocation().add(0, 1, 0), 20, 0.25, 0.45, 0.25, 0.1).spawnAsPlayerActive(mPlayer);
-							world.playSound(mob.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.PLAYERS, 0.75f, 1.25f);
-
-							EntityUtils.applyVulnerability(mPlugin, mDuration, mVuln, mob);
-
-							if (!EntityUtils.isCCImmuneMob(mob)) {
-								mob.setVelocity(mob.getVelocity().setY(0.5));
-								PotionUtils.applyPotion(mPlayer, mob, new PotionEffect(PotionEffectType.LEVITATION, mLevitationDuration, 0, true, false));
-								EntityUtils.applyStun(mPlugin, mStunDuration, mob);
-							}
-						}
-
-						iter.remove();
+				Hitbox.AABBHitbox hitbox = new Hitbox.AABBHitbox(world, BoundingBox.of(
+					LocationUtils.getHalfHeightLocation(mPlayer),
+					WIND_WALK_RADIUS,
+					WIND_WALK_RADIUS,
+					WIND_WALK_RADIUS
+				));
+				for (LivingEntity mob : hitbox.getHitMobs()) {
+					if (mMobsHit.contains(mob)) {
+						continue;
 					}
-					mTicks++;
+					mMobsHit.add(mob);
+					if (!EntityUtils.isBoss(mob)) {
+						new PartialParticle(Particle.SWEEP_ATTACK, mob.getLocation().add(0, 1, 0), 16, 0.5, 0.5, 0.5, 0).spawnAsPlayerActive(mPlayer);
+						new PartialParticle(Particle.CLOUD, mob.getLocation().add(0, 1, 0), 20, 0.25, 0.45, 0.25, 0.1).spawnAsPlayerActive(mPlayer);
+						world.playSound(mob.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.PLAYERS, 0.75f, 1.25f);
+
+						EntityUtils.applyVulnerability(mPlugin, mDuration, mVuln, mob);
+
+						if (!EntityUtils.isCCImmuneMob(mob)) {
+							mob.setVelocity(mob.getVelocity().setY(0.5));
+							PotionUtils.applyPotion(mPlayer, mob, new PotionEffect(PotionEffectType.LEVITATION, mLevitationDuration, 0, true, false));
+							EntityUtils.applyStun(mPlugin, mStunDuration, mob);
+						}
+					}
 				}
+				mTicks++;
 
 				Block block = mPlayer.getLocation().getBlock();
-				if (!mTickOne && (PlayerUtils.isOnGroundOrMountIsOnGround(mPlayer) || BlockUtils.isWaterlogged(block) || block.getType() == Material.LAVA || BlockUtils.isClimbable(block))) {
+				if (mTicks >= 10 && (
+					PlayerUtils.isOnGroundOrMountIsOnGround(mPlayer)
+						|| BlockUtils.isWaterlogged(block)
+						|| block.getType() == Material.LAVA
+						|| BlockUtils.isClimbable(block)
+				)) {
 					this.cancel();
-					return;
 				}
-				mTickOne = false;
 			}
 
 		}.runTaskTimer(mPlugin, 0, 1));
 
 		return true;
+	}
+
+	@Override
+	public void invalidate() {
+		mMobsHit.clear();
 	}
 
 	//Cancel melee damage within 10 ticks of casting

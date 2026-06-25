@@ -15,22 +15,26 @@ import com.playmonumenta.plugins.effects.PercentDamageReceived;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.utils.BlockUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
+import com.playmonumenta.plugins.utils.Hitbox;
+import com.playmonumenta.plugins.utils.LocationUtils;
 import com.playmonumenta.plugins.utils.PlayerUtils;
 import com.playmonumenta.plugins.utils.PotionUtils;
 import com.playmonumenta.plugins.utils.ZoneUtils;
 import com.playmonumenta.plugins.utils.ZoneUtils.ZoneProperty;
-import java.util.Iterator;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
@@ -43,7 +47,7 @@ public class WindWalk extends MultipleChargeAbility {
 	private static final int WIND_WALK_2_COOLDOWN = 20 * 20;
 	private static final int WIND_WALK_MAX_CHARGES = 2;
 	private static final int WIND_WALK_DURATION = 20 * 2;
-	private static final int WIND_WALK_RADIUS = 3;
+	private static final double WIND_WALK_RADIUS = 2;
 	private static final double WIND_WALK_Y_VELOCITY = 0.2;
 	private static final double WIND_WALK_Y_VELOCITY_MULTIPLIER = 0.16;
 	private static final double WIND_WALK_VELOCITY_BONUS = 1.4;
@@ -70,6 +74,7 @@ public class WindWalk extends MultipleChargeAbility {
 				AbilityTriggerInfo.HOLDING_TWO_SWORDS_RESTRICTION))
 			.displayItem(Material.QUARTZ);
 
+	private final Set<Entity> mMobsHit = new HashSet<>();
 	private final int mDuration;
 	private final int mCDR;
 	private final double mVulnerability;
@@ -117,8 +122,9 @@ public class WindWalk extends MultipleChargeAbility {
 		Vector yVelocity = new Vector(0, direction.getY() * WIND_WALK_Y_VELOCITY_MULTIPLIER + WIND_WALK_Y_VELOCITY, 0);
 		mPlayer.setVelocity(direction.multiply(WIND_WALK_VELOCITY_BONUS).add(yVelocity));
 
+		mMobsHit.clear();
+
 		cancelOnDeath(new BukkitRunnable() {
-			final List<LivingEntity> mMobsNotHit = EntityUtils.getNearbyMobs(mPlayer.getLocation(), 32);
 			int mTicks = 0;
 
 			@Override
@@ -130,38 +136,47 @@ public class WindWalk extends MultipleChargeAbility {
 
 				mCosmetic.trailEffect(mPlayer, mTicks);
 
-				Iterator<LivingEntity> iter = mMobsNotHit.iterator();
-				while (iter.hasNext()) {
-					LivingEntity mob = iter.next();
+				Hitbox.AABBHitbox hitbox = new Hitbox.AABBHitbox(world, BoundingBox.of(
+					LocationUtils.getHalfHeightLocation(mPlayer),
+					WIND_WALK_RADIUS,
+					WIND_WALK_RADIUS,
+					WIND_WALK_RADIUS
+				));
+				for (LivingEntity mob : hitbox.getHitMobs()) {
+					if (mMobsHit.contains(mob)) {
+						continue;
+					}
+					mMobsHit.add(mob);
+					if (!EntityUtils.isBoss(mob)) {
+						mCosmetic.enemyStunEffect(mPlayer, mob, world);
 
-					if (LocUtil.withinRange(mob.getLocation(), mPlayer.getLocation(), WIND_WALK_RADIUS)) {
-						if (!EntityUtils.isBoss(mob)) {
-							mCosmetic.enemyStunEffect(mPlayer, mob, world);
+						EntityUtils.applyStun(mPlugin, mDuration, mob);
 
-							EntityUtils.applyStun(mPlugin, mDuration, mob);
+						if (EntityUtils.isElite(mob)) {
+							mCosmetic.eliteStunEffect(mPlayer, mob, world);
+						} else {
+							mCosmetic.nonEliteStunEffect(mPlayer, mob);
 
-							if (EntityUtils.isElite(mob)) {
-								mCosmetic.eliteStunEffect(mPlayer, mob, world);
-							} else {
-								mCosmetic.nonEliteStunEffect(mPlayer, mob);
-
-								mob.setVelocity(mob.getVelocity().setY(0.5));
-								PotionUtils.applyPotion(mPlayer, mob, new PotionEffect(PotionEffectType.LEVITATION, mDuration, 0, true, false));
-							}
+							mob.setVelocity(mob.getVelocity().setY(0.5));
+							PotionUtils.applyPotion(mPlayer, mob, new PotionEffect(PotionEffectType.LEVITATION, mDuration, 0, true, false));
 						}
+					}
 
-						if (mVulnerability > 0) {
-							// intentionally does not use EntityUtils.applyVulnerability so it can stack with dagger throw vuln
-							mPlugin.mEffectManager.addEffect(mob, WIND_WALK_VULN_SOURCE,
-								new PercentDamageReceived(mVulnerabilityDuration, mVulnerability));
-							mPlugin.mEffectManager.addEffect(mob, WIND_WALK_VULN_AESTHETICS_SOURCE, mCosmetic.getArtifactVulnAesthetics(mVulnerabilityDuration));
-						}
-						iter.remove();
+					if (mVulnerability > 0) {
+						// intentionally does not use EntityUtils.applyVulnerability so it can stack with dagger throw vuln
+						mPlugin.mEffectManager.addEffect(mob, WIND_WALK_VULN_SOURCE,
+							new PercentDamageReceived(mVulnerabilityDuration, mVulnerability));
+						mPlugin.mEffectManager.addEffect(mob, WIND_WALK_VULN_AESTHETICS_SOURCE, mCosmetic.getArtifactVulnAesthetics(mVulnerabilityDuration));
 					}
 				}
 
 				Block block = mPlayer.getLocation().getBlock();
-				if (mTicks > 1 && (PlayerUtils.isOnGroundOrMountIsOnGround(mPlayer) || BlockUtils.isWaterlogged(block) || block.getType() == Material.LAVA || BlockUtils.isClimbable(block))) {
+				if (mTicks >= 10 && (
+					PlayerUtils.isOnGroundOrMountIsOnGround(mPlayer)
+						|| BlockUtils.isWaterlogged(block)
+						|| block.getType() == Material.LAVA
+						|| BlockUtils.isClimbable(block)
+				)) {
 					this.cancel();
 					return;
 				}
@@ -169,6 +184,11 @@ public class WindWalk extends MultipleChargeAbility {
 			}
 
 		}.runTaskTimer(mPlugin, 0, 1));
+	}
+
+	@Override
+	public void invalidate() {
+		mMobsHit.clear();
 	}
 
 	private static Description<WindWalk> getDescription1() {
@@ -180,13 +200,13 @@ public class WindWalk extends MultipleChargeAbility {
 			.addLine("(Elites/Bosses are not levitated)")
 			.addLine()
 			.addStat("Effect: Stun for %t")
-				.statValues(stat(a -> a.mDuration, WIND_WALK_DURATION))
+			.statValues(stat(a -> a.mDuration, WIND_WALK_DURATION))
 			.addStat("Effect: Levitation 1 for %t")
-				.statValues(stat(a -> a.mDuration, WIND_WALK_DURATION))
+			.statValues(stat(a -> a.mDuration, WIND_WALK_DURATION))
 			.addStat("Charges: %d")
-				.statValues(stat(a -> a.mMaxCharges, WIND_WALK_MAX_CHARGES))
+			.statValues(stat(a -> a.mMaxCharges, WIND_WALK_MAX_CHARGES))
 			.addStat("Cooldown: %t1 (per charge)")
-				.statValues(cooldown(WIND_WALK_1_COOLDOWN))
+			.statValues(cooldown(WIND_WALK_1_COOLDOWN))
 			.addDashedLine();
 	}
 
@@ -199,9 +219,9 @@ public class WindWalk extends MultipleChargeAbility {
 			.addLine("your other ability cooldowns.")
 			.addLine()
 			.addStatComparison("Cooldown: %t1 -> %t2 (per charge)")
-				.statValues(cooldown(WIND_WALK_1_COOLDOWN), cooldown(WIND_WALK_2_COOLDOWN))
+			.statValues(cooldown(WIND_WALK_1_COOLDOWN), cooldown(WIND_WALK_2_COOLDOWN))
 			.addStat("Cooldown Reduction: %t")
-				.statValues(stat(a -> a.mCDR, WIND_WALK_CDR))
+			.statValues(stat(a -> a.mCDR, WIND_WALK_CDR))
 			.addDashedLine();
 	}
 }
