@@ -703,26 +703,40 @@ public class AbilityUtils {
 		}
 	}
 
+	// Go in the canonical class order, base class first, then spec skills
 	private static final EnumSet<ClassAbility> INDIRECT_ABILITIES = EnumSet.of(
-		ClassAbility.HUNTING_COMPANION,
-		ClassAbility.RESTLESS_SOULS,
+		// Mage
+		ClassAbility.SPELLSHOCK_ARCANE,
+		ClassAbility.ELEMENTAL_SPIRIT_ICE,
+		// Warrior
+		ClassAbility.RIPOSTE,
 		ClassAbility.BRUTE_FORCE_AOE,
 		ClassAbility.METEOR_SLAM,
-		ClassAbility.SCORCHED_EARTH,
+		// Cleric
+		ClassAbility.ILLUMINATE_DOT,
+		ClassAbility.KEEPER_VIRTUE,
+		// Rogue
+
+		// Alchemist
 		ClassAbility.BRUTAL_ALCHEMY,
 		ClassAbility.VOLATILE_REACTION_DOT,
+		ClassAbility.SCORCHED_EARTH,
 		ClassAbility.ESOTERIC_ENHANCEMENTS,
-		ClassAbility.ELEMENTAL_SPIRIT_ICE,
+		// Scout
+		ClassAbility.HUNTING_COMPANION,
+		ClassAbility.STEEL_TRAP,
+		// Warlock
+		ClassAbility.CURSED_WOUND_DOT,
+		ClassAbility.WITHERING_GAZE,
+		ClassAbility.RESTLESS_SOULS,
+		// Shaman
 		ClassAbility.FLAME_TOTEM,
 		ClassAbility.LIGHTNING_TOTEM,
 		ClassAbility.INTERCONNECTED_HAVOC,
 		ClassAbility.SPIRITUAL_COMBOS,
 		ClassAbility.DECAYED_TOTEM,
 		ClassAbility.SPIRITCATCHER_ORBS,
-		ClassAbility.ILLUMINATE_DOT,
-		ClassAbility.KEEPER_VIRTUE,
-		ClassAbility.CURSED_WOUND_DOT,
-		ClassAbility.WITHERING_GAZE,
+		// Typeless
 		ClassAbility.REFLECTION,
 		ClassAbility.BLEEDING
 	);
