@@ -18,9 +18,8 @@ import net.luckperms.api.node.Node;
 import net.luckperms.api.node.types.PermissionNode;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 
-public class GuildFlags implements Listener {
+public class GuildFlags {
 	private static final ConcurrentSkipListMap<Long, ConcurrentSkipListSet<GuildFlag>> mGuildFlags = new ConcurrentSkipListMap<>();
 
 	@SuppressWarnings("resource")

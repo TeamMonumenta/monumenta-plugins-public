@@ -12,22 +12,24 @@ import org.bukkit.Bukkit;
 import org.jetbrains.annotations.Nullable;
 
 public enum GuildAccessLevel {
-	FOUNDER("founder", "founder", "Founder"),
-	MANAGER("manager", "manager", "Manager"),
-	MEMBER("member", "member", "Member"),
-	GUEST("guest", "guest", "Guest"),
-	NONE("none", "kick", "Not in Guild"),
-	BLOCKED("blocked", "block", "Blocked"),
+	FOUNDER("founder", "founder", "Founder", 500),
+	MANAGER("manager", "manager", "Manager", 400),
+	MEMBER("member", "member", "Member", 300),
+	GUEST("guest", "guest", "Guest", 200),
+	PUBLIC("none", "kick", "Not in Guild", 100),
+	BLOCKED("blocked", "block", "Blocked", 10000),
 	;
 
 	public final String mId;
 	public final String mArgument;
 	public final String mLabel;
+	public final int mWeight;
 
-	GuildAccessLevel(String id, String argument, String label) {
+	GuildAccessLevel(String id, String argument, String label, int weight) {
 		mId = id;
 		mArgument = argument;
 		mLabel = label;
+		mWeight = weight;
 	}
 
 	public static GuildAccessLevel byGroup(Group group) {
@@ -37,10 +39,10 @@ public enum GuildAccessLevel {
 	public static GuildAccessLevel byGroup(String group) {
 		String[] idParts = group.split("\\.");
 		if (idParts.length == 0) {
-			return NONE;
+			return PUBLIC;
 		}
 		if (idParts.length > 2 && "invite".equals(idParts[idParts.length - 2])) {
-			return NONE;
+			return PUBLIC;
 		}
 		return byId(idParts[idParts.length - 1]);
 	}
@@ -51,7 +53,7 @@ public enum GuildAccessLevel {
 				return level;
 			}
 		}
-		return NONE;
+		return PUBLIC;
 	}
 
 	public String groupNameFromRoot(Group guildRoot) {
@@ -106,7 +108,7 @@ public enum GuildAccessLevel {
 
 					if (inheritanceNode.getGroupName().startsWith(rootIdWithSeparator)) {
 						GuildAccessLevel foundAccessLevel = byGroup(inheritanceNode.getGroupName());
-						if (!NONE.equals(foundAccessLevel)) {
+						if (!PUBLIC.equals(foundAccessLevel)) {
 							targetData.remove(inheritanceNode);
 							for (GuildPermission guildPermission : GuildPermission.values()) {
 								guildPermission.setExplicitPermission(guild, target, null).join();
@@ -115,7 +117,7 @@ public enum GuildAccessLevel {
 					}
 				}
 
-				if (NONE.equals(targetLevel)) {
+				if (PUBLIC.equals(targetLevel)) {
 					LuckPermsIntegration.pushUserUpdate(target);
 					future.complete(target);
 					return;

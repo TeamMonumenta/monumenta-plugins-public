@@ -1,6 +1,7 @@
 package com.playmonumenta.plugins.mail;
 
 import com.playmonumenta.plugins.Constants.Keybind;
+import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.guis.NjolGui;
 import com.playmonumenta.plugins.guis.NjolGuiItem;
 import com.playmonumenta.plugins.integrations.MonumentaRedisSyncIntegration;
@@ -11,8 +12,11 @@ import com.playmonumenta.plugins.utils.GUIUtils;
 import com.playmonumenta.plugins.utils.InventoryUtils;
 import com.playmonumenta.plugins.utils.ItemUtils;
 import com.playmonumenta.plugins.utils.MessagingUtils;
+import com.playmonumenta.plugins.utils.MetadataUtils;
 import com.playmonumenta.plugins.utils.ZoneUtils;
+import dev.jorel.commandapi.CommandAPI;
 import dev.jorel.commandapi.CommandPermission;
+import dev.jorel.commandapi.exceptions.WrapperCommandSyntaxException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumSet;
@@ -35,6 +39,7 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.metadata.Metadatable;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -68,6 +73,13 @@ public abstract class MailGui extends NjolGui implements Comparable<MailGui> {
 	public MailGui(Player player, int size, Component title, boolean openedAsModerator) {
 		super(player, size, title);
 		mOpenedAsModerator = openedAsModerator;
+	}
+
+	// TODO: usb: remove this for something better in the future perhaps
+	public static void rateLimit(Metadatable viewer) throws WrapperCommandSyntaxException {
+		if (!MetadataUtils.checkOnceInRecentTicks(Plugin.getInstance(), viewer, "open_mail_gui", 100)) {
+			throw CommandAPI.failWithString("Slow down! You're opening this GUI too fast!");
+		}
 	}
 
 	@Override
@@ -273,7 +285,7 @@ public abstract class MailGui extends NjolGui implements Comparable<MailGui> {
 		CompletableFuture<List<ItemStack>> itemSwapFuture = mailbox.swapItemInSlot(mPlayer, mailSlot, newMailItem);
 		// Mark the slot as in use to prevent additional swaps
 		update();
-		itemSwapFuture.whenComplete((returnedItems, ex) -> {
+		itemSwapFuture.whenComplete((returnedItems, ex) ->
 			Bukkit.getScheduler().runTask(mPlugin, () -> {
 				if (ex != null) {
 					if (ex instanceof UnacceptedItemException unacceptedItemException) {
@@ -363,8 +375,7 @@ public abstract class MailGui extends NjolGui implements Comparable<MailGui> {
 				mPlayer.playSound(mPlayer, Sound.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, 1.0f, 1.0f);
 
 				refresh();
-			});
-		});
+			}));
 	}
 
 	public abstract void refresh();

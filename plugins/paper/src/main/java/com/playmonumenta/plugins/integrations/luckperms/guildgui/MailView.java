@@ -70,7 +70,7 @@ public class MailView extends View {
 							mGui.mPlayer.sendActionBar(Component.text("Your guild's mail is now done loading.",
 								NamedTextColor.GREEN));
 							if (mGui.mView.equals(this)) {
-								refresh();
+								tryRefresh();
 							}
 						});
 				});
@@ -115,8 +115,8 @@ public class MailView extends View {
 
 
 	@Override
-	public void refresh() {
-		super.refresh();
+	public void doRefresh() {
+		MMLog.debug(() -> "[mRefreshSemaphore] MailView starting doRefresh() - availablePermits=" + mGui.mRefreshSemaphore.availablePermits());
 		Bukkit.getScheduler().runTaskAsynchronously(Plugin.getInstance(), () -> {
 			try {
 				List<Mailbox> mailboxes = mGui.mMailCache.mailboxes(mGui.mMailSettings);
@@ -128,12 +128,28 @@ public class MailView extends View {
 					Mailbox mailbox = mailboxes.get(index);
 					mailbox.refreshContents().join();
 				}
-				Bukkit.getScheduler().runTask(Plugin.getInstance(), mGui::update);
+				Bukkit.getScheduler().runTask(Plugin.getInstance(), () -> {
+					MMLog.debug(() -> "[mRefreshSemaphore] MailView ready to draw GUI with no guild! - availablePermits=" + mGui.mRefreshSemaphore.availablePermits());
+					if (mGui.mRefreshSemaphore.availablePermits() <= 0) {
+						mGui.mRefreshSemaphore.release();
+						MMLog.debug(() -> "[mRefreshSemaphore] MailView released prior to drawing GUI with no guild! - availablePermits=" + mGui.mRefreshSemaphore.availablePermits());
+					}
+
+					mGui.update();
+				});
 			} catch (Exception ex) {
 				mGui.mPlayer.sendMessage(Component.text("Something went wrong getting your latest mail."));
 				MMLog.warning("An error occurred trying to get latest mail "
 					+ mGui.mMailCache.recipient().friendlyStr(mGui.mMailSettings.mDirection));
 				MessagingUtils.sendStackTrace(Bukkit.getConsoleSender(), ex);
+
+				MMLog.debug(() -> "[mRefreshSemaphore] MailView ready to draw GUI with no guild! - availablePermits=" + mGui.mRefreshSemaphore.availablePermits());
+				if (mGui.mRefreshSemaphore.availablePermits() <= 0) {
+					mGui.mRefreshSemaphore.release();
+					MMLog.debug(() -> "[mRefreshSemaphore] MailView released prior to drawing GUI with no guild! - availablePermits=" + mGui.mRefreshSemaphore.availablePermits());
+				}
+
+				mGui.update();
 			}
 		});
 	}

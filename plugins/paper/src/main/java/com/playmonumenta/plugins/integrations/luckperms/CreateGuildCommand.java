@@ -34,6 +34,7 @@ import net.luckperms.api.model.user.User;
 import net.luckperms.api.node.types.InheritanceNode;
 import net.luckperms.api.node.types.MetaNode;
 import net.luckperms.api.node.types.PrefixNode;
+import net.luckperms.api.node.types.WeightNode;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
@@ -151,7 +152,7 @@ public class CreateGuildCommand {
 		// Guild name sanitization for command usage
 		String guildRootGroupId = LuckPermsIntegration.getGuildId(guildTag);
 		String guildBlockedGroupId = GuildAccessLevel.BLOCKED.groupNameFromRoot(guildRootGroupId);
-		String guildNoneGroupId = GuildAccessLevel.NONE.groupNameFromRoot(guildRootGroupId);
+		String guildPublicGroupId = GuildAccessLevel.PUBLIC.groupNameFromRoot(guildRootGroupId);
 		String guildGuestGroupId = GuildAccessLevel.GUEST.groupNameFromRoot(guildRootGroupId);
 		String guildMemberGroupId = GuildAccessLevel.MEMBER.groupNameFromRoot(guildRootGroupId);
 		String guildManagerGroupId = GuildAccessLevel.MANAGER.groupNameFromRoot(guildRootGroupId);
@@ -164,7 +165,7 @@ public class CreateGuildCommand {
 			for (String groupId : List.of(
 				guildRootGroupId,
 				guildBlockedGroupId,
-				guildNoneGroupId,
+				guildPublicGroupId,
 				guildGuestGroupId,
 				guildMemberGroupId,
 				guildManagerGroupId,
@@ -219,18 +220,22 @@ public class CreateGuildCommand {
 
 			Group guildBlockedGroup = LuckPermsIntegration.GM.createAndLoadGroup(guildBlockedGroupId).join();
 			NodeMap guildBlockedGroupData = guildBlockedGroup.data();
+			guildBlockedGroupData.add(WeightNode.builder(GuildAccessLevel.BLOCKED.mWeight).build());
 			guildBlockedGroupData.add(InheritanceNode.builder(guildRootGroup).build());
 
-			Group guildNoneGroup = LuckPermsIntegration.GM.createAndLoadGroup(guildNoneGroupId).join();
+			Group guildNoneGroup = LuckPermsIntegration.GM.createAndLoadGroup(guildPublicGroupId).join();
 			NodeMap guildNoneGroupData = guildNoneGroup.data();
+			guildNoneGroupData.add(WeightNode.builder(GuildAccessLevel.PUBLIC.mWeight).build());
 			guildNoneGroupData.add(InheritanceNode.builder(guildRootGroup).build());
 
 			Group guildGuestGroup = LuckPermsIntegration.GM.createAndLoadGroup(guildGuestGroupId).join();
 			NodeMap guildGuestGroupData = guildGuestGroup.data();
+			guildGuestGroupData.add(WeightNode.builder(GuildAccessLevel.GUEST.mWeight).build());
 			guildGuestGroupData.add(InheritanceNode.builder(guildRootGroup).build());
 
 			Group guildMemberGroup = LuckPermsIntegration.GM.createAndLoadGroup(guildMemberGroupId).join();
 			NodeMap guildMemberGroupData = guildMemberGroup.data();
+			guildMemberGroupData.add(WeightNode.builder(GuildAccessLevel.MEMBER.mWeight).build());
 			guildMemberGroupData.add(InheritanceNode.builder(guildGuestGroup).build());
 			guildMemberGroupData.add(MetaNode.builder(LuckPermsIntegration.GUILD_MEMBER_ROOT_ID_MK, guildRootGroupId).build());
 			guildMemberGroupData.add(MetaNode.builder(LuckPermsIntegration.GUILD_MEMBER_ROOT_PLOT_MK, String.valueOf(guildPlot)).build());
@@ -242,10 +247,12 @@ public class CreateGuildCommand {
 
 			Group guildManagerGroup = LuckPermsIntegration.GM.createAndLoadGroup(guildManagerGroupId).join();
 			NodeMap guildManagerGroupData = guildManagerGroup.data();
+			guildManagerGroupData.add(WeightNode.builder(GuildAccessLevel.MANAGER.mWeight).build());
 			guildManagerGroupData.add(InheritanceNode.builder(guildMemberGroup).build());
 
 			Group guildFounderGroup = LuckPermsIntegration.GM.createAndLoadGroup(guildFounderGroupId).join();
 			NodeMap guildFounderGroupData = guildFounderGroup.data();
+			guildFounderGroupData.add(WeightNode.builder(GuildAccessLevel.FOUNDER.mWeight).build());
 			guildFounderGroupData.add(InheritanceNode.builder(guildManagerGroup).build());
 
 			for (GuildPermission guildPermission : GuildPermission.values()) {

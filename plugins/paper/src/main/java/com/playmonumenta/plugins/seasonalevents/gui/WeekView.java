@@ -111,7 +111,7 @@ public class WeekView extends View {
 		/* Rewards */
 
 		// Page bounds check
-		mRewardsStartIndex = Math.max(0, Math.min(mRewardsStartIndex, pass.mRewards.size() - PassGui.MAX_X - 1));
+		mRewardsStartIndex = Math.clamp(mRewardsStartIndex, 0, pass.mRewards.size() - PassGui.MAX_X - 1);
 
 		if (mRewardsStartIndex > 0) {
 			item = new ItemStack(Material.ARROW);

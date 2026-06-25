@@ -8,6 +8,7 @@ import com.playmonumenta.plugins.integrations.luckperms.GuildPermission;
 import com.playmonumenta.plugins.integrations.luckperms.GuildPermission.GuildPermissionResult;
 import com.playmonumenta.plugins.integrations.luckperms.LuckPermsIntegration;
 import com.playmonumenta.plugins.utils.GUIUtils;
+import com.playmonumenta.plugins.utils.MMLog;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -95,14 +96,20 @@ public class PermissionView extends View {
 	}
 
 	@Override
-	public void refresh() {
-		super.refresh();
-
+	public void doRefresh() {
+		MMLog.debug(() -> "[mRefreshSemaphore] PermissionView starting doRefresh() - availablePermits=" + mGui.mRefreshSemaphore.availablePermits());
 		Bukkit.getScheduler().runTaskAsynchronously(mGui.mMainPlugin, () -> {
 			ItemStack refreshedTargetIcon = mRefreshTargetIcon.get().join();
 
 			Bukkit.getScheduler().runTask(mGui.mMainPlugin, () -> {
 				mTargetIcon = refreshedTargetIcon;
+
+				MMLog.debug(() -> "[mRefreshSemaphore] PermissionView ready to draw GUI with no guild! - availablePermits=" + mGui.mRefreshSemaphore.availablePermits());
+				if (mGui.mRefreshSemaphore.availablePermits() <= 0) {
+					mGui.mRefreshSemaphore.release();
+					MMLog.debug(() -> "[mRefreshSemaphore] PermissionView released prior to drawing GUI with no guild! - availablePermits=" + mGui.mRefreshSemaphore.availablePermits());
+				}
+
 				mGui.update();
 			});
 		});
@@ -127,7 +134,7 @@ public class PermissionView extends View {
 			return;
 		}
 
-		GuildPermissionResult permissionResult = guildPermission.checkAccess(mGui.mGuildGroup, mTarget);
+		GuildPermissionResult permissionResult = guildPermission.checkAccessAndCausingHolder(mGui.mGuildGroup, mTarget);
 		PermissionHolder causingHolder = permissionResult.mCausingHolder;
 		boolean isPermitted = permissionResult.mResult;
 		boolean isExplicitlySet = mTarget == causingHolder;

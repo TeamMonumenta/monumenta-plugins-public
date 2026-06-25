@@ -206,20 +206,20 @@ public class GuildAccessCommand {
 		Plugin plugin,
 		CommandSender sender,
 		Group guildRoot,
-		Player player,
+		Player agentPlayer,
 		String targetName,
 		User target,
 		GuildAccessLevel targetAccess,
 		boolean isOperator
 	) {
-		User agent = LuckPermsIntegration.getUser(player);
+		User agentUser = LuckPermsIntegration.getUser(agentPlayer);
 
-		GuildAccessLevel agentAccess = LuckPermsIntegration.getAccessLevel(guildRoot, agent);
+		GuildAccessLevel agentAccess = LuckPermsIntegration.getAccessLevel(guildRoot, agentUser);
 		GuildAccessLevel targetCurrentAccess = LuckPermsIntegration.getAccessLevel(guildRoot, target);
 
 		// Operators can set any access level
 		if (!isOperator) {
-			if (!GuildPermission.MANAGE_MEMBERSHIP.hasAccess(guildRoot, agent)) {
+			if (!GuildPermission.MANAGE_MEMBERSHIP.hasAccess(guildRoot, agentPlayer)) {
 				Bukkit.getScheduler().runTask(plugin, () ->
 					sender.sendMessage(Component.text("You do not have permission to manage guild access in your guild.", NamedTextColor.RED))
 				);
@@ -235,7 +235,7 @@ public class GuildAccessCommand {
 
 			if (targetCurrentAccess.equals(GuildAccessLevel.BLOCKED)) {
 				// Blocked players can be unblocked, but must start out as "not in the guild"/kicked
-				if (!targetAccess.equals(GuildAccessLevel.NONE)) {
+				if (!targetAccess.equals(GuildAccessLevel.PUBLIC)) {
 					Bukkit.getScheduler().runTask(plugin, () ->
 						sender.sendMessage(
 							Component.text("If you wish to unblock someone, ", NamedTextColor.RED)
@@ -281,7 +281,7 @@ public class GuildAccessCommand {
 					)
 				);
 				return;
-			} else if (player.getUniqueId().equals(target.getUniqueId())) {
+			} else if (agentPlayer.getUniqueId().equals(target.getUniqueId())) {
 				// Targeting self
 				if (agentAccess.compareTo(targetAccess) > 0) {
 					Bukkit.getScheduler().runTask(plugin, () ->
@@ -307,7 +307,7 @@ public class GuildAccessCommand {
 			}
 		}
 
-		if (!targetAccess.equals(GuildAccessLevel.NONE)) {
+		if (!targetAccess.equals(GuildAccessLevel.PUBLIC)) {
 			Group targetAccessGroup = targetAccess.loadGroupFromRoot(guildRoot).join().orElse(null);
 			if (targetAccessGroup == null) {
 				Bukkit.getScheduler().runTask(plugin, () ->
@@ -331,10 +331,10 @@ public class GuildAccessCommand {
 						targetUserName != null ? targetUserName : target.getUniqueId().toString(), // usb: this can return null if luckperms doesn't have a username associated with this uuid
 						targetCurrentAccess.name(),
 						targetAccess.name(),
-						isOperator ? player.getName() + " (Operator)" : player.getName())
+						isOperator ? agentPlayer.getName() + " (Operator)" : agentPlayer.getName())
 				);
 
-				if (GuildAccessLevel.NONE.equals(targetAccess)) {
+				if (GuildAccessLevel.PUBLIC.equals(targetAccess)) {
 					sender.sendMessage(Component.text(String.format("Successfully removed %s from the guild", target.getUsername()), NamedTextColor.GOLD));
 					return;
 				}

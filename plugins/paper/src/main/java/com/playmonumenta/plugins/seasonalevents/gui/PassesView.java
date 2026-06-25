@@ -37,7 +37,7 @@ public class PassesView extends View {
 
 		// Page bounds check
 		int maxColumn = getMaxColumn();
-		mStartColumn = Math.max(0, Math.min(mStartColumn, maxColumn));
+		mStartColumn = Math.clamp(mStartColumn, 0, maxColumn);
 
 		if (mStartColumn > 0) {
 			item = new ItemStack(Material.ARROW);

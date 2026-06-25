@@ -2,6 +2,7 @@ package com.playmonumenta.plugins.integrations.luckperms.guildgui;
 
 import com.playmonumenta.plugins.integrations.luckperms.LuckPermsIntegration;
 import com.playmonumenta.plugins.integrations.luckperms.PlayerGuildInfo;
+import com.playmonumenta.plugins.utils.MMLog;
 import java.util.ArrayList;
 import java.util.List;
 import net.kyori.adventure.text.Component;
@@ -50,21 +51,27 @@ public class AccessibleGuildsView extends View {
 
 	public void changeOrder(GuildOrder order) {
 		mOrder = order;
-		refresh();
+		tryRefresh();
 	}
 
 	@Override
-	public void refresh() {
-		super.refresh();
-
+	public void doRefresh() {
+		MMLog.debug(() -> "[mRefreshSemaphore] AccessibleGuildsView starting doRefresh() - availablePermits=" + mGui.mRefreshSemaphore.availablePermits());
 		Bukkit.getScheduler().runTaskAsynchronously(mGui.mMainPlugin, () -> {
 			User user = LuckPermsIntegration.loadUser(mGui.mTargetUuid).join();
 
-			List<PlayerGuildInfo> guilds = mOrder.sortGuilds(
-				PlayerGuildInfo.ofCollection(
+			List<PlayerGuildInfo> guilds;
+			if (mAccessibleGuilds.isEmpty()) {
+				guilds = PlayerGuildInfo.ofCollection(
 					user,
 					LuckPermsIntegration.getRelevantGuilds(user, true, true)
-				).join()
+				).join();
+			} else {
+				// Re-sort existing list for performance reasons
+				guilds = new ArrayList<>(mAccessibleGuilds);
+			}
+			guilds = mOrder.sortGuilds(
+				guilds
 			).join();
 
 			Group mainGuild = LuckPermsIntegration.getGuild(user);
@@ -72,14 +79,22 @@ public class AccessibleGuildsView extends View {
 				PlayerGuildInfo mainGuildInfo = PlayerGuildInfo.of(user, mainGuild).join();
 				if (mainGuildInfo != null) {
 					guilds.remove(mainGuildInfo);
-					guilds.add(0, mainGuildInfo);
+					guilds.addFirst(mainGuildInfo);
 				}
 			}
 
+			List<PlayerGuildInfo> finalGuilds = guilds;
 			Bukkit.getScheduler().runTask(mGui.mMainPlugin, () -> {
 				// Handle this list sync so that it can't be modified during reads
 				mAccessibleGuilds.clear();
-				mAccessibleGuilds.addAll(guilds);
+				mAccessibleGuilds.addAll(finalGuilds);
+
+				MMLog.debug(() -> "[mRefreshSemaphore] AccessibleGuildsView ready to draw GUI with no guild! - availablePermits=" + mGui.mRefreshSemaphore.availablePermits());
+				if (mGui.mRefreshSemaphore.availablePermits() <= 0) {
+					mGui.mRefreshSemaphore.release();
+					MMLog.debug(() -> "[mRefreshSemaphore] AccessibleGuildsView released prior to drawing GUI with no guild! - availablePermits=" + mGui.mRefreshSemaphore.availablePermits());
+				}
+
 				mGui.update();
 			});
 		});

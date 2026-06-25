@@ -26,7 +26,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.luckperms.api.model.group.Group;
-import net.luckperms.api.model.user.User;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -314,8 +313,7 @@ public class GuildRecipient implements Recipient {
 			return true;
 		}
 
-		User user = LuckPermsIntegration.getUser(viewer);
-		return !guildPermission.hasAccess(guildRoot, user);
+		return !guildPermission.hasAccess(guildRoot, viewer);
 	}
 
 	@Override

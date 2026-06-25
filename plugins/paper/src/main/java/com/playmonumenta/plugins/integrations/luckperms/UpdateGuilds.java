@@ -13,14 +13,14 @@ import java.util.ArrayList;
 import java.util.List;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.luckperms.api.model.data.NodeMap;
 import net.luckperms.api.model.group.Group;
+import net.luckperms.api.node.types.WeightNode;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 
 public class UpdateGuilds {
-	private static final List<GuildPermission> mNewPermissions = List.of(
-		GuildPermission.GUILD_OWNED_INFUSION
-	);
+	private static final List<GuildPermission> mNewPermissions = List.of();
 
 	public static void register(Plugin plugin) {
 		// guild mod update
@@ -59,14 +59,25 @@ public class UpdateGuilds {
 				return;
 			}
 
-			for (Group memberGroup : guilds) {
-				Group guildRootGroup = LuckPermsIntegration.getGuildRoot(memberGroup);
+			for (Group guildGroup : guilds) {
+				Group guildRootGroup = LuckPermsIntegration.getGuildRoot(guildGroup);
 				if (guildRootGroup == null) {
-					sender.sendMessage(Component.text("Failed to identify root of " + memberGroup.getFriendlyName(), NamedTextColor.RED));
+					sender.sendMessage(Component.text("Failed to identify root of " + guildGroup.getFriendlyName(), NamedTextColor.RED));
 					continue;
 				}
 				String guildRootGroupId = guildRootGroup.getName();
 				try {
+					for (GuildAccessLevel accessLevel : GuildAccessLevel.values()) {
+						Group accessGroup = accessLevel.loadGroupFromRoot(guildRootGroup).join().orElse(null);
+						if (accessGroup == null) {
+							sender.sendMessage(Component.text("- Could not find " + accessLevel.mId + " group for " + guildRootGroupId));
+							continue;
+						}
+						NodeMap accessGroupData = accessGroup.data();
+						accessGroupData.add(WeightNode.builder(accessLevel.mWeight).build());
+						LuckPermsIntegration.GM.saveGroup(accessGroup);
+					}
+
 					for (GuildAccessLevel accessLevel : List.of(
 						GuildAccessLevel.FOUNDER,
 						GuildAccessLevel.MANAGER,
@@ -85,21 +96,13 @@ public class UpdateGuilds {
 						}
 					}
 
-					Group blockedGroup = GuildAccessLevel.BLOCKED.loadGroupFromRoot(guildRootGroup).join().orElse(null);
-					if (blockedGroup == null) {
-						sender.sendMessage(Component.text("- Could not find blocked group for " + guildRootGroupId));
-					} else {
-						for (GuildPermission guildPermission : mNewPermissions) {
-							guildPermission.setExplicitPermission(guildRootGroup, blockedGroup, false).join();
-						}
-					}
-
 					sender.sendMessage(Component.text("Updated " + guildRootGroupId, NamedTextColor.GREEN));
 				} catch (Exception ex) {
 					sender.sendMessage(Component.text("Failed to update " + guildRootGroupId + ":", NamedTextColor.RED));
 					MessagingUtils.sendStackTrace(sender, ex);
 				}
 			}
+
 			sender.sendMessage(Component.text("Done!", NamedTextColor.GREEN));
 		});
 	}

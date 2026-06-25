@@ -12,6 +12,7 @@ import com.playmonumenta.plugins.integrations.luckperms.listeners.InviteNotifica
 import com.playmonumenta.plugins.integrations.luckperms.listeners.LPArguments;
 import com.playmonumenta.plugins.integrations.luckperms.listeners.Lockdown;
 import com.playmonumenta.plugins.integrations.luckperms.listeners.RefreshChat;
+import com.playmonumenta.plugins.integrations.luckperms.listeners.UnsetOffDuty;
 import com.playmonumenta.plugins.listeners.AuditListener;
 import com.playmonumenta.plugins.utils.ItemUtils;
 import com.playmonumenta.plugins.utils.LocationUtils;
@@ -56,17 +57,16 @@ import net.luckperms.api.node.NodeType;
 import net.luckperms.api.node.matcher.NodeMatcher;
 import net.luckperms.api.node.types.InheritanceNode;
 import net.luckperms.api.node.types.MetaNode;
-import net.luckperms.api.node.types.PermissionNode;
 import net.luckperms.api.node.types.PrefixNode;
 import net.luckperms.api.platform.PlayerAdapter;
 import net.luckperms.api.query.Flag;
 import net.luckperms.api.query.QueryMode;
 import net.luckperms.api.query.QueryOptions;
+import net.luckperms.api.util.Tristate;
 import org.bukkit.Bukkit;
 import org.bukkit.DyeColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.World;
 import org.bukkit.block.banner.Pattern;
 import org.bukkit.block.banner.PatternType;
 import org.bukkit.command.CommandSender;
@@ -209,6 +209,7 @@ public class LuckPermsIntegration implements Listener {
 		Lockdown.registerLuckPermsEvents(plugin, eventBus);
 		LPArguments.registerLuckPermsEvents(plugin, eventBus);
 		RefreshChat.registerLuckPermsEvents(plugin, eventBus);
+		UnsetOffDuty.registerLuckPermsEvents(plugin, eventBus);
 	}
 
 	public static Set<User> getLoadedUsers() {
@@ -374,12 +375,13 @@ public class LuckPermsIntegration implements Listener {
 	}
 
 	public static Optional<Boolean> hasPermission(PermissionHolder permissionHolder, String permission) {
-		for (PermissionNode node : permissionHolder.resolveInheritedNodes(NodeType.PERMISSION, QueryOptions.nonContextual())) {
-			if (node.getKey().equals(permission)) {
-				return Optional.of(node.getValue());
-			}
+		Tristate tristate = permissionHolder.getCachedData()
+			.getPermissionData(QueryOptions.nonContextual()).checkPermission(permission);
+
+		if (Tristate.UNDEFINED.equals(tristate)) {
+			return Optional.empty();
 		}
-		return Optional.empty();
+		return Optional.of(tristate.asBoolean());
 	}
 
 	/**
@@ -410,10 +412,13 @@ public class LuckPermsIntegration implements Listener {
 			if (!parentGroupNames.contains(group.getName())) {
 				continue;
 			}
-			for (MetaNode node : group.resolveInheritedNodes(NodeType.META, QueryOptions.nonContextual())) {
-				if (node.getMetaKey().equals(GUILD_MEMBER_GUILD_NAME_MK)) {
-					return group;
-				}
+
+			String guildName = group.getCachedData()
+				.getMetaData(QueryOptions.nonContextual())
+				.getMetaValue(GUILD_MEMBER_GUILD_NAME_MK);
+
+			if (guildName != null) {
+				return group;
 			}
 		}
 
@@ -470,7 +475,7 @@ public class LuckPermsIntegration implements Listener {
 				}
 
 				GuildAccessLevel accessLevel = GuildAccessLevel.byGroup(group);
-				if (!GuildAccessLevel.NONE.equals(accessLevel)) {
+				if (!GuildAccessLevel.PUBLIC.equals(accessLevel)) {
 					if (includeMembership) {
 						guilds.add(group);
 					}
@@ -524,7 +529,7 @@ public class LuckPermsIntegration implements Listener {
 			}
 		}
 		if (level == null) {
-			level = GuildAccessLevel.NONE;
+			level = GuildAccessLevel.PUBLIC;
 		}
 
 		return level;
@@ -561,13 +566,15 @@ public class LuckPermsIntegration implements Listener {
 			return null;
 		}
 
-		for (MetaNode node : group.resolveInheritedNodes(NodeType.META, QueryOptions.nonContextual())) {
-			if (node.getMetaKey().equals(GUILD_ROOT_COLOR_MK)) {
-				return TextColor.fromHexString(node.getMetaValue());
-			}
-		}
+		return getGuildColor(group.getCachedData().getMetaData(QueryOptions.nonContextual()));
+	}
 
-		return null;
+	public static @Nullable TextColor getGuildColor(CachedMetaData cachedMetaData) {
+		String hexString = cachedMetaData.getMetaValue(GUILD_ROOT_COLOR_MK);
+		if (hexString == null) {
+			return null;
+		}
+		return TextColor.fromHexString(hexString);
 	}
 
 	public static @Nullable String getGuildPlainTag(Group group) {
@@ -575,13 +582,11 @@ public class LuckPermsIntegration implements Listener {
 		if (guildRoot == null) {
 			return null;
 		}
-		for (MetaNode node : guildRoot.resolveInheritedNodes(NodeType.META, QueryOptions.nonContextual())) {
-			if (node.getMetaKey().equals(GUILD_ROOT_PLAIN_TAG_MK)) {
-				return node.getMetaValue();
-			}
-		}
+		return getGuildPlainTag(guildRoot.getCachedData().getMetaData(QueryOptions.nonContextual()));
+	}
 
-		return null;
+	public static @Nullable String getGuildPlainTag(CachedMetaData cachedMetaData) {
+		return cachedMetaData.getMetaValue(GUILD_ROOT_PLAIN_TAG_MK);
 	}
 
 	public static @Nullable String getGuildPartialId(Group group) {
@@ -601,12 +606,11 @@ public class LuckPermsIntegration implements Listener {
 		if (guildRoot == null) {
 			return null;
 		}
-		for (MetaNode node : guildRoot.resolveInheritedNodes(NodeType.META, QueryOptions.nonContextual())) {
-			if (node.getMetaKey().equals(GUILD_ROOT_NAME_MK)) {
-				return node.getMetaValue();
-			}
-		}
-		return null;
+		return getRawGuildName(guildRoot.getCachedData().getMetaData(QueryOptions.nonContextual()));
+	}
+
+	public static @Nullable String getRawGuildName(CachedMetaData cachedMetaData) {
+		return cachedMetaData.getMetaValue(GUILD_ROOT_NAME_MK);
 	}
 
 	public static String getNonNullGuildName(Group group) {
@@ -614,27 +618,22 @@ public class LuckPermsIntegration implements Listener {
 		if (guildRoot == null) {
 			return group.getName() + " <Guild is invalid (no guild root found)>";
 		}
-		for (MetaNode node : guildRoot.resolveInheritedNodes(NodeType.META, QueryOptions.nonContextual())) {
-			if (node.getMetaKey().equals(GUILD_ROOT_NAME_MK)) {
-				return node.getMetaValue();
-			}
+		String guildRootName = guildRoot.getCachedData().getMetaData(QueryOptions.nonContextual()).getMetaValue(GUILD_ROOT_NAME_MK);
+		if (guildRootName == null) {
+			return group.getName() + " <Guild name is not set>";
 		}
-		return group.getName() + " <Guild name is not set>";
+		return guildRootName;
 	}
 
 	public static Component getGuildFullComponent(Group guild) {
-		TextColor guildColor = null;
-		String guildPlainTag = "";
-		Component guildName = Component.empty();
-		for (MetaNode node : guild.resolveInheritedNodes(NodeType.META, QueryOptions.nonContextual())) {
-			switch (node.getMetaKey()) {
-				case GUILD_ROOT_COLOR_MK -> guildColor = TextColor.fromHexString(node.getMetaValue());
-				case GUILD_ROOT_PLAIN_TAG_MK -> guildPlainTag = "[" + node.getMetaValue() + "]";
-				case GUILD_ROOT_NAME_MK -> guildName = Component.text(node.getMetaValue());
-				default -> {
-				}
-			}
+		CachedMetaData cachedMetaData = guild.getCachedData().getMetaData(QueryOptions.nonContextual());
+		TextColor guildColor = getGuildColor(cachedMetaData);
+		String guildPlainTag = getGuildPlainTag(cachedMetaData);
+		if (guildPlainTag == null) {
+			guildPlainTag = "";
 		}
+		String rawGuildName = getRawGuildName(cachedMetaData);
+		Component guildName = rawGuildName == null ? Component.empty() : Component.text(rawGuildName);
 
 		Component guildTag;
 		if (guildColor == null) {
@@ -657,17 +656,11 @@ public class LuckPermsIntegration implements Listener {
 		if (guildRoot == null) {
 			return null;
 		}
-		String guildName = null;
-		for (MetaNode node : guildRoot.resolveInheritedNodes(NodeType.META, QueryOptions.nonContextual())) {
-			if (node.getMetaKey().equals(GUILD_ROOT_LOCKDOWN_MK)) {
-				return null;
-			}
-			if (node.getMetaKey().equals(GUILD_ROOT_NAME_MK)) {
-				guildName = node.getMetaValue();
-			}
+		CachedMetaData cachedMetaData = guildRoot.getCachedData().getMetaData(QueryOptions.nonContextual());
+		if (cachedMetaData.getMetaValue(GUILD_ROOT_LOCKDOWN_MK) != null) {
+			return null;
 		}
-
-		return guildName;
+		return cachedMetaData.getMetaValue(GUILD_ROOT_NAME_MK);
 	}
 
 	public static Component getGroupDescription(@Nullable Group group) {
@@ -683,7 +676,7 @@ public class LuckPermsIntegration implements Listener {
 		Component guildComponent = getGuildFullComponent(guildRoot);
 
 		GuildAccessLevel accessLevel = GuildAccessLevel.byGroup(group);
-		if (!GuildAccessLevel.NONE.equals(accessLevel)) {
+		if (!GuildAccessLevel.PUBLIC.equals(accessLevel)) {
 			return guildComponent
 				.append(Component.space())
 				.append(Component.text(accessLevel.mLabel));
@@ -735,44 +728,6 @@ public class LuckPermsIntegration implements Listener {
 				});
 			}
 		});
-	}
-
-	public static CompletableFuture<Optional<Location>> getGuildTp(World world, Group group) {
-		CompletableFuture<Optional<Location>> result = new CompletableFuture<>();
-		Bukkit.getScheduler().runTaskAsynchronously(Plugin.getInstance(), () -> {
-			try {
-				Group root = getGuildRoot(group);
-				if (root == null) {
-					result.complete(Optional.empty());
-					return;
-				}
-
-				Optional<Group> optGuestGroup = GuildAccessLevel.GUEST.loadGroupFromRoot(root).join();
-				if (optGuestGroup.isEmpty()) {
-					result.complete(Optional.empty());
-					return;
-				}
-				Group guestGroup = optGuestGroup.get();
-
-				Bukkit.getScheduler().runTask(Plugin.getInstance(), () -> {
-					try {
-						for (MetaNode node : guestGroup.resolveInheritedNodes(NodeType.META, QueryOptions.nonContextual())) {
-							if (node.getMetaKey().equals(GUILD_TP_MK)) {
-								result.complete(Optional.of(LocationUtils.locationFromString(world, node.getMetaValue())));
-								return;
-							}
-						}
-
-						result.complete(Optional.empty());
-					} catch (Exception ex) {
-						result.complete(Optional.empty());
-					}
-				});
-			} catch (Exception ex) {
-				result.complete(Optional.empty());
-			}
-		});
-		return result;
 	}
 
 	public static @Nullable Long getGuildPlotId(@Nullable Group group) {
@@ -957,7 +912,7 @@ public class LuckPermsIntegration implements Listener {
 
 	public static CompletableFuture<Set<UUID>> getGuildMembers(Group guildRoot, GuildAccessLevel accessLevel) {
 		CompletableFuture<Set<UUID>> result = new CompletableFuture<>();
-		if (accessLevel.equals(GuildAccessLevel.NONE)) {
+		if (accessLevel.equals(GuildAccessLevel.PUBLIC)) {
 			result.complete(Set.of());
 		}
 
@@ -972,7 +927,7 @@ public class LuckPermsIntegration implements Listener {
 			try {
 				Set<UUID> allMembers = new HashSet<>();
 				for (GuildAccessLevel level : GuildAccessLevel.values()) {
-					if (level.equals(GuildAccessLevel.NONE)) {
+					if (level.equals(GuildAccessLevel.PUBLIC)) {
 						continue;
 					}
 

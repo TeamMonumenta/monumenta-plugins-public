@@ -2,6 +2,7 @@ package com.playmonumenta.plugins.integrations.luckperms.guildgui;
 
 import com.playmonumenta.plugins.integrations.luckperms.LuckPermsIntegration;
 import com.playmonumenta.plugins.integrations.luckperms.PlayerGuildInfo;
+import com.playmonumenta.plugins.utils.MMLog;
 import com.playmonumenta.plugins.utils.MessagingUtils;
 import java.util.ArrayList;
 import java.util.List;
@@ -51,34 +52,52 @@ public class AllGuildsView extends View {
 
 	public void changeOrder(GuildOrder order) {
 		mOrder = order;
-		refresh();
+		tryRefresh();
 	}
 
 	@Override
-	public void refresh() {
-		super.refresh();
-
+	public void doRefresh() {
+		MMLog.debug(() -> "[mRefreshSemaphore] AllGuildsView starting doRefresh() - availablePermits=" + mGui.mRefreshSemaphore.availablePermits());
 		Bukkit.getScheduler().runTaskAsynchronously(mGui.mMainPlugin, () -> {
 			try {
 				User user = LuckPermsIntegration.loadUser(mGui.mTargetUuid).join();
 
-				List<PlayerGuildInfo> guilds = mOrder.sortGuilds(
-					PlayerGuildInfo.ofCollection(
+				List<PlayerGuildInfo> guilds;
+				if (mAllGuilds.isEmpty()) {
+					guilds = PlayerGuildInfo.ofCollection(
 						user,
 						LuckPermsIntegration.getGuilds().join()
-					).join()
-				).join();
+					).join();
+				} else {
+					// Re-sort existing list for performance reasons
+					guilds = new ArrayList<>(mAllGuilds);
+				}
+				guilds = mOrder.sortGuilds(guilds).join();
 
+				List<PlayerGuildInfo> finalGuilds = guilds;
 				Bukkit.getScheduler().runTask(mGui.mMainPlugin, () -> {
 					// Handle this list sync so that it can't be modified during reads
 					mAllGuilds.clear();
-					mAllGuilds.addAll(guilds);
+					mAllGuilds.addAll(finalGuilds);
+
+					MMLog.debug(() -> "[mRefreshSemaphore] AllGuildsView ready to draw GUI with no guild! - availablePermits=" + mGui.mRefreshSemaphore.availablePermits());
+					if (mGui.mRefreshSemaphore.availablePermits() <= 0) {
+						mGui.mRefreshSemaphore.release();
+						MMLog.debug(() -> "[mRefreshSemaphore] AllGuildsView released prior to drawing GUI with no guild! - availablePermits=" + mGui.mRefreshSemaphore.availablePermits());
+					}
+
 					mGui.update();
 				});
 			} catch (Exception ex) {
 				Bukkit.getScheduler().runTask(mGui.mMainPlugin, () -> {
 					mGui.mPlayer.sendMessage(Component.text("An error occurred fetching all guilds:", NamedTextColor.RED));
 					MessagingUtils.sendStackTrace(mGui.mPlayer, ex);
+
+					MMLog.debug(() -> "[mRefreshSemaphore] AllGuildsView exception occurred, about to release the semaphore - availablePermits=" + mGui.mRefreshSemaphore.availablePermits());
+					if (mGui.mRefreshSemaphore.availablePermits() <= 0) {
+						mGui.mRefreshSemaphore.release();
+						MMLog.debug(() -> "[mRefreshSemaphore] AllGuildsView exception occurred, released the semaphore - availablePermits=" + mGui.mRefreshSemaphore.availablePermits());
+					}
 				});
 			}
 		});

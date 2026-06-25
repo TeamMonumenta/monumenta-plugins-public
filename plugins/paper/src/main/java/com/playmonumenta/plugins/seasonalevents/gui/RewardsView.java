@@ -25,7 +25,7 @@ public class RewardsView extends View {
 		int totalRows = Math.floorDiv(mGui.mPass.mRewards.size() + ROW_SIZE - 1, ROW_SIZE);
 		int maxPage = Math.floorDiv(Math.max(0, totalRows - 1), ROWS_SHOWN);
 		int maxPageStartRow = maxPage * ROWS_SHOWN;
-		mStartRow = Math.max(0, Math.min(mStartRow, maxPageStartRow));
+		mStartRow = Math.clamp(mStartRow, 0, maxPageStartRow);
 
 		// Arrows
 		ItemStack item;

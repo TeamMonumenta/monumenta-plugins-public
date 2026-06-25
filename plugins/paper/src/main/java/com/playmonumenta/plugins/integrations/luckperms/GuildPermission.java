@@ -4,6 +4,7 @@ import com.playmonumenta.plugins.Plugin;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -12,9 +13,11 @@ import net.luckperms.api.model.data.NodeMap;
 import net.luckperms.api.model.group.Group;
 import net.luckperms.api.model.user.User;
 import net.luckperms.api.node.Node;
-import net.luckperms.api.node.NodeType;
 import net.luckperms.api.node.types.PermissionNode;
+import net.luckperms.api.query.Flag;
+import net.luckperms.api.query.QueryMode;
 import net.luckperms.api.query.QueryOptions;
+import net.luckperms.api.util.Tristate;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
@@ -233,12 +236,18 @@ public enum GuildPermission {
 			return null;
 		}
 
-		for (PermissionNode permissionNode : permissionHolder.getNodes(NodeType.PERMISSION)) {
-			if (permissionNode.getPermission().equals(guildPerm)) {
-				return permissionNode.getValue();
-			}
+		Tristate tristate = permissionHolder.getCachedData()
+			.getPermissionData(
+				QueryOptions
+					.builder(QueryMode.NON_CONTEXTUAL)
+					.flags(Set.of(Flag.INCLUDE_NODES_WITHOUT_SERVER_CONTEXT, Flag.INCLUDE_NODES_WITHOUT_WORLD_CONTEXT))
+					.build()
+			).checkPermission(guildPerm);
+
+		if (Tristate.UNDEFINED.equals(tristate)) {
+			return null;
 		}
-		return null;
+		return tristate.asBoolean();
 	}
 
 	/**
@@ -392,15 +401,47 @@ public enum GuildPermission {
 		return future;
 	}
 
-	public boolean hasAccess(Group guild, Player player) {
-		return hasAccess(guild, LuckPermsIntegration.getUser(player));
+	public boolean hasAccess(@Nullable Group guild, Player player) {
+		// Check if disabled due to bug
+		if (player.hasPermission(globalDisablePermissionString())) {
+			return false;
+		}
+
+		// Guild not found
+		if (guild == null) {
+			return false;
+		}
+
+		User user = LuckPermsIntegration.getUser(player);
+		Boolean value;
+		GuildAccessLevel level = LuckPermsIntegration.getAccessLevel(guild, user);
+
+		if (GuildAccessLevel.PUBLIC.equals(level)) {
+			// Check explicit permission first
+			value = getExplicitPermission(guild, user);
+			if (value != null) {
+				return value;
+			}
+
+			// Check public access
+			Group publicGroup = GuildAccessLevel.PUBLIC.getLoadedGroupFromRoot(guild);
+			if (publicGroup == null) {
+				return false;
+			}
+			value = getExplicitPermission(guild, publicGroup);
+			return value != null && value;
+		}
+
+		// Normal permission check should be sufficient
+		String guildPermissionString = guildPermissionString(guild);
+		return guildPermissionString != null && player.hasPermission(guildPermissionString);
 	}
 
 	public boolean hasAccess(@Nullable Group guild, PermissionHolder permissionHolder) {
-		return checkAccess(guild, permissionHolder).mResult;
+		return checkAccessAndCausingHolder(guild, permissionHolder).mResult;
 	}
 
-	public GuildPermissionResult checkAccess(@Nullable Group guild, PermissionHolder permissionHolder) {
+	public GuildPermissionResult checkAccessAndCausingHolder(@Nullable Group guild, PermissionHolder permissionHolder) {
 		// Check if disabled due to bug
 		if (LuckPermsIntegration.hasPermission(permissionHolder, globalDisablePermissionString()).orElse(false)) {
 			return new GuildPermissionResult(null, false);
@@ -420,6 +461,9 @@ public enum GuildPermission {
 
 		// Permission set for the permissionHolder's group (or its parents)
 		for (Group userParentGroup : permissionHolder.getInheritedGroups(QueryOptions.nonContextual())) {
+			if ("default".equals(userParentGroup.getName())) {
+				continue;
+			}
 			value = getExplicitPermission(guild, userParentGroup);
 			if (value != null) {
 				return new GuildPermissionResult(userParentGroup, value);
@@ -430,12 +474,12 @@ public enum GuildPermission {
 		Group guildRoot = LuckPermsIntegration.getGuildRoot(guild);
 		if (permissionHolder instanceof User user && guildRoot != null) {
 			GuildAccessLevel accessLevel = LuckPermsIntegration.getAccessLevel(guildRoot, user);
-			if (GuildAccessLevel.NONE.equals(accessLevel)) {
-				Group noneGroup = GuildAccessLevel.NONE.getLoadedGroupFromRoot(guildRoot);
-				if (noneGroup != null) {
-					value = getExplicitPermission(guildRoot, noneGroup);
+			if (GuildAccessLevel.PUBLIC.equals(accessLevel)) {
+				Group publicGroup = GuildAccessLevel.PUBLIC.getLoadedGroupFromRoot(guildRoot);
+				if (publicGroup != null) {
+					value = getExplicitPermission(guildRoot, publicGroup);
 					if (value != null) {
-						return new GuildPermissionResult(noneGroup, value);
+						return new GuildPermissionResult(publicGroup, value);
 					}
 				}
 			}

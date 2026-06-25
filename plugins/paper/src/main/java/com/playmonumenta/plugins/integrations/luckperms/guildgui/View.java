@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.integrations.luckperms.guildgui;
 
+import com.playmonumenta.plugins.utils.MMLog;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -21,10 +22,24 @@ public abstract class View {
 	public abstract void setup();
 
 	/*
+	 * Schedules a refresh, but does not perform it straight away
+	 */
+	public void tryRefresh() {
+		mGui.scheduleRefreshType(RefreshType.VIEW_ONLY);
+	}
+
+	/*
 	 * Reloads any data that may have changed, then runs mGui.update()
 	 * If async code is required, mGui.syncUpdate() may be used as a shortcut
 	 */
-	public void refresh() {
+	public void doRefresh() {
+		MMLog.debug(() -> "[mRefreshSemaphore] Generic View ready to draw GUI with no guild! - availablePermits=" + mGui.mRefreshSemaphore.availablePermits());
+		if (mGui.mRefreshSemaphore.availablePermits() <= 0) {
+			mGui.mRefreshSemaphore.release();
+			MMLog.debug(() -> "[mRefreshSemaphore] Generic View released prior to drawing GUI with no guild! - availablePermits=" + mGui.mRefreshSemaphore.availablePermits());
+		}
+
+		mGui.update();
 	}
 
 	protected int rowsPerPage() {
@@ -33,7 +48,7 @@ public abstract class View {
 
 	protected void setPageArrows(int totalRows) {
 		int maxPage = Math.floorDiv(Math.max(0, totalRows - 1), rowsPerPage());
-		mPage = Math.max(0, Math.min(mPage, maxPage));
+		mPage = Math.clamp(mPage, 0, maxPage);
 
 		ItemStack item;
 		ItemMeta meta;

@@ -23,6 +23,7 @@ import com.playmonumenta.plugins.server.properties.ServerProperties;
 import com.playmonumenta.plugins.utils.CommandUtils;
 import com.playmonumenta.plugins.utils.GUIUtils;
 import com.playmonumenta.plugins.utils.ItemUtils;
+import com.playmonumenta.plugins.utils.MMLog;
 import com.playmonumenta.plugins.utils.MetadataUtils;
 import dev.jorel.commandapi.CommandAPI;
 import dev.jorel.commandapi.CommandAPICommand;
@@ -36,6 +37,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Semaphore;
 import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -59,6 +61,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BannerMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
+import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
 import static com.playmonumenta.plugins.integrations.MonumentaRedisSyncIntegration.ALL_CACHED_PLAYER_NAMES_SUGGESTIONS;
@@ -87,6 +90,9 @@ public class GuildGui extends MailGui {
 	protected final MailGuiSettings mMailSettings = new MailGuiSettings();
 	protected MailCache mMailCache;
 	protected View mView;
+	protected final Semaphore mRefreshSemaphore = new Semaphore(0);
+	protected @Nullable RefreshType mNextRefreshType = null;
+	protected @Nullable BukkitRunnable mNextRefreshRunnable = null;
 
 	public static void register(Plugin plugin) {
 		CommandPermission perms = CommandPermission.fromString(GUI_PERMISSION);
@@ -163,8 +169,14 @@ public class GuildGui extends MailGui {
 		}
 
 		boolean openedAsModerator = targetName != null || guildName != null;
-		// TODO: usb hack to ratelimit guild gui to 1 open every 5 seconds
-		if (!openedAsModerator && !MetadataUtils.checkOnceInRecentTicks(plugin, player, "open_guild_gui", 100)) {
+		if (!openedAsModerator) {
+			rateLimit(player);
+		}
+
+		if (
+			!openedAsModerator &&
+			!MetadataUtils.checkOnceInRecentTicks(plugin, player, "open_guild_gui", 100)
+		) {
 			throw CommandAPI.failWithString("Slow down! You're opening this GUI too fast!");
 		}
 
@@ -261,6 +273,49 @@ public class GuildGui extends MailGui {
 	 */
 	@Override
 	public void refresh() {
+		scheduleRefreshType(RefreshType.FULL_GUI);
+	}
+
+	public void scheduleRefreshType(RefreshType refreshType) {
+		RefreshType prevScheduled = mNextRefreshType;
+		if (prevScheduled == null) {
+			mNextRefreshType = refreshType;
+		} else if (RefreshType.VIEW_ONLY.equals(prevScheduled)) {
+			mNextRefreshType = refreshType;
+		} // Else, already the higher priority full refresh, do not update to lower priority
+
+		if (mNextRefreshRunnable == null) {
+			mNextRefreshRunnable = new BukkitRunnable() {
+				@Override
+				public void run() {
+					MMLog.debug(() -> "[mRefreshSemaphore] GuildGui scheduling a refresh of type " + refreshType + "! - availablePermits=" + mRefreshSemaphore.availablePermits());
+					mRefreshSemaphore.acquireUninterruptibly();
+					MMLog.debug(() -> "[mRefreshSemaphore] GuildGui scheduled a refresh of type " + refreshType + "! - availablePermits=" + mRefreshSemaphore.availablePermits());
+
+					Bukkit.getScheduler().runTask(mMainPlugin, () -> {
+						RefreshType selectedRefreshType = mNextRefreshType;
+						mNextRefreshRunnable = null;
+						mNextRefreshType = null;
+						if (selectedRefreshType == null) {
+							// Should not occur
+							return;
+						}
+						switch (selectedRefreshType) {
+							case FULL_GUI -> doRefresh();
+							case VIEW_ONLY -> mView.doRefresh();
+							default -> {
+								// Because the review dog is stupid and doesn't know that all cases are covered in this enum
+							}
+						}
+					});
+				}
+			};
+			// Use a delay as a rate limit
+			mNextRefreshRunnable.runTaskAsynchronously(mMainPlugin);
+		}
+	}
+
+	public void doRefresh() {
 		updateGuildGroup();
 	}
 
@@ -445,10 +500,10 @@ public class GuildGui extends MailGui {
 
 		if (
 			mGuildGroup != null
-				&& mPlayer.hasPermission(MAIL_PERM.toString())
-				&& (
+			&& mPlayer.hasPermission(MAIL_PERM.toString())
+			&& (
 				mPlayer.hasPermission(MAIL_MOD_PERM.toString())
-					|| GuildPermission.MAIL.hasAccess(mGuildGroup, mPlayer)
+				|| GuildPermission.MAIL.hasAccess(mGuildGroup, mPlayer)
 			)
 		) {
 			setItem(HEADER_Y, 4, mMailCache.recipient().mailboxIcon(mMailSettings))
@@ -499,10 +554,7 @@ public class GuildGui extends MailGui {
 			mGuildGroup = LuckPermsIntegration.getGuildRoot(LuckPermsIntegration.getGuild(mTargetUser));
 			mGuildId = mGuildGroup == null ? null : mGuildGroup.getName();
 			updateMailCache();
-			Bukkit.getScheduler().runTask(mMainPlugin, () -> {
-				mView.refresh();
-				update();
-			});
+			Bukkit.getScheduler().runTask(mMainPlugin, () -> mView.doRefresh());
 		});
 	}
 
@@ -514,10 +566,7 @@ public class GuildGui extends MailGui {
 				mGuildGroup = LuckPermsIntegration.loadGroup(mGuildId).join().orElse(null);
 			}
 			updateMailCache();
-			Bukkit.getScheduler().runTask(mMainPlugin, () -> {
-				mView.refresh();
-				update();
-			});
+			Bukkit.getScheduler().runTask(mMainPlugin, () -> mView.doRefresh());
 		});
 	}
 
@@ -535,7 +584,7 @@ public class GuildGui extends MailGui {
 		GuildAccessLevel accessLevel = guildInfo.getAccessLevel();
 		GuildInviteLevel inviteLevel = guildInfo.getInviteLevel();
 
-		boolean hasGuildMembership = !GuildAccessLevel.NONE.equals(accessLevel);
+		boolean hasGuildMembership = !GuildAccessLevel.PUBLIC.equals(accessLevel);
 		boolean hasGuildInvite = !GuildInviteLevel.NONE.equals(inviteLevel);
 
 		ItemStack item = LuckPermsIntegration.getGuildBanner(guild);
@@ -660,8 +709,8 @@ public class GuildGui extends MailGui {
 		guiItem.onClick((InventoryClickEvent event) -> {
 			if (
 				mPlayer.hasPermission(MOD_GUI_PERMISSION)
-					&& event.getClick().equals(ClickType.SWAP_OFFHAND)
-					&& GuildFlag.OWNS_PLOT.hasFlag(guild)
+				&& event.getClick().equals(ClickType.SWAP_OFFHAND)
+				&& GuildFlag.OWNS_PLOT.hasFlag(guild)
 			) {
 				GuildPlotUtils.sendGuildPlotWorld(mPlayer, guild);
 				return;
@@ -688,7 +737,7 @@ public class GuildGui extends MailGui {
 					}
 
 					Bukkit.getScheduler().runTaskAsynchronously(mMainPlugin, () -> {
-						GuildAccessLevel.setAccessLevel(mTargetUser, guild, GuildAccessLevel.NONE).join();
+						GuildAccessLevel.setAccessLevel(mTargetUser, guild, GuildAccessLevel.PUBLIC).join();
 						Bukkit.getScheduler().runTask(mMainPlugin, () -> {
 							mPlayer.sendMessage(Component.text("You left ", NamedTextColor.GOLD)
 								.append(LuckPermsIntegration.getGuildFullComponent(guild))
@@ -768,7 +817,7 @@ public class GuildGui extends MailGui {
 					}
 
 					Bukkit.getScheduler().runTaskAsynchronously(mMainPlugin, () -> {
-						GuildAccessLevel.setAccessLevel(mTargetUser, guild, GuildAccessLevel.NONE).join();
+						GuildAccessLevel.setAccessLevel(mTargetUser, guild, GuildAccessLevel.PUBLIC).join();
 						Bukkit.getScheduler().runTask(mMainPlugin, () -> {
 							mPlayer.sendMessage(Component.text("You gave up your guest access to ", NamedTextColor.GOLD)
 								.append(LuckPermsIntegration.getGuildFullComponent(guild))
@@ -829,7 +878,7 @@ public class GuildGui extends MailGui {
 				permissionHeader = Component.text("Not allowed to interact with the guild", NamedTextColor.RED)
 					.decoration(TextDecoration.ITALIC, false);
 			}
-			case NONE -> {
+			case PUBLIC -> {
 				material = Material.LEATHER_BOOTS;
 				name = Component.text("Public", NamedTextColor.GREEN);
 				permissionHeader = Component.text("Default permissions:", NamedTextColor.RED)
@@ -865,8 +914,8 @@ public class GuildGui extends MailGui {
 
 		if (
 			!GuildAccessLevel.FOUNDER.equals(accessLevel)
-				&& !GuildAccessLevel.BLOCKED.equals(accessLevel)
-				&& mayManagePermissions(accessLevel, false)
+			&& !GuildAccessLevel.BLOCKED.equals(accessLevel)
+			&& mayManagePermissions(accessLevel, false)
 		) {
 			lore.add(Component.empty());
 			lore.add(Component.text("", NamedTextColor.GRAY)
@@ -897,11 +946,11 @@ public class GuildGui extends MailGui {
 
 			if (
 				event.getHotbarButton() == 0
-					&& mayManagePermissions(accessLevel, false)
+				&& mayManagePermissions(accessLevel, false)
 			) {
 				View view = new PermissionView(
 					this,
-					accessLevel.equals(GuildAccessLevel.GUEST) || accessLevel.equals(GuildAccessLevel.NONE),
+					accessLevel.equals(GuildAccessLevel.GUEST) || accessLevel.equals(GuildAccessLevel.PUBLIC),
 					accessLevelGroup,
 					getAccessHeaderIcon(accessLevel),
 					() -> {
@@ -978,7 +1027,7 @@ public class GuildGui extends MailGui {
 
 			if (
 				mayManagePermissions(accessLevel, false)
-					&& !GuildAccessLevel.NONE.equals(accessLevel)
+				&& !GuildAccessLevel.PUBLIC.equals(accessLevel)
 			) {
 				Component baseLoreFormatting = Component.text("", NamedTextColor.GRAY)
 					.decoration(TextDecoration.ITALIC, false);
@@ -999,10 +1048,10 @@ public class GuildGui extends MailGui {
 			GuildAccessLevel accessLevel = playerGuildInfo.getAccessLevel();
 			if (
 				event.getHotbarButton() == 0
-					&& !GuildAccessLevel.FOUNDER.equals(accessLevel)
-					&& !GuildAccessLevel.NONE.equals(accessLevel)
-					&& !GuildAccessLevel.BLOCKED.equals(accessLevel)
-					&& mayManagePermissions(accessLevel, false)
+				&& !GuildAccessLevel.FOUNDER.equals(accessLevel)
+				&& !GuildAccessLevel.PUBLIC.equals(accessLevel)
+				&& !GuildAccessLevel.BLOCKED.equals(accessLevel)
+				&& mayManagePermissions(accessLevel, false)
 			) {
 				View view = new PermissionView(
 					this,
@@ -1038,14 +1087,14 @@ public class GuildGui extends MailGui {
 		// Access levels with hard-coded permissions
 		if (
 			GuildAccessLevel.FOUNDER.equals(targetLevel)
-				|| GuildAccessLevel.BLOCKED.equals(targetLevel)
+			|| GuildAccessLevel.BLOCKED.equals(targetLevel)
 		) {
 			return false;
 		}
 
 		if (
-			GuildPermission.MANAGE_MEMBERSHIP.hasAccess(guildRoot, user)
-				&& playerLevel.compareTo(targetLevel) < 0
+			GuildPermission.MANAGE_MEMBERSHIP.hasAccess(guildRoot, mPlayer)
+			&& playerLevel.compareTo(targetLevel) < 0
 		) {
 			return true;
 		}
@@ -1059,7 +1108,7 @@ public class GuildGui extends MailGui {
 			return true;
 		} else {
 			if (showErrorMessages) {
-				if (GuildPermission.MANAGE_MEMBERSHIP.hasAccess(guildRoot, user)) {
+				if (GuildPermission.MANAGE_MEMBERSHIP.hasAccess(guildRoot, mPlayer)) {
 					mPlayer.sendMessage(Component.text(
 						"You need to have the Manage Invites and Access permission to do that.",
 						NamedTextColor.RED));

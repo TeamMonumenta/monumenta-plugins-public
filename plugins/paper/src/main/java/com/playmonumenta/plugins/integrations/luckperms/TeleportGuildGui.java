@@ -208,7 +208,7 @@ public class TeleportGuildGui extends NjolGui {
 		item.setItemMeta(meta);
 		setItem(row, column, new NjolGuiItem(item, false))
 			.onClick((InventoryClickEvent event) -> {
-				if (!GuildPermission.VISIT.hasAccess(guild, mPlayerUser)) {
+				if (!GuildPermission.VISIT.hasAccess(guild, mPlayer)) {
 					mPlayer.sendMessage(Component.text("You no longer have access to that guild's plot.", NamedTextColor.RED));
 					refresh();
 					return;
@@ -234,7 +234,7 @@ public class TeleportGuildGui extends NjolGui {
 
 	protected void setPageArrows(int totalRows) {
 		int maxPage = Math.floorDiv(Math.max(0, totalRows - 1), PAGE_HEIGHT);
-		mPage = Math.max(0, Math.min(mPage, maxPage));
+		mPage = Math.clamp(mPage, 0, maxPage);
 
 		ItemStack item;
 		ItemMeta meta;
@@ -307,13 +307,13 @@ public class TeleportGuildGui extends NjolGui {
 
 			// Guest guilds
 			guilds.addAll(mOrder.sortGuilds(unsortedGuilds.stream()
-				.filter(playerGuildInfo -> !playerGuildInfo.getAccessLevel().equals(GuildAccessLevel.NONE))
+				.filter(playerGuildInfo -> !playerGuildInfo.getAccessLevel().equals(GuildAccessLevel.PUBLIC))
 				.toList()
 			).join());
 
 			// Public guilds
 			guilds.addAll(mOrder.sortGuilds(unsortedGuilds.stream()
-				.filter(playerGuildInfo -> playerGuildInfo.getAccessLevel().equals(GuildAccessLevel.NONE))
+				.filter(playerGuildInfo -> playerGuildInfo.getAccessLevel().equals(GuildAccessLevel.PUBLIC))
 				.toList()
 			).join());
 

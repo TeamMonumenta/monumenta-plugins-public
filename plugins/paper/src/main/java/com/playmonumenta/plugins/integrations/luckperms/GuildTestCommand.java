@@ -36,7 +36,7 @@ public class GuildTestCommand {
 
 		for (GuildArgs guildArgs : GuildArgs.getArgVariants("", "")) {
 			for (GuildAccessLevel accessLevel : GuildAccessLevel.values()) {
-				if (GuildAccessLevel.NONE.equals(accessLevel)) {
+				if (GuildAccessLevel.PUBLIC.equals(accessLevel)) {
 					continue;
 				}
 

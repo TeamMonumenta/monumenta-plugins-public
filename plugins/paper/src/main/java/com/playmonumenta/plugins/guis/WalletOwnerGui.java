@@ -159,7 +159,7 @@ public class WalletOwnerGui extends NjolGui {
 
 	protected void setPageArrows(int totalRows) {
 		int maxPage = Math.floorDiv(Math.max(0, totalRows - 1), PAGE_HEIGHT);
-		mPage = Math.max(0, Math.min(mPage, maxPage));
+		mPage = Math.clamp(mPage, 0, maxPage);
 
 		ItemStack item;
 		ItemMeta meta;

@@ -12,7 +12,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import net.kyori.adventure.text.Component;
 import net.luckperms.api.model.group.Group;
@@ -155,26 +154,13 @@ public enum GuildOrder {
 		CompletableFuture<List<PlayerGuildInfo>> future = new CompletableFuture<>();
 
 		Bukkit.getScheduler().runTaskAsynchronously(Plugin.getInstance(), () -> {
-			// Get the sort keys in parallel
-			ConcurrentHashMap<String, PlayerGuildInfo> fastAsyncMap = new ConcurrentHashMap<>();
-			List<CompletableFuture<Void>> sortKeyFutures = new ArrayList<>();
+			TreeMap<String, PlayerGuildInfo> sortedSyncMap = new TreeMap<>();
 
 			for (PlayerGuildInfo guildInfo : guilds) {
-				CompletableFuture<Void> guildFuture = new CompletableFuture<>();
-				sortKeyFutures.add(guildFuture);
-
-				Bukkit.getScheduler().runTaskAsynchronously(Plugin.getInstance(), () -> {
-					String sortKey = sortKey(guildInfo).join();
-					fastAsyncMap.put(sortKey, guildInfo);
-					guildFuture.complete(null);
-				});
+				String sortKey = sortKey(guildInfo).join();
+				sortedSyncMap.put(sortKey, guildInfo);
 			}
 
-			// Wait for all keys to be ready
-			sortKeyFutures.forEach(CompletableFuture::join);
-
-			// Sort
-			TreeMap<String, PlayerGuildInfo> sortedSyncMap = new TreeMap<>(fastAsyncMap);
 			future.complete(new ArrayList<>(sortedSyncMap.values()));
 		});
 

@@ -9,10 +9,7 @@ import com.playmonumenta.plugins.utils.CommandUtils;
 import com.playmonumenta.plugins.utils.GUIUtils;
 import com.playmonumenta.plugins.utils.MMLog;
 import com.playmonumenta.plugins.utils.MessagingUtils;
-import com.playmonumenta.plugins.utils.MetadataUtils;
-import dev.jorel.commandapi.CommandAPI;
 import dev.jorel.commandapi.CommandAPICommand;
-import dev.jorel.commandapi.exceptions.WrapperCommandSyntaxException;
 import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -27,17 +24,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.metadata.Metadatable;
 
 public class MailboxGui extends MailGui {
-
-	// TODO: usb: remove this for something better in the future perhaps
-	public static void ratelimit(Metadatable viewer) throws WrapperCommandSyntaxException {
-		if (!MetadataUtils.checkOnceInRecentTicks(Plugin.getInstance(), viewer, "open_mail_gui", 100)) {
-			throw CommandAPI.failWithString("Slow down! You're opening this GUI too fast!");
-		}
-	}
-
 	public static void attach(CommandAPICommand root, CommandAPICommand mod) {
 		PlayerRecipient.PlayerRecipientCmdArgs defaultRecipientArgs
 			= new PlayerRecipient.PlayerRecipientCmdArgs(RecipientCmdArgs.ArgTarget.CALLEE, "", "");
@@ -45,7 +33,7 @@ public class MailboxGui extends MailGui {
 		root
 			.executesPlayer((viewer, args) -> {
 				CommandUtils.checkPerm(viewer, MAIL_PERM);
-				ratelimit(viewer);
+				rateLimit(viewer);
 
 				loadGui(
 					viewer,
@@ -58,7 +46,7 @@ public class MailboxGui extends MailGui {
 			.withSubcommand(new CommandAPICommand(MailDirection.DEFAULT.argument())
 				.executesPlayer((viewer, args) -> {
 					CommandUtils.checkPerm(viewer, MAIL_PERM);
-					ratelimit(viewer);
+					rateLimit(viewer);
 
 					loadGui(
 						viewer,
@@ -74,7 +62,7 @@ public class MailboxGui extends MailGui {
 					.withArguments(recipientArgs.recipientArgs())
 					.executesPlayer((viewer, args) -> {
 						CommandUtils.checkPerm(viewer, MAIL_PERM);
-						ratelimit(viewer);
+						rateLimit(viewer);
 
 						loadGui(
 							viewer,
@@ -214,7 +202,7 @@ public class MailboxGui extends MailGui {
 			} catch (Exception ex) {
 				mPlayer.sendMessage(Component.text("Something went wrong getting your latest mail."));
 				MMLog.warning("An error occurred trying to get latest mail "
-					+ mMailCache.recipient().friendlyStr(mSettings.mDirection));
+				              + mMailCache.recipient().friendlyStr(mSettings.mDirection));
 				MessagingUtils.sendStackTrace(Bukkit.getConsoleSender(), ex);
 			}
 		});
@@ -244,7 +232,7 @@ public class MailboxGui extends MailGui {
 	protected void setPageArrows(int totalRows) {
 		int maxPage = Math.floorDiv(Math.max(0, totalRows - 1), PAGE_HEIGHT);
 		int oldPage = mPage;
-		mPage = Math.max(0, Math.min(mPage, maxPage));
+		mPage = Math.clamp(mPage, 0, maxPage);
 		if (oldPage != mPage) {
 			refresh();
 		}

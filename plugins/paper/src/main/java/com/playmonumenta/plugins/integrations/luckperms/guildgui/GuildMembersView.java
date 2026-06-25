@@ -4,6 +4,7 @@ import com.playmonumenta.plugins.integrations.luckperms.GuildAccessLevel;
 import com.playmonumenta.plugins.integrations.luckperms.GuildInviteLevel;
 import com.playmonumenta.plugins.integrations.luckperms.LuckPermsIntegration;
 import com.playmonumenta.plugins.integrations.luckperms.PlayerGuildInfo;
+import com.playmonumenta.plugins.utils.MMLog;
 import com.playmonumenta.plugins.utils.MessagingUtils;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -30,7 +31,7 @@ public class GuildMembersView extends View {
 		GuildAccessLevel.MANAGER,
 		GuildAccessLevel.MEMBER,
 		GuildAccessLevel.GUEST,
-		GuildAccessLevel.NONE,
+		GuildAccessLevel.PUBLIC,
 		GuildAccessLevel.BLOCKED
 	);
 	private static final List<GuildInviteLevel> GUILD_INVITE_LEVELS = List.of(
@@ -119,14 +120,21 @@ public class GuildMembersView extends View {
 	}
 
 	@Override
-	public void refresh() {
-		super.refresh();
-
+	public void doRefresh() {
+		MMLog.debug(() -> "[mRefreshSemaphore] GuildMembersView starting doRefresh() - availablePermits=" + mGui.mRefreshSemaphore.availablePermits());
 		Bukkit.getScheduler().runTaskAsynchronously(mGui.mMainPlugin, () -> {
 			TreeMap<GuildAccessLevel, List<PlayerGuildInfo>> guildPlayers = new TreeMap<>();
 			TreeMap<GuildInviteLevel, List<PlayerGuildInfo>> guildInvites = new TreeMap<>();
 			if (mGui.mGuildGroup == null) {
-				Bukkit.getScheduler().runTask(mGui.mMainPlugin, mGui::update);
+				Bukkit.getScheduler().runTask(mGui.mMainPlugin, () -> {
+					MMLog.debug(() -> "[mRefreshSemaphore] GuildMembersView ready to draw GUI with no guild! - availablePermits=" + mGui.mRefreshSemaphore.availablePermits());
+					if (mGui.mRefreshSemaphore.availablePermits() <= 0) {
+						mGui.mRefreshSemaphore.release();
+						MMLog.debug(() -> "[mRefreshSemaphore] GuildMembersView released prior to drawing GUI with no guild! - availablePermits=" + mGui.mRefreshSemaphore.availablePermits());
+					}
+
+					mGui.update();
+				});
 				return;
 			}
 
@@ -183,6 +191,13 @@ public class GuildMembersView extends View {
 			Bukkit.getScheduler().runTask(mGui.mMainPlugin, () -> {
 				mGuildPlayers = guildPlayers;
 				mGuildInvites = guildInvites;
+
+				MMLog.debug(() -> "[mRefreshSemaphore] GuildMembersView ready to draw GUI correctly! - availablePermits=" + mGui.mRefreshSemaphore.availablePermits());
+				if (mGui.mRefreshSemaphore.availablePermits() <= 0) {
+					mGui.mRefreshSemaphore.release();
+					MMLog.debug(() -> "[mRefreshSemaphore] GuildMembersView released prior to drawing GUI correctly! - availablePermits=" + mGui.mRefreshSemaphore.availablePermits());
+				}
+
 				mGui.update();
 			});
 		});

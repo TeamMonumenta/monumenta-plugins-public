@@ -31,6 +31,7 @@ public class SendGui extends MailGui {
 					.withArguments(receiverArgs.recipientArgs())
 					.executesPlayer((viewer, args) -> {
 						CommandUtils.checkPerm(viewer, MAIL_PERM);
+						rateLimit(viewer);
 
 						loadGui(
 							viewer,
@@ -48,6 +49,7 @@ public class SendGui extends MailGui {
 						.withArguments(senderArgs.recipientArgs())
 						.executesPlayer((viewer, args) -> {
 							CommandUtils.checkPerm(viewer, MAIL_PERM);
+							rateLimit(viewer);
 
 							loadGui(
 								viewer,
@@ -162,7 +164,7 @@ public class SendGui extends MailGui {
 	public void refreshMailbox(Mailbox mailbox) {
 		if (mMailbox.equals(mailbox)) {
 			MMLog.debug(() -> "[Mailbox] refreshMailboxSlot: SendGui (" + mPlayer.getName()
-				+ " " + mailbox.receiver().friendlyStr(MailDirection.TO) + ") refreshing");
+			                  + " " + mailbox.receiver().friendlyStr(MailDirection.TO) + ") refreshing");
 			refresh();
 		}
 	}

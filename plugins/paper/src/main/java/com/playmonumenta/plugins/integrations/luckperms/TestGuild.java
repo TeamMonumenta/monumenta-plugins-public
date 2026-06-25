@@ -12,7 +12,6 @@ import dev.jorel.commandapi.exceptions.WrapperCommandSyntaxException;
 import java.util.ArrayList;
 import java.util.List;
 import net.luckperms.api.model.group.Group;
-import net.luckperms.api.model.user.User;
 import org.bukkit.entity.Player;
 
 public class TestGuild {
@@ -46,8 +45,7 @@ public class TestGuild {
 			throw CommandAPI.failWithString("The guild " + guildName + " does not have a loaded group");
 		}
 
-		User user = LuckPermsIntegration.getUser(player);
-		if (!GuildPermission.VISIT.hasAccess(guildRoot, user)) {
+		if (!GuildPermission.VISIT.hasAccess(guildRoot, player)) {
 			throw CommandAPI.failWithString("Player '" + player.getName() + "' does not permission to visit this guild plot!");
 		}
 
