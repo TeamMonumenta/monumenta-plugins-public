@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.hunts.bosses.spells;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.bosses.spells.Spell;
 import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.hunts.bosses.CoreElemental;
@@ -67,6 +68,11 @@ public class SpellMagmaticConvergence extends Spell implements CoreElemental.Cor
 
 			@Override
 			public void run() {
+				if (!LocUtil.isLoaded(mCenterLoc)) {
+					cancel();
+					mActiveRunnables.remove(this);
+					return;
+				}
 				if (mTick % 10 == 0) {
 					for (int i = 1; i < 16; i++) {
 						int height = i;
@@ -114,6 +120,11 @@ public class SpellMagmaticConvergence extends Spell implements CoreElemental.Cor
 
 			@Override
 			public void run() {
+				if (!LocUtil.isLoaded(mCenterLoc)) {
+					cancel();
+					mActiveRunnables.remove(this);
+					return;
+				}
 				// Effects
 				new PPParametric(Particle.SMOKE_LARGE, mCenterLoc,
 					(t, builder) -> {
@@ -157,13 +168,13 @@ public class SpellMagmaticConvergence extends Spell implements CoreElemental.Cor
 				}
 				if (mT % 5 == 0) {
 					// Pull back boss
-					if (mBoss.getLocation().distanceSquared(mCenterLoc) > mRadius * mRadius) {
+					if (LocUtil.notWithinRangeAnyWorld(mBoss.getLocation(), mCenterLoc, mRadius)) {
 						Vector finalVelocity = LocationUtils.getVectorTo(mCenterLoc, mBoss.getLocation()).multiply(0.12).setY(0.3);
 						mBoss.setVelocity(finalVelocity);
 					}
 					// Pull back players and damage them
 					for (Player player : mPlayers) {
-						if (player.getLocation().distanceSquared(mCenterLoc) > mRadius * mRadius
+						if (LocUtil.notWithinRangeSameWorld(player.getLocation(), mCenterLoc, mRadius)
 							&& !PlayerUtils.playerIsInPOI(player)) {
 							Vector finalVelocity = LocationUtils.getVectorTo(mCenterLoc, player.getLocation()).multiply(0.08).setY(0.3);
 							player.setVelocity(finalVelocity);

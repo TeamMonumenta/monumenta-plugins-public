@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.hunts.bosses.spells;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.bosses.spells.Spell;
 import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.hunts.bosses.SporousAmalgam;
@@ -53,7 +54,7 @@ public class SporeBeastArenaRange extends Spell {
 				return;
 			}
 
-			mValidPlayers.removeIf(player -> player.getWorld() != mBoss.getWorld() || player.getLocation().distanceSquared(mBoss.getLocation()) > SporousAmalgam.OUTER_RADIUS * SporousAmalgam.OUTER_RADIUS);
+			mValidPlayers.removeIf(player -> LocUtil.notWithinRangeAnyWorld(player.getLocation(), mBoss.getLocation(), SporousAmalgam.OUTER_RADIUS));
 
 			List<Player> players = mSporebeast.getPlayersInOutRange();
 			for (Player p : players) {
@@ -61,7 +62,7 @@ public class SporeBeastArenaRange extends Spell {
 					continue;
 				}
 
-				if (p.getLocation().distanceSquared(mBoss.getLocation()) >= INSIDE_RANGE * INSIDE_RANGE || (p.getLocation().getY() - mBoss.getLocation().getY() >= 4 && PlayerUtils.isOnGround(p))) {
+				if (LocUtil.notWithinRangeSameWorld(p.getLocation(), mBoss.getLocation(), INSIDE_RANGE) || (p.getLocation().getY() - mBoss.getLocation().getY() >= 4 && PlayerUtils.isOnGround(p))) {
 					if (!mMessagedPlayers.containsKey(p) || !mDamagedPlayers.containsKey(p)) {
 						sendMessage(p);
 						mMessagedPlayers.put(p, mTicks);

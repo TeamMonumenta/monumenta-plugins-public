@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.hunts.bosses.spells;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.bosses.spells.Spell;
 import com.playmonumenta.plugins.hunts.bosses.TheImpenetrable;
 import com.playmonumenta.plugins.particle.PPLine;
@@ -54,7 +55,7 @@ public class ImpenetrableTeleport extends Spell {
 
 			Location tpTo = TheImpenetrable.getOnNearestGround(tLoc, 5);
 			if (tpTo != null) {
-				if (tpTo.distanceSquared(mBossSpawnLoc) >= MAX_DISTANCE_FROM_SPAWN * MAX_DISTANCE_FROM_SPAWN || tpTo.getBlock().getLightFromSky() > MAX_SKY_LIGHT_LEVEL) {
+				if (LocUtil.notWithinRangeAnyWorld(tpTo, mBossSpawnLoc, MAX_DISTANCE_FROM_SPAWN) || tpTo.getBlock().getLightFromSky() > MAX_SKY_LIGHT_LEVEL) {
 					// Don't let it leave the area out of the players' control
 					continue;
 				}

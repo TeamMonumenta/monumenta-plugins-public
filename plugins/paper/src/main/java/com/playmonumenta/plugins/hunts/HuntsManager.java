@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.networkrelay.NetworkRelayAPI;
 import com.playmonumenta.networkrelay.NetworkRelayMessageEvent;
 import com.playmonumenta.networkrelay.RemotePlayerData;
@@ -183,7 +184,7 @@ public class HuntsManager implements Listener {
 			}
 
 			Location loc = getLocation(world);
-			if (!loc.isChunkLoaded()) {
+			if (!LocUtil.isLoaded(loc)) {
 				BroadcastedEvents.clearEvent(name(), "ring");
 				MMLog.debug("[Hunts] Failed to summon quarry " + mName + " because the chunk was unloaded.");
 				return null;

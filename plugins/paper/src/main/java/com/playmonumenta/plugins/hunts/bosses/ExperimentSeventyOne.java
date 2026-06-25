@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.hunts.bosses;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.bosses.BossBarManager;
 import com.playmonumenta.plugins.bosses.SpellManager;
@@ -188,7 +189,7 @@ public class ExperimentSeventyOne extends Quarry {
 				}
 
 				mLeapCooldown--;
-				if (mLeapCooldown <= 0 && !mPlugin.mEffectManager.hasEffect(mBoss, "SelfRoot") && getCurrentTarget() != null && mBoss.getLocation().distance(getCurrentTarget().getLocation()) > LEAP_DISTANCE) {
+				if (mLeapCooldown <= 0 && !mPlugin.mEffectManager.hasEffect(mBoss, "SelfRoot") && getCurrentTarget() != null && LocUtil.notWithinRangeSameWorld(mBoss.getLocation(), getCurrentTarget().getLocation(), LEAP_DISTANCE)) {
 					leap.run();
 					mLeapCooldown = LEAP_COOLDOWN;
 				}
@@ -495,7 +496,7 @@ public class ExperimentSeventyOne extends Quarry {
 			}
 		}
 
-		if (event.getDamager() != null && event.getDamager().getLocation().distance(mBoss.getLocation()) > DAMAGE_REDUCTION_DISTANCE) {
+		if (event.getDamager() != null && LocUtil.notWithinRangeSameWorld(event.getDamager().getLocation(), mBoss.getLocation(), DAMAGE_REDUCTION_DISTANCE)) {
 			damage *= 0.5;
 		}
 

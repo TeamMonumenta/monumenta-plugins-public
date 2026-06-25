@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.hunts.bosses.spells;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.bosses.TemporaryBlockChangeManager;
 import com.playmonumenta.plugins.bosses.spells.Spell;
 import com.playmonumenta.plugins.events.DamageEvent;
@@ -232,7 +233,7 @@ public class SwiftSpikes extends Spell {
 		Player target = null;
 		double maxDistanceSquared = 0;
 		for (Player player : players) {
-			double distanceSquared = mBoss.getLocation().distanceSquared(player.getLocation());
+			double distanceSquared = LocUtil.safeDistanceSquared(mBoss.getLocation(), player.getLocation()).orElse(0);
 			if (distanceSquared > maxDistanceSquared) {
 				maxDistanceSquared = distanceSquared;
 				target = player;
@@ -250,7 +251,7 @@ public class SwiftSpikes extends Spell {
 		while (result.size() < MARKED_AREAS && !players.isEmpty()) {
 			Player p = players.remove(0);
 			Location loc = getCenteredOnNearestGround(p.getLocation(), 5);
-			if (loc == null || result.stream().anyMatch(l -> l.distanceSquared(loc) < 4 * ATTACK_RADIUS * ATTACK_RADIUS)) {
+			if (loc == null || result.stream().anyMatch(l -> LocUtil.withinRange(l, loc, 2 * ATTACK_RADIUS))) {
 				continue;
 			}
 			result.add(loc);

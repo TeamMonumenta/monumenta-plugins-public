@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.hunts.bosses;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.libraryofsouls.bestiary.BestiaryManager;
 import com.playmonumenta.libraryofsouls.commands.LibraryOfSoulsCommand;
 import com.playmonumenta.plugins.Constants;
@@ -187,7 +188,7 @@ public abstract class Quarry extends SerializedLocationBossAbilityGroup {
 	}
 
 	public boolean bossIsOutOfRange() {
-		return mBoss.getLocation().distanceSquared(mSpawnLoc) > mRadiusOuter * mRadiusOuter;
+		return LocUtil.notWithinRangeAnyWorld(mBoss.getLocation(), mSpawnLoc, mRadiusOuter);
 	}
 
 	public boolean playerIsOutOfRange(Player player) {
@@ -196,7 +197,7 @@ public abstract class Quarry extends SerializedLocationBossAbilityGroup {
 		}
 		Location loc = player.getLocation();
 		// Need to be out of the range of the fight and not close to the boss (in case the boss is near the boundary)
-		return loc.distanceSquared(mSpawnLoc) > mRadiusOuter * mRadiusOuter && loc.distanceSquared(mBoss.getLocation()) > mRadiusInner * mRadiusInner;
+		return LocUtil.notWithinRangeAnyWorld(loc, mSpawnLoc, mRadiusOuter) && LocUtil.notWithinRangeAnyWorld(loc, mBoss.getLocation(), mRadiusInner);
 	}
 
 	public boolean spoil(Player player) {

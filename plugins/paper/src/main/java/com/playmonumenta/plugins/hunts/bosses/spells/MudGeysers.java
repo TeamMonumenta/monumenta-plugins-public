@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.hunts.bosses.spells;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.bosses.spells.Spell;
 import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.hunts.bosses.ExperimentSeventyOne;
@@ -72,7 +73,7 @@ public class MudGeysers extends Spell {
 				.stream().filter((loc2) -> {
 					// check if block beneath is not an air block
 					loc2 = loc2.clone().add(0, -1, 0);
-					return loc2.isChunkLoaded() && !loc2.getBlock().isEmpty();
+					return LocUtil.isLoaded(loc2) && !loc2.getBlock().isEmpty();
 				})
 				.collect(Collectors.toList());
 			if (locs.isEmpty()) {

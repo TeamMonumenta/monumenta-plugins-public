@@ -1,6 +1,7 @@
 package com.playmonumenta.plugins.hunts.bosses;
 
 import com.google.common.collect.ImmutableMap;
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.bosses.BossBarManager;
 import com.playmonumenta.plugins.bosses.SpellManager;
@@ -184,7 +185,7 @@ public class SporousAmalgam extends Quarry {
 					double percentage = mUprootedBeast.getHealth() / EntityUtils.getMaxHealth(mUprootedBeast);
 					mBoss.setHealth(HEALTH * percentage);
 
-					if (mUprootedBeast.getLocation().distanceSquared(mSpawnLoc) > SPELL_INNER_RADIUS * SPELL_INNER_RADIUS) {
+					if (LocUtil.notWithinRangeSameWorld(mUprootedBeast.getLocation(), mSpawnLoc, SPELL_INNER_RADIUS)) {
 						mUprootedBeast.setVelocity(LocationUtils.getDirectionTo(mSpawnLoc, mUprootedBeast.getLocation()).multiply(3).add(new Vector(0, 2, 0)));
 					}
 
@@ -404,7 +405,7 @@ public class SporousAmalgam extends Quarry {
 				}
 				mSummons.remove(checkEntity);
 				i--;
-			} else if (checkEntity.getLocation().distanceSquared(mBoss.getLocation()) > SPELL_INNER_RADIUS * SPELL_INNER_RADIUS) {
+			} else if (LocUtil.notWithinRangeSameWorld(checkEntity.getLocation(), mBoss.getLocation(), SPELL_INNER_RADIUS)) {
 				checkEntity.setVelocity(LocationUtils.getDirectionTo(mBoss.getLocation(), checkEntity.getLocation()).multiply(2).add(new Vector(0, 0.5, 0)));
 			}
 		}
