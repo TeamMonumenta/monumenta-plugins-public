@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.bosses.spells.hexfall.ruten;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.bosses.bosses.hexfall.Ruten;
 import com.playmonumenta.plugins.bosses.spells.Spell;
 import com.playmonumenta.plugins.hexfall.HexfallUtils;
@@ -32,7 +33,7 @@ public class SpellRutenAnticheat extends Spell {
 				double y = location.getY();
 				double sy = mSpawnLoc.getY();
 
-				if (y <= sy + SIZE_UP && y >= sy - SIZE_DOWN && LocationUtils.xzDistance(mSpawnLoc, location) <= RADIUS) {
+				if (y <= sy + SIZE_UP && y >= sy - SIZE_DOWN && LocUtil.sameWorld(mSpawnLoc, location) && LocationUtils.xzDistance(mSpawnLoc, location) <= RADIUS) {
 					PlayerUtils.killPlayer(player, mBoss, null, true, true, true);
 					AuditListener.logPlayer("[Hexfall] " + player.getName() + " was inside a Ru'Ten boss fight when they shouldn't have been.");
 				}

@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.rush;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Constants;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.events.DamageEvent;
@@ -61,7 +62,8 @@ public class RushAntiCheese {
 					}
 					Location pLoc = p.getLocation();
 					boolean isHighLocation = pLoc.getY() - centerY >= 10;
-					if (mPlayerTracker.get(p).distanceSquared(pLoc) <= RADIUS * RADIUS * (isHighLocation ? 1.5 : 1)
+					// An unverifiable (cross-world/unloaded) location is treated as "player moved", so we never punish on bad data.
+					if (LocUtil.withinRange(mPlayerTracker.get(p), pLoc, RADIUS * (isHighLocation ? 1.225 : 1))
 						&& p.getGameMode().equals(GameMode.SURVIVAL)) {
 						int count = mPlayerInactivity.get(p);
 						if (count < MAX_INACTIVITY) {

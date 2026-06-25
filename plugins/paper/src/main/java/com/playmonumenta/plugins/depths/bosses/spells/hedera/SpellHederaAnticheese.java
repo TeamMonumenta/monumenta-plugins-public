@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.depths.bosses.spells.hedera;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.bosses.spells.Spell;
 import com.playmonumenta.plugins.depths.bosses.Hedera;
 import com.playmonumenta.plugins.utils.BossUtils;
@@ -27,7 +28,7 @@ public class SpellHederaAnticheese extends Spell {
 		//Anticheese
 		if (mTicks % 20 == 0) {
 			for (Player p : PlayerUtils.playersInRange(mBoss.getLocation(), Hedera.detectionRange, true)) {
-				if ((p.getLocation().getY() > mStartLoc.getY() + 11 && PlayerUtils.isOnGround(p)) || p.getLocation().distance(mStartLoc) > 35) {
+				if ((p.getLocation().getY() > mStartLoc.getY() + 11 && PlayerUtils.isOnGround(p)) || LocUtil.notWithinRangeSameWorld(p.getLocation(), mStartLoc, 35)) {
 					BossUtils.bossDamagePercent(mBoss, p, .1);
 					p.sendMessage(Component.text("That hurt! Looks like the arena is pulling you down..", NamedTextColor.RED));
 				}

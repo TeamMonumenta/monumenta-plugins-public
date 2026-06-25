@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.depths.bosses.spells.davey;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.bosses.spells.Spell;
 import com.playmonumenta.plugins.depths.bosses.Davey;
 import com.playmonumenta.plugins.utils.BossUtils;
@@ -29,7 +30,7 @@ public class SpellDaveyAnticheese extends Spell {
 		//Anticheese
 		if (mTicks % 20 == 0) {
 			for (Player p : PlayerUtils.playersInRange(mBoss.getLocation(), Davey.detectionRange, true)) {
-				if ((p.getLocation().getY() > mStartLoc.getY() + 3 && PlayerUtils.isOnGround(p)) || p.getLocation().distance(mStartLoc) > 40) {
+				if ((p.getLocation().getY() > mStartLoc.getY() + 3 && PlayerUtils.isOnGround(p)) || LocUtil.notWithinRangeSameWorld(p.getLocation(), mStartLoc, 40)) {
 					BossUtils.bossDamagePercent(mBoss, p, .1);
 					p.sendMessage(Component.text("That hurt! Looks like the arena is pulling you down..", NamedTextColor.RED));
 				}

@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.bosses.spells.tealspirit;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.bosses.spells.Spell;
 import com.playmonumenta.plugins.utils.BossUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
@@ -37,13 +38,13 @@ public class TealAntiCheat extends Spell {
 			for (Player player : PlayerUtils.playersInRange(mSpawnLoc, RANGE, true)) {
 				Location loc = player.getLocation();
 				double height = loc.getY() - mSpawnLoc.getY();
-				if (LocationUtils.xzDistance(mSpawnLoc, loc) > RADIUS || (height > HEIGHT_UP && PlayerUtils.isOnGround(player)) || height < -HEIGHT_DOWN) {
+				if ((LocUtil.sameWorld(mSpawnLoc, loc) && LocationUtils.xzDistance(mSpawnLoc, loc) > RADIUS) || (height > HEIGHT_UP && PlayerUtils.isOnGround(player)) || height < -HEIGHT_DOWN) {
 					BossUtils.bossDamagePercent(mBoss, player, 0.85);
 					player.sendMessage(Component.text("You are too far from the fight!", NamedTextColor.RED));
 				}
 			}
 			for (Entity e : EntityUtils.getNearbyMobs(mSpawnLoc, 100)) {
-				if (e.getScoreboardTags().contains("Boss") && !e.getName().contains("Marching Fate") && LocationUtils.xzDistance(mSpawnLoc, e.getLocation()) > RADIUS) {
+				if (e.getScoreboardTags().contains("Boss") && !e.getName().contains("Marching Fate") && LocUtil.sameWorld(mSpawnLoc, e.getLocation()) && LocationUtils.xzDistance(mSpawnLoc, e.getLocation()) > RADIUS) {
 					e.teleport(mSpawnLoc);
 				}
 			}
