@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.tracking;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.ZoneUtils;
@@ -32,7 +33,7 @@ public class SilverfishTracking implements EntityTracking {
 		Iterator<Silverfish> silverfishIter = mEntities.iterator();
 		while (silverfishIter.hasNext()) {
 			Silverfish silverfish = silverfishIter.next();
-			if (silverfish != null && silverfish.isValid() && silverfish.getLocation().isWorldLoaded() && silverfish.getLocation().isChunkLoaded()) {
+			if (silverfish != null && silverfish.isValid() && LocUtil.isLoaded(silverfish.getLocation())) {
 				if (ZoneUtils.hasZoneProperty(silverfish, ZoneProperty.ADVENTURE_MODE)) {
 					// Remove next tick to avoid ConcurrentModificationException
 					Bukkit.getScheduler().runTask(Plugin.getInstance(), () -> {

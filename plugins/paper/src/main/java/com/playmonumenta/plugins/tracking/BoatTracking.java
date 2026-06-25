@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.tracking;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.LocationUtils;
 import java.util.Collections;
@@ -32,7 +33,7 @@ public class BoatTracking implements EntityTracking {
 		Iterator<Boat> boatIter = mEntities.iterator();
 		while (boatIter.hasNext()) {
 			Boat boat = boatIter.next();
-			if (boat != null && boat.isValid() && boat.getLocation().isWorldLoaded() && boat.getLocation().isChunkLoaded()) {
+			if (boat != null && boat.isValid() && LocUtil.isLoaded(boat.getLocation())) {
 				if (!LocationUtils.isValidBoatLocation(boat.getLocation())) {
 					Material woodType = boat.getBoatMaterial();
 					World world = boat.getWorld();

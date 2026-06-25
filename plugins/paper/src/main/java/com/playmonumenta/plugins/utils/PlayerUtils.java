@@ -3,6 +3,7 @@ package com.playmonumenta.plugins.utils;
 import com.bergerkiller.generated.net.minecraft.network.protocol.game.PacketPlayOutSetSlotHandle;
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.events.PacketContainer;
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Constants;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.Ability;
@@ -189,9 +190,8 @@ public class PlayerUtils {
 											  boolean includeNonTargetable, boolean includeDead) {
 		List<Player> players = new ArrayList<>();
 
-		double rangeSquared = range * range;
 		for (Player player : ps) {
-			if (player.getLocation().distanceSquared(loc) < rangeSquared
+			if (LocUtil.withinRange(player.getLocation(), loc, range)
 				&& player.getGameMode() != GameMode.SPECTATOR
 				&& (includeNonTargetable || !AbilityUtils.isStealthed(player))
 				&& (includeDead || !Plugin.getInstance().mEffectManager.hasEffect(player, RespawnStasis.class))) {
@@ -308,7 +308,7 @@ public class PlayerUtils {
 	public static void executeCommandOnNearbyPlayers(Location loc, int radius, String command) {
 		for (Player player : loc.getNearbyPlayers(radius)) {
 			// getNearbyPlayers returns players in a cube, not a sphere, so we need this additional check
-			if (loc.distanceSquared(player.getLocation()) > radius * radius) {
+			if (LocUtil.notWithinRangeAnyWorld(loc, player.getLocation(), radius)) {
 				continue;
 			}
 			executeCommandOnPlayer(player, command);
@@ -582,8 +582,7 @@ public class PlayerUtils {
 		double radius
 	) {
 		Collection<Player> spherePlayers = playersInCube(sphereCenter, radius * 2);
-		double radiusSquared = radius * radius;
-		spherePlayers.removeIf((Player player) -> sphereCenter.distanceSquared(player.getLocation()) > radiusSquared);
+		spherePlayers.removeIf((Player player) -> LocUtil.notWithinRangeAnyWorld(sphereCenter, player.getLocation(), radius));
 
 		return spherePlayers;
 	}

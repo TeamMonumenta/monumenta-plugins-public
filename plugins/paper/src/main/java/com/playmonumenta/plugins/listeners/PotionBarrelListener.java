@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.listeners;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Constants;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.chunk.ChunkFullLoadEvent;
@@ -436,7 +437,7 @@ public class PotionBarrelListener implements Listener {
 		 * - We check here whether exploredLocations contains the item already by adding it.
 		 * If adding fails (it already exists), add returns false
 		 */
-		if (loc.isChunkLoaded() && exploredLocations.add(loc)) {
+		if (LocUtil.isLoaded(loc) && exploredLocations.add(loc)) {
 			Block testBlock = loc.getBlock();
 			if (isPotionBarrel(testBlock)) {
 				Barrel barrel = (Barrel) testBlock.getState(false);

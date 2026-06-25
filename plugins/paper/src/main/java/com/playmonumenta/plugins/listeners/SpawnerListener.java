@@ -2,6 +2,7 @@ package com.playmonumenta.plugins.listeners;
 
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Constants;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.bosses.parameters.LoSPool;
@@ -128,10 +129,10 @@ public class SpawnerListener implements Listener {
 		}
 	}
 
-	private static final int PLAYER_CHECK_RADIUS_SQUARED = 5 * 5;
+	private static final int PLAYER_CHECK_RADIUS = 5;
 	private static final int INACTIVITY_TIMER = 20 * 45;
 	private static final int CLEANER_INTERVAL = 20 * 30;
-	private static final double PROTECTOR_MAX_DISTANCE_SQUARED = 50 * 50;
+	private static final double PROTECTOR_MAX_DISTANCE = 50;
 	private static final Map<UUID, MobInfo> mMobInfos = new HashMap<>();
 	/*
 	 * Need to use the full spawner Location, not just x/y/z, to ensure that only this
@@ -200,7 +201,7 @@ public class SpawnerListener implements Listener {
 				while (it.hasNext()) {
 					Map.Entry<Location, List<MobInfo>> entry = it.next();
 					Location spawnerLoc = entry.getKey();
-					if (!spawnerLoc.isWorldLoaded() || !spawnerLoc.isChunkLoaded()) {
+					if (!LocUtil.isLoaded(spawnerLoc)) {
 						it.remove();
 						continue;
 					}
@@ -212,11 +213,8 @@ public class SpawnerListener implements Listener {
 					for (MobInfo info : spawnerInfo) {
 						LivingEntity mob = info.getMob();
 						if (mob != null && !mob.isDead() && mob.isValid() && mob.isInvulnerable()) {
-							double distanceSquared = mob.getLocation().distanceSquared(spawnerLoc);
-							if (distanceSquared > PROTECTOR_MAX_DISTANCE_SQUARED) {
-
-								MMLog.debug(() -> "SpawnerListener: Removed protection from mob due to distance from spawner: " + mob.getUniqueId() +
-									" (distance: " + Math.sqrt(distanceSquared) + " blocks)");
+							if (LocUtil.notWithinRangeAnyWorld(mob.getLocation(), spawnerLoc, PROTECTOR_MAX_DISTANCE)) {
+								MMLog.debug(() -> "SpawnerListener: Removed protection from mob due to distance from spawner: " + mob.getUniqueId());
 								mob.setInvulnerable(false);
 								GlowingManager.clear(mob, "protectedMob");
 							}
@@ -273,7 +271,7 @@ public class SpawnerListener implements Listener {
 					Location mobLocation = innerMob.getLocation();
 					boolean remove = true;
 					for (Location loc : playerLocations) {
-						if (mobLocation.distanceSquared(loc) < PLAYER_CHECK_RADIUS_SQUARED) {
+						if (LocUtil.withinRange(mobLocation, loc, PLAYER_CHECK_RADIUS)) {
 							remove = false;
 							break;
 						}

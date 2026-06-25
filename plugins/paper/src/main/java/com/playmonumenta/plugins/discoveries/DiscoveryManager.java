@@ -7,6 +7,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.server.properties.ServerProperties;
 import com.playmonumenta.plugins.utils.AdvancementUtils;
@@ -445,7 +446,7 @@ public class DiscoveryManager implements Listener {
 			}
 		}
 		if (!validDiscoveries.isEmpty()) {
-			validDiscoveries.sort(Comparator.comparingDouble(o -> o.mLocation.distance(location)));
+			validDiscoveries.sort(Comparator.comparingDouble(o -> LocUtil.safeDistanceSquared(o.mLocation, location).orElse(Double.MAX_VALUE)));
 			return validDiscoveries.get(0);
 		}
 
@@ -453,7 +454,7 @@ public class DiscoveryManager implements Listener {
 	}
 
 	public static List<ItemDiscovery> getDiscoveriesInRange(Location location, double range) {
-		return mActiveDiscoveries.stream().filter(discovery -> discovery.mLocation.distance(location) < range).toList();
+		return mActiveDiscoveries.stream().filter(discovery -> LocUtil.withinRange(discovery.mLocation, location, range)).toList();
 	}
 
 	// returns a list of all loaded discoveries with the provided id

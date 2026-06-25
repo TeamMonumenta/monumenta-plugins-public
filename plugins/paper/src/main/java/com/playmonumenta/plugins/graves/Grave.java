@@ -3,6 +3,7 @@ package com.playmonumenta.plugins.graves;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.cosmetics.Cosmetic;
 import com.playmonumenta.plugins.cosmetics.CosmeticType;
@@ -218,7 +219,7 @@ public final class Grave {
 		World world = mPlayer.getWorld();
 		if (!mLoggedOut && (mEntity == null || !mEntity.isValid()) && isOnThisShard()) {
 			mLocation.setWorld(world);
-			return mLocation.isChunkLoaded();
+			return LocUtil.isLoaded(mLocation);
 		}
 		return false;
 	}

@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.portals;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.utils.NmsUtils;
 import java.util.List;
 import java.util.UUID;
@@ -229,7 +230,7 @@ public class Portal {
 			return;
 		}
 
-		if (mLocation1.getWorld() != mLocation2.getWorld()) {
+		if (!LocUtil.sameWorld(mLocation1, mLocation2)) {
 			return;
 		}
 

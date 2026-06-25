@@ -3,6 +3,7 @@ package com.playmonumenta.plugins.utils;
 import com.goncalomb.bukkit.nbteditor.nbt.EntityNBT;
 import com.goncalomb.bukkit.nbteditor.nbt.SpawnerNBTWrapper;
 import com.google.gson.Gson;
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.libraryofsouls.Soul;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.effects.PercentDamageReceived;
@@ -911,9 +912,14 @@ public class SpawnerUtils {
 
 			@Override
 			public void run() {
+				if (!LocUtil.isLoaded(spawnerLocation)) {
+					ensnarementTasks.remove(block.getLocation());
+					this.cancel();
+					return;
+				}
 				boolean hasNearbyMobs = ensnareableMobsWithin(spawnerLocation, ensnareRadius - 2);
 				boolean hasPlayersInRange = spawnerLocation.getWorld().getPlayers().stream()
-					.anyMatch(player -> player.getLocation().distance(spawnerLocation) <= 10 + 5);
+					.anyMatch(player -> LocUtil.withinRange(player.getLocation(), spawnerLocation, 10 + 5));
 
 				if (!hasNearbyMobs || !hasPlayersInRange || mTicks >= TIME_LIMIT_TICKS) {
 					block.getLocation().getWorld().playSound(block.getLocation(), Sound.BLOCK_ANVIL_DESTROY, SoundCategory.HOSTILE, 0.75f, 2f);
@@ -922,14 +928,15 @@ public class SpawnerUtils {
 				}
 
 				for (Player player : spawnerLocation.getWorld().getPlayers()) {
-					if (player.getLocation().distance(spawnerLocation) > ensnareRadius && player.getLocation().distance(spawnerLocation) < ensnareRadius + 5) {
+					if (LocUtil.notWithinRangeAnyWorld(player.getLocation(), spawnerLocation, ensnareRadius)
+						&& LocUtil.withinRange(player.getLocation(), spawnerLocation, ensnareRadius + 5)) {
 						if (player.getGameMode() == GameMode.SPECTATOR) {
 							continue;
 						}
 						Location playerLoc = player.getLocation().clone();
 						playerLoc.setY(spawnerLocation.getY());
-						double horizontalDistance = playerLoc.distance(spawnerLocation);
-						if (horizontalDistance > ensnareRadius && horizontalDistance < ensnareRadius + 5) {
+						if (LocUtil.notWithinRangeAnyWorld(playerLoc, spawnerLocation, ensnareRadius)
+							&& LocUtil.withinRange(playerLoc, spawnerLocation, ensnareRadius + 5)) {
 							MovementUtils.pullTowardsNormalized(spawnerLocation, player, 0.8f, false);
 						}
 					}

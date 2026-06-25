@@ -1,6 +1,7 @@
 package com.playmonumenta.plugins.graves;
 
 import com.google.gson.JsonObject;
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.integrations.MonumentaRedisSyncIntegration;
 import com.playmonumenta.plugins.server.properties.ServerProperties;
@@ -95,7 +96,7 @@ public class ThrownItem {
 	private boolean canSpawn() {
 		if (!mLoggedOut && isOnThisShard() && (mEntity == null || !mEntity.isValid())) {
 			mLocation.setWorld(mPlayer.getWorld());
-			return mLocation.isChunkLoaded();
+			return LocUtil.isLoaded(mLocation);
 		}
 		return false;
 	}

@@ -1,6 +1,7 @@
 package com.playmonumenta.plugins.listeners;
 
 import com.bergerkiller.bukkit.common.wrappers.LongHashMap;
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.bosses.TemporaryBlockChangeManager;
 import com.playmonumenta.plugins.chunk.ChunkPartialUnloadEvent;
 import com.playmonumenta.plugins.server.properties.ServerProperties;
@@ -385,7 +386,7 @@ public class RepairExplosionsListener implements Listener {
 		Iterator<BlockState> iter = chunkBlocks.iterator();
 		while (iter.hasNext()) {
 			BlockState state = iter.next();
-			if (state.getLocation().distanceSquared(deathLoc) <= 144) {
+			if (LocUtil.withinRange(state.getLocation(), deathLoc, 12)) {
 				MMLog.debug(() -> "Removing repair block " + state.getType() + " at " + state.getLocation() + " due to death");
 				iter.remove();
 			}

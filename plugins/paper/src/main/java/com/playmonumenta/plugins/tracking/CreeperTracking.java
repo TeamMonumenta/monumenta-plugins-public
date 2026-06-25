@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.tracking;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.particle.PartialParticle;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import java.util.Collections;
@@ -30,7 +31,7 @@ public class CreeperTracking implements EntityTracking {
 		Iterator<Creeper> creeperIter = mEntities.iterator();
 		while (creeperIter.hasNext()) {
 			Creeper creeper = creeperIter.next();
-			if (creeper != null && creeper.isValid() && creeper.getLocation().isWorldLoaded() && creeper.getLocation().isChunkLoaded()) {
+			if (creeper != null && creeper.isValid() && LocUtil.isLoaded(creeper.getLocation())) {
 				Set<String> tags = creeper.getScoreboardTags();
 				if (tags.contains("Snuggles")) {
 					new PartialParticle(Particle.HEART, creeper.getLocation().add(0, 1, 0), 1, 0.4, 1, 0.4, 0)

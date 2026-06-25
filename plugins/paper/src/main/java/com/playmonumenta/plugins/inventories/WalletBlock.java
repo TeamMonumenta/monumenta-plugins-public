@@ -3,6 +3,7 @@ package com.playmonumenta.plugins.inventories;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.integrations.MonumentaNetworkRelayIntegration;
 import com.playmonumenta.plugins.integrations.luckperms.GuildPermission;
@@ -140,7 +141,7 @@ public class WalletBlock extends BaseWallet {
 		if (loc == null) {
 			return false;
 		}
-		if (!loc.isChunkLoaded()) {
+		if (!LocUtil.isLoaded(loc)) {
 			return false;
 		}
 		Block block = loc.getBlock();
@@ -183,7 +184,7 @@ public class WalletBlock extends BaseWallet {
 		}
 
 		Location loc = getLocation();
-		if (loc == null) {
+		if (loc == null || !LocUtil.isLoaded(loc)) {
 			return json;
 		}
 

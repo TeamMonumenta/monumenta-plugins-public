@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.point;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.particle.PartialParticle;
 import com.playmonumenta.plugins.utils.LocationUtils;
 import java.util.List;
@@ -65,7 +66,7 @@ public class Raycast {
 		RaycastData data = new RaycastData();
 		List<LivingEntity> entities = data.getEntities();
 		if (mEnd != null) {
-			dist = mStart.distance(mEnd);
+			dist = Math.sqrt(LocUtil.safeDistanceSquared(mStart, mEnd).orElse(0.0));
 		}
 		while (true) {
 			// safety for reaching the end of the ray as precision ends.
@@ -81,7 +82,7 @@ public class Raycast {
 			}
 
 			mStart.add(mDir.clone().multiply(mDirMultiplier));
-			if (!mStart.isChunkLoaded()) {
+			if (!LocUtil.isLoaded(mStart)) {
 				break;
 			}
 			Block block = mStart.getBlock();
@@ -131,16 +132,17 @@ public class Raycast {
 			}
 
 			if (mEnd != null) {
-				if (mStart.distance(mEnd) < mDistanceCheck) {
+				if (LocUtil.withinRange(mStart, mEnd, mDistanceCheck)) {
 					break;
 				}
 
 				//This is to prevent an infinite loop should somehow
 				//the raycast goes further past the end point.
-				if (mStart.distance(mEnd) > dist) {
+				double currentDist = Math.sqrt(LocUtil.safeDistanceSquared(mStart, mEnd).orElse(0.0));
+				if (currentDist > dist) {
 					break;
 				} else {
-					dist = mStart.distance(mEnd);
+					dist = currentDist;
 				}
 			}
 

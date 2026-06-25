@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.tracking;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.LocationUtils;
 import java.util.Collections;
@@ -35,7 +36,7 @@ public class MinecartTracking implements EntityTracking {
 		Iterator<Minecart> minecartIter = mEntities.iterator();
 		while (minecartIter.hasNext()) {
 			Minecart minecart = minecartIter.next();
-			if (minecart != null && minecart.isValid() && minecart.getLocation().isWorldLoaded() && minecart.getLocation().isChunkLoaded()) {
+			if (minecart != null && minecart.isValid() && LocUtil.isLoaded(minecart.getLocation())) {
 				if (!LocationUtils.isValidMinecartLocation(minecart.getLocation())) {
 					if (minecart instanceof ExplosiveMinecart) {
 						minecart.getWorld().dropItem(minecart.getLocation(), new ItemStack(Material.TNT_MINECART));

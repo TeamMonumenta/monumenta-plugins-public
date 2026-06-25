@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.managers;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.listeners.ShulkerShortcutListener;
 import com.playmonumenta.plugins.utils.BlockUtils;
@@ -180,18 +181,19 @@ public class SmartFurnaceManager implements Listener {
 
 	private void checkBlockAndNeighbors(BlockState centerBlockState) {
 		Location location = centerBlockState.getLocation();
+		if (!LocUtil.isLoaded(location)) {
+			return;
+		}
 		World world = location.getWorld();
 		int minWorldHeight = world.getMinHeight();
 		int maxWorldHeight = world.getMaxHeight();
 
-		if (location.isChunkLoaded()) {
-			moveFurnaceItems(centerBlockState);
-		}
+		moveFurnaceItems(centerBlockState);
 
 		for (BlockFace blockFace : BlockUtils.CARTESIAN_BLOCK_FACES) {
 			Location neighborLoc = location.clone().add(blockFace.getDirection());
 			int y = neighborLoc.getBlockY();
-			if (minWorldHeight <= y && y < maxWorldHeight && neighborLoc.isChunkLoaded()) {
+			if (minWorldHeight <= y && y < maxWorldHeight && LocUtil.isLoaded(neighborLoc)) {
 				moveFurnaceItems(neighborLoc.getBlock().getState());
 			}
 		}
@@ -263,10 +265,12 @@ public class SmartFurnaceManager implements Listener {
 			return existingStack;
 		}
 
+		if (!LocUtil.isLoaded(inputLoc)) {
+			return existingStack;
+		}
 		int maxWorldHeight = inputLoc.getWorld().getMaxHeight();
 		if (
-			inputLoc.isChunkLoaded()
-				&& inputLoc.getY() < maxWorldHeight
+			inputLoc.getY() < maxWorldHeight
 				&& inputLoc.getBlock().getState() instanceof Barrel barrel
 				// Unnamed barrels only - no potion barrels or whatever gets added in the future
 				&& barrel.customName() == null
@@ -393,11 +397,13 @@ public class SmartFurnaceManager implements Listener {
 		int remaining = outputStack.getAmount();
 		int maxStackSize = outputStack.getMaxStackSize();
 
+		if (!LocUtil.isLoaded(outputLoc)) {
+			return remaining;
+		}
 		int minWorldHeight = outputLoc.getWorld().getMinHeight();
 
 		if (
 			outputLoc.getY() >= minWorldHeight
-				&& outputLoc.isChunkLoaded()
 				&& outputLoc.getBlock().getState() instanceof Barrel barrel
 				// Unnamed barrels only - no potion barrels or whatever gets added in the future
 				&& barrel.customName() == null

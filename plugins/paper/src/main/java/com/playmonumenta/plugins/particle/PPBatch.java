@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.particle;
 
+import com.playmonumenta.common.LocUtil;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Queue;
@@ -80,7 +81,7 @@ public class PPBatch extends AbstractPartialParticle<PPBatch> {
 	// Prevent NPE if no location was specified
 	@Override
 	public Collection<Player> forEachNearbyPlayer() {
-		if (mLocation != null && mLocation.getWorld() != null) {
+		if (LocUtil.isLoaded(mLocation)) {
 			return super.forEachNearbyPlayer();
 		}
 		return Collections.emptyList();

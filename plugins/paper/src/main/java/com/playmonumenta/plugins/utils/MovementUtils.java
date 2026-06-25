@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.utils;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.bosses.BossManager;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
@@ -200,7 +201,7 @@ public class MovementUtils {
 	}
 
 	public static void pullTowardsByUnit(Entity towardsEntity, LivingEntity target, float speed) {
-		if (EntityUtils.isBoss(target) || !target.getLocation().getWorld().equals(towardsEntity.getLocation().getWorld()) || target.getLocation().distance(towardsEntity.getLocation()) < 0.01) {
+		if (EntityUtils.isBoss(target) || !LocUtil.sameWorld(target.getLocation(), towardsEntity.getLocation()) || LocUtil.withinRange(target.getLocation(), towardsEntity.getLocation(), 0.01)) {
 			// Don't pull if target is a boss, in a different world, or if they're already on top of each other
 			return;
 		}

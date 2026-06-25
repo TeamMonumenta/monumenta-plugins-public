@@ -1,6 +1,7 @@
 package com.playmonumenta.plugins.utils;
 
 import com.google.common.base.Preconditions;
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Constants;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.scout.PartingShot;
@@ -484,7 +485,7 @@ public class EntityUtils {
 
 	public static boolean isStillLoaded(Entity entity) {
 		Location loc = entity.getLocation();
-		if (!loc.isWorldLoaded() || !loc.isChunkLoaded()) {
+		if (!LocUtil.isLoaded(loc)) {
 			return false;
 		}
 
@@ -1618,7 +1619,7 @@ public class EntityUtils {
 		for (int x = -radius; x < radius + 16; x += 16) {
 			for (int z = -radius; z < radius + 16; z += 16) {
 				Location offsetLocation = location.clone().add(x, 0, z);
-				if (offsetLocation.isChunkLoaded()) {
+				if (LocUtil.isLoaded(offsetLocation)) {
 					result.addAll(offsetLocation.getChunk().getTileEntities(block -> block.getLocation().distanceSquared(location) <= radiusSquared && blockPredicate.test(block), false));
 				}
 			}
@@ -1631,7 +1632,7 @@ public class EntityUtils {
 		for (int x = -radius; x < radius + 16; x += 16) {
 			for (int z = -radius; z < radius + 16; z += 16) {
 				Location offsetLocation = location.clone().add(x, 0, z);
-				if (offsetLocation.isChunkLoaded()
+				if (LocUtil.isLoaded(offsetLocation)
 					&& !offsetLocation.getChunk().getTileEntities(block -> block.getLocation().distanceSquared(location) <= radiusSquared && blockPredicate.test(block), false).isEmpty()) {
 					return true;
 				}
