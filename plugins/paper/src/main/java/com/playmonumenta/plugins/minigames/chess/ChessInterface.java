@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.minigames.chess;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.minigames.chess.ChessBoard.ChessPiece;
 import com.playmonumenta.plugins.minigames.chess.ChessBoard.ChessPieceType;
@@ -256,7 +257,7 @@ public class ChessInterface {
 					return;
 				}
 
-				if (!mFrom.isChunkLoaded() || !mTo.isChunkLoaded()) {
+				if (!LocUtil.isLoaded(mFrom) || !LocUtil.isLoaded(mTo)) {
 					this.cancel();
 					return;
 				}

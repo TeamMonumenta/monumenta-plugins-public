@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.commands;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.integrations.luckperms.GuildPlotUtils;
 import com.playmonumenta.plugins.server.properties.ServerProperties;
@@ -49,7 +50,7 @@ public class Stuck {
 							this.cancel();
 							return;
 						}
-						if (!mTarget.getWorld().equals(mStartLoc.getWorld()) || mTarget.getLocation().distance(mStartLoc) > 2) {
+						if (LocUtil.notWithinRangeAnyWorld(mTarget.getLocation(), mStartLoc, 2)) {
 							mTarget.sendMessage(Component.text("You've moved too far from your original location! Please try again.", NamedTextColor.RED)
 								.decoration(TextDecoration.ITALIC, false));
 							this.cancel();

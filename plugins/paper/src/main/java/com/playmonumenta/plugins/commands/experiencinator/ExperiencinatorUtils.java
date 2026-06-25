@@ -2,6 +2,7 @@ package com.playmonumenta.plugins.commands.experiencinator;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.commands.MonumentaTrigger;
 import com.playmonumenta.plugins.commands.experiencinator.ExperiencinatorConfig.Experiencinator;
@@ -522,7 +523,7 @@ public abstract class ExperiencinatorUtils {
 			}
 			Location originalLocation = player.getLocation();
 			String sellCommand = MonumentaTrigger.makeTrigger(player, true, p -> {
-				if (p.getLocation().getWorld() != originalLocation.getWorld() || p.getLocation().distanceSquared(originalLocation) > 4) {
+				if (LocUtil.notWithinRangeAnyWorld(p.getLocation(), originalLocation, 2)) {
 					return;
 				}
 				convertItemEntitiesWithConfirmation(p, entities, conversionName, conversionRateName, true);

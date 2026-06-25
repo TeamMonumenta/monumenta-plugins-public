@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.infinitytower.mobs.abilities;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.bosses.SpellManager;
 import com.playmonumenta.plugins.events.DamageEvent;
@@ -88,7 +89,9 @@ public class GenericTowerMob extends TowerAbility {
 					List<LivingEntity> targets = (mIsPlayerMob ? mGame.getFloorMobs() : mGame.getPlayerMobs());
 					targets.removeIf(entity -> entity.getScoreboardTags().contains(TowerConstants.MOB_TAG_UNTARGETABLE));
 					Location loc = boss.getLocation();
-					targets.sort((a, b) -> (int) (loc.distance(a.getLocation()) - loc.distance(b.getLocation())));
+					targets.sort((a, b) -> Double.compare(
+						LocUtil.safeDistanceSquared(loc, a.getLocation()).orElse(Double.MAX_VALUE),
+						LocUtil.safeDistanceSquared(loc, b.getLocation()).orElse(Double.MAX_VALUE)));
 
 					if (!targets.isEmpty()) {
 						boss.setTarget(targets.get(0));

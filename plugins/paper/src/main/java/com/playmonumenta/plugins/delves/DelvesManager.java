@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableSet;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.bosses.BossManager;
 import com.playmonumenta.plugins.chunk.ChunkPartialUnloadEvent;
@@ -168,9 +169,11 @@ public class DelvesManager implements Listener {
 				MMLog.warning("[DelveManager] No players in world on spawn of a (potential) delve mob");
 				return playerInWorld;
 			}
-			playerInWorld.sort((player1, player2) -> (int) (loc.distance(player1.getLocation()) - loc.distance(player2.getLocation())));
+			playerInWorld.sort((player1, player2) -> Double.compare(
+				LocUtil.safeDistanceSquared(loc, player1.getLocation()).orElse(Double.MAX_VALUE),
+				LocUtil.safeDistanceSquared(loc, player2.getLocation()).orElse(Double.MAX_VALUE)));
 			Player player = playerInWorld.get(0);
-			MMLog.warning("[DelveManager] Party Empty when spawned a delveMob - Real Distance: " + loc.distance(player.getLocation()));
+			MMLog.warning("[DelveManager] Party Empty when spawned a delveMob - Real Distance: " + Math.sqrt(LocUtil.safeDistanceSquared(loc, player.getLocation()).orElse(Double.MAX_VALUE)));
 			return List.of(player);
 		}
 

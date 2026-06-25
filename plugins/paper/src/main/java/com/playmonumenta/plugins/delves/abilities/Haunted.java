@@ -2,6 +2,7 @@ package com.playmonumenta.plugins.delves.abilities;
 
 import com.destroystokyo.paper.profile.PlayerProfile;
 import com.destroystokyo.paper.profile.ProfileProperty;
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Constants;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.delves.DelvesManager;
@@ -70,14 +71,9 @@ public class Haunted {
 	public static final double LEVEL_2_SPEED_MULTIPLIER = 0.2;
 	public static final double DAMAGE = 0.4; //percentage
 	public static final double RANGE = 50;
-	private static final double RANGE_SQUARED = RANGE * RANGE;
-	private static final double RANGE_SQUARED_HALF = RANGE_SQUARED / 2;
 	public static final double RANGE_SOUND = 16;
-	private static final double RANGE_SOUND_SQUARED = RANGE_SOUND * RANGE_SOUND;
 	public static final double RANGE_PARANOID = 3;
-	private static final double RANGE_PARANOID_SQUARED = RANGE_PARANOID * RANGE_PARANOID;
 	public static final double RANGE_HIT = 1;
-	private static final double RANGE_HIT_SQUARED = RANGE_HIT * RANGE_HIT;
 	public static final double VERTICAL_SPEED_DEBUFF = 3; // This makes Looming Consequence move slower vertically
 	public static final double PLAYER_VERTICAL_CHANGE_DEBUFF = 2; // This makes the player's vertical movement factor less into Looming Consequence movement
 
@@ -112,7 +108,10 @@ public class Haunted {
 					return;
 				}
 
-				if (!armorStand.getWorld().equals(p.getWorld())) {
+				Location sLoc = armorStand.getLocation();
+				Location pLoc = p.getLocation();
+
+				if (!LocUtil.sameWorld(sLoc, pLoc)) {
 					armorStand.getEquipment().clear();
 					armorStand.setGlowing(false);
 					armorStand.remove();
@@ -121,19 +120,16 @@ public class Haunted {
 					return;
 				}
 
-				Location sLoc = armorStand.getLocation();
-				double distanceSquared = armorStand.getLocation().distanceSquared(p.getLocation());
-
-				if (distanceSquared > RANGE_SQUARED) {
+				if (LocUtil.notWithinRangeAnyWorld(sLoc, pLoc, RANGE)) {
 					armorStand.remove();
 					this.cancel();
-					summonBeast(p, p.getLocation().add(p.getLocation().getDirection().multiply(-10)));
+					summonBeast(p, pLoc.add(pLoc.getDirection().multiply(-10)));
 					return;
-				} else if (level == 2 && distanceSquared < RANGE_PARANOID_SQUARED) {
+				} else if (level == 2 && LocUtil.withinRange(sLoc, pLoc, RANGE_PARANOID)) {
 					getParanoid(p, armorStand);
 					this.cancel();
 					return;
-				} else if (distanceSquared > RANGE_SQUARED_HALF) {
+				} else if (LocUtil.notWithinRangeAnyWorld(sLoc, pLoc, RANGE / Math.sqrt(2))) {
 					mSpeed = MAX_SPEED * 2;
 				} else {
 					mSpeed = MAX_SPEED;
@@ -145,14 +141,14 @@ public class Haunted {
 
 
 				// Bobbing motion for visual effect
-				Vector direction = LocationUtils.getDirectionTo(p.getLocation(), sLoc);
+				Vector direction = LocationUtils.getDirectionTo(pLoc, sLoc);
 				sLoc.setDirection(direction);
 				armorStand.setHeadPose(new EulerAngle(Math.toRadians(sLoc.getPitch()), 0, 0));
 				armorStand.teleport(sLoc.add(0, (FastMath.sin(mRadian) * 0.35) / 10, 0));
 				mRadian += Math.PI / 20D;
 
 				// Hit detection
-				if (level == 1 && mHitTimer <= 0 && distanceSquared < RANGE_HIT_SQUARED) {
+				if (level == 1 && mHitTimer <= 0 && LocUtil.withinRange(sLoc, pLoc, RANGE_HIT)) {
 					p.getWorld().playSound(armorStand.getLocation(), Sound.ENTITY_ENDERMAN_DEATH, SoundCategory.HOSTILE, 1f, 2f);
 					p.getWorld().playSound(armorStand.getLocation(), Sound.ENTITY_PLAYER_HURT, SoundCategory.HOSTILE, 1f, 0.5f);
 
@@ -178,7 +174,7 @@ public class Haunted {
 				new PartialParticle(Particle.SOUL, armorStand.getLocation().add(0, 1, 0), 1, 0.3, 0.4, 0.3, 0.025).spawnAsEntityActive(armorStand);
 
 				// Sounds
-				if (distanceSquared <= RANGE_SOUND_SQUARED && mRangeCD <= 0) {
+				if (LocUtil.withinRange(sLoc, pLoc, RANGE_SOUND) && mRangeCD <= 0) {
 					p.playSound(armorStand.getLocation(), Sound.BLOCK_CONDUIT_AMBIENT, SoundCategory.HOSTILE, 1.75f, 0f);
 					mRangeCD = 70;
 				}
@@ -190,11 +186,11 @@ public class Haunted {
 				double pMovedTick = 1;
 				if (level == 1) {
 					// Level 1: Move if the player is moving
-					boolean playerIsMoving = mPLoc.distanceSquared(p.getLocation()) > 0.01; // Using distance squared for performance
+					boolean playerIsMoving = LocUtil.notWithinRangeAnyWorld(mPLoc, pLoc, 0.1); // cross-world/unloaded is treated as the player having moved
 					if (!playerIsMoving) {
 						return;
 					}
-					pMovedTick = mPLoc.clone().subtract(p.getLocation()).toVector() // Delta between last location and current location
+					pMovedTick = mPLoc.clone().subtract(pLoc).toVector() // Delta between last location and current location
 						.divide(playerYDivider).length(); // Decrease movement based on vertical player movement
 					if (pMovedTick < 0.005) {
 						return;
@@ -212,7 +208,7 @@ public class Haunted {
 				}
 
 				armorStand.teleport(sLoc.add(direction.clone().multiply(mSpeed * pMovedTick)));
-				mPLoc = p.getLocation();
+				mPLoc = pLoc;
 			}
 		}.runTaskTimer(Plugin.getInstance(), 0L, 1L);
 	}
