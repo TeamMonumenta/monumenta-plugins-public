@@ -126,6 +126,7 @@ import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.scriptedquests.utils.ScoreboardUtils;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -837,7 +838,7 @@ public enum PlayerClass {
 	}
 
 	public static JsonElement dumpJson() {
-		return new Gson().toJsonTree(CLASS_DISPLAY_ORDER.stream().map(PlayerClass::toJson).toList());
+		return new Gson().toJsonTree(Map.of("classes", CLASS_DISPLAY_ORDER.stream().map(PlayerClass::toJson).toList()));
 	}
 
 	public abstract Component getDescription(Player player);
