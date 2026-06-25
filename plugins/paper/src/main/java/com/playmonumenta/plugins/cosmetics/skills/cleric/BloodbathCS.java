@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.cosmetics.skills.cleric;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.bosses.TemporaryBlockChangeManager;
 import com.playmonumenta.plugins.particle.PPCircle;
@@ -76,7 +77,7 @@ public class BloodbathCS extends IlluminateCS {
 	public void trailEffects(Player player, Location location, double radius, Vector increment, int ticks, int maxTicks, @Nullable Location enhanceZone, double enhanceRadius) {
 		Location loc = location.clone();
 
-		if (enhanceZone != null && location.getWorld() != null && location.getWorld().equals(enhanceZone.getWorld()) && location.distance(enhanceZone) < enhanceRadius + 0.5) {
+		if (LocUtil.withinRange(location, enhanceZone, enhanceRadius + 0.5)) {
 			return;
 		}
 

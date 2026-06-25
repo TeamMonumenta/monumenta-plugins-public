@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.cosmetics.skills.mage;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.particle.PPParametric;
 import com.playmonumenta.plugins.particle.PartialParticle;
@@ -122,7 +123,7 @@ public class TransfiguredSpikeCS extends ManaLanceCS {
 
 			@Override
 			public void run() {
-				if (!mL.isWorldLoaded() || !mL.isChunkLoaded()) {
+				if (!LocUtil.isLoaded(mL)) {
 					this.cancel();
 					return;
 				}

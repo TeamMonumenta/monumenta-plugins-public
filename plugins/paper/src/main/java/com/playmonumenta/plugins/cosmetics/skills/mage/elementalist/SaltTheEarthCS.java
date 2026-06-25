@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.cosmetics.skills.mage.elementalist;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.particle.PPCircle;
@@ -87,10 +88,14 @@ public class SaltTheEarthCS extends BlizzardCS {
 
 			@Override
 			public void run() {
+				if (!LocUtil.isLoaded(mL)) {
+					cancel();
+					return;
+				}
 				mT++;
 
 				Location to = optLoc != null ? optLoc : loc;
-				if (!to.getWorld().equals(mL.getWorld())) {
+				if (!LocUtil.sameWorld(to, mL)) {
 					cancel();
 					return;
 				}
@@ -117,7 +122,7 @@ public class SaltTheEarthCS extends BlizzardCS {
 						.spawnAsPlayerActive(mPlayer);
 
 
-					if (mT > 5 && mL.distance(to) < 0.35) {
+					if (mT > 5 && LocUtil.withinRange(mL, to, 0.35)) {
 						new PartialParticle(Particle.SMOKE_NORMAL, mL, 25, 0, 0, 0, 0.1F)
 							.spawnAsPlayerActive(mPlayer);
 						this.cancel();

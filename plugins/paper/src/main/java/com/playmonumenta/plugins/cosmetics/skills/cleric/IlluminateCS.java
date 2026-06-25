@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.cosmetics.skills.cleric;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.bosses.TemporaryBlockChangeManager;
 import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkill;
@@ -63,7 +64,7 @@ public class IlluminateCS implements CosmeticSkill {
 		Location loc = location.clone();
 
 		// don't draw trail if already close enough to the enhance zone
-		if (enhanceZone != null && location.getWorld() != null && location.getWorld().equals(enhanceZone.getWorld()) && location.distance(enhanceZone) < enhanceRadius + 0.5) {
+		if (LocUtil.withinRange(location, enhanceZone, enhanceRadius + 0.5)) {
 			return;
 		}
 

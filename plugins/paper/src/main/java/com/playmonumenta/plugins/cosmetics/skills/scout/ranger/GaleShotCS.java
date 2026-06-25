@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.cosmetics.skills.scout.ranger;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkill;
@@ -64,13 +65,17 @@ public class GaleShotCS implements CosmeticSkill {
 
 			@Override
 			public void run() {
-				if (!proj.isValid() || proj.getTicksLived() > 200 || (proj instanceof AbstractArrow arrow && arrow.isInBlock())) {
+				if (!proj.isValid() || proj.getTicksLived() > 200
+						|| (proj instanceof AbstractArrow arrow && arrow.isInBlock())
+						|| !LocUtil.isLoaded(mPastLoc)
+						|| !LocUtil.sameWorld(mPastLoc, proj.getLocation())) {
 					this.cancel();
+					return;
 				}
 				mFlightDir = proj.getVelocity().normalize();
 
 				// Spiral
-				double beamRange = mPastLoc.distance(proj.getLocation());
+				double beamRange = Math.sqrt(LocUtil.safeDistanceSquared(mPastLoc, proj.getLocation()).orElse(1.0));
 
 				Vector axis1 = mFlightDir.clone().crossProduct(new Vector(0, 1, 0));
 				Vector axis2 = mFlightDir.clone().crossProduct(axis1); // Already normalised
@@ -117,7 +122,7 @@ public class GaleShotCS implements CosmeticSkill {
 		new PartialParticle(Particle.GUST_DUST, location)
 			.count(8)
 			.spawnAsPlayerActive(player);
-		double distanceFactor = player.getWorld().equals(location.getWorld()) ? player.getLocation().distance(location) / 16.0 : 0;
+		double distanceFactor = Math.sqrt(LocUtil.safeDistanceSquared(player.getLocation(), location).orElse(0.0)) / 16.0;
 		new PPExplosion(Particle.CLOUD, location)
 			.count(25)
 			.speed(0.4)

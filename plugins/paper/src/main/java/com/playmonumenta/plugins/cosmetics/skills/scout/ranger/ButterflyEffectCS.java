@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.cosmetics.skills.scout.ranger;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.particle.PPCircle;
 import com.playmonumenta.plugins.particle.PartialParticle;
@@ -76,7 +77,7 @@ public class ButterflyEffectCS extends TacticalManeuverCS {
 
 			@Override
 			public void run() {
-				if ((mTicks > 5 && PlayerUtils.isOnGroundOrMountIsOnGround(mPlayer)) || mPlayer.isDead() || !mPlayer.isOnline() || !mPlayer.getLocation().isChunkLoaded() || mTicks > 30 * 20) {
+				if ((mTicks > 5 && PlayerUtils.isOnGroundOrMountIsOnGround(mPlayer)) || mPlayer.isDead() || !mPlayer.isOnline() || !LocUtil.isLoaded(mPlayer.getLocation()) || mTicks > 30 * 20) {
 					activeManeuvers.put(mPlayer.getUniqueId(), false);
 					this.cancel();
 				}

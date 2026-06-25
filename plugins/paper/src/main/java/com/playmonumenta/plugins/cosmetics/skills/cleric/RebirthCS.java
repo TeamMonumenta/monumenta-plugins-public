@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.cosmetics.skills.cleric;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.cosmetics.skills.HexfallCS;
 import com.playmonumenta.plugins.particle.PPCircle;
@@ -181,7 +182,7 @@ public class RebirthCS extends CelestialBlessingCS implements HexfallCS {
 			public void run() {
 				mT++;
 
-				if (!targetEntity.getWorld().equals(mL.getWorld())) {
+				if (!LocUtil.sameWorld(targetEntity.getLocation(), mL)) {
 					cancel();
 					return;
 				}
@@ -201,7 +202,7 @@ public class RebirthCS extends CelestialBlessingCS implements HexfallCS {
 					mL.add(mD);
 					new PartialParticle(Particle.SOUL_FIRE_FLAME, mL, 1, 0.05, 0.05, 0.05, 0.035)
 						.spawnAsPlayerActive(mPlayer);
-					if (mT > 5 && mL.distance(targetEntity.getLocation()) < 0.35) {
+					if (mT > 5 && LocUtil.withinRange(mL, targetEntity.getLocation(), 0.35)) {
 						new PartialParticle(Particle.SHRIEK, mL, 1)
 							.data(0)
 							.spawnAsPlayerActive(mPlayer);

@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.cosmetics.skills.scout;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.cosmetics.skills.DelvesCS;
 import com.playmonumenta.plugins.particle.PartialParticle;
@@ -148,7 +149,7 @@ public class TwistedCompanionCS extends HuntingCompanionCS implements DelvesCS {
 		world.playSound(loc, Sound.ITEM_TRIDENT_THROW, SoundCategory.NEUTRAL, 1.0f, 0.75f);
 
 		spawnRing(loc, player, radius);
-		if (player.isOnline() && player.getWorld() == summon.getWorld()) {
+		if (player.isOnline() && LocUtil.sameWorld(player.getLocation(), summon.getLocation())) {
 			createOrb(new Vector(FastUtils.randomDoubleInRange(-1, 1), 1,
 				FastUtils.randomDoubleInRange(-1, 1)), loc, player, player);
 		}
@@ -221,7 +222,7 @@ public class TwistedCompanionCS extends HuntingCompanionCS implements DelvesCS {
 
 			@Override
 			public void run() {
-				if (!mL.getWorld().equals(target.getWorld())) {
+				if (!LocUtil.isLoaded(mL) || !LocUtil.sameWorld(mL, target.getLocation())) {
 					cancel();
 					return;
 				}
@@ -251,7 +252,7 @@ public class TwistedCompanionCS extends HuntingCompanionCS implements DelvesCS {
 
 						.spawnAsPlayerActive(mPlayer);
 
-					if (mT > 5 && mL.distance(to) < 0.35) {
+					if (mT > 5 && LocUtil.withinRange(mL, to, 0.35)) {
 						world.playSound(mL, Sound.ENTITY_FOX_AGGRO, SoundCategory.NEUTRAL, 1.25f, 0);
 						world.playSound(mL, Sound.ENTITY_FOX_BITE, SoundCategory.NEUTRAL, 1.25f, 0.5f);
 						new PartialParticle(Particle.CRIT, mL, 20, 0, 0, 0, 0.6F)

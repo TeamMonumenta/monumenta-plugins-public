@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.cosmetics.skills.cleric;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.particle.PPCircle;
 import com.playmonumenta.plugins.particle.PartialParticle;
@@ -171,7 +172,7 @@ public class VitalityExtractionCS extends HeavenlyBoonCS {
 
 				Location to = LocationUtils.getHalfHeightLocation(player);
 
-				if (!to.getWorld().equals(world)) {
+				if (!LocUtil.sameWorld(to, mL)) {
 					this.cancel();
 					return;
 				}
@@ -207,7 +208,7 @@ public class VitalityExtractionCS extends HeavenlyBoonCS {
 						new Particle.DustOptions(c, 1.2f))
 						.spawnAsPlayerActive(player);
 
-					if (mT > 5 && mL.distance(to) < 0.35) {
+					if (mT > 5 && LocUtil.withinRange(mL, to, 0.35)) {
 						world.playSound(player.getLocation(), Sound.BLOCK_BREWING_STAND_BREW, SoundCategory.PLAYERS, 1.3f, 1.0f);
 						world.playSound(player.getLocation(), Sound.ITEM_GLOW_INK_SAC_USE, SoundCategory.PLAYERS, 2.0f, 0.8f);
 						this.cancel();

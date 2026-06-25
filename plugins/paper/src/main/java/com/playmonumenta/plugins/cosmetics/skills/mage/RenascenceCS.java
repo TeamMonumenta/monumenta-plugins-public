@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.cosmetics.skills.mage;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.particle.PPCircle;
@@ -208,11 +209,15 @@ public class RenascenceCS extends PrismaticShieldCS {
 
 			@Override
 			public void run() {
+				if (!LocUtil.isLoaded(mL)) {
+					cancel();
+					return;
+				}
 				mT++;
 
 				Location to = optLoc != null ? optLoc : LocationUtils.getHalfHeightLocation(player);
 
-				if (to.getWorld() != world) {
+				if (!LocUtil.sameWorld(to, mL)) {
 					this.cancel();
 					return;
 				}
@@ -249,7 +254,7 @@ public class RenascenceCS extends PrismaticShieldCS {
 						new Particle.DustOptions(c, 1.4f))
 						.spawnAsPlayerActive(player);
 
-					if (mT > 5 && mL.distance(to) < 0.35) {
+					if (mT > 5 && LocUtil.withinRange(mL, to, 0.35)) {
 						world.playSound(player.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, SoundCategory.PLAYERS, 1.2f, 1.6f);
 						world.playSound(player.getLocation(), Sound.ENTITY_ZOMBIE_VILLAGER_CONVERTED, SoundCategory.PLAYERS, 1f, 2f);
 						new PartialParticle(Particle.FIREWORKS_SPARK, mL, 10, 0f, 0f, 0f, 0.2F)

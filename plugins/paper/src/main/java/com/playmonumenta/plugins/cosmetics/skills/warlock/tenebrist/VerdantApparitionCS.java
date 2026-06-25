@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.cosmetics.skills.warlock.tenebrist;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.particle.PPCircle;
 import com.playmonumenta.plugins.particle.PPLine;
@@ -106,7 +107,7 @@ public class VerdantApparitionCS extends HauntingShadesCS {
 	}
 
 	public void drawTreeRecursively(Player player, int iteration, Location loc, Vector direction, double length, double angle, Location origin, double maxDistance) {
-		if (iteration > 8 || loc.distance(origin) > maxDistance) {
+		if (iteration > 8 || LocUtil.notWithinRangeAnyWorld(loc, origin, maxDistance)) {
 			return;
 		}
 

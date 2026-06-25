@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.cosmetics.finishers;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Constants.Note;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.cosmetics.CosmeticsManager;
@@ -74,17 +75,11 @@ public class HarmonicDissonanceFinisher implements EliteFinisher {
 				recentlyKilled.remove(0);
 			}
 
-			World world = loc.getWorld();
 			mTopLocations.add(getEntityTopLocation(killedMob));
 			while (mTopLocations.size() > MAX_NOTES) {
 				mTopLocations.remove(0);
 			}
-			mTopLocations.removeIf(testLoc -> {
-				if (!world.equals(testLoc.getWorld())) {
-					return true;
-				}
-				return loc.distanceSquared(testLoc) >= 10000;
-			});
+			mTopLocations.removeIf(testLoc -> LocUtil.notWithinRangeAnyWorld(loc, testLoc, 100));
 
 			if (mTicks >= MAX_TRACKED_KILLS) {
 				mTicks = 0;

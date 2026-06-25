@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.cosmetics.skills.alchemist;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.cosmetics.skills.DepthsCS;
 import com.playmonumenta.plugins.particle.PPPeriodic;
@@ -150,7 +151,7 @@ public class SunriseBrewCS extends BezoarCS implements DepthsCS {
 				mT++;
 
 				Location to = mPlayer.getLocation().add(0, 1, 0);
-				if (to.getWorld() != world) {
+				if (!LocUtil.sameWorld(to, mL)) {
 					cancel();
 					return;
 				}
@@ -172,7 +173,7 @@ public class SunriseBrewCS extends BezoarCS implements DepthsCS {
 					new PartialParticle(Particle.REDSTONE, mL, 1, 0, 0, 0, 0, SUNDROP_DRIP_COLOR)
 						.spawnAsPlayerActive(mPlayer);
 
-					if (mT > 5 && mL.distance(to) < 0.35) {
+					if (mT > 5 && LocUtil.withinRange(mL, to, 0.35)) {
 						world.playSound(mL, Sound.BLOCK_POINTED_DRIPSTONE_DRIP_WATER_INTO_CAULDRON, SoundCategory.PLAYERS, 1, 0.75f);
 						world.playSound(mL, Sound.BLOCK_POINTED_DRIPSTONE_DRIP_WATER_INTO_CAULDRON, SoundCategory.PLAYERS, 1, 0.5f);
 						new PartialParticle(Particle.CRIT_MAGIC, mL, 15, 0, 0, 0, 0.6F)

@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.cosmetics.skills.alchemist.harbinger;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.abilities.alchemist.AlchemistPotions;
 import com.playmonumenta.plugins.cosmetics.skills.alchemist.ArcanePotionsCS;
 import com.playmonumenta.plugins.particle.PPCircle;
@@ -46,7 +47,7 @@ public class ArcaneEnhancementsCS extends EsotericEnhancementsCS {
 	 * Plays a sound from the aberration's location while making sure the caster always hears it (as long as they can see the creeper)
 	 */
 	private static void playSound(Player player, LivingEntity aberration, float volume, float pitch) {
-		if (player.getWorld() == aberration.getWorld() && player.getLocation().distanceSquared(aberration.getLocation()) > 5 * 5) {
+		if (LocUtil.notWithinRangeAnyWorld(player.getLocation(), aberration.getLocation(), 5)) {
 			// if far from the caster, play normal sound for other players and a closer one for the caster so that they can always hear it
 			for (Player p : aberration.getTrackedBy()) {
 				if (p != player) {

@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.cosmetics.skills.rogue;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkill;
 import com.playmonumenta.plugins.particle.PPLine;
@@ -35,7 +36,7 @@ public class DaggerThrowCS implements CosmeticSkill {
 	}
 
 	public void daggerParticle(Location startLoc, Location endLoc, Player player) {
-		if (startLoc.getWorld() != endLoc.getWorld()) {
+		if (!LocUtil.sameWorld(startLoc, endLoc)) {
 			return;
 		}
 		new PPLine(Particle.REDSTONE, startLoc, endLoc).countPerMeter(10).delta(0.1).data(DAGGER_THROW_COLOR).spawnAsPlayerActive(player);

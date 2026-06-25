@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.cosmetics.skills.cleric;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkill;
@@ -101,7 +102,7 @@ public class TouchofRadianceCS implements CosmeticSkill {
 
 				Location to = target.getEyeLocation();
 
-				if (to.getWorld() != mL.getWorld()) {
+				if (!LocUtil.sameWorld(to, mL)) {
 					this.cancel();
 					return;
 				}
@@ -131,7 +132,7 @@ public class TouchofRadianceCS implements CosmeticSkill {
 						new PartialParticle(Particle.REDSTONE, mL, 1).data(new Particle.DustOptions(FastUtils.RANDOM.nextBoolean() ? ORANGE_1 : ORANGE_2, 1.2f)).spawnAsPlayerActive(caster);
 					}
 
-					if (mT > 5 && mL.distance(to) < 0.5) {
+					if (mT > 5 && LocUtil.withinRange(mL, to, 0.5)) {
 						this.cancel();
 						return;
 					}

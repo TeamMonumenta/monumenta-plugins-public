@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.cosmetics.skills.cleric;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.cosmetics.skills.DelvesCS;
 import com.playmonumenta.plugins.particle.PartialParticle;
@@ -155,10 +156,14 @@ public class TouchOfEntropyCS extends HandOfLightCS implements DelvesCS {
 
 			@Override
 			public void run() {
+				if (!LocUtil.isLoaded(mL)) {
+					cancel();
+					return;
+				}
 				mT++;
 
 				Location to = optLoc != null ? optLoc : LocationUtils.getHalfHeightLocation(target);
-				if (!to.getWorld().equals(mL.getWorld())) {
+				if (!LocUtil.sameWorld(to, mL)) {
 					cancel();
 					return;
 				}
@@ -203,7 +208,7 @@ public class TouchOfEntropyCS extends HandOfLightCS implements DelvesCS {
 							.spawnAsPlayerActive(mPlayer);
 					}
 
-					if (mT > 5 && mL.distance(to) < 0.35) {
+					if (mT > 5 && LocUtil.withinRange(mL, to, 0.35)) {
 						if (damage) {
 							world.playSound(mL, Sound.ENTITY_GHAST_DEATH, SoundCategory.PLAYERS, 0.85f, 0.65f);
 							world.playSound(mL, Sound.ENTITY_EVOKER_CAST_SPELL, SoundCategory.PLAYERS, 0.85f, 0.5f);

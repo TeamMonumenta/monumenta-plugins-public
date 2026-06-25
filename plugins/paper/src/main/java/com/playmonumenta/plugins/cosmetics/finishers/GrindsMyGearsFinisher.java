@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.cosmetics.finishers;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import java.util.ArrayList;
@@ -84,7 +85,7 @@ public class GrindsMyGearsFinisher implements EliteFinisher {
 
 			@Override
 			public void run() {
-				if (!loc.isWorldLoaded() || !loc.isChunkLoaded()) {
+				if (!LocUtil.isLoaded(loc)) {
 					cancel();
 					return;
 				}

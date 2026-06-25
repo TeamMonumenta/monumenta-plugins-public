@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.cosmetics.skills.warlock.reaper;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.particle.PPCircle;
 import com.playmonumenta.plugins.particle.PPLine;
@@ -67,6 +68,10 @@ public class StringofThornsCS extends VoodooBondsCS {
 
 			@Override
 			public void run() {
+				if (!LocUtil.isLoaded(mLoc)) {
+					cancel();
+					return;
+				}
 				for (int i = 0; i < 8; i++) {
 					Vector offset = VectorUtils.rotateTargetDirection(mDir, 90 * (i % 2 == 0 ? 1 : -1), 0).multiply(0.45);
 					Location pLoc = mLoc.clone().add(offset);
@@ -91,7 +96,7 @@ public class StringofThornsCS extends VoodooBondsCS {
 
 
 					mLoc.add(mDir.clone().multiply(0.5));
-					if (mLoc.distance(endLoc) < 0.55) {
+					if (LocUtil.withinRange(mLoc, endLoc, 0.55)) {
 						this.cancel();
 					}
 				}
@@ -104,11 +109,16 @@ public class StringofThornsCS extends VoodooBondsCS {
 		}.runTaskTimer(Plugin.getInstance(), 0, 1);
 
 		startLoc.subtract(0, 2, 0);
+		final Location mStartLoc = startLoc.clone();
 		new BukkitRunnable() {
 			double mD = 30;
 
 			@Override
 			public void run() {
+				if (!LocUtil.isLoaded(mStartLoc)) {
+					cancel();
+					return;
+				}
 				Vector vec;
 				for (double degree = mD; degree < mD + 40; degree += 8) {
 					double radian1 = Math.toRadians(degree);
@@ -116,11 +126,11 @@ public class StringofThornsCS extends VoodooBondsCS {
 					double sin = FastUtils.sin(radian1);
 					for (double r = 1; r < 5; r += 0.5) {
 						vec = new Vector(cos * r, 1, sin * r);
-						vec = VectorUtils.rotateXAxis(vec, startLoc.getPitch());
-						vec = VectorUtils.rotateYAxis(vec, startLoc.getYaw());
+						vec = VectorUtils.rotateXAxis(vec, mStartLoc.getPitch());
+						vec = VectorUtils.rotateYAxis(vec, mStartLoc.getYaw());
 
-						Location l = startLoc.clone().add(vec);
-						DustOptions color = ParticleUtils.getTransition(TRANSITION_GREEN_1, TRANSITION_GREEN_2, l.distance(endLoc) / startLoc.distance(endLoc) * 1.1);
+						Location l = mStartLoc.clone().add(vec);
+						DustOptions color = ParticleUtils.getTransition(TRANSITION_GREEN_1, TRANSITION_GREEN_2, l.distance(endLoc) / mStartLoc.distance(endLoc) * 1.1);
 						new PartialParticle(Particle.REDSTONE, l, 1, 0.1, 0.1, 0.1, color).spawnAsPlayerActive(player);
 					}
 				}
@@ -188,7 +198,7 @@ public class StringofThornsCS extends VoodooBondsCS {
 			.countPerMeter(16).groupingDistance(0).delta(0.03).spawnAsPlayerActive(player);
 
 		// draw thorns along the way
-		if (sourceMobLoc.distance(toMobLoc) > 1) {
+		if (LocUtil.notWithinRangeAnyWorld(sourceMobLoc, toMobLoc, 1)) {
 			Vector direction = LocationUtils.getDirectionTo(toMobLoc, sourceMobLoc);
 			Location thornLoc = sourceMobLoc.clone().add(direction);
 			double length = 0.75;
@@ -208,7 +218,7 @@ public class StringofThornsCS extends VoodooBondsCS {
 
 				thornLoc.add(direction.clone().multiply(length));
 
-				if (thornLoc.distance(toMobLoc) < 0.75) {
+				if (LocUtil.withinRange(thornLoc, toMobLoc, 0.75)) {
 					break;
 				}
 			}

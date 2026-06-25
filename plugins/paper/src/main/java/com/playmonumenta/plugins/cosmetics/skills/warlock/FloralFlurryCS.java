@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.cosmetics.skills.warlock;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.particle.PPLine;
 import com.playmonumenta.plugins.particle.PartialParticle;
@@ -187,7 +188,7 @@ public class FloralFlurryCS extends CursedWoundCS {
 
 				Location to = optLoc != null ? optLoc : LocationUtils.getHalfHeightLocation(player);
 
-				if (to.getWorld() == null || !to.getWorld().equals(mL.getWorld())) {
+				if (!LocUtil.sameWorld(to, mL)) {
 					this.cancel();
 					return;
 				}
@@ -219,7 +220,7 @@ public class FloralFlurryCS extends CursedWoundCS {
 					}
 
 
-					if (mT > 5 && mL.distance(to) < 0.35) {
+					if (mT > 5 && LocUtil.withinRange(mL, to, 0.35)) {
 						world.playSound(player.getLocation(), Sound.ITEM_ARMOR_EQUIP_CHAIN, SoundCategory.PLAYERS, 1, 0.8f);
 						new PartialParticle(Particle.SCRAPE, mL, 8, 0, 9).spawnAsPlayerActive(player);
 						new PartialParticle(Particle.SPELL_INSTANT, mL, 3, 0.1, 0).spawnAsPlayerActive(player);
