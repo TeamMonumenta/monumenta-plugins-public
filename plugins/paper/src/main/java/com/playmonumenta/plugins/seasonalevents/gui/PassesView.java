@@ -20,6 +20,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 public class PassesView extends View {
 	public static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("d MMMM yyyy");
 	private static final int PAGE_DELTA = 3;
+	private static final int PASSES_PER_COLUMN = 4;
 	private static final int COLUMNS_SHOWN = 6;
 
 	int mStartColumn;
@@ -58,9 +59,9 @@ public class PassesView extends View {
 		}
 
 		Iterator<SeasonalPass> passIter = SeasonalEventManager.mAllPasses.values().iterator();
-		for (int column = -mStartColumn; column < COLUMNS_SHOWN; column++) {
+		for (int column = mStartColumn; column < COLUMNS_SHOWN; column++) {
 			int x = column + 2;
-			for (int row = 0; row < 4; row++) {
+			for (int row = 0; row < PASSES_PER_COLUMN; row++) {
 				if (!passIter.hasNext()) {
 					return;
 				}
@@ -110,7 +111,8 @@ public class PassesView extends View {
 	}
 
 	private int getMaxColumn() {
-		return (SeasonalEventManager.mAllPasses.size() / 4) - (COLUMNS_SHOWN - 1);
+		int lastColumn = Math.floorDiv(Math.max(1, SeasonalEventManager.mAllPasses.size()) + PASSES_PER_COLUMN - 1, PASSES_PER_COLUMN);
+		return Math.max(0, lastColumn - COLUMNS_SHOWN + 1);
 	}
 
 	public void prevPage() {
