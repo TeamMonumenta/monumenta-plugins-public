@@ -53,10 +53,12 @@ import net.luckperms.api.model.group.GroupManager;
 import net.luckperms.api.model.user.User;
 import net.luckperms.api.model.user.UserManager;
 import net.luckperms.api.node.Node;
+import net.luckperms.api.node.NodeEqualityPredicate;
 import net.luckperms.api.node.NodeType;
 import net.luckperms.api.node.matcher.NodeMatcher;
 import net.luckperms.api.node.types.InheritanceNode;
 import net.luckperms.api.node.types.MetaNode;
+import net.luckperms.api.node.types.PermissionNode;
 import net.luckperms.api.node.types.PrefixNode;
 import net.luckperms.api.platform.PlayerAdapter;
 import net.luckperms.api.query.Flag;
@@ -375,13 +377,22 @@ public class LuckPermsIntegration implements Listener {
 	}
 
 	public static Optional<Boolean> hasPermission(PermissionHolder permissionHolder, String permission) {
-		Tristate tristate = permissionHolder.getCachedData()
-			.getPermissionData(QueryOptions.nonContextual()).checkPermission(permission);
+		PermissionNode permissionNode = PermissionNode.builder(permission).build();
+		Tristate tristate = permissionHolder.data().contains(permissionNode, NodeEqualityPredicate.ONLY_KEY);
 
 		if (Tristate.UNDEFINED.equals(tristate)) {
 			return Optional.empty();
 		}
 		return Optional.of(tristate.asBoolean());
+	}
+
+	public static @Nullable String getMetaValue(PermissionHolder permissionHolder, String metaKey, QueryOptions queryOptions) {
+		for (MetaNode metaNode : permissionHolder.resolveInheritedNodes(NodeType.META, queryOptions)) {
+			if (metaKey.equals(metaNode.getMetaKey())) {
+				return metaNode.getMetaValue();
+			}
+		}
+		return null;
 	}
 
 	/**
@@ -413,9 +424,7 @@ public class LuckPermsIntegration implements Listener {
 				continue;
 			}
 
-			String guildName = group.getCachedData()
-				.getMetaData(QueryOptions.nonContextual())
-				.getMetaValue(GUILD_MEMBER_GUILD_NAME_MK);
+			String guildName = getMetaValue(group, GUILD_MEMBER_GUILD_NAME_MK, QueryOptions.nonContextual());
 
 			if (guildName != null) {
 				return group;
@@ -566,11 +575,7 @@ public class LuckPermsIntegration implements Listener {
 			return null;
 		}
 
-		return getGuildColor(group.getCachedData().getMetaData(QueryOptions.nonContextual()));
-	}
-
-	public static @Nullable TextColor getGuildColor(CachedMetaData cachedMetaData) {
-		String hexString = cachedMetaData.getMetaValue(GUILD_ROOT_COLOR_MK);
+		String hexString = getMetaValue(group, GUILD_ROOT_COLOR_MK, QueryOptions.nonContextual());
 		if (hexString == null) {
 			return null;
 		}
@@ -582,11 +587,7 @@ public class LuckPermsIntegration implements Listener {
 		if (guildRoot == null) {
 			return null;
 		}
-		return getGuildPlainTag(guildRoot.getCachedData().getMetaData(QueryOptions.nonContextual()));
-	}
-
-	public static @Nullable String getGuildPlainTag(CachedMetaData cachedMetaData) {
-		return cachedMetaData.getMetaValue(GUILD_ROOT_PLAIN_TAG_MK);
+		return getMetaValue(guildRoot, GUILD_ROOT_PLAIN_TAG_MK, QueryOptions.nonContextual());
 	}
 
 	public static @Nullable String getGuildPartialId(Group group) {
@@ -606,11 +607,7 @@ public class LuckPermsIntegration implements Listener {
 		if (guildRoot == null) {
 			return null;
 		}
-		return getRawGuildName(guildRoot.getCachedData().getMetaData(QueryOptions.nonContextual()));
-	}
-
-	public static @Nullable String getRawGuildName(CachedMetaData cachedMetaData) {
-		return cachedMetaData.getMetaValue(GUILD_ROOT_NAME_MK);
+		return getMetaValue(guildRoot, GUILD_ROOT_NAME_MK, QueryOptions.nonContextual());
 	}
 
 	public static String getNonNullGuildName(Group group) {
@@ -618,7 +615,7 @@ public class LuckPermsIntegration implements Listener {
 		if (guildRoot == null) {
 			return group.getName() + " <Guild is invalid (no guild root found)>";
 		}
-		String guildRootName = guildRoot.getCachedData().getMetaData(QueryOptions.nonContextual()).getMetaValue(GUILD_ROOT_NAME_MK);
+		String guildRootName = getRawGuildName(guildRoot);
 		if (guildRootName == null) {
 			return group.getName() + " <Guild name is not set>";
 		}
@@ -626,14 +623,18 @@ public class LuckPermsIntegration implements Listener {
 	}
 
 	public static Component getGuildFullComponent(Group guild) {
-		CachedMetaData cachedMetaData = guild.getCachedData().getMetaData(QueryOptions.nonContextual());
-		TextColor guildColor = getGuildColor(cachedMetaData);
-		String guildPlainTag = getGuildPlainTag(cachedMetaData);
-		if (guildPlainTag == null) {
-			guildPlainTag = "";
+		TextColor guildColor = null;
+		String guildPlainTag = "";
+		Component guildName = Component.empty();
+		for (MetaNode node : guild.resolveInheritedNodes(NodeType.META, QueryOptions.nonContextual())) {
+			switch (node.getMetaKey()) {
+				case GUILD_ROOT_COLOR_MK -> guildColor = TextColor.fromHexString(node.getMetaValue());
+				case GUILD_ROOT_PLAIN_TAG_MK -> guildPlainTag = "[" + node.getMetaValue() + "]";
+				case GUILD_ROOT_NAME_MK -> guildName = Component.text(node.getMetaValue());
+				default -> {
+				}
+			}
 		}
-		String rawGuildName = getRawGuildName(cachedMetaData);
-		Component guildName = rawGuildName == null ? Component.empty() : Component.text(rawGuildName);
 
 		Component guildTag;
 		if (guildColor == null) {
@@ -656,11 +657,10 @@ public class LuckPermsIntegration implements Listener {
 		if (guildRoot == null) {
 			return null;
 		}
-		CachedMetaData cachedMetaData = guildRoot.getCachedData().getMetaData(QueryOptions.nonContextual());
-		if (cachedMetaData.getMetaValue(GUILD_ROOT_LOCKDOWN_MK) != null) {
+		if (getMetaValue(guildRoot, GUILD_ROOT_LOCKDOWN_MK, QueryOptions.nonContextual()) != null) {
 			return null;
 		}
-		return cachedMetaData.getMetaValue(GUILD_ROOT_NAME_MK);
+		return getMetaValue(guildRoot, GUILD_ROOT_NAME_MK, QueryOptions.nonContextual());
 	}
 
 	public static Component getGroupDescription(@Nullable Group group) {

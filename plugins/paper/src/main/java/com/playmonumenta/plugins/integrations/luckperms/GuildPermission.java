@@ -4,7 +4,6 @@ import com.playmonumenta.plugins.Plugin;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -13,9 +12,8 @@ import net.luckperms.api.model.data.NodeMap;
 import net.luckperms.api.model.group.Group;
 import net.luckperms.api.model.user.User;
 import net.luckperms.api.node.Node;
+import net.luckperms.api.node.NodeEqualityPredicate;
 import net.luckperms.api.node.types.PermissionNode;
-import net.luckperms.api.query.Flag;
-import net.luckperms.api.query.QueryMode;
 import net.luckperms.api.query.QueryOptions;
 import net.luckperms.api.util.Tristate;
 import org.bukkit.Bukkit;
@@ -208,6 +206,17 @@ public enum GuildPermission {
 		return guildPermissionStringPrefix(partialId) + mSubPerm;
 	}
 
+	public @Nullable PermissionNode guildPermissionNode(Group guild, @Nullable Boolean value) {
+		if (value == null) {
+			return null;
+		}
+		String guildPerm = guildPermissionString(guild);
+		if (guildPerm == null) {
+			return null;
+		}
+		return PermissionNode.builder().permission(guildPerm).value(value).build();
+	}
+
 	// Used to disable a permission due to bugs
 	public String globalDisablePermissionString() {
 		return DISABLE_GUILD_PERM_PREFIX + mSubPerm;
@@ -231,19 +240,12 @@ public enum GuildPermission {
 	 * @return True or false if explicitly set, otherwise null
 	 */
 	public @Nullable Boolean getExplicitPermission(Group guild, PermissionHolder permissionHolder) {
-		String guildPerm = guildPermissionString(guild);
-		if (guildPerm == null) {
+		PermissionNode permissionNode = guildPermissionNode(guild, true);
+		if (permissionNode == null) {
 			return null;
 		}
 
-		Tristate tristate = permissionHolder.getCachedData()
-			.getPermissionData(
-				QueryOptions
-					.builder(QueryMode.NON_CONTEXTUAL)
-					.flags(Set.of(Flag.INCLUDE_NODES_WITHOUT_SERVER_CONTEXT, Flag.INCLUDE_NODES_WITHOUT_WORLD_CONTEXT))
-					.build()
-			).checkPermission(guildPerm);
-
+		Tristate tristate = permissionHolder.data().contains(permissionNode, NodeEqualityPredicate.ONLY_KEY);
 		if (Tristate.UNDEFINED.equals(tristate)) {
 			return null;
 		}
@@ -277,8 +279,8 @@ public enum GuildPermission {
 			}
 		}
 
-		if (value != null) {
-			PermissionNode permissionNode = PermissionNode.builder().permission(guildPerm).value(value).build();
+		PermissionNode permissionNode = guildPermissionNode(guild, value);
+		if (permissionNode != null) {
 			data.add(permissionNode);
 		}
 
@@ -408,32 +410,33 @@ public enum GuildPermission {
 		}
 
 		// Guild not found
-		if (guild == null) {
+		Group guildRoot = LuckPermsIntegration.getGuildRoot(guild);
+		if (guildRoot == null) {
 			return false;
 		}
 
 		User user = LuckPermsIntegration.getUser(player);
 		Boolean value;
-		GuildAccessLevel level = LuckPermsIntegration.getAccessLevel(guild, user);
+		GuildAccessLevel level = LuckPermsIntegration.getAccessLevel(guildRoot, user);
 
 		if (GuildAccessLevel.PUBLIC.equals(level)) {
 			// Check explicit permission first
-			value = getExplicitPermission(guild, user);
+			value = getExplicitPermission(guildRoot, user);
 			if (value != null) {
 				return value;
 			}
 
 			// Check public access
-			Group publicGroup = GuildAccessLevel.PUBLIC.getLoadedGroupFromRoot(guild);
+			Group publicGroup = GuildAccessLevel.PUBLIC.getLoadedGroupFromRoot(guildRoot);
 			if (publicGroup == null) {
 				return false;
 			}
-			value = getExplicitPermission(guild, publicGroup);
+			value = getExplicitPermission(guildRoot, publicGroup);
 			return value != null && value;
 		}
 
 		// Normal permission check should be sufficient
-		String guildPermissionString = guildPermissionString(guild);
+		String guildPermissionString = guildPermissionString(guildRoot);
 		return guildPermissionString != null && player.hasPermission(guildPermissionString);
 	}
 

@@ -32,6 +32,8 @@ import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import net.luckperms.api.node.NodeEqualityPredicate;
+import net.luckperms.api.node.types.PermissionNode;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -430,7 +432,8 @@ public class SocialManager implements Listener {
 
 			// Check if the receiver has the block exemption permission
 			LuckPermsIntegration.loadUser(receiverUuid).thenAcceptAsync(receiver -> {
-				if (receiver.getCachedData().getPermissionData().checkPermission(BLOCK_EXEMPTION_PERMISSION).asBoolean()) {
+				PermissionNode permissionNode = PermissionNode.builder(BLOCK_EXEMPTION_PERMISSION).build();
+				if (receiver.data().contains(permissionNode, NodeEqualityPredicate.ONLY_KEY).asBoolean()) {
 					if (sender != null) {
 						sender.sendMessage(appendPrefix(Component.text("You cannot block " + resolveName(receiverUuid) + "!", NamedTextColor.RED)));
 					}
@@ -585,7 +588,8 @@ public class SocialManager implements Listener {
 				data.forEach((key, value) -> {
 					UUID blockedPlayerUuid = UUID.fromString(key);
 					CompletableFuture<Void> unblockFuture = LuckPermsIntegration.loadUser(blockedPlayerUuid).thenAcceptAsync(blockedUser -> {
-						if (blockedUser.getCachedData().getPermissionData().checkPermission(BLOCK_EXEMPTION_PERMISSION).asBoolean()) {
+						PermissionNode permissionNode = PermissionNode.builder(BLOCK_EXEMPTION_PERMISSION).build();
+						if (blockedUser.data().contains(permissionNode, NodeEqualityPredicate.ONLY_KEY).asBoolean()) {
 							// Automatically unblock the exempted player
 							unblockPlayer(playerUuid, blockedPlayerUuid);
 						}

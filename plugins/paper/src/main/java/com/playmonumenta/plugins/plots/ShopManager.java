@@ -934,6 +934,7 @@ public class ShopManager implements Listener {
 				player.sendMessage(Component.text(msg, NamedTextColor.RED));
 				throw CommandAPI.failWithString(msg);
 			}
+
 			if (!GuildPermission.GUILD_SHOP.hasAccess(guild, player)) {
 				player.sendMessage(Component.text(msg, NamedTextColor.RED));
 				throw CommandAPI.failWithString(msg);
