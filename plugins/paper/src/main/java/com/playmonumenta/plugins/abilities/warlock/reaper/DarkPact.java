@@ -7,6 +7,8 @@ import com.playmonumenta.plugins.abilities.AbilityTrigger;
 import com.playmonumenta.plugins.abilities.AbilityTriggerInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
+import com.playmonumenta.plugins.abilities.KillTriggeredAbilityTracker;
+import com.playmonumenta.plugins.abilities.KillTriggeredAbilityTracker.KillTriggeredAbility;
 import com.playmonumenta.plugins.abilities.warlock.SoulRend;
 import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
@@ -15,6 +17,7 @@ import com.playmonumenta.plugins.effects.Aesthetics;
 import com.playmonumenta.plugins.effects.Effect;
 import com.playmonumenta.plugins.effects.PercentDamageDealt;
 import com.playmonumenta.plugins.effects.PercentHeal;
+import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.events.DamageEvent.DamageType;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.network.ClientModHandler;
@@ -41,11 +44,12 @@ import org.jetbrains.annotations.Nullable;
 import static com.playmonumenta.plugins.Constants.TICKS_PER_SECOND;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perLevel;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.RED;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
-public class DarkPact extends Ability {
+public class DarkPact extends Ability implements KillTriggeredAbility {
 	public static final String PERCENT_HEAL_EFFECT_NAME = "DarkPactPercentHealEffect";
 	private static final int PERCENT_HEAL = -1;
 	private static final String AESTHETICS_EFFECT_NAME = "DarkPactAestheticsEffect";
@@ -59,6 +63,8 @@ public class DarkPact extends Ability {
 	private static final int COOLDOWN = TICKS_PER_SECOND * 14;
 	private static final double EXTENDED_ANTIHEAL = -2.0 / 3.0;
 	private static final int CANCEL_WINDOW = TICKS_PER_SECOND * 7;
+	private static final int BOSS_DAMAGE_THRESHOLD_R2 = 200;
+	private static final int BOSS_DAMAGE_THRESHOLD_R3 = 300;
 
 	public static final String CHARM_COOLDOWN = "Dark Pact Cooldown";
 	public static final String CHARM_DAMAGE = "Dark Pact Melee Damage";
@@ -86,6 +92,7 @@ public class DarkPact extends Ability {
 			.displayItem(Material.SOUL_SAND)
 			.priorityAmount(950); // multiplicative damage before additive
 
+	private final KillTriggeredAbilityTracker mTracker;
 
 	private final double mPercentDamageDealt;
 	private final int mDuration;
@@ -113,6 +120,7 @@ public class DarkPact extends Ability {
 		mDamageOnDeactivation = CharmManager.calculateFlatAndPercentValue(mPlayer, CHARM_ARTIFACT_DPACT_DAMAGE_ON_END, 0);
 		mDeactivationDamageRadius = CharmManager.getRadius(mPlayer, CHARM_ARTIFACT_DPACT_AOE_RADIUS, 0);
 		mCosmetic = CosmeticSkills.getPlayerCosmeticSkill(player, new DarkPactCS());
+		mTracker = new KillTriggeredAbilityTracker(player, this, BOSS_DAMAGE_THRESHOLD_R2, BOSS_DAMAGE_THRESHOLD_R2, BOSS_DAMAGE_THRESHOLD_R3);
 	}
 
 	public boolean cast() {
@@ -124,14 +132,7 @@ public class DarkPact extends Ability {
 			mPlugin.mEffectManager.clearEffects(mPlayer, PERCENT_HEAL_EFFECT_NAME);
 			mPlugin.mEffectManager.clearEffects(mPlayer, AESTHETICS_EFFECT_NAME);
 
-			if (mDamageOnDeactivation > 0) {
-				mCosmetic.deactivationDamageApplied(mPlayer, mPlayer.getWorld(), mPlayer.getLocation(), mDeactivationDamageRadius);
-				Hitbox hitbox = new Hitbox.SphereHitbox(LocationUtils.getHalfHeightLocation(mPlayer), mDeactivationDamageRadius);
-				for (LivingEntity le : hitbox.getHitMobs()) {
-					DamageUtils.damage(mPlayer, le, DamageType.MELEE_SKILL, mDamageOnDeactivation * mAddedAbsorption, ClassAbility.DARK_PACT, true, false);
-					mCosmetic.deactivationDamageAppliedPerMob(mPlayer, le);
-				}
-			}
+			darkPactBomb();
 
 			return true;
 		}
@@ -167,17 +168,9 @@ public class DarkPact extends Ability {
 
 	@Override
 	public void entityDeathEvent(EntityDeathEvent event, boolean shouldGenDrops) {
-		if (event.getEntity().getScoreboardTags().contains(AbilityUtils.IGNORE_TAG)) {
-			return;
-		}
+		updateAbsorption(true);
+		mCosmetic.onKill(mPlayer, event.getEntity());
 
-		Effect aestheticsEffect = mPlugin.mEffectManager.getActiveEffect(mPlayer, AESTHETICS_EFFECT_NAME);
-		if (aestheticsEffect != null) {
-			double absorptionAdded = AbsorptionUtils.addAbsorption(mPlayer, mAbsorption, mMaxAbsorption, aestheticsEffect.getDuration());
-			trackAddedAbsorption(absorptionAdded);
-			aestheticsEffect.setDuration(aestheticsEffect.getDuration() + mDurationIncreaseOnKill);
-			mCosmetic.onKill(mPlayer, event.getEntity());
-		}
 		Effect percentDamageEffect = mPlugin.mEffectManager.getActiveEffect(mPlayer, PERCENT_DAMAGE_DEALT_EFFECT_NAME);
 		if (percentDamageEffect != null) {
 			percentDamageEffect.setDuration(percentDamageEffect.getDuration() + mDurationIncreaseOnKill);
@@ -190,8 +183,50 @@ public class DarkPact extends Ability {
 		}
 	}
 
+	@Override
+	public boolean onDamageDelayed(final DamageEvent event, final LivingEntity enemy) {
+		if (event.getType().equals(DamageType.TRUE)) {
+			return false; // don't count true damage
+		}
+
+		mTracker.updateDamageDealtToBosses(event);
+		return false;
+	}
+
+	@Override
+	public void triggerOnKill(LivingEntity mob) {
+		if (mob.getScoreboardTags().contains(AbilityUtils.IGNORE_TAG)) {
+			return;
+		}
+		updateAbsorption(false);
+	}
+
+	public void updateAbsorption(Boolean extendAbsorptionDuration) {
+		Effect aestheticsEffect = mPlugin.mEffectManager.getActiveEffect(mPlayer, AESTHETICS_EFFECT_NAME);
+		if (aestheticsEffect != null) {
+			double absorptionAdded = AbsorptionUtils.addAbsorption(mPlayer, mAbsorption, mMaxAbsorption, aestheticsEffect.getDuration());
+			trackAddedAbsorption(absorptionAdded);
+			if (extendAbsorptionDuration) {
+				aestheticsEffect.setDuration(aestheticsEffect.getDuration() + mDurationIncreaseOnKill);
+			} else {
+				aestheticsEffect.setDuration(aestheticsEffect.getDuration());
+			}
+		}
+	}
+
 	public void trackAddedAbsorption(double absorption) {
 		mAddedAbsorption += absorption;
+	}
+
+	public void darkPactBomb() {
+		if (mDamageOnDeactivation > 0) {
+			mCosmetic.deactivationDamageApplied(mPlayer, mPlayer.getWorld(), mPlayer.getLocation(), mDeactivationDamageRadius);
+			Hitbox hitbox = new Hitbox.SphereHitbox(LocationUtils.getHalfHeightLocation(mPlayer), mDeactivationDamageRadius);
+			for (LivingEntity le : hitbox.getHitMobs()) {
+				DamageUtils.damage(mPlayer, le, DamageType.MELEE_SKILL, mDamageOnDeactivation * mAddedAbsorption, ClassAbility.DARK_PACT, true, false);
+				mCosmetic.deactivationDamageAppliedPerMob(mPlayer, le);
+			}
+		}
 	}
 
 	@Override
@@ -200,6 +235,7 @@ public class DarkPact extends Ability {
 		mActive = mPlugin.mEffectManager.hasEffect(mPlayer, PERCENT_DAMAGE_DEALT_EFFECT_NAME);
 		if (wasActive != mActive) {
 			ClientModHandler.updateAbility(mPlayer, this);
+			darkPactBomb();
 		}
 	}
 
@@ -225,8 +261,10 @@ public class DarkPact extends Ability {
 			.addStat("Cooldown: %t")
 				.statValues(cooldown(COOLDOWN))
 			.addLine()
-			.addLine("Killing a mob during the *Pact* extends its").styles(PACT_COLOR)
-			.addLine("duration and grants you absorption.")
+			.addLine("Killing a mob or dealing %d0R damage to a boss")
+			.statValues(perRegion(BOSS_DAMAGE_THRESHOLD_R2, BOSS_DAMAGE_THRESHOLD_R3))
+			.addLine("grants you absorption. Additionally, killing a mob")
+			.addLine("extends the duration of *Pact*.").styles(PACT_COLOR)
 			.addLine()
 			.addStat("Effect: +%d Absorption per kill (max +%d)")
 				.statValues(stat(a -> a.mAbsorption, ABSORPTION_ON_KILL), stat(a -> a.mMaxAbsorption, MAX_ABSORPTION))
