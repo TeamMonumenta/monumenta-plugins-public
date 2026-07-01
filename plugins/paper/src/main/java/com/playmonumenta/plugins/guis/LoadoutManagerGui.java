@@ -3,25 +3,20 @@ package com.playmonumenta.plugins.guis;
 import com.google.common.collect.ImmutableSet;
 import com.playmonumenta.plugins.Constants.Keybind;
 import com.playmonumenta.plugins.Plugin;
+import com.playmonumenta.plugins.abilities.AbilityTrigger;
 import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.classes.PlayerSpec;
+import com.playmonumenta.plugins.cosmetics.Cosmetic;
+import com.playmonumenta.plugins.cosmetics.CosmeticType;
 import com.playmonumenta.plugins.cosmetics.VanityManager;
+import com.playmonumenta.plugins.depths.DepthsTree;
 import com.playmonumenta.plugins.listeners.IchorListener;
 import com.playmonumenta.plugins.managers.LoadoutManager;
 import com.playmonumenta.plugins.parrots.ParrotManager;
-import com.playmonumenta.plugins.utils.DelveInfusionUtils;
-import com.playmonumenta.plugins.utils.GUIUtils;
-import com.playmonumenta.plugins.utils.InfusionUtils;
-import com.playmonumenta.plugins.utils.ItemStatUtils;
-import com.playmonumenta.plugins.utils.ItemUtils;
-import com.playmonumenta.plugins.utils.MessagingUtils;
-import com.playmonumenta.plugins.utils.SignUtils;
+import com.playmonumenta.plugins.utils.*;
 import de.tr7zw.nbtapi.NBT;
 import de.tr7zw.nbtapi.iface.ReadableNBT;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -219,7 +214,10 @@ public class LoadoutManagerGui extends NjolGui {
 				"- Left-click to store your current equipment and charms in any free " + LoadoutManager.STORAGE_SHULKER_NAME + "s.\n" +
 					"Use for example to get a clean slate to start a new loadout.\n" +
 					"- Shift left-click to only store equipment and not charms.\n" +
-					"- Right-click to take all items out of " + LoadoutManager.STORAGE_SHULKER_NAME + "s that are not used in any loadout."))
+					"- Right-click to take all items out of " + LoadoutManager.STORAGE_SHULKER_NAME + "s that are not used in any loadout.\n" +
+					"- Swap to search for and retrieve an item."))
+
+
 				.onClick(event -> {
 					if (event.getClick() == ClickType.LEFT || event.getClick() == ClickType.SHIFT_LEFT) {
 						LoadoutManager.Loadout loadout = new LoadoutManager.Loadout(-1, "temp");
@@ -232,6 +230,19 @@ public class LoadoutManagerGui extends NjolGui {
 					} else if (event.getClick() == ClickType.RIGHT) {
 						Plugin.getInstance().mLoadoutManager.retrieveUnusedItems(mPlayer);
 						close();
+					} else if (event.getClick() == ClickType.SWAP_OFFHAND) {
+						SignUtils.newMenu(List.of("", "", "~~~~~~~~~~~", "Item Name:"))
+							.reopenIfFail(false)
+							.response((player, lines) -> {
+								String query = (lines[0].trim() + " " + lines[1].trim()).trim();
+								if (query.isEmpty()) {
+									return false;
+								}
+								Plugin.getInstance().mLoadoutManager.retrieveItemSearch(mPlayer, query);
+								close();
+								return true;
+							})
+							.open(mPlayer);
 					}
 				});
 
@@ -259,10 +270,28 @@ public class LoadoutManagerGui extends NjolGui {
 								lore.add(quickSwapsComponent);
 							}
 							if (loadout.mIncludeClass) {
-								final var playerClass = loadout.mClass.mClass;
-								lore.add(Component.text(playerClass.className() + " (" + loadout.mClass.mSpec.specName() + ")",
-										playerClass.map(x -> x.color()).orElse(NamedTextColor.YELLOW), TextDecoration.BOLD)
-									.decoration(TextDecoration.ITALIC, false));
+								if (!loadout.mUseTree) {
+									final var playerClass = loadout.mClass.mClass;
+									lore.add(Component.text(playerClass.className() + " (" + loadout.mClass.mSpec.specName() + ")",
+											playerClass.map(x -> x.color()).orElse(NamedTextColor.YELLOW), TextDecoration.BOLD)
+										.decoration(TextDecoration.ITALIC, false));
+								} else {
+									int tree = loadout.mDepthsOrZenithTree ? loadout.mZenithTree : loadout.mDepthsTree;
+									if (tree <= 0) {
+										lore.add(Component.text("No Preference", NamedTextColor.YELLOW, TextDecoration.BOLD)
+											.decoration(TextDecoration.ITALIC, false));
+									} else {
+										DepthsTree depthsTree = DepthsTree.OWNABLE_TREES[tree - 1];
+										if (depthsTree == null) {
+											lore.add(Component.text("No Preference", NamedTextColor.YELLOW, TextDecoration.BOLD)
+												.decoration(TextDecoration.ITALIC, false));
+										} else {
+											lore.add(depthsTree.getNameComponent()
+												.decoration(TextDecoration.ITALIC, false)
+												.decoration(TextDecoration.BOLD, true));
+										}
+									}
+								}
 							} else {
 								lore.add(Component.text("No class", NamedTextColor.GRAY, TextDecoration.ITALIC));
 							}
@@ -283,6 +312,20 @@ public class LoadoutManagerGui extends NjolGui {
 									.decoration(TextDecoration.ITALIC, false));
 							} else {
 								lore.add(Component.text("No charms", NamedTextColor.GRAY, TextDecoration.ITALIC));
+							}
+							if (!loadout.mUseTree) {
+								if (loadout.mIncludeKeybinds) {
+									lore.add(Component.text("Has keybinds", NamedTextColor.WHITE)
+										.decoration(TextDecoration.ITALIC, false));
+								} else {
+									lore.add(Component.text("No keybinds", NamedTextColor.GRAY, TextDecoration.ITALIC));
+								}
+								if (loadout.mIncludeCosmeticSkills) {
+									lore.add(Component.text("Has cosmetic skills", NamedTextColor.WHITE)
+										.decoration(TextDecoration.ITALIC, false));
+								} else {
+									lore.add(Component.text("No cosmetic skills", NamedTextColor.GRAY, TextDecoration.ITALIC));
+								}
 							}
 							meta.lore(lore);
 							meta.addItemFlags(ItemFlag.values());
@@ -438,9 +481,8 @@ public class LoadoutManagerGui extends NjolGui {
 					mSelectedLoadout = null;
 					update();
 				});
-
-
-			// ---------- second and third rows: equipment ----------
+			// ===================== FIRST PAGE =====================
+			// ---------- First Page: second and third rows: equipment ----------
 			// button to include/exclude equipment
 			// button to set to current
 			// show equipment
@@ -519,7 +561,7 @@ public class LoadoutManagerGui extends NjolGui {
 			}
 
 
-			// ---------- forth row: vanity ----------
+			// ---------- First Page: forth row: vanity ----------
 			// button to include/exclude vanity
 			// button to set to current
 			// show vanity
@@ -568,7 +610,7 @@ public class LoadoutManagerGui extends NjolGui {
 			}
 
 
-			// ---------- fifth row: charms ----------
+			// ---------- First Page: fifth row: charms ----------
 			// button to include/exclude charms
 			// button to set to current
 			// show charms
@@ -580,7 +622,7 @@ public class LoadoutManagerGui extends NjolGui {
 						Component.text("Left-click to toggle whether", NamedTextColor.GRAY),
 						Component.text("this loadout swaps your charms.", NamedTextColor.GRAY),
 						Component.text("Right-click to toggle between", NamedTextColor.GRAY),
-						Component.text("overworld and zenith charms.", NamedTextColor.GRAY),
+						Component.text("overworld and Zenith charms.", NamedTextColor.GRAY),
 						Component.text("Current mode: ", NamedTextColor.GRAY).append(Component.text(selectedLoadout.mUseZenithCharms ? "zenith" : "overworld", NamedTextColor.WHITE))
 					) :
 					List.of(
@@ -612,43 +654,127 @@ public class LoadoutManagerGui extends NjolGui {
 				}
 			}
 
-			// ---------- last row: class ----------
-			// button to include/exclude class
+			// ---------- First Page: sixth row: class ----------
+			// button to include/exclude class/zenith tree
 			// button to set to current
 			// show class
-			setItem(5, 0, GUIUtils.createBasicItem(selectedLoadout.mIncludeClass ? Material.LIME_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE,
-				"Class " + (selectedLoadout.mIncludeClass ? "Included" : "Excluded"),
-				selectedLoadout.mIncludeClass ? NamedTextColor.GREEN : NamedTextColor.RED, true,
-				"Click to toggle whether this loadout swaps your class and abilities."))
+			setItem(5, 0, GUIUtils.createBasicItem(selectedLoadout.mIncludeClass ? Material.LIME_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE, 1,
+				Component.text("Class " + (selectedLoadout.mIncludeCharms ? "Included" : "Excluded"),
+					selectedLoadout.mIncludeClass ? NamedTextColor.GREEN : NamedTextColor.RED, TextDecoration.BOLD).decoration(TextDecoration.ITALIC, false),
+				mPlayer.getScoreboardTags().contains(ARMORY_ZENITH_UPGRADE_TAG) ?
+					List.of(
+						Component.text("Left-click to toggle whether", NamedTextColor.GRAY),
+						Component.text("this loadout swaps your class.", NamedTextColor.GRAY),
+						Component.text("Right-click to toggle between", NamedTextColor.GRAY),
+						Component.text("overworld class, Depths tree, ", NamedTextColor.GRAY),
+						Component.text("and Zenith tree.", NamedTextColor.GRAY),
+						Component.text("Current mode: ", NamedTextColor.GRAY).append(Component.text(selectedLoadout.mUseTree ? selectedLoadout.mDepthsOrZenithTree ? "zenith" : "depths" : "overworld", NamedTextColor.WHITE))
+					) :
+					List.of(
+						Component.text("Click to toggle whether this", NamedTextColor.GRAY),
+						Component.text("loadout swaps your class.", NamedTextColor.GRAY)
+					), true))
 				.onLeftClick(() -> {
 					selectedLoadout.mIncludeClass = !selectedLoadout.mIncludeClass;
 					update();
+				})
+				.onRightClick(() -> {
+					if (mPlayer.getScoreboardTags().contains(ARMORY_ZENITH_UPGRADE_TAG)) {
+						if (!selectedLoadout.mUseTree) {
+							selectedLoadout.mUseTree = true;
+							selectedLoadout.mDepthsOrZenithTree = false;
+						} else if (!selectedLoadout.mDepthsOrZenithTree) {
+							selectedLoadout.mDepthsOrZenithTree = true;
+						} else {
+							selectedLoadout.mUseTree = false;
+						}
+						update();
+					}
 				});
 			if (selectedLoadout.mIncludeClass) {
 				setItem(5, 1, getPlayerHead(GUIUtils.createBasicItem(Material.PLAYER_HEAD, "Set to current", NamedTextColor.WHITE, true,
-					"Click to set this loadout's stored class and abilities to your current class setup."), mTarget))
+					selectedLoadout.mUseTree ? "Click to set this loadout's stored tree to your current tree preference." : "Click to set this loadout's stored class and abilities to your current class setup."), mTarget))
 					.onLeftClick(() -> {
 						selectedLoadout.setClassFromPlayer(mTarget);
 						update();
 					});
-
-				PlayerClass playerClass = selectedLoadout.mClass.mClass;
-				PlayerSpec spec = selectedLoadout.mClass.mSpec;
-				StringBuilder lore = new StringBuilder();
-				if (playerClass != PlayerClass.NONE) {
-					(spec != PlayerSpec.NONE ? Stream.concat(playerClass.abilities().stream(), spec.abilities().stream()) : playerClass.abilities().stream()).forEach(abilityInfo -> {
-						Integer score = selectedLoadout.mClass.mAbilityScores.get(abilityInfo.getScoreboard());
-						if (score != null && score > 0) {
-							lore.append("\n").append(abilityInfo.getDisplayName()).append(": ").append(score > 2 ? score - 2 + "*" : score);
-						}
-					});
+				if (selectedLoadout.mUseTree) {
+					int tree = selectedLoadout.mDepthsOrZenithTree ? selectedLoadout.mZenithTree : selectedLoadout.mDepthsTree;
+					if (tree > 0) {
+						DepthsTree depthsTree = DepthsTree.OWNABLE_TREES[tree - 1];
+						setItem(5, 2, depthsTree.createItem());
+					} else {
+						setItem(5, 2, GUIUtils.createBasicItem(Material.WOODEN_SWORD, "No Tree", NamedTextColor.WHITE, true));
+					}
+				} else {
+					PlayerClass playerClass = selectedLoadout.mClass.mClass;
+					PlayerSpec spec = selectedLoadout.mClass.mSpec;
+					StringBuilder lore = new StringBuilder();
+					if (playerClass != PlayerClass.NONE) {
+						(spec != PlayerSpec.NONE ? Stream.concat(playerClass.abilities().stream(), spec.abilities().stream()) : playerClass.abilities().stream()).forEach(abilityInfo -> {
+							Integer score = selectedLoadout.mClass.mAbilityScores.get(abilityInfo.getScoreboard());
+							if (score != null && score > 0) {
+								lore.append("\n").append(abilityInfo.getDisplayName()).append(": ").append(score > 2 ? score - 2 + "*" : score);
+							}
+						});
+					}
+					setItem(5, 2, GUIUtils.createBasicItem(playerClass == PlayerClass.NONE ? Material.WOODEN_SWORD : playerClass.displayItem(),
+						playerClass.className() + " (" + spec.specName() + ")",
+						playerClass == PlayerClass.NONE ? NamedTextColor.WHITE : playerClass.color(), true,
+						lore.toString().trim()));
 				}
-				setItem(5, 2, GUIUtils.createBasicItem(playerClass == PlayerClass.NONE ? Material.WOODEN_SWORD : playerClass.displayItem(),
-					playerClass.className() + " (" + spec.specName() + ")",
-					playerClass == PlayerClass.NONE ? NamedTextColor.WHITE : playerClass.color(), true,
-					lore.toString().trim()));
 			}
+			if (!selectedLoadout.mUseTree) {
+				// ---------- keybinds ----------
+				// button to include/exclude keybinds
+				// show keybinds TBD
+				setItem(5, 4, GUIUtils.createBasicItem(selectedLoadout.mIncludeKeybinds ? Material.LIME_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE,
+					"Keybinds " + (selectedLoadout.mIncludeKeybinds ? "Included" : "Excluded"),
+					selectedLoadout.mIncludeKeybinds ? NamedTextColor.GREEN : NamedTextColor.RED, true,
+					"Click to toggle whether this loadout swaps your keybinds."))
+					.onLeftClick(() -> {
+						selectedLoadout.mIncludeKeybinds = !selectedLoadout.mIncludeKeybinds;
+						update();
+					});
+				if (selectedLoadout.mIncludeKeybinds) {
+					StringBuilder lore = new StringBuilder();
+					for (LoadoutManager.Loadout.KeybindSwapInfo keybind : selectedLoadout.mKeybinds) {
+						if (keybind.keybind().isEnabled()) {
+							lore.append(keybind.ability().getDisplayName()).append(" - ").append(keybind.triggerId());
+							lore.append(": \n  ");
+							lore.append(keybind.keybind().getSneaking() == AbilityTrigger.BinaryOption.TRUE ? "Sneak + " : "");
+							lore.append(keybind.keybind().getKey().toString()).append("\n");
+						}
+					}
+					ItemStack keybindDisplayIcon = GUIUtils.createBasicItem(Material.JIGSAW,
+						(lore.isEmpty() ? "No Abilities With Triggers" : "Triggers:"), NamedTextColor.WHITE, true,
+						lore.toString().trim());
+					GUIUtils.setGuiNbtTag(keybindDisplayIcon, "texture", "class_select_trigger", true);
+					setItem(5, 5, keybindDisplayIcon);
 
+				}
+				// ----------  cosmetic skills ----------
+				// button to include/exclude cosmetic skills
+				// show cosmetic skills
+				setItem(5, 6, GUIUtils.createBasicItem(selectedLoadout.mIncludeCosmeticSkills ? Material.LIME_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE,
+					"Cosmetic Skills " + (selectedLoadout.mIncludeCosmeticSkills ? "Included" : "Excluded"),
+					selectedLoadout.mIncludeCosmeticSkills ? NamedTextColor.GREEN : NamedTextColor.RED, true,
+					"Click to toggle whether this loadout swaps cosmetic skills."))
+					.onLeftClick(() -> {
+						selectedLoadout.mIncludeCosmeticSkills = !selectedLoadout.mIncludeCosmeticSkills;
+						update();
+					});
+				if (selectedLoadout.mIncludeCosmeticSkills) {
+					StringBuilder lore = new StringBuilder();
+					for (Cosmetic cosmetic : selectedLoadout.mCosmeticSkills) {
+						lore.append(cosmetic.getName()).append("\n");
+					}
+					setItem(5, 7, GUIUtils.createBasicItem(CosmeticType.COSMETIC_SKILL.getDisplayItem(null),
+						(lore.isEmpty() ? "No Cosmetics Equipped" : "Cosmetic Skills:"), NamedTextColor.WHITE, true,
+						lore.toString().trim()));
+
+				}
+			}
 		}
 	}
 

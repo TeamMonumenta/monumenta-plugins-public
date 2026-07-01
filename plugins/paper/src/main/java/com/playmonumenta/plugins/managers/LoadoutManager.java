@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.managers;
 
+import com.google.common.base.Ascii;
 import com.google.common.collect.ImmutableSet;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -7,10 +8,13 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.playmonumenta.plugins.Constants.Keybind;
 import com.playmonumenta.plugins.Plugin;
-import com.playmonumenta.plugins.abilities.AbilityInfo;
+import com.playmonumenta.plugins.abilities.*;
 import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.classes.PlayerSpec;
+import com.playmonumenta.plugins.cosmetics.Cosmetic;
+import com.playmonumenta.plugins.cosmetics.CosmeticType;
 import com.playmonumenta.plugins.cosmetics.VanityManager;
+import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.effects.AbilitySilence;
 import com.playmonumenta.plugins.effects.EffectManager;
 import com.playmonumenta.plugins.effects.GearChanged;
@@ -283,6 +287,8 @@ public class LoadoutManager implements Listener {
 		boolean swappedVanity = false;
 		boolean swappedCharms = false;
 		boolean swappedClass = false;
+		boolean swappedKeybinds = false;
+		boolean swappedCosmeticSkills = false;
 		if (loadout.mIncludeEquipment || loadout.mIncludeCharms) {
 			if (!ShulkerEquipmentListener.checkAllowedToSwapEquipment(player)) {
 				return;
@@ -542,34 +548,76 @@ public class LoadoutManager implements Listener {
 		}
 
 		// Swap class and abilities
-		boolean safeZone = ZoneUtils.hasZoneProperty(player, ZoneUtils.ZoneProperty.RESIST_5);
-		int yellowCooldown = YellowTesseractOverride.getCooldown(player);
-		if (safeZone && yellowCooldown > 0) {
-			YellowTesseractOverride.setCooldown(player, 0);
-			yellowCooldown = 0;
-		}
-		if (full && loadout.mIncludeClass && !ServerProperties.getDepthsEnabled()) {
-			Loadout testLoadout = new Loadout(-1, "test");
-			testLoadout.setClassFromPlayer(player);
-			if (testLoadout.mClass.mClass != loadout.mClass.mClass
-				|| testLoadout.mClass.mSpec != loadout.mClass.mSpec
-				|| !testLoadout.mClass.mAbilityScores.equals(loadout.mClass.mAbilityScores)) {
-				boolean success = YellowTesseractOverride.loadClass(player, loadout.mClass.mClass, loadout.mClass.mSpec, loadout.mClass.mAbilityScores, false);
-				swappedClass = true;
-				if (success) {
-					if (yellowCooldown != 0) {
-						player.sendMessage(Component.text("Swapping skills is still on cooldown. You have been silenced for 30s.", NamedTextColor.RED)
-							.append(Component.text(" (Swap CD: ", NamedTextColor.AQUA)).append(Component.text(yellowCooldown, NamedTextColor.YELLOW)).append(Component.text(" mins)", NamedTextColor.AQUA)));
-						Plugin.getInstance().mEffectManager.addEffect(player, "YellowTessSilence", new AbilitySilence(30 * 20));
-					} else if (!safeZone) {
-						YellowTesseractOverride.setCooldown(player, 3);
+		if (!loadout.mUseTree) {
+			boolean safeZone = ZoneUtils.hasZoneProperty(player, ZoneUtils.ZoneProperty.RESIST_5);
+			int yellowCooldown = YellowTesseractOverride.getCooldown(player);
+			if (safeZone && yellowCooldown > 0) {
+				YellowTesseractOverride.setCooldown(player, 0);
+				yellowCooldown = 0;
+			}
+			if (full && loadout.mIncludeClass && !ServerProperties.getDepthsEnabled()) {
+				Loadout testLoadout = new Loadout(-1, "test");
+				testLoadout.setClassFromPlayer(player);
+				if (testLoadout.mClass.mClass != loadout.mClass.mClass
+					|| testLoadout.mClass.mSpec != loadout.mClass.mSpec
+					|| !testLoadout.mClass.mAbilityScores.equals(loadout.mClass.mAbilityScores)) {
+					boolean success = YellowTesseractOverride.loadClass(player, loadout.mClass.mClass, loadout.mClass.mSpec, loadout.mClass.mAbilityScores, false);
+					swappedClass = true;
+					if (success) {
+						if (yellowCooldown != 0) {
+							player.sendMessage(Component.text("Swapping skills is still on cooldown. You have been silenced for 30s.", NamedTextColor.RED)
+								.append(Component.text(" (Swap CD: ", NamedTextColor.AQUA)).append(Component.text(yellowCooldown, NamedTextColor.YELLOW)).append(Component.text(" mins)", NamedTextColor.AQUA)));
+							Plugin.getInstance().mEffectManager.addEffect(player, "YellowTessSilence", new AbilitySilence(30 * 20));
+						} else if (!safeZone) {
+							YellowTesseractOverride.setCooldown(player, 3);
+						}
+					} else {
+						player.sendMessage(Component.text("Your class has been reset!", NamedTextColor.RED));
 					}
-				} else {
-					player.sendMessage(Component.text("Your class has been reset!", NamedTextColor.RED));
+				}
+			}
+		} else {
+			if (loadout.mDepthsOrZenithTree) {
+				if (ScoreboardUtils.getScoreboardValue(player, "CZTalisman").orElse(0) != loadout.mZenithTree) {
+					swappedClass = true;
+					ScoreboardUtils.setScoreboardValue(player, "CZTalisman", loadout.mZenithTree);
+				}
+			} else {
+				if (ScoreboardUtils.getScoreboardValue(player, "DDTalisman").orElse(0) != loadout.mDepthsTree) {
+					swappedClass = true;
+					ScoreboardUtils.setScoreboardValue(player, "DDTalisman", loadout.mDepthsTree);
 				}
 			}
 		}
 
+		// Swap class keybinds
+		if (loadout.mIncludeKeybinds && !loadout.mUseTree) {
+			for (Loadout.KeybindSwapInfo keybindSwapInfo : loadout.mKeybinds) {
+				// check if player has matching abilityTrigger on this
+				AbilityTrigger currentTrigger = Plugin.getInstance().mAbilityManager.getCustomTrigger(player, keybindSwapInfo.ability(), keybindSwapInfo.triggerId());
+				if (currentTrigger != null
+					&& !keybindSwapInfo.keybind().equals(currentTrigger)) {
+					swappedKeybinds = true;
+				}
+				Plugin.getInstance().mAbilityManager.setCustomTrigger(player, keybindSwapInfo.ability(), keybindSwapInfo.triggerId(), keybindSwapInfo.keybind());
+			}
+		}
+
+		// Swap cosmetic skills
+		if (loadout.mIncludeCosmeticSkills && !loadout.mUseTree) {
+			List<Cosmetic> currentCosmeticSkills = Plugin.getInstance().mCosmeticsManager.getActiveCosmetics(player, CosmeticType.COSMETIC_SKILL);
+			for (Cosmetic cosmetic : loadout.mCosmeticSkills) {
+				if (currentCosmeticSkills.contains(cosmetic)) {
+					continue;
+				}
+				Plugin.getInstance().mCosmeticsManager.equipCosmetic(player, cosmetic, true);
+				swappedCosmeticSkills = true;
+			}
+		}
+
+		if (swappedCosmeticSkills || swappedKeybinds) {
+			AbilityManager.getManager().updatePlayerAbilities(player, false);
+		}
 		Plugin.getInstance().mItemStatManager.updateStats(player);
 		InventoryUtils.scheduleDelayedEquipmentCheck(Plugin.getInstance(), player, null);
 
@@ -585,6 +633,12 @@ public class LoadoutManager implements Listener {
 		}
 		if (swappedClass) {
 			swappedThings.add("class");
+		}
+		if (swappedKeybinds) {
+			swappedThings.add("keybinds");
+		}
+		if (swappedCosmeticSkills) {
+			swappedThings.add("cosmetic skills");
 		}
 		if (swappedThings.isEmpty()) {
 			player.sendMessage(Component.text("Nothing swapped, you already match this loadout.", NamedTextColor.GRAY));
@@ -656,9 +710,9 @@ public class LoadoutManager implements Listener {
 			if (priority > bestPriority
 				&& (isShulker
 				? (InventoryUtils.numEmptySlots(inv.mInventory) > 0
-				&& (inv.mInventory.equals(player.getEnderChest())
-				|| inv.mInventory.equals(player.getInventory())
-				|| (isSwappableShulker && canPutMoreShulkersIntoEquipmentBox(inv.mInventory))))
+				   && (inv.mInventory.equals(player.getEnderChest())
+					   || inv.mInventory.equals(player.getInventory())
+					   || (isSwappableShulker && canPutMoreShulkersIntoEquipmentBox(inv.mInventory))))
 				: InventoryUtils.canFitInInventory(item, inv.mInventory))) {
 				bestInventory = inv;
 				bestPriority = priority;
@@ -704,13 +758,25 @@ public class LoadoutManager implements Listener {
 			}
 		}
 		if (loadout.mIncludeClass) {
-			if (loadout.mClass.mClass != PlayerClass.getPlayerClass(player)
-				|| loadout.mClass.mSpec != PlayerSpec.getPlayerSpec(player)) {
-				return false;
-			}
-			for (Map.Entry<String, Integer> entry : loadout.mClass.mAbilityScores.entrySet()) {
-				if (ScoreboardUtils.getScoreboardValue(player, entry.getKey()).orElse(0) < entry.getValue()) {
+			if (!loadout.mUseTree) {
+				if (loadout.mClass.mClass != PlayerClass.getPlayerClass(player)
+					|| loadout.mClass.mSpec != PlayerSpec.getPlayerSpec(player)) {
 					return false;
+				}
+				for (Map.Entry<String, Integer> entry : loadout.mClass.mAbilityScores.entrySet()) {
+					if (ScoreboardUtils.getScoreboardValue(player, entry.getKey()).orElse(0) < entry.getValue()) {
+						return false;
+					}
+				}
+			} else {
+				if (loadout.mDepthsOrZenithTree) {
+					if (!(ScoreboardUtils.getScoreboardValue(player, "CZTalisman").orElse(0) == loadout.mZenithTree)) {
+						return false;
+					}
+				} else {
+					if (!(ScoreboardUtils.getScoreboardValue(player, "DDTalisman").orElse(0) == loadout.mDepthsTree)) {
+						return false;
+					}
 				}
 			}
 		}
@@ -875,6 +941,126 @@ public class LoadoutManager implements Listener {
 		}
 	}
 
+	public void retrieveItemSearch(Player player, String query) {
+		try {
+			if (InventoryUtils.numEmptySlots(player.getInventory()) == 0) {
+				player.playSound(player.getLocation(), Sound.ENTITY_SHULKER_HURT, SoundCategory.PLAYERS, 1.0f, 1.1f);
+				player.sendMessage(Component.text("Make some space in your inventory first!", NamedTextColor.GRAY));
+				return;
+			}
+
+			SearchResult bestResult = null;
+			int bestScore = 0;
+
+			// find the item with the highest search score for the given query, consult cases below
+			for (Inventory inventory : ItemUtils.hasPortableEnderOrIsNearEnderChest(player)
+				? new Inventory[]{player.getEnderChest(), player.getInventory()}
+				: new Inventory[]{player.getInventory()}) {
+				for (ItemStack shulkerItem : inventory.getContents()) {
+					if (isEquipmentStorageBox(shulkerItem)
+						&& shulkerItem.getItemMeta() instanceof BlockStateMeta blockStateMeta
+						&& blockStateMeta.getBlockState() instanceof ShulkerBox shulkerBox) {
+						Inventory shulkerInventory = shulkerBox.getInventory();
+						for (int i = 0; i < shulkerInventory.getSize(); i++) {
+							ItemStack item = shulkerInventory.getItem(i);
+							if (ItemUtils.isNullOrAir(item)) {
+								continue;
+							}
+							String itemName = ItemUtils.getPlainName(item);
+							if (itemName.isEmpty()) {
+								if (item.hasItemMeta() && Objects.requireNonNull(item.getItemMeta()).hasDisplayName()) {
+									itemName = String.valueOf(item.getItemMeta().displayName());
+								} else {
+									continue;
+								}
+							}
+							int score = score(itemName, query);
+							if (score > bestScore) {
+								bestScore = score;
+								bestResult = new SearchResult(item, shulkerBox, blockStateMeta, shulkerItem, i);
+							}
+						}
+					}
+				}
+			}
+			// no item found
+			if (bestResult == null) {
+				player.sendMessage(Component.text("No matching items found.", NamedTextColor.WHITE));
+				player.playSound(player.getLocation(), Sound.ENTITY_SHULKER_HURT, SoundCategory.PLAYERS, 1.0f, 1.1f);
+				return;
+			}
+			// item found can't fit in inv
+			if (!InventoryUtils.canFitInInventory(bestResult.item(), player.getInventory())) {
+				player.sendMessage(Component.text("Not enough inventory space.", NamedTextColor.WHITE));
+				player.playSound(player.getLocation(), Sound.ENTITY_SHULKER_HURT, SoundCategory.PLAYERS, 1.0f, 1.1f);
+				return;
+			}
+			// found item!
+			player.playSound(player.getLocation(), Sound.ENTITY_SHULKER_OPEN, SoundCategory.PLAYERS, 1.0f, 1.1f);
+			player.getInventory().addItem(ItemUtils.clone(bestResult.item()));
+			player.sendMessage(Component.text("Retrieved " + ItemUtils.getPlainName(bestResult.item()) + ".", NamedTextColor.GOLD));
+			bestResult.shulker().getInventory().setItem(bestResult.slot(), null);
+			bestResult.meta().setBlockState(bestResult.shulker());
+			bestResult.shulkerItem().setItemMeta(bestResult.meta());
+		} catch (Exception e) {
+			String message = "Exception in Loadout Manager item search retrieval code, items have likely been duped or deleted. Affected player: " + player.getName();
+			AuditListener.logSevere(message);
+			MMLog.severe(message, e);
+		}
+	}
+
+	public record SearchResult(
+		ItemStack item,
+		ShulkerBox shulker,
+		BlockStateMeta meta,
+		ItemStack shulkerItem,
+		int slot
+	) {}
+
+	// scores how closely an item's name matches the search query.
+	private int score(String item, String query) {
+		item = Ascii.toLowerCase(item);
+		query = Ascii.toLowerCase(query);
+
+		// exact match for input
+		if (item.equals(query)) {
+			return 1000;
+		}
+
+		int score = 0;
+		String[] queryWords = query.split("\\s+");
+		String[] itemWords = item.split("\\s+");
+
+		for (String queryWord : queryWords) {
+			boolean matched = false;
+			for (String itemWord : itemWords) {
+				// exact word match
+				if (itemWord.equals(queryWord)) {
+					score += 100;
+					matched = true;
+					break;
+				}
+				// prefix match
+				if (itemWord.startsWith(queryWord)) {
+					score += 50;
+					matched = true;
+					break;
+				}
+				// contains match
+				if (itemWord.contains(queryWord)) {
+					score += 10;
+					matched = true;
+					break;
+				}
+			}
+			// Penalize non-matching words from the query
+			if (!matched) {
+				score -= 100;
+			}
+		}
+		return score;
+	}
+
 	@EventHandler(ignoreCancelled = true)
 	public void playerJoinEvent(PlayerJoinEvent event) {
 		Player player = event.getPlayer();
@@ -975,16 +1161,31 @@ public class LoadoutManager implements Listener {
 		public boolean mIncludeVanity = true;
 		public boolean mIncludeCharms = true;
 		public boolean mIncludeClass = true;
+		public boolean mIncludeKeybinds = true;
+		public boolean mIncludeCosmeticSkills = true;
 
 		public boolean mUseZenithCharms = false;
+		public boolean mUseTree = false;
+		public boolean mDepthsOrZenithTree = false;
 
 		public List<LoadoutItem> mEquipment = new ArrayList<>();
 		public Map<EquipmentSlot, ItemStack> mVanity = new EnumMap<>(EquipmentSlot.class);
+		public List<Cosmetic> mCosmeticSkills = new ArrayList<>();
 		public int mLeftParrot;
 		public int mRightParrot;
 		public List<ItemUtils.ItemIdentifier> mCharms = new ArrayList<>();
 		public List<ItemUtils.ItemIdentifier> mZenithCharms = new ArrayList<>();
 		public LoadoutClass mClass = new LoadoutClass();
+		public int mZenithTree = 0;
+		public int mDepthsTree = 0;
+
+		public record KeybindSwapInfo(
+			AbilityInfo<?> ability,
+			String triggerId,
+			AbilityTrigger keybind
+		) {}
+
+		public List<KeybindSwapInfo> mKeybinds = new ArrayList<>();
 
 		public TreeSet<Keybind> mQuickSwaps = new TreeSet<>();
 
@@ -1000,6 +1201,7 @@ public class LoadoutManager implements Listener {
 			setVanityFromPlayer(player);
 			setCharmsFromPlayer(player);
 			setClassFromPlayer(player);
+			// keybinds and cosmetic skills are set within setClassFromPlayer
 		}
 
 		public void setEquipmentFromPlayer(Player player) {
@@ -1045,24 +1247,15 @@ public class LoadoutManager implements Listener {
 		}
 
 		public void setClassFromPlayer(Player player) {
-			mClass.mAbilityScores.clear();
-			mClass.mClass = PlayerClass.getPlayerClass(player);
-			if (mClass.mClass == PlayerClass.NONE) {
-				mClass.mSpec = PlayerSpec.NONE;
-				return;
-			}
-			mClass.mSpec = PlayerSpec.getPlayerSpec(player);
-			for (AbilityInfo<?> ability : mClass.mClass.abilities()) {
-				String scoreboard = ability.getScoreboard();
-				if (scoreboard != null) {
-					int score = ScoreboardUtils.getScoreboardValue(player, scoreboard).orElse(0);
-					if (score > 0) {
-						mClass.mAbilityScores.put(scoreboard, score);
-					}
+			if (!mUseTree) {
+				mClass.mAbilityScores.clear();
+				mClass.mClass = PlayerClass.getPlayerClass(player);
+				if (mClass.mClass == PlayerClass.NONE) {
+					mClass.mSpec = PlayerSpec.NONE;
+					return;
 				}
-			}
-			mClass.mSpec.ifPresent(spec -> {
-				for (AbilityInfo<?> ability : spec.abilities()) {
+				mClass.mSpec = PlayerSpec.getPlayerSpec(player);
+				for (AbilityInfo<?> ability : mClass.mClass.abilities()) {
 					String scoreboard = ability.getScoreboard();
 					if (scoreboard != null) {
 						int score = ScoreboardUtils.getScoreboardValue(player, scoreboard).orElse(0);
@@ -1071,7 +1264,45 @@ public class LoadoutManager implements Listener {
 						}
 					}
 				}
-			});
+				mClass.mSpec.ifPresent(spec -> {
+					for (AbilityInfo<?> ability : spec.abilities()) {
+						String scoreboard = ability.getScoreboard();
+						if (scoreboard != null) {
+							int score = ScoreboardUtils.getScoreboardValue(player, scoreboard).orElse(0);
+							if (score > 0) {
+								mClass.mAbilityScores.put(scoreboard, score);
+							}
+						}
+					}
+				});
+				setKeybindsFromPlayer(player);
+				setCosmeticSkillsFromPlayer(player);
+			} else {
+				if (mDepthsOrZenithTree) {
+					mZenithTree = ScoreboardUtils.getScoreboardValue(player, "CZTalisman").orElse(0);
+				} else {
+					mDepthsTree = ScoreboardUtils.getScoreboardValue(player, "DDTalisman").orElse(0);
+				}
+			}
+		}
+
+		public void setCosmeticSkillsFromPlayer(Player player) {
+			mCosmeticSkills.clear();
+			for (Ability ability : Plugin.getInstance().mAbilityManager.getPlayerAbilities(player).getAbilitiesIgnoringSilence()) {
+				mCosmeticSkills.addAll(Plugin.getInstance()
+					.mCosmeticsManager
+					.getActiveCosmetics(player, CosmeticType.COSMETIC_SKILL, ability.getInfo().getLinkedSpell()));
+			}
+		}
+
+		public void setKeybindsFromPlayer(Player player) {
+			mKeybinds.clear();
+			for (Ability ability : Plugin.getInstance().mAbilityManager.getPlayerAbilities(player).getAbilitiesInTriggerOrder()) {
+				for (AbilityTriggerInfo<?> trigger : ability.getCustomTriggers()) {
+					AbilityTrigger abilityTrigger = trigger.getTrigger();
+					mKeybinds.add(new KeybindSwapInfo(ability.getInfo(), trigger.getId(), abilityTrigger));
+				}
+			}
 		}
 
 		public JsonObject toJson() {
@@ -1086,8 +1317,12 @@ public class LoadoutManager implements Listener {
 			json.addProperty("includeVanity", mIncludeVanity);
 			json.addProperty("includeCharms", mIncludeCharms);
 			json.addProperty("includeClass", mIncludeClass);
+			json.addProperty("includeKeybinds", mIncludeKeybinds);
+			json.addProperty("includeCosmeticSkills", mIncludeCosmeticSkills);
 
 			json.addProperty("useZenithCharms", mUseZenithCharms);
+			json.addProperty("useTree", mUseTree);
+			json.addProperty("depthsOrZenithTree", mDepthsOrZenithTree);
 
 			JsonArray equipment = new JsonArray();
 			for (LoadoutItem loadoutItem : mEquipment) {
@@ -1118,6 +1353,21 @@ public class LoadoutManager implements Listener {
 			json.add("zenithCharms", zenithCharms);
 
 			json.add("class", mClass.toJson());
+			json.addProperty("zenithTree", mZenithTree);
+			json.addProperty("depthsTree", mDepthsTree);
+
+			JsonArray keybindTriggersInfo = new JsonArray();
+			for (KeybindSwapInfo info : mKeybinds) {
+				if (info.ability().getLinkedSpell() == null || info.triggerId() == null || info.keybind() == null) {
+					continue;
+				}
+				JsonObject keybindJson = new JsonObject();
+				keybindJson.addProperty("ability", info.ability().getLinkedSpell().getName());
+				keybindJson.addProperty("trigger", info.triggerId());
+				keybindJson.add("keybind", info.keybind().toJson());
+				keybindTriggersInfo.add(keybindJson);
+			}
+			json.add("keybindTriggersInfo", keybindTriggersInfo);
 
 			JsonArray quickSwapsJson = new JsonArray();
 			for (Keybind keybind : mQuickSwaps) {
@@ -1134,6 +1384,12 @@ public class LoadoutManager implements Listener {
 
 			json.addProperty("leftParrot", mLeftParrot);
 			json.addProperty("rightParrot", mRightParrot);
+
+			JsonArray cosmeticSkills = new JsonArray();
+			for (Cosmetic cosmetic : mCosmeticSkills) {
+				cosmeticSkills.add(cosmetic.getName());
+			}
+			json.add("cosmeticSkills", cosmeticSkills);
 
 			return json;
 		}
@@ -1164,12 +1420,17 @@ public class LoadoutManager implements Listener {
 			loadout.mIncludeVanity = json.getAsJsonPrimitive("includeVanity").getAsBoolean();
 			loadout.mIncludeCharms = json.getAsJsonPrimitive("includeCharms").getAsBoolean();
 			loadout.mIncludeClass = json.getAsJsonPrimitive("includeClass").getAsBoolean();
+			loadout.mIncludeKeybinds = json.getAsJsonPrimitive("includeKeybinds") != null && json.getAsJsonPrimitive("includeKeybinds").getAsBoolean();
+			loadout.mIncludeCosmeticSkills = json.getAsJsonPrimitive("includeCosmeticSkills") != null && json.getAsJsonPrimitive("includeCosmeticSkills").getAsBoolean();
 
 			loadout.mUseZenithCharms = false;
 			JsonPrimitive useZenithCharmsPrimitive = json.getAsJsonPrimitive("useZenithCharms");
 			if (useZenithCharmsPrimitive != null) {
 				loadout.mUseZenithCharms = useZenithCharmsPrimitive.getAsBoolean();
 			}
+
+			loadout.mUseTree = json.getAsJsonPrimitive("useTree") != null && json.getAsJsonPrimitive("useTree").getAsBoolean();
+			loadout.mDepthsOrZenithTree = json.getAsJsonPrimitive("depthsOrZenithTree") != null && json.getAsJsonPrimitive("depthsOrZenithTree").getAsBoolean();
 
 			for (JsonElement equipment : json.getAsJsonArray("equipment")) {
 				loadout.mEquipment.add(LoadoutItem.fromJson(equipment.getAsJsonObject()));
@@ -1187,6 +1448,56 @@ public class LoadoutManager implements Listener {
 			}
 
 			loadout.mClass = LoadoutClass.fromJson(json.getAsJsonObject("class"));
+
+			loadout.mZenithTree = json.getAsJsonPrimitive("zenithTree") == null ? 0 : json.getAsJsonPrimitive("zenithTree").getAsInt();
+			loadout.mDepthsTree = json.getAsJsonPrimitive("depthsTree") == null ? 0 : json.getAsJsonPrimitive("depthsTree").getAsInt();
+
+			JsonArray keybindTriggersInfo = null;
+			if (json.getAsJsonArray("keybindTriggersInfo") != null) {
+				keybindTriggersInfo = json.getAsJsonArray("keybindTriggersInfo");
+			}
+			if (keybindTriggersInfo != null) {
+				for (JsonElement keybindElement : keybindTriggersInfo) {
+
+					JsonObject keybindJson = keybindElement.getAsJsonObject();
+
+					AbilityInfo<?> ability = null;
+
+					// Check if the skill for each trigger exists among the lists of overworld and depths abilities
+					for (AbilityInfo<?> abilityInfo : PlayerClass.CLASS_ABILITIES) {
+						if (abilityInfo.getLinkedSpell() == null) {
+							continue;
+						}
+						if (keybindJson.get("ability").getAsString()
+							.equals(abilityInfo.getLinkedSpell().getName())) {
+
+							ability = abilityInfo;
+							break;
+						}
+					}
+					for (AbilityInfo<?> abilityInfo : PlayerClass.SPEC_ABILITIES) {
+						if (abilityInfo.getLinkedSpell() == null) {
+							continue;
+						}
+						if (keybindJson.get("ability").getAsString()
+							.equals(abilityInfo.getLinkedSpell().getName())) {
+
+							ability = abilityInfo;
+							break;
+						}
+					}
+					AbilityTrigger trigger = AbilityTrigger.fromJson(keybindJson.getAsJsonObject("keybind"));
+					if (ability != null && trigger != null) {
+						loadout.mKeybinds.add(
+							new KeybindSwapInfo(
+								ability,
+								keybindJson.get("trigger").getAsString(),
+								trigger
+							)
+						);
+					}
+				}
+			}
 
 			JsonElement isQuickSwapJson = json.get("isQuickSwap");
 			if (isQuickSwapJson instanceof JsonPrimitive isQuickSwapPrimitive && isQuickSwapPrimitive.isBoolean()) {
@@ -1218,6 +1529,16 @@ public class LoadoutManager implements Listener {
 
 			loadout.mLeftParrot = json.getAsJsonPrimitive("leftParrot").getAsInt();
 			loadout.mRightParrot = json.getAsJsonPrimitive("rightParrot").getAsInt();
+
+			JsonArray cosmeticSkills = json.getAsJsonArray("cosmeticSkill");
+			if (cosmeticSkills != null) {
+				for (JsonElement cosmeticSkill : cosmeticSkills) {
+					if (CosmeticSkills.getCosmeticByName(cosmeticSkill.getAsString()) == null) {
+						continue;
+					}
+					loadout.mCosmeticSkills.add(CosmeticSkills.getCosmeticByName(cosmeticSkill.getAsString()));
+				}
+			}
 
 			return loadout;
 		}
