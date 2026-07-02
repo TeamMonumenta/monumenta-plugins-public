@@ -34,7 +34,9 @@ public class Knockback implements Enchantment {
 
 	@Override
 	public void onDamageDelayed(Plugin plugin, Player player, double level, DamageEvent event, LivingEntity enemy) {
-		if (event.getType() == DamageEvent.DamageType.MELEE && event.getFinalDamage(true) > 0.01) {
+		if (event.getType() == DamageEvent.DamageType.MELEE
+			&& (enemy.getNoDamageTicks() == 0 || event.getFinalDamage(true) > 0.01)
+		) {
 			applyKnockback(plugin, level, enemy, player.getLocation().getDirection());
 		}
 	}

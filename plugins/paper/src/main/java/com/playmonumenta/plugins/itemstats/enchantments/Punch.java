@@ -36,7 +36,9 @@ public class Punch implements Enchantment {
 
 	@Override
 	public void onDamageDelayed(Plugin plugin, Player player, double value, DamageEvent event, LivingEntity enemy) {
-		if (event.getDamager() instanceof Projectile projectile && event.getFinalDamage(true) > 0.01) {
+		if (event.getDamager() instanceof Projectile projectile
+			&& (enemy.getNoDamageTicks() == 0 || event.getFinalDamage(true) > 0.01)
+		) {
 			applyPunch(plugin, value, event.getDamagee(), projectile.getVelocity());
 		}
 	}
