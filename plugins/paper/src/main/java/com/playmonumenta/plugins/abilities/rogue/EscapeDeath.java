@@ -39,7 +39,7 @@ import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
 public class EscapeDeath extends Ability {
 
-	private static final double TRIGGER_THRESHOLD_HEALTH = 10;
+	private static final double TRIGGER_THRESHOLD = 0.4;
 	private static final int RANGE = 5;
 	private static final int ELITE_HUNT_RANGE = 8;
 	private static final int STUN_DURATION = 20 * 3;
@@ -58,6 +58,7 @@ public class EscapeDeath extends Ability {
 
 	private static final String DISABLE_JUMP_BOOST_TAG = "EscapeDeathNoJumpBoost";
 
+	public static final String CHARM_TRIGGER_THRESHOLD = "Escape Death Health Threshold";
 	public static final String CHARM_ABSORPTION = "Escape Death Absorption Health";
 	public static final String CHARM_JUMP = "Escape Death Jump Boost Amplifier";
 	public static final String CHARM_SPEED = "Escape Death Speed Amplifier";
@@ -84,6 +85,7 @@ public class EscapeDeath extends Ability {
 			.displayItem(Material.DRAGON_BREATH)
 			.priorityAmount(10000);
 
+	private final double mThreshold;
 	private final double mAbsorptionHealth;
 	private final double mSpeed;
 	private final int mJumpBoost;
@@ -99,6 +101,7 @@ public class EscapeDeath extends Ability {
 
 	public EscapeDeath(Plugin plugin, Player player) {
 		super(plugin, player, INFO);
+		mThreshold = TRIGGER_THRESHOLD + CharmManager.getLevelPercentDecimal(mPlayer, CHARM_TRIGGER_THRESHOLD);
 		mAbsorptionHealth = CharmManager.calculateFlatAndPercentValue(mPlayer, CHARM_ABSORPTION, ABSORPTION_HEALTH);
 		mSpeed = SPEED_PERCENT + CharmManager.getLevelPercentDecimal(mPlayer, CHARM_SPEED);
 		mJumpBoost = JUMP_BOOST_AMPLIFIER + (int) CharmManager.getLevel(mPlayer, CHARM_JUMP);
@@ -127,7 +130,7 @@ public class EscapeDeath extends Ability {
 		if (!event.isBlocked() && !isOnCooldown()) {
 			double newHealth = mPlayer.getHealth() - event.getFinalDamage(true);
 			boolean dealDamageLater = newHealth < 0 && newHealth > -mAbsorptionHealth && isLevelTwo();
-			if (newHealth <= TRIGGER_THRESHOLD_HEALTH && (newHealth > 0 || dealDamageLater)) {
+			if (newHealth <= EntityUtils.getMaxHealth(mPlayer) * mThreshold && (newHealth > 0 || dealDamageLater)) {
 				mPlugin.mEffectManager.damageEvent(event);
 				event.setLifelineCancel(true);
 				if (event.isCancelled() || event.isBlocked()) {
@@ -195,9 +198,9 @@ public class EscapeDeath extends Ability {
 	private static Description<EscapeDeath> getDescription1() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addDashedLine()
-			.addLine("When your health drops below %d HP,")
-				.statValues(stat(TRIGGER_THRESHOLD_HEALTH))
-			.addLine("stun all nearby mobs.")
+			.addLine("When your health drops below")
+			.addLine("%p HP, stun all nearby mobs.")
+				.statValues(stat(a -> a.mThreshold, TRIGGER_THRESHOLD))
 			.addLine()
 			.addStat("Effect: Stun for %t")
 				.statValues(stat(a -> a.mStunDuration, STUN_DURATION))

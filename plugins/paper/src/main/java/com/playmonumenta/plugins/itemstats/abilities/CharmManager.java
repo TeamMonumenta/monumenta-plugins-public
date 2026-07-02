@@ -568,6 +568,7 @@ public class CharmManager {
 			Dodging.CHARM_SPEED,
 			Dodging.CHARM_DURATION,
 			Dodging.CHARM_MAGIC_DODGING_COOLDOWN,
+			EscapeDeath.CHARM_TRIGGER_THRESHOLD,
 			EscapeDeath.CHARM_ABSORPTION,
 			EscapeDeath.CHARM_COOLDOWN,
 			EscapeDeath.CHARM_SPEED,
