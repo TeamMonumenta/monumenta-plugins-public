@@ -11,6 +11,7 @@ import com.playmonumenta.plugins.events.EffectTypeApplyFromPotionEvent;
 import com.playmonumenta.plugins.integrations.luckperms.GuildPermission;
 import com.playmonumenta.plugins.integrations.luckperms.LuckPermsIntegration;
 import com.playmonumenta.plugins.itemstats.EffectType;
+import com.playmonumenta.plugins.itemstats.ItemStat;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.itemstats.enums.AttributeType;
 import com.playmonumenta.plugins.itemstats.enums.EnchantmentType;
@@ -74,7 +75,7 @@ public class ItemStatUtils {
 	public static final String EFFECT_TYPE_KEY = "EffectType";
 	public static final String EFFECT_DURATION_KEY = "EffectDuration";
 	public static final String EFFECT_STRENGTH_KEY = "EffectStrength";
-	public static final String EFFECT_SOURCE_KEY = "EffectSource";
+	public static final String EFFECT_ENCHANT_KEY = "EffectEnchant";
 	public static final String DIRTY_KEY = "Dirty";
 	public static final String SHULKER_SLOTS_KEY = "ShulkerSlots";
 	public static final String CUSTOM_INVENTORY_TYPES_LIMIT_KEY = "CustomInventoryTypesLimit";
@@ -193,6 +194,7 @@ public class ItemStatUtils {
 
 			for (ReadWriteNBT effect : effects) {
 				String type = effect.getString(EFFECT_TYPE_KEY);
+				String enchant = effect.getString(EFFECT_ENCHANT_KEY);
 				int duration = (int) (effect.getInteger(EFFECT_DURATION_KEY) * durationScale) + durationAdd;
 				double strength = effect.getDouble(EFFECT_STRENGTH_KEY) + strengthChanges.getOrDefault(type, 0.0);
 
@@ -258,6 +260,20 @@ public class ItemStatUtils {
 								);
 							}
 						}
+					} else if (effectType == EffectType.ENCHANT_EFFECT) {
+						ItemStat itemStat = null;
+						EnchantmentType enchType = EnchantmentType.getEnchantmentType(enchant);
+						if (enchType != null) {
+							itemStat = enchType.getItemStat();
+						}
+						InfusionType infusionType = InfusionType.getInfusionType(enchant);
+						if (infusionType != null) {
+							itemStat = infusionType.getItemStat();
+						}
+						if (itemStat == null) {
+							continue;
+						}
+						EffectType.applyEffect(effectType, entity, modifiedDuration, strength, null, applySickness, itemStat);
 					} else {
 						EffectType.applyEffect(effectType, entity, modifiedDuration, strength, null, applySickness);
 					}
@@ -660,6 +676,10 @@ public class ItemStatUtils {
 	}
 
 	public static void addConsumeEffect(final ItemStack item, final EffectType type, final double strength, final int duration) {
+		addConsumeEffect(item, type, strength, duration, null);
+	}
+
+	public static void addConsumeEffect(final ItemStack item, final EffectType type, final double strength, final int duration, @Nullable ItemStat enchantEffect) {
 		if (item == null || item.getType() == Material.AIR) {
 			return;
 		}
@@ -667,6 +687,9 @@ public class ItemStatUtils {
 		NBT.modify(item, nbt -> {
 			ReadWriteNBTCompoundList effects = getOrCreateStock(nbt).getCompoundList(EffectType.KEY);
 			ReadWriteNBT effect = effects.addCompound();
+			if (enchantEffect != null) {
+				effect.setString(EFFECT_ENCHANT_KEY, enchantEffect.getName().replace(" ", ""));
+			}
 			effect.setString(EFFECT_TYPE_KEY, type.getType());
 			effect.setDouble(EFFECT_STRENGTH_KEY, strength);
 			effect.setInteger(EFFECT_DURATION_KEY, duration);

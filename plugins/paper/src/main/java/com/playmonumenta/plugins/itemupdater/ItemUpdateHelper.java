@@ -496,10 +496,22 @@ public class ItemUpdateHelper {
 				for (ReadWriteNBT effect : effects) {
 					String type = effect.getString(ItemStatUtils.EFFECT_TYPE_KEY);
 					EffectType effectType = EffectType.fromType(type);
+
 					if (effectType != null) {
 						int duration = effect.getInteger(ItemStatUtils.EFFECT_DURATION_KEY);
 						double strength = effect.getDouble(ItemStatUtils.EFFECT_STRENGTH_KEY);
-						Component comp = EffectType.getComponent(effectType, strength, duration);
+						Component comp;
+
+						if (effectType == EffectType.ENCHANT_EFFECT) {
+							String enchant = effect.getString(ItemStatUtils.EFFECT_ENCHANT_KEY);
+							EnchantmentType eType = EnchantmentType.getEnchantmentType(enchant);
+							InfusionType iType = InfusionType.getInfusionType(enchant);
+							String enchantText = eType != null ? eType.getName() : iType != null ? iType.getName() : null;
+							comp = EffectType.getComponent(effectType, strength, duration, enchantText + " Level" + (strength == 1 ? "" : "s"));
+						} else {
+							comp = EffectType.getComponent(effectType, strength, duration, null);
+						}
+
 						if (!lore.contains(comp)) {
 							lore.add(comp);
 						}

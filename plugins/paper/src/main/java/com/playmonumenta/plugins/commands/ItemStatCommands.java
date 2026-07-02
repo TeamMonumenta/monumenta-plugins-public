@@ -4,6 +4,7 @@ import com.goncalomb.bukkit.nbteditor.nbt.attributes.ItemModifier;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.integrations.MonumentaRedisSyncIntegration;
 import com.playmonumenta.plugins.itemstats.EffectType;
+import com.playmonumenta.plugins.itemstats.ItemStat;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.itemstats.enums.AttributeType;
 import com.playmonumenta.plugins.itemstats.enums.EnchantmentType;
@@ -489,6 +490,7 @@ public class ItemStatCommands {
 		Argument<String> effectArg = new StringArgument("effect").includeSuggestions(ArgumentSuggestions.strings(info -> effects));
 		TimeArgument durationArg = new TimeArgument("duration");
 		DoubleArgument strengthArg = new DoubleArgument("strength", 0);
+		Argument<String> enchantEffectArg = new StringArgument("enchant").replaceSuggestions(ArgumentSuggestions.strings(info -> getEnchantmentSuggestions()));
 
 		new CommandAPICommand("editconsume").withPermission(perms)
 			.withArguments(effectArg)
@@ -546,29 +548,46 @@ public class ItemStatCommands {
 
 				ItemUpdateHelper.generateItemStats(item);
 			}).register();
+
+		new CommandAPICommand("editconsume").withPermission(perms)
+			.withArguments(new LiteralArgument("enchant"))
+			.withArguments(enchantEffectArg).withArguments(durationArg)
+			.withArguments(strengthArg)
+			.executesPlayer((player, args) -> {
+				ItemStack item = getHeldItemAndSendErrors(player);
+				if (item == null) {
+					return;
+				}
+
+				String enchantment = args.getByArgument(enchantEffectArg);
+				if (enchantment == null) {
+					return;
+				}
+
+				ItemStat itemStat = null;
+				EnchantmentType enchType = EnchantmentType.getEnchantmentType(enchantment);
+				if (enchType != null) {
+					itemStat = enchType.getItemStat();
+				}
+				InfusionType infusionType = InfusionType.getInfusionType(enchantment);
+				if (infusionType != null) {
+					itemStat = infusionType.getItemStat();
+				}
+				if (itemStat == null) {
+					throw CommandAPI.failWithString("Invalid enchant type " + enchantment);
+				}
+
+				int duration = args.getByArgument(durationArg);
+				double strength = args.getByArgument(strengthArg);
+
+				ItemStatUtils.addConsumeEffect(item, EffectType.ENCHANT_EFFECT, strength, duration, itemStat);
+			}).register();
 	}
 
 	public static void registerEnchCommand() {
 		CommandPermission perms = CommandPermission.fromString("monumenta.command.editench");
 
-		String[] enchantments = new String[EnchantmentType.values().length + InfusionType.values().length];
-		int i = 0;
-
-		for (EnchantmentType enchantment : EnchantmentType.values()) {
-			if (enchantment != null && enchantment.getName() != null) {
-				enchantments[i] = enchantment.getName().replace(" ", "");
-				i++;
-			}
-		}
-
-		for (InfusionType enchantment : InfusionType.values()) {
-			if (enchantment != null && enchantment.getName() != null) {
-				enchantments[i] = enchantment.getName().replace(" ", "");
-				i++;
-			}
-		}
-
-		Argument<String> enchantmentArgument = new StringArgument("enchantment").replaceSuggestions(ArgumentSuggestions.strings(info -> enchantments));
+		Argument<String> enchantmentArgument = new StringArgument("enchantment").replaceSuggestions(ArgumentSuggestions.strings(info -> getEnchantmentSuggestions()));
 		IntegerArgument levelArg = new IntegerArgument("level", 0);
 		StringArgument npcNameArg = new StringArgument("NPC Name");
 
@@ -632,6 +651,26 @@ public class ItemStatCommands {
 					}
 				}
 			}).register();
+	}
+
+	private static String[] getEnchantmentSuggestions() {
+		String[] enchantments = new String[EnchantmentType.values().length + InfusionType.values().length];
+		int i = 0;
+
+		for (EnchantmentType enchantment : EnchantmentType.values()) {
+			if (enchantment != null && enchantment.getName() != null) {
+				enchantments[i] = enchantment.getName().replace(" ", "");
+				i++;
+			}
+		}
+
+		for (InfusionType enchantment : InfusionType.values()) {
+			if (enchantment != null && enchantment.getName() != null) {
+				enchantments[i] = enchantment.getName().replace(" ", "");
+				i++;
+			}
+		}
+		return enchantments;
 	}
 
 	private static void addEnchantmentOrInfusion(@Nullable ItemStack item, Player player, String enchantment, int level) {

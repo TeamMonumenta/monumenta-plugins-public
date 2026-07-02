@@ -77,4 +77,9 @@ public class IchorEarthEffect extends Effect {
 	public @Nullable String getDisplayedName() {
 		return IchorListener.ITEM_NAME + " - Earthbound";
 	}
+
+	@Override
+	public boolean isBuff() {
+		return true;
+	}
 }

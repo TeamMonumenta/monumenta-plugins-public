@@ -4,6 +4,8 @@ import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import com.playmonumenta.plugins.Constants;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.classes.PlayerClass;
+import com.playmonumenta.plugins.effects.EffectManager;
+import com.playmonumenta.plugins.effects.InnateEnchantEffect;
 import com.playmonumenta.plugins.events.AbilityCastEvent;
 import com.playmonumenta.plugins.events.ArrowConsumeEvent;
 import com.playmonumenta.plugins.events.CustomEffectApplyEvent;
@@ -168,6 +170,10 @@ public class ItemStatManager implements Listener {
 				mMap.putAll(other.mMap);
 			}
 
+			public void merge(ItemStatsMap other) {
+				other.forEach(entry -> mMap.merge(entry.getKey(), entry.getValue(), Double::sum));
+			}
+
 			@Override
 			public Iterator<Entry<ItemStat, Double>> iterator() {
 				return mMap.entrySet().iterator();
@@ -178,6 +184,7 @@ public class ItemStatManager implements Listener {
 		private ItemStatsMap mArmorMultiplyStats = new ItemStatsMap();
 		private ItemStatsMap mMainhandAddStats = new ItemStatsMap();
 		private ItemStatsMap mStats = new ItemStatsMap();
+		private ItemStatsMap mEffectStats = new ItemStatsMap();
 
 		private Region mRegion;
 
@@ -203,7 +210,13 @@ public class ItemStatManager implements Listener {
 		}
 
 		public ItemStatsMap getItemStats() {
-			return mStats;
+			if (mEffectStats.mMap.isEmpty()) {
+				return mStats;
+			}
+			ItemStatsMap statsIncludingEffects = new ItemStatsMap();
+			statsIncludingEffects.setTo(mStats);
+			statsIncludingEffects.merge(mEffectStats);
+			return statsIncludingEffects;
 		}
 
 		public ItemStatsMap getMainhandAddStats() {
@@ -253,6 +266,7 @@ public class ItemStatManager implements Listener {
 			ItemStatsMap newArmorMultiplyStats;
 			ItemStatsMap newMainhandMultiplyStats = new ItemStatsMap();
 			ItemStatsMap newStats = new ItemStatsMap();
+			ItemStatsMap newEffectStats = new ItemStatsMap();
 			List<Infusion> baseInfusionsArmor = new ArrayList<>();
 			List<Infusion> baseInfusionsMainhand = new ArrayList<>();
 			Set<InfusionType> delveInfusionsWithRevelation = new HashSet<>();
@@ -394,6 +408,8 @@ public class ItemStatManager implements Listener {
 				});
 			}
 
+			processEnchantEffectsIntoStats(player, newEffectStats);
+
 			int understanding = Math.min(delveInfusionsWithRevelation.contains(InfusionType.UNDERSTANDING) ? DelveInfusionUtils.MAX_LEVEL + 1 : DelveInfusionUtils.MAX_LEVEL,
 				(int) (newArmorAddStats.get(InfusionType.UNDERSTANDING.getItemStat()) + newMainhandAddStats.get(InfusionType.UNDERSTANDING.getItemStat())));
 
@@ -437,6 +453,7 @@ public class ItemStatManager implements Listener {
 			mArmorMultiplyStats = newArmorMultiplyStats;
 			mMainhandAddStats = newMainhandAddStats;
 			mStats = newStats;
+			mEffectStats = newEffectStats;
 
 			// Mainhand items take longer to update. Make sure to catch those.
 			Bukkit.getScheduler().runTaskLater(Plugin.getInstance(), () -> recalculateAntiSpeed(player), 2);
@@ -1074,4 +1091,16 @@ public class ItemStatManager implements Listener {
 		return map;
 	}
 
+	public static void processEnchantEffectsIntoStats(Player player, PlayerItemStats.ItemStatsMap itemStatsMap) {
+		for (InnateEnchantEffect effect : EffectManager.getInstance().getEffects(player, InnateEnchantEffect.class)) {
+			if (effect.getDuration() <= 0) {
+				continue;
+			}
+			ItemStat effectItemStat = effect.getItemStat();
+			if (effectItemStat == null) {
+				continue;
+			}
+			itemStatsMap.add(effectItemStat, effect.getMagnitude());
+		}
+	}
 }

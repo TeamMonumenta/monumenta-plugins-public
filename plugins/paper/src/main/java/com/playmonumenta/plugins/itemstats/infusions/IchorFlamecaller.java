@@ -25,7 +25,8 @@ public class IchorFlamecaller implements Infusion {
 	private static final String ICHOR_FLAMECALLER_COOLDOWN = IchorListener.ITEM_NAME + " - Flamecaller";
 	private static final double MAGIC_DAMAGE_PER = 0.04;
 	private static final int MOB_CAP = 3;
-	private static final int BUFF_DURATION = 8 * 20;
+	private static final int DAMAGE_DURATION = 10 * 20;
+	private static final int SPEED_DURATION = 8 * 20;
 	private static final double RANGE = 8;
 	private static final double SPEED = 0.1;
 	private static final String EFFECT = "IchorFlameDamageEffect";
@@ -35,9 +36,9 @@ public class IchorFlamecaller implements Infusion {
 		StringUtils.multiplierToPercentage(MAGIC_DAMAGE_PER),
 		RANGE,
 		StringUtils.multiplierToPercentage(MOB_CAP * MAGIC_DAMAGE_PER),
-		StringUtils.ticksToSeconds(BUFF_DURATION),
+		StringUtils.ticksToSeconds(DAMAGE_DURATION),
 		StringUtils.multiplierToPercentage(SPEED),
-		StringUtils.ticksToSeconds(BUFF_DURATION),
+		StringUtils.ticksToSeconds(SPEED_DURATION),
 		StringUtils.ticksToSeconds(COOLDOWN)
 	);
 
@@ -62,7 +63,6 @@ public class IchorFlamecaller implements Infusion {
 	}
 
 	public static void ichorFlamecaller(Plugin plugin, Player player, double multiplier, boolean isPrismatic) {
-		int adjustedDuration = (int) (Quench.getDurationScaling(plugin, player) * BUFF_DURATION);
 		int fireCount = 0;
 		for (LivingEntity e : EntityUtils.getNearbyMobs(player.getLocation(), RANGE)) {
 			if (e.getFireTicks() > 0) {
@@ -73,6 +73,7 @@ public class IchorFlamecaller implements Infusion {
 		if (fireCount > 0) {
 			int cappedFireCount = FastMath.min(fireCount, MOB_CAP);
 			double buffMultiplier = cappedFireCount * multiplier;
+			int adjustedDuration = (int) (Quench.getDurationScaling(plugin, player) * DAMAGE_DURATION);
 			plugin.mEffectManager.addEffect(player, EFFECT,
 				new PercentDamageDealt(adjustedDuration, MAGIC_DAMAGE_PER * buffMultiplier)
 					.damageTypes(isPrismatic ? AFFECTED_PRISMATIC_DAMAGE_TYPES : EnumSet.of(DamageEvent.DamageType.MAGIC)));
@@ -81,6 +82,7 @@ public class IchorFlamecaller implements Infusion {
 			player.playSound(player.getLocation(), Sound.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 1f, 0.65f + 0.04f * cappedFireCount);
 			player.playSound(player.getLocation(), Sound.ENTITY_FIREWORK_ROCKET_LARGE_BLAST, SoundCategory.PLAYERS, 1f, 1.40f + 0.07f * cappedFireCount);
 		} else {
+			int adjustedDuration = (int) (Quench.getDurationScaling(plugin, player) * SPEED_DURATION);
 			plugin.mEffectManager.addEffect(player, SPEED_EFFECT, new PercentSpeed(adjustedDuration, SPEED * multiplier, SPEED_EFFECT));
 			player.playSound(player.getLocation(), Sound.ENTITY_BLAZE_AMBIENT, SoundCategory.PLAYERS, 0.3f, 0.9f);
 			new PPCircle(Particle.FLAME, player.getLocation(), 1).ringMode(true).count(15).spawnAsPlayerPassive(player);

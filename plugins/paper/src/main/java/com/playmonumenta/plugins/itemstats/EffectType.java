@@ -98,7 +98,7 @@ public enum EffectType {
 	)),
 
 	ABSORPTION("Absorption", "Absorption Health", true, false, false,
-		(effectType, entity, duration, strength, source, applySickness) -> {
+		(effectType, entity, duration, strength, source, applySickness, enchant) -> {
 			double amount = strength * EntityUtils.getMaxHealth(entity);
 			AbsorptionUtils.addAbsorption(entity, amount, amount, duration);
 			if (applySickness) {
@@ -107,7 +107,7 @@ public enum EffectType {
 		}),
 	SATURATION("Saturation", "Saturation", true, true, PotionEffectType.SATURATION),
 	STARVATION("Starvation", "Starvation", false, true, false,
-		(effectType, entity, duration, strength, source, applySickness) -> {
+		(effectType, entity, duration, strength, source, applySickness, enchant) -> {
 			if (entity instanceof Player player) {
 				Starvation.apply(player, (int) strength);
 			}
@@ -211,7 +211,7 @@ public enum EffectType {
 	)),
 
 	INSTANT_HEALTH("InstantHealthPercent", "Instant Health", true, false, false,
-		(effectType, entity, duration, strength, source, applySickness) -> {
+		(effectType, entity, duration, strength, source, applySickness, enchant) -> {
 			Plugin plugin = Plugin.getInstance();
 			double maxHealth = EntityUtils.getMaxHealth(entity);
 			if (entity instanceof Player player) {
@@ -224,7 +224,7 @@ public enum EffectType {
 			}
 		}),
 	INSTANT_DAMAGE("InstantDamagePercent", "Instant Damage", false, false, false,
-		(effectType, entity, duration, strength, source, applySickness) -> {
+		(effectType, entity, duration, strength, source, applySickness, enchant) -> {
 			if (strength >= 1) {
 				entity.setHealth(0);
 				return;
@@ -242,7 +242,7 @@ public enum EffectType {
 	)),
 
 	CUSTOM_HEALTH_OVER_TIME("HealOverTime", "Health", true, false, false,
-		(effectType, entity, duration, strength, source, applySickness) -> {
+		(effectType, entity, duration, strength, source, applySickness, enchant) -> {
 			Plugin plugin = Plugin.getInstance();
 			double maxHealth = EntityUtils.getMaxHealth(entity);
 			int pulses = duration / Constants.QUARTER_TICKS_PER_SECOND;
@@ -301,7 +301,7 @@ public enum EffectType {
 	STASIS("Stasis", "Stasis", true, false, true, pluginApplicator(
 		(duration, strength, source) -> new Stasis(duration))),
 	SILENCE("Silence", "Silence", false, false, true,
-		(effectType, entity, duration, strength, source, applySickness) -> {
+		(effectType, entity, duration, strength, source, applySickness, enchant) -> {
 			if (entity instanceof Player player) {
 				AbilityUtils.silencePlayer(player, duration);
 			} else {
@@ -380,7 +380,7 @@ public enum EffectType {
 	)),
 
 	POISON_IMMUNITY("PoisonImmunity", "Poison Immunity", true, true, false,
-		(effectType, entity, duration, strength, source, applySickness) -> {
+		(effectType, entity, duration, strength, source, applySickness, enchant) -> {
 			if (entity instanceof Player player) {
 				Plugin.getInstance().mPotionManager.removeLowerPotions(player, PotionManager.PotionID.APPLIED_POTION, PotionEffectType.POISON, (int) strength);
 				PotionEffect potionEffect = player.getPotionEffect(PotionEffectType.POISON);
@@ -392,7 +392,7 @@ public enum EffectType {
 		}),
 
 	CLUCKING("Clucking", "Clucking", false, true, true,
-		(effectType, entity, duration, strength, source, applySickness) -> {
+		(effectType, entity, duration, strength, source, applySickness, enchant) -> {
 			Plugin plugin = Plugin.getInstance();
 			if (entity instanceof Player player) {
 				if (plugin.mItemStatManager.getPlayerItemStats(player).getItemStats().get(EnchantmentType.CLUCKING) > 0) {
@@ -412,11 +412,17 @@ public enum EffectType {
 		}),
 
 	STEALTH("Stealth", "Stealth", true, true, false,
-		(effectType, entity, duration, strength, source, applySickness) -> {
+		(effectType, entity, duration, strength, source, applySickness, enchant) -> {
 			if (entity instanceof Player player) {
 				AbilityUtils.applyStealth(Plugin.getInstance(), player, duration);
 			}
 		}),
+
+	ENCHANT_EFFECT("EnchantEffect", "Enchantment Effect", true, true, false,
+		(effectType, entity, duration, strength, source, applySickness, enchant) -> {
+			String updatedSource = source + (enchant == null ? "" : enchant.getName());
+			EffectManager.getInstance().addEffect(entity, updatedSource, new InnateEnchantEffect(duration, enchant, strength, false));
+		})
 	;
 
 	public EffectApplicator getEffectApplicator() {
@@ -425,7 +431,7 @@ public enum EffectType {
 
 	@FunctionalInterface
 	public interface EffectApplicator {
-		void apply(EffectType effectType, LivingEntity entity, int duration, double strength, String source, boolean applySickness);
+		void apply(EffectType effectType, LivingEntity entity, int duration, double strength, String source, boolean applySickness, @Nullable ItemStat enchant);
 	}
 
 	@FunctionalInterface
@@ -449,7 +455,7 @@ public enum EffectType {
 
 	EffectType(String type, String name, boolean isPositive, boolean isConstant, PotionEffectType vanillaPotionEffectType) {
 		this(type, name, isPositive, true, isConstant, vanillaPotionEffectType,
-			(effectType, entity, duration, strength, source, applySickness) -> {
+			(effectType, entity, duration, strength, source, applySickness, enchant) -> {
 				PotionEffect potionEffect = new PotionEffect(vanillaPotionEffectType, duration, (int) strength - 1, true, duration != -1);
 				if (entity instanceof Player player) {
 					PotionUtils.applyPotion(Plugin.getInstance(), player, potionEffect);
@@ -509,7 +515,7 @@ public enum EffectType {
 	}
 
 	private static EffectApplicator pluginApplicator(PluginEffectConstructor effect) {
-		return (effectType, entity, duration, strength, source, applySickness) ->
+		return (effectType, entity, duration, strength, source, applySickness, enchant) ->
 			addEffect(entity, source, effect.construct(duration, strength, source));
 	}
 
@@ -555,7 +561,7 @@ public enum EffectType {
 	 * @param duration   Duration (in ticks) of the effect
 	 * @return Returns the line of text that appears on a potion.
 	 */
-	public static Component getComponent(@Nullable EffectType effectType, double strength, int duration) {
+	public static Component getComponent(@Nullable EffectType effectType, double strength, int duration, @Nullable String replacement) {
 		if (effectType == null) {
 			return Component.empty();
 		}
@@ -582,23 +588,25 @@ public enum EffectType {
 
 		boolean includeTime = true;
 
+		String mainText = replacement == null ? effectType.mName : replacement;
+
 		if (effectType == STARVATION) {
-			text = effectType.mName + " " + StringUtils.toRoman((int) strength);
+			text = mainText + " " + StringUtils.toRoman((int) strength);
 			includeTime = false;
 		} else if (effectType.isConstant()) {
-			text = effectType.mName;
+			text = mainText;
 			if (effectType == CLUCKING) {
 				includeTime = false;
 			}
 		} else if (effectType.getPotionEffectType() != null || effectType == POISON_IMMUNITY) {
-			text = effectType.mName + " " + StringUtils.toRoman((int) strength);
+			text = mainText + " " + StringUtils.toRoman((int) strength);
 		} else if (effectType.getType().contains("Instant")) {
-			text = (int) (strength * 100) + "% " + effectType.mName;
+			text = (int) (strength * 100) + "% " + mainText;
 			includeTime = false;
 		} else if (effectType.isFlat()) {
-			text = add + ((int) strength) + " " + effectType.mName;
+			text = add + ((int) strength) + " " + mainText;
 		} else {
-			text = add + (int) (strength * 100) + "% " + effectType.mName;
+			text = add + (int) (strength * 100) + "% " + mainText;
 		}
 
 		Component component = Component.text(text, TextColor.fromHexString(color)).decoration(TextDecoration.ITALIC, false);
@@ -623,11 +631,15 @@ public enum EffectType {
 	}
 
 	public static void applyEffect(@Nullable EffectType effectType, LivingEntity entity, int duration, double strength, @Nullable String source, boolean applySickness) {
+		applyEffect(effectType, entity, duration, strength, source, applySickness, null);
+	}
+
+	public static void applyEffect(@Nullable EffectType effectType, LivingEntity entity, int duration, double strength, @Nullable String source, boolean applySickness, @Nullable ItemStat enchant) {
 		if (effectType == null) {
 			return;
 		}
 
-		effectType.getEffectApplicator().apply(effectType, entity, duration, strength, notNullString(effectType, source), applySickness);
+		effectType.getEffectApplicator().apply(effectType, entity, duration, strength, notNullString(effectType, source), applySickness, enchant);
 	}
 
 	public static void applyHealingSickness(Entity entity, Plugin plugin) {

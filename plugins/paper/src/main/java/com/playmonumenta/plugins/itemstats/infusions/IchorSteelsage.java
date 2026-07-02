@@ -26,10 +26,10 @@ public class IchorSteelsage implements Infusion {
 	private static final String ICHOR_STEELSAGE_COOLDOWN = IchorListener.ITEM_NAME + " - Steelsage";
 	private static final String EFFECT = "IchorSteelEffect";
 	private static final int JUMP_AMPLIFIER = 1;
-	private static final double DAMAGE = 0.08;
+	private static final double DAMAGE = 0.1;
 	private static final int JUMP_DURATION = 6 * 20;
-	private static final int EFFECT_DURATION = 8 * 20;
-	public static final String DESCRIPTION = String.format("Gain %s%% projectile damage while in midair for %s seconds, additionally if you have Jump Boost, gain current level +%s Jump Boost for %s seconds. Cooldown: %s seconds.",
+	private static final int EFFECT_DURATION = 10 * 20;
+	public static final String DESCRIPTION = String.format("Gain %s%% projectile damage while in midair for %s seconds. Additionally, if you have Jump Boost, gain current level +%s Jump Boost for %s seconds. Cooldown: %s seconds.",
 		StringUtils.multiplierToPercentage(DAMAGE),
 		StringUtils.ticksToSeconds(EFFECT_DURATION),
 		JUMP_AMPLIFIER,

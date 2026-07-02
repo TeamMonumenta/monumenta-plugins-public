@@ -43,4 +43,9 @@ public class IchorSteelEffect extends Effect {
 	public @Nullable String getDisplayedName() {
 		return IchorListener.ITEM_NAME + " - Steelsage";
 	}
+
+	@Override
+	public boolean isBuff() {
+		return true;
+	}
 }
