@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.abilities.warrior.berserker;
 
+import com.playmonumenta.plugins.Constants;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
@@ -9,6 +10,7 @@ import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.classes.PlayerSpec;
+import com.playmonumenta.plugins.effects.OnHitTimerEffect;
 import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.network.ClientModHandler;
@@ -17,6 +19,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.Style;
 import net.kyori.adventure.text.format.TextColor;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -33,6 +36,9 @@ public class Bloodlust extends Ability implements AbilityWithChargesOrStacks {
 	private static final int R3_DAMAGE_REQ = 130;
 	private static final double AOE_PENALTY = 0.33;
 	private static final int MAX_STACKS = 10;
+	private static final int OUT_OF_COMBAT_STACKS = 2;
+	private static final int COMBAT_TIMER_DURATION = Constants.TICKS_PER_SECOND * 5;
+	private static final String COMBAT_TIMER_EFFECT_NAME = "BloodlustCombatTimerEffect";
 
 	public static final String CHARM_STACKS = "Bloodlust Max Stacks";
 	public static final String CHARM_THRESHOLD = "Bloodlust Stack Threshold";
@@ -93,7 +99,26 @@ public class Bloodlust extends Ability implements AbilityWithChargesOrStacks {
 	}
 
 	@Override
+	public void onHurt(final DamageEvent event, final @Nullable Entity damager, final @Nullable LivingEntity source) {
+		refreshCombatTimer();
+	}
+
+	// Whenever player takes or deals damage, refresh this effect indicating they're in combat
+	private void refreshCombatTimer() {
+		mPlugin.mEffectManager.addEffect(mPlayer, COMBAT_TIMER_EFFECT_NAME, new OnHitTimerEffect(COMBAT_TIMER_DURATION));
+	}
+
+	@Override
+	public void periodicTrigger(boolean twoHertz, boolean oneSecond, int ticks) {
+		// Refresh the player's stacks to at least OUT_OF_COMBAT_STACKS when they don't have the effect indicating they're in combat
+		if (mStacks < OUT_OF_COMBAT_STACKS && mPlugin.mEffectManager.getActiveEffect(mPlayer, COMBAT_TIMER_EFFECT_NAME) == null) {
+			addStacks(OUT_OF_COMBAT_STACKS - mStacks);
+		}
+	}
+
+	@Override
 	public boolean onDamageDelayed(final DamageEvent event, final LivingEntity enemy) {
+		refreshCombatTimer();
 		final DamageEvent.DamageType type = event.getType();
 		final boolean isMelee = type == DamageEvent.DamageType.MELEE;
 		final boolean isMeleeAbil = type == DamageEvent.DamageType.MELEE_SKILL || type == DamageEvent.DamageType.MELEE_ENCH;
@@ -169,7 +194,9 @@ public class Bloodlust extends Ability implements AbilityWithChargesOrStacks {
 			.addLine("melee damage you deal, up to %d stacks.")
 				.statValues(stat(a -> a.mStackLimit, MAX_STACKS))
 			.addLine("(AoE damage only contributes %p as much)")
-				.statValues(stat(AOE_PENALTY));
+				.statValues(stat(AOE_PENALTY))
+			.addLine("Regenerate up to %d stacks while out of combat.")
+				.statValues(stat(OUT_OF_COMBAT_STACKS));
 	}
 
 	@Override

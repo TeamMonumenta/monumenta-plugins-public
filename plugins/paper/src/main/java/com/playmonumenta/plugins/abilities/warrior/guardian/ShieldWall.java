@@ -155,6 +155,11 @@ public class ShieldWall extends Ability implements AbilityWithChargesOrStacks {
 		}
 
 		enableShieldWall();
+		return true;
+	}
+
+	private void enableShieldWall() {
+		mCosmetic.shieldToggleOn(mPlayer.getWorld(), mPlayer.getLocation(), mPlayer);
 
 		cancelOnDeath(
 			mRunnable = new BukkitRunnable() {
@@ -162,7 +167,6 @@ public class ShieldWall extends Ability implements AbilityWithChargesOrStacks {
 				public void run() {
 					if (!mPlayer.isOnline()
 						|| AbilityUtils.isSilenced(mPlayer)
-						|| !HOLDING_SHIELD.test(mPlayer)
 						|| (mDurability <= 0 && !mBashing)) {
 						disableShieldWall();
 						return;
@@ -171,7 +175,6 @@ public class ShieldWall extends Ability implements AbilityWithChargesOrStacks {
 					shieldWallTick();
 				}
 			}.runTaskTimer(mPlugin, 0, 1));
-		return true;
 	}
 
 	@Override
@@ -280,12 +283,16 @@ public class ShieldWall extends Ability implements AbilityWithChargesOrStacks {
 	}
 
 	public boolean shieldWallBash() {
-		if (isOnCooldown() || mRunnable == null) {
+		if (isOnCooldown()) {
 			return false;
 		}
 
 		mBashing = true;
 		mMobsAlreadyHit.clear();
+
+		if (mRunnable == null) {
+			enableShieldWall();
+		}
 
 		mCosmetic.shieldStartEffect(mPlayer.getWorld(), mPlayer, mPlayer.getLocation(), mRadius, mAngle, mHeight);
 
@@ -303,10 +310,6 @@ public class ShieldWall extends Ability implements AbilityWithChargesOrStacks {
 
 		putOnCooldown();
 		return true;
-	}
-
-	public void enableShieldWall() {
-		mCosmetic.shieldToggleOn(mPlayer.getWorld(), mPlayer.getLocation(), mPlayer);
 	}
 
 	public void disableShieldWall() {
@@ -372,8 +375,8 @@ public class ShieldWall extends Ability implements AbilityWithChargesOrStacks {
 				stat(SHIELD_WALL_RECHARGE))
 			.addLine()
 			.addTrigger(1)
-			.addLine("While *Shield Wall* is up, perform a forward").styles(UNDERLINED)
-			.addLine("bash that taunts, damages, and stuns mobs.")
+			.addLine("Activate *Shield Wall* and perform a forward bash").styles(UNDERLINED)
+			.addLine("that taunts, damages, and stuns mobs.")
 			.addLine("(Elites/Bosses are rooted instead)")
 			.addLine()
 			.addStat("Damage: %d1R (m)")

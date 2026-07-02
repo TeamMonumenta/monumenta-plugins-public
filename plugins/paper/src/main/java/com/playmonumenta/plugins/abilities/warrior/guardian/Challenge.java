@@ -52,8 +52,7 @@ public class Challenge extends Ability {
 	private static final double SPEED_EFFECT_CAP = 0.18;
 	private static final EnumSet<DamageType> AFFECTED_DAMAGE_TYPES = DamageType.getAllMeleeTypes();
 
-	private static final int ABSORPTION_PER_MOB_1 = 1;
-	private static final int ABSORPTION_PER_MOB_2 = 2;
+	private static final int ABSORPTION_PER_MOB = 2;
 	private static final int MAX_ABSORPTION_1 = 4;
 	private static final int MAX_ABSORPTION_2 = 8;
 	private static final int CHALLENGE_RANGE = 14;
@@ -108,8 +107,7 @@ public class Challenge extends Ability {
 			+ CharmManager.getLevelPercentDecimal(mPlayer, CHARM_DAMAGE_PER);
 		mPercentDamageDealtEffect = (isLevelOne() ? PERCENT_DAMAGE_DEALT_EFFECT_1 : PERCENT_DAMAGE_DEALT_EFFECT_2)
 			+ CharmManager.getLevelPercentDecimal(mPlayer, CHARM_DAMAGE_MAX);
-		mAbsorptionPerMob = CharmManager.calculateFlatAndPercentValue(mPlayer, CHARM_ABSORPTION_PER,
-			isLevelOne() ? ABSORPTION_PER_MOB_1 : ABSORPTION_PER_MOB_2);
+		mAbsorptionPerMob = CharmManager.calculateFlatAndPercentValue(mPlayer, CHARM_ABSORPTION_PER, ABSORPTION_PER_MOB);
 		mMaxAbsorption = CharmManager.calculateFlatAndPercentValue(mPlayer, CHARM_ABSORPTION_MAX,
 			isLevelOne() ? MAX_ABSORPTION_1 : MAX_ABSORPTION_2);
 		mKilledMobsCap = KILLED_MOBS_CAP + (int) CharmManager.getLevel(mPlayer, CHARM_MAX_MOBS);
@@ -199,7 +197,7 @@ public class Challenge extends Ability {
 				.statValues(stat(a -> a.mPercentDamageDealtPerMob, PERCENT_DAMAGE_DEALT_PER_1),
 					stat(a -> a.mPercentDamageDealtEffect, PERCENT_DAMAGE_DEALT_EFFECT_1))
 			.addStat("Effect: +%d1 Absorption per mob (max +%d1)")
-				.statValues(stat(a -> a.mAbsorptionPerMob, ABSORPTION_PER_MOB_1),
+				.statValues(stat(a -> a.mAbsorptionPerMob, ABSORPTION_PER_MOB),
 					stat(a -> a.mMaxAbsorption, MAX_ABSORPTION_1))
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mRadius, CHALLENGE_RANGE))
@@ -213,17 +211,16 @@ public class Challenge extends Ability {
 	private static Description<Challenge> getDescription2() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 2)
 			.addDashedLine()
-			.addLine("Increase *Challenge*'s damage boost and absorption").styles(UNDERLINED)
-			.addLine("granted per mob. *Challenge* provides speed for").styles(UNDERLINED)
+			.addLine("Increase *Challenge*'s damage boost and max").styles(UNDERLINED)
+			.addLine("absorption. *Challenge* provides speed for").styles(UNDERLINED)
 			.addLine("each taunted mob.")
 			.addLine()
 			.addStatComparison("Effect: +%p1 -> +%p2 Melee Damage (max +%p2)")
 				.statValues(stat(PERCENT_DAMAGE_DEALT_PER_1),
 					stat(a -> a.mPercentDamageDealtPerMob, PERCENT_DAMAGE_DEALT_PER_2),
 					stat(a -> a.mPercentDamageDealtEffect, PERCENT_DAMAGE_DEALT_EFFECT_2))
-			.addStatComparison("Effect: +%d1 -> +%d2 Absorption (max +%d2)")
-				.statValues(stat(ABSORPTION_PER_MOB_1),
-					stat(a -> a.mAbsorptionPerMob, ABSORPTION_PER_MOB_2),
+			.addStatComparison("Effect: +%d1 -> +%d2 Max Absorption")
+				.statValues(stat(MAX_ABSORPTION_1),
 					stat(a -> a.mMaxAbsorption, MAX_ABSORPTION_2))
 			.addStat("Effect: +%p Speed per mob (max +%p)")
 				.statValues(stat(a -> a.mSpeedPerMob, SPEED_PER),
