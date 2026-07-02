@@ -7,7 +7,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class TabBazaarBrowserState {
 	protected int mSelectedFilter = 0;
-	protected String mQuicksearchValue = "";
+	protected String mQuickSearchValue = "";
 	protected int mSelectedSortByIndex = 0;
 	protected boolean mSortByDesc = false;
 
@@ -21,7 +21,7 @@ public class TabBazaarBrowserState {
 		}
 
 		if (data.get("quickSearchValue") instanceof JsonPrimitive quickSearchValuePrimitive && quickSearchValuePrimitive.isString()) {
-			mQuicksearchValue = quickSearchValuePrimitive.getAsString();
+			mQuickSearchValue = quickSearchValuePrimitive.getAsString();
 		}
 
 		if (data.get("selectedSortByIndex") instanceof JsonPrimitive selectedSortByIndexPrimitive && selectedSortByIndexPrimitive.isNumber()) {
@@ -37,7 +37,7 @@ public class TabBazaarBrowserState {
 		JsonObject data = new JsonObject();
 
 		data.addProperty("selectedFilter", mSelectedFilter);
-		data.addProperty("quickSearchValue", mQuicksearchValue);
+		data.addProperty("quickSearchValue", mQuickSearchValue);
 		data.addProperty("selectedSortByIndex", mSelectedSortByIndex);
 		data.addProperty("sortByDesc", mSortByDesc);
 

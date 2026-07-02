@@ -17,7 +17,7 @@ public class MarketGuiIcons {
 	static final ItemStack PLAYER_LISTINGS = GUIUtils.createBasicItem(Material.WRITTEN_BOOK, "Active Listings", NamedTextColor.GOLD, true, "Click to view your active Market Listings", NamedTextColor.GRAY);
 	static final ItemStack BAZAAR_LISTING_BROWSER = GUIUtils.createBasicItem(Material.BOOKSHELF, "Browse Market", NamedTextColor.GOLD, true, "Click here to browse the Player Market", NamedTextColor.GRAY);
 	static final ItemStack MISSING_ITEM_SELECTION = GUIUtils.createBasicItem(Material.STRUCTURE_VOID, "Nothing selected", NamedTextColor.RED, true, "Click on an item in your inventory to select the item to be sold!", NamedTextColor.GRAY);
-	static final ItemStack ADDLISTING_MULTIPLIER_MISSING_ITEM = GUIUtils.createBasicItem(Material.DARK_OAK_SIGN, "Put an item first!", NamedTextColor.GOLD, true);
+	static final ItemStack ADD_LISTING_MULTIPLIER_MISSING_ITEM = GUIUtils.createBasicItem(Material.DARK_OAK_SIGN, "Put an item first!", NamedTextColor.GOLD, true);
 
 	public static ItemStack buildChooseCurrencyIcon(ItemStack source) {
 		ItemStack icon = source.asQuantity(1);
@@ -32,10 +32,10 @@ public class MarketGuiIcons {
 	public static final Component GRAY_DASH = Component.text(" - ", NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false);
 	public static final Component GRAY_MULTIPLY = Component.text(" * ", NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false);
 	public static final Component GREEN_CHECKBOX = Component.text("✓", NamedTextColor.GREEN).decoration(TextDecoration.ITALIC, false);
-	public static final Component RED_XMARK = Component.text("✗", NamedTextColor.GREEN).decoration(TextDecoration.ITALIC, false);
+	public static final Component RED_X_MARK = Component.text("✗", NamedTextColor.GREEN).decoration(TextDecoration.ITALIC, false);
 
-	public static Component getCheckboxOrXmark(boolean checkbox) {
-		return checkbox ? GREEN_CHECKBOX : RED_XMARK;
+	public static Component getCheckboxOrXMark(boolean checkbox) {
+		return checkbox ? GREEN_CHECKBOX : RED_X_MARK;
 	}
 
 }

@@ -35,7 +35,7 @@ public class TabAddListing implements MarketGuiTab {
 	// represents the item that is going to be sold
 	@Nullable ItemStack mItemToSell = null;
 
-	// represents the amount of trades the lisitng is able to do
+	// represents the amount of trades the listing is able to do
 	int mAmountOfTrades = 1;
 	// represents the amount of items traded per trade
 	int mItemsPerTrade = 1;
@@ -127,7 +127,7 @@ public class TabAddListing implements MarketGuiTab {
 		if (mItemToSell != null) {
 			enoughItemsInInventory = InventoryUtils.numInInventory(mPlayer.getInventory(), mItemToSell) >= mItemsPerTrade * mAmountOfTrades;
 		}
-		// exclude exhorbitant prices
+		// exclude exorbitant prices
 		// a bazaar listing should not be worth more than 200 stacks of HXX
 		boolean priceCorrect = mPricePerTradeAmount * mAmountOfTrades < 200 */*stacks*/64 */*of HXP*/64 * 8;
 		// tax calculation
@@ -167,7 +167,7 @@ public class TabAddListing implements MarketGuiTab {
 
 			lore.add(Component.text("You will need to pay a tax of:", NamedTextColor.YELLOW).decoration(TextDecoration.ITALIC, false));
 			lore.add(Component.text(taxDebt.mTotalRequiredAmount() + " " + ItemUtils.getPlainName(taxDebt.mItem()) + " ", NamedTextColor.WHITE)
-				.append(MarketGuiIcons.getCheckboxOrXmark(taxDebt.mMeetsRequirement()))
+				.append(MarketGuiIcons.getCheckboxOrXMark(taxDebt.mMeetsRequirement()))
 				.append(Component.text(taxDebt.mWalletDebt() > 0 ? " (" + taxDebt.mNumInWallet() + " in wallet)" : "", NamedTextColor.GRAY)).decoration(TextDecoration.ITALIC, false));
 			lore.add(Component.text(String.format("Tax Rate: %.1f%%", MarketManager.getConfig().mBazaarTaxRate * 100), NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false));
 			if (!taxDebt.mMeetsRequirement()) {
@@ -180,7 +180,7 @@ public class TabAddListing implements MarketGuiTab {
 
 
 			lore.add(Component.text((mItemsPerTrade * mAmountOfTrades) + ItemUtils.getPlainName(mItemToSell), NamedTextColor.WHITE)
-				.append(MarketGuiIcons.getCheckboxOrXmark(enoughItemsInInventory)).decoration(TextDecoration.ITALIC, false));
+				.append(MarketGuiIcons.getCheckboxOrXMark(enoughItemsInInventory)).decoration(TextDecoration.ITALIC, false));
 			if (!enoughItemsInInventory) {
 				lore.add(Component.text("You do not possess enough", NamedTextColor.RED));
 				lore.add(Component.text("of those items", NamedTextColor.RED));
@@ -240,7 +240,7 @@ public class TabAddListing implements MarketGuiTab {
 	}
 
 	private ItemStack buildAddListingPricePerTradeMultiplierIcon() {
-		ItemStack icon = MarketGuiIcons.ADDLISTING_MULTIPLIER_MISSING_ITEM.asQuantity(1);
+		ItemStack icon = MarketGuiIcons.ADD_LISTING_MULTIPLIER_MISSING_ITEM.asQuantity(1);
 
 		if (ItemUtils.isNullOrAir(mCurrencyItem)) {
 			return icon;
@@ -268,7 +268,7 @@ public class TabAddListing implements MarketGuiTab {
 
 	public ItemStack buildAddListingTradeAmountMultiplierIcon() {
 
-		ItemStack icon = MarketGuiIcons.ADDLISTING_MULTIPLIER_MISSING_ITEM.asQuantity(1);
+		ItemStack icon = MarketGuiIcons.ADD_LISTING_MULTIPLIER_MISSING_ITEM.asQuantity(1);
 
 		if (ItemUtils.isNullOrAir(mItemToSell)) {
 			return icon;
@@ -291,7 +291,7 @@ public class TabAddListing implements MarketGuiTab {
 
 	public ItemStack buildAddListingItemsPerTradeMultiplierIcon() {
 
-		ItemStack icon = MarketGuiIcons.ADDLISTING_MULTIPLIER_MISSING_ITEM.asQuantity(1);
+		ItemStack icon = MarketGuiIcons.ADD_LISTING_MULTIPLIER_MISSING_ITEM.asQuantity(1);
 
 		if (ItemUtils.isNullOrAir(mItemToSell)) {
 			return icon;

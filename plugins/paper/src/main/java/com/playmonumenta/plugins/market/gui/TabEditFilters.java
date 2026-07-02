@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -87,7 +88,7 @@ public class TabEditFilters implements MarketGuiTab {
 			mSelectedComponent = null;
 			mGui.update();
 		});
-		mGui.setItem(6, mGui.buildChangePageIcon(mComponentSelectionPage, getMaxPageDisplayable())).onClick((clickEvent) -> changePageAction(clickEvent));
+		mGui.setItem(6, mGui.buildChangePageIcon(mComponentSelectionPage, getMaxPageDisplayable())).onClick(this::changePageAction);
 
 		mGui.setItem(8, buildSaveIcon()).onClick((clickEvent) -> saveAction());
 
@@ -259,15 +260,17 @@ public class TabEditFilters implements MarketGuiTab {
 
 		List<String> indexKnownKeys;
 
-		if (mComponentKnownKeysList == null) {
-			// we just entered this part of the gui. need to fetch the index values from redis
-			indexKnownKeys = mSelectedComponent.getTargetIndex().getListingsKeysFromIndex(false);
-		} else {
-			// the fetch already made is considered recent enough
-			indexKnownKeys = mComponentKnownKeysList;
-		}
+		// we just entered this part of the gui. need to fetch the index values from redis
+		// the fetch already made is considered recent enough
+		indexKnownKeys = Objects.requireNonNullElseGet(
+			mComponentKnownKeysList,
+			// Objects.requireNonNull is redundant because of Objects.requireNonNullElseGet,
+			// but the review dog is very stupid and complains anyway
+			() -> Objects.requireNonNull(mSelectedComponent)
+				.getTargetIndex().getListingsKeysFromIndex(false)
+		);
 
-		// create a boolean map, stating wether or not the key is used in the component
+		// create a boolean map, stating whether the key is used in the component
 		// init with everything at false
 		mComponentKnownKeys = new HashMap<>();
 		mComponentKnownKeysList = new ArrayList<>();

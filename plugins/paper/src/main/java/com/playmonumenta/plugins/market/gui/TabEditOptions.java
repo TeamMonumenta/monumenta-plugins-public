@@ -29,7 +29,7 @@ public class TabEditOptions implements MarketGuiTab {
 	public void setup() {
 		mGui.setItem(0, MarketGuiIcons.BACK_TO_MAIN_MENU).onClick((clickEvent) -> mGui.switchToTab(mGui.TAB_MAIN_MENU));
 
-		mGui.setItem(2, buildNotificationShardsIcon()).onClick((clickEvent) -> notificationShardsAction(clickEvent));
+		mGui.setItem(2, buildNotificationShardsIcon()).onClick(this::notificationShardsAction);
 	}
 
 	private void notificationShardsAction(InventoryClickEvent clickEvent) {

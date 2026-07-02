@@ -30,14 +30,14 @@ public class TabModeratorBrowser implements MarketGuiTab {
 	}
 
 	Player mPlayer;
-	int mLoadingStatus;
+	LoadingStatus mLoadingStatus = LoadingStatus.REQUEST_LISTINGS_ASYNC;
 	int mCurrentPage;
 	@Nullable List<Long> mListingsIDList;
 	@Nullable List<MarketListing> mListingsForPageList;
 
 	@Override
 	public void setup() {
-		if (mLoadingStatus == -1) {
+		if (LoadingStatus.CLOSED.equals(mLoadingStatus)) {
 			// failsafe in case player cancels/leaves the page
 			return;
 		}
@@ -45,9 +45,9 @@ public class TabModeratorBrowser implements MarketGuiTab {
 		mGui.setItem(0, MarketGuiIcons.BACK_TO_MAIN_MENU).onClick((clickEvent) -> mGui.switchToTab(mGui.TAB_MAIN_MENU));
 		mGui.setItem(1, MarketGuiIcons.PLAYER_LISTINGS).onClick((clickEvent) -> mGui.switchToTab(mGui.TAB_PLAYER_LISTINGS));
 		mGui.setItem(2, MarketGuiIcons.ADD_LISTING).onClick((clickEvent) -> mGui.switchToTab(mGui.TAB_ADD_LISTING));
-		mGui.setItem(8, mGui.buildChangePageIcon(mCurrentPage, getMaxPageDisplayable())).onClick((clickEvent) -> changePageAction(clickEvent));
+		mGui.setItem(8, mGui.buildChangePageIcon(mCurrentPage, getMaxPageDisplayable())).onClick(this::changePageAction);
 
-		if (mLoadingStatus == 4) {
+		if (LoadingStatus.READY.equals(mLoadingStatus)) {
 			// items ready for display
 			displayItems();
 		} else {
@@ -59,24 +59,24 @@ public class TabModeratorBrowser implements MarketGuiTab {
 	}
 
 	private void loadItems() {
-		if (mLoadingStatus == 0) { // initial data load
+		if (LoadingStatus.REQUEST_LISTINGS_ASYNC.equals(mLoadingStatus)) { // initial data load
 			// in async, load all the listingsID that are available to the player, according to his filters,
 			// and refresh the page when list is loaded
-			mLoadingStatus = 1;
+			mLoadingStatus = LoadingStatus.LOADING_LISTINGS_ASYNC;
 			Bukkit.getScheduler().runTaskAsynchronously(Plugin.getInstance(), () -> {
 				mListingsIDList = MarketRedisManager.getAllListingsIds(true);
-				mLoadingStatus = 2;
+				mLoadingStatus = LoadingStatus.REQUEST_PAGE_ASYNC;
 				mGui.update();
 			});
 		}
 
-		if (mLoadingStatus == 2) {
+		if (LoadingStatus.REQUEST_PAGE_ASYNC.equals(mLoadingStatus)) {
 			// in async, load the listings that are wanted by the listingIDList, according to the current page,
 			// and refresh the page when list is loaded
-			mLoadingStatus = 3;
+			mLoadingStatus = LoadingStatus.LOADING_PAGE_ASYNC;
 			Bukkit.getScheduler().runTaskAsynchronously(Plugin.getInstance(), () -> {
 				mListingsForPageList = loadListingsInPageFromLoadedListingsIdList();
-				mLoadingStatus = 4;
+				mLoadingStatus = LoadingStatus.READY;
 				mGui.update();
 			});
 		}
@@ -117,7 +117,7 @@ public class TabModeratorBrowser implements MarketGuiTab {
 						if (mCurrentPage < 0) {
 							mCurrentPage = maxPage;
 						}
-						mLoadingStatus = 2;
+						mLoadingStatus = LoadingStatus.REQUEST_PAGE_ASYNC;
 						mGui.open();
 						return true;
 					} catch (NumberFormatException e) {
@@ -129,14 +129,14 @@ public class TabModeratorBrowser implements MarketGuiTab {
 				.open(mPlayer);
 		} else {
 			mCurrentPage = mGui.commonMultiplierSelection(clickEvent, mCurrentPage + 1, maxPage) - 1;
-			mLoadingStatus = 2;
+			mLoadingStatus = LoadingStatus.REQUEST_PAGE_ASYNC;
 			mGui.update();
 		}
 
 	}
 
 	int getMaxPageDisplayable() {
-		return (int) (mLoadingStatus >= 2 && mListingsIDList != null ? Math.ceil((double) mListingsIDList.size() / 45) : 0);
+		return (int) (mLoadingStatus.mCode >= LoadingStatus.REQUEST_PAGE_ASYNC.mCode && mListingsIDList != null ? Math.ceil((double) mListingsIDList.size() / 45) : 0);
 	}
 
 	List<MarketListing> loadListingsInPageFromLoadedListingsIdList() {
@@ -171,7 +171,7 @@ public class TabModeratorBrowser implements MarketGuiTab {
 		mGui.setSize(TAB_SIZE);
 
 		mPlayer = mGui.mPlayer;
-		mLoadingStatus = 0;
+		mLoadingStatus = LoadingStatus.REQUEST_LISTINGS_ASYNC;
 		mCurrentPage = 0;
 		mListingsIDList = null;
 		mListingsForPageList = null;
@@ -179,6 +179,22 @@ public class TabModeratorBrowser implements MarketGuiTab {
 
 	@Override
 	public void onLeave() {
-		mLoadingStatus = -1;
+		mLoadingStatus = LoadingStatus.CLOSED;
+	}
+
+	private enum LoadingStatus {
+		CLOSED(-1),
+		REQUEST_LISTINGS_ASYNC(0),
+		LOADING_LISTINGS_ASYNC(1),
+		REQUEST_PAGE_ASYNC(2),
+		LOADING_PAGE_ASYNC(3),
+		READY(4),
+		;
+
+		final int mCode;
+
+		LoadingStatus(int code) {
+			mCode = code;
+		}
 	}
 }

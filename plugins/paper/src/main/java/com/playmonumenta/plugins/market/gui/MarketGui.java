@@ -35,13 +35,13 @@ public class MarketGui extends NjolGui {
 	final MarketGuiTab TAB_EDIT_FILTERS = new TabEditFilters(this);
 	final MarketGuiTab TAB_EDIT_OPTIONS = new TabEditOptions(this);
 
-	// status for the ongling data loading
+	// status for the ongoing data loading
 	// 0 -> no data is loaded
 	// 1 -> data is loading the list of listings to be displayed
 	// 2 -> list loaded
 	// 3 -> list loaded, loading the listings data of the page
 	// 4 -> data loaded
-	int mIsLoadingData = 0;
+	LoadingStatus mIsLoadingData = LoadingStatus.REQUEST_LISTINGS_ASYNC;
 
 	@Nullable MarketListing mFocusedListing;
 
@@ -157,4 +157,20 @@ public class MarketGui extends NjolGui {
 	// COMMON ACTIONS
 	//
 	*/
+
+	protected enum LoadingStatus {
+		CLOSED(-1),
+		REQUEST_LISTINGS_ASYNC(0),
+		LOADING_LISTINGS_ASYNC(1),
+		REQUEST_PAGE_ASYNC(2),
+		LOADING_PAGE_ASYNC(3),
+		READY(4),
+		;
+
+		final int mCode;
+
+		LoadingStatus(int code) {
+			mCode = code;
+		}
+	}
 }

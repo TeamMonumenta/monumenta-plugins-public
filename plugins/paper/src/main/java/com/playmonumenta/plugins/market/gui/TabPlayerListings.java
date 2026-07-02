@@ -36,7 +36,7 @@ public class TabPlayerListings implements MarketGuiTab {
 	}
 
 	Player mPlayer;
-	int mLoadingStatus;
+	LoadingStatus mLoadingStatus = LoadingStatus.REQUEST_LISTINGS_ASYNC;
 	List<Long> mListingsIDList;
 	List<MarketListing> mListingsForPageList;
 
@@ -51,27 +51,27 @@ public class TabPlayerListings implements MarketGuiTab {
 		mGui.setItem(2, MarketGuiIcons.ADD_LISTING).onClick((clickEvent) -> mGui.switchToTab(mGui.TAB_ADD_LISTING));
 		mGui.setItem(8, mGui.buildChangePageIcon(mCurrentPage, getMaxPageDisplayable())).onClick(this::changePageAction);
 
-		if (mLoadingStatus == 4) { // finished loading the listing data
+		if (LoadingStatus.READY.equals(mLoadingStatus)) { // finished loading the listing data
 
 			// for the claim-all button
 			int amountExpired = 0;
 			int amountClaimable = 0;
-			List<MarketListing> claimAllableListings = new ArrayList<>();
+			List<MarketListing> claimAllAbleListings = new ArrayList<>();
 			for (MarketListing listing : mListingsList) {
 				if (listing == null) {
 					continue;
 				}
 				if (listing.isExpired()) {
 					amountExpired++;
-					claimAllableListings.add(listing);
+					claimAllAbleListings.add(listing);
 				} else if (listing.getAmountToClaim() > 0) {
 					amountClaimable++;
-					claimAllableListings.add(listing);
+					claimAllAbleListings.add(listing);
 				}
 			}
 			NjolGuiItem claimAllButton = mGui.setItem(4, buildClaimAllIcon(amountExpired, amountClaimable));
 			if (amountExpired > 0 || amountClaimable > 0) {
-				claimAllButton.onClick((clickAction) -> claimAllAction(claimAllableListings));
+				claimAllButton.onClick((clickAction) -> claimAllAction(claimAllAbleListings));
 			}
 
 			// items ready for display
@@ -83,13 +83,13 @@ public class TabPlayerListings implements MarketGuiTab {
 
 	}
 
-	private void claimAllAction(List<MarketListing> claimAllableListings) {
+	private void claimAllAction(List<MarketListing> claimAllAbleListings) {
 		if (MarketGui.initiatePlayerAction(mGui.mPlayer)) {
 			return;
 		}
 		Bukkit.getScheduler().runTaskAsynchronously(Plugin.getInstance(), () -> {
-			MarketManager.collectAllAndRemoveExpiredFromListingList(mPlayer, claimAllableListings);
-			mLoadingStatus = 0;
+			MarketManager.collectAllAndRemoveExpiredFromListingList(mPlayer, claimAllAbleListings);
+			mLoadingStatus = LoadingStatus.REQUEST_LISTINGS_ASYNC;
 			MarketGui.endPlayerAction(mGui.mPlayer);
 			mGui.update();
 		});
@@ -135,17 +135,17 @@ public class TabPlayerListings implements MarketGuiTab {
 	}
 
 	private void loadItems() {
-		if (mLoadingStatus == 2) {
+		if (LoadingStatus.LOAD_PAGE_SYNC.equals(mLoadingStatus)) {
 			// in sync, load the listings that are wanted by the listingIDList, according to the current page,
 			// and refresh the page when list is loaded
 			mListingsForPageList = loadListingsInPageFromLoadedListingsIdList();
-			mLoadingStatus = 4;
+			mLoadingStatus = LoadingStatus.READY;
 			mGui.update();
 		}
 
-		if (mLoadingStatus == 0) {
+		if (LoadingStatus.REQUEST_LISTINGS_ASYNC.equals(mLoadingStatus)) {
 			// in async, from the owned ListingID list of the player, load the entirety of the owned listing data.
-			mLoadingStatus = 1;
+			mLoadingStatus = LoadingStatus.LOADING_REQUESTS_ASYNC;
 			Bukkit.getScheduler().runTaskAsynchronously(Plugin.getInstance(), () -> {
 				mListingsList = MarketRedisManager.getListings(mListingsIDList.toArray(new Long[0]));
 				MarketManager.unlinkListingsFromPlayerIfNotInList(mPlayer, mListingsIDList, mListingsList);
@@ -154,7 +154,7 @@ public class TabPlayerListings implements MarketGuiTab {
 						MarketManager.handleListingExpiration(mPlayer, listing);
 					}
 				}
-				mLoadingStatus = 2;
+				mLoadingStatus = LoadingStatus.LOAD_PAGE_SYNC;
 				mGui.update();
 			});
 		}
@@ -215,7 +215,7 @@ public class TabPlayerListings implements MarketGuiTab {
 						if (!MarketManager.claimClaimable(mPlayer, listing.getId())) {
 							mPlayer.sendMessage(Component.text("Failed to claim from listing, please retry momentarily.", NamedTextColor.RED));
 						}
-						mLoadingStatus = 0;
+						mLoadingStatus = LoadingStatus.REQUEST_LISTINGS_ASYNC;
 						MarketGui.endPlayerAction(mPlayer);
 						mGui.update();
 					});
@@ -224,7 +224,7 @@ public class TabPlayerListings implements MarketGuiTab {
 						if (!MarketManager.claimEverythingAndDeleteListing(mPlayer, listing.getId())) {
 							mPlayer.sendMessage(Component.text("Failed to delete listing, please retry momentarily.", NamedTextColor.RED));
 						}
-						mLoadingStatus = 0;
+						mLoadingStatus = LoadingStatus.REQUEST_LISTINGS_ASYNC;
 						MarketGui.endPlayerAction(mPlayer);
 						mGui.update();
 					});
@@ -262,7 +262,7 @@ public class TabPlayerListings implements MarketGuiTab {
 						if (mCurrentPage < 0) {
 							mCurrentPage = maxPage;
 						}
-						mLoadingStatus = 2;
+						mLoadingStatus = LoadingStatus.LOAD_PAGE_SYNC;
 						mGui.open();
 						return true;
 					} catch (NumberFormatException e) {
@@ -274,14 +274,14 @@ public class TabPlayerListings implements MarketGuiTab {
 				.open(mPlayer);
 		} else {
 			mCurrentPage = mGui.commonMultiplierSelection(clickEvent, mCurrentPage + 1, maxPage) - 1;
-			mLoadingStatus = 2;
+			mLoadingStatus = LoadingStatus.LOAD_PAGE_SYNC;
 			mGui.update();
 		}
 
 	}
 
 	int getMaxPageDisplayable() {
-		return (int) (mLoadingStatus >= 2 && mListingsIDList != null ? Math.ceil((double) mListingsIDList.size() / 45) : 0);
+		return (int) (mLoadingStatus.mCode >= LoadingStatus.LOAD_PAGE_SYNC.mCode && mListingsIDList != null ? Math.ceil((double) mListingsIDList.size() / 45) : 0);
 	}
 
 	@Override
@@ -290,7 +290,7 @@ public class TabPlayerListings implements MarketGuiTab {
 		mGui.setSize(TAB_SIZE);
 
 		mPlayer = mGui.mPlayer;
-		mLoadingStatus = 0;
+		mLoadingStatus = LoadingStatus.REQUEST_LISTINGS_ASYNC;
 		mCurrentPage = 0;
 
 		mListingsIDList = MarketManager.getInstance().getListingsOfPlayer(mPlayer);
@@ -300,6 +300,21 @@ public class TabPlayerListings implements MarketGuiTab {
 
 	@Override
 	public void onLeave() {
-		mLoadingStatus = -1;
+		mLoadingStatus = LoadingStatus.CLOSED;
+	}
+
+	private enum LoadingStatus {
+		CLOSED(-1),
+		REQUEST_LISTINGS_ASYNC(0),
+		LOADING_REQUESTS_ASYNC(1),
+		LOAD_PAGE_SYNC(2),
+		READY(4),
+		;
+
+		final int mCode;
+
+		LoadingStatus(int code) {
+			mCode = code;
+		}
 	}
 }

@@ -41,15 +41,15 @@ public class TabBuyListing implements MarketGuiTab {
 	public void setup() {
 
 		if (mGui.mFocusedListing == null) {
-			mGui.mPlayer.sendMessage("Buy listing tab does not have a focused listing. this shouldnt happen, but will not lead to issues. sending viewer back to browser");
+			mGui.mPlayer.sendMessage("Buy listing tab does not have a focused listing. this shouldn't happen, but will not lead to issues. sending viewer back to browser");
 			mGui.switchToTab(mGui.TAB_BAZAAR_BROWSER);
 			return;
 		}
 
-		if (mGui.mIsLoadingData == 2) {
+		if (MarketGui.LoadingStatus.REQUEST_PAGE_ASYNC.equals(mGui.mIsLoadingData)) {
 			// in async, refresh the listing that is wanted by the gui,
 			// and refresh the gui when listing is loaded
-			mGui.mIsLoadingData = 3;
+			mGui.mIsLoadingData = MarketGui.LoadingStatus.LOADING_PAGE_ASYNC;
 			Bukkit.getScheduler().runTaskAsynchronously(Plugin.getInstance(), () -> {
 				if (mGui.mFocusedListing != null) {
 					mGui.mFocusedListing = MarketRedisManager.getListing(mGui.mFocusedListing.getId());
@@ -57,7 +57,7 @@ public class TabBuyListing implements MarketGuiTab {
 						// player might have canceled the search, no need to keep going
 						return;
 					}
-					mGui.mIsLoadingData = 4;
+					mGui.mIsLoadingData = MarketGui.LoadingStatus.READY;
 					mGui.update();
 				} else {
 					mGui.switchToTab(mGui.TAB_BAZAAR_BROWSER);
@@ -101,17 +101,15 @@ public class TabBuyListing implements MarketGuiTab {
 
 		// cancel button
 		mGui.setItem(4, 3, GUIUtils.createCancel(List.of(Component.text("Return to the previous page.", NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false))))
-			.onClick((clickEvent) -> {
-				mGui.switchToTab(mGui.TAB_BAZAAR_BROWSER);
-			});
+			.onClick((clickEvent) -> mGui.switchToTab(mGui.TAB_BAZAAR_BROWSER));
 
 		// refresh button
-		if (mGui.mIsLoadingData <= 3) {
+		if (mGui.mIsLoadingData.mCode <= MarketGui.LoadingStatus.LOADING_PAGE_ASYNC.mCode) {
 			mGui.setItem(4, 4, MarketGuiIcons.LOADING);
 		} else {
 			mGui.setItem(4, 4, MarketGuiIcons.REFRESH)
 				.onClick((clickEvent) -> {
-					mGui.mIsLoadingData = 2;
+					mGui.mIsLoadingData = MarketGui.LoadingStatus.REQUEST_PAGE_ASYNC;
 					mGui.update();
 				});
 		}
@@ -120,7 +118,7 @@ public class TabBuyListing implements MarketGuiTab {
 		List<Component> errorLoreLines = new ArrayList<>();
 
 		// these errors shouldn't happen often
-		if (mGui.mIsLoadingData <= 3) {
+		if (mGui.mIsLoadingData.mCode <= MarketGui.LoadingStatus.LOADING_PAGE_ASYNC.mCode) {
 			errorLoreLines.add(Component.text("Wait for the data to finish loading", NamedTextColor.GOLD));
 		}
 
@@ -165,7 +163,7 @@ public class TabBuyListing implements MarketGuiTab {
 						return;
 					}
 					Runnable endAction = () -> {
-						mGui.mIsLoadingData = 2;
+						mGui.mIsLoadingData = MarketGui.LoadingStatus.REQUEST_PAGE_ASYNC;
 						MarketGui.endPlayerAction(mGui.mPlayer);
 						mGui.update();
 					};
@@ -192,17 +190,17 @@ public class TabBuyListing implements MarketGuiTab {
 				desc.add(Component.text("But if the listing naturally got expired beforehand").decoration(TextDecoration.ITALIC, false));
 				desc.add(Component.text("It will soon automatically expire again").decoration(TextDecoration.ITALIC, false));
 				mGui.setItem(4, GUIUtils.createBasicItem(Material.TOTEM_OF_UNDYING, 1, Component.text("Un-expire the listing", NamedTextColor.GOLD), desc, true))
-					.onClick((clickEvent) -> {
+					.onClick((clickEvent) ->
 						Bukkit.getScheduler().runTaskAsynchronously(Plugin.getInstance(), () -> {
 							if (mGui.mFocusedListing != null) {
 								if (!MarketManager.unexpireListing(mGui.mPlayer, mGui.mFocusedListing)) {
 									mGui.mPlayer.sendMessage(Component.text("Failed to un-expire listing, please retry momentarily.", NamedTextColor.RED));
 								}
 							}
-							mGui.mIsLoadingData = 2;
+							mGui.mIsLoadingData = MarketGui.LoadingStatus.REQUEST_PAGE_ASYNC;
 							mGui.update();
-						});
-					});
+						})
+					);
 
 			} else {
 
@@ -211,34 +209,34 @@ public class TabBuyListing implements MarketGuiTab {
 					desc.add(Component.text("Click this to unlock the listing").decoration(TextDecoration.ITALIC, false));
 					desc.add(Component.text("The listing will once again be visible/tradable").decoration(TextDecoration.ITALIC, false));
 					mGui.setItem(2, GUIUtils.createBasicItem(Material.GLASS, 1, Component.text("Unlock the listing", NamedTextColor.GOLD), desc, true))
-						.onClick((clickEvent) -> {
+						.onClick((clickEvent) ->
 							Bukkit.getScheduler().runTaskAsynchronously(Plugin.getInstance(), () -> {
 								if (mGui.mFocusedListing != null) {
 									if (!MarketManager.unlockListing(mGui.mPlayer, mGui.mFocusedListing)) {
 										mGui.mPlayer.sendMessage(Component.text("Failed to unlock listing, please retry momentarily.", NamedTextColor.RED));
 									}
 								}
-								mGui.mIsLoadingData = 2;
+								mGui.mIsLoadingData = MarketGui.LoadingStatus.REQUEST_PAGE_ASYNC;
 								mGui.update();
-							});
-						});
+							})
+						);
 				} else {
 					desc = new ArrayList<>();
 					desc.add(Component.text("Click this to lock the listing").decoration(TextDecoration.ITALIC, false));
 					desc.add(Component.text("The listing will become hidden and not tradable").decoration(TextDecoration.ITALIC, false));
 					desc.add(Component.text("until someone (usually the owner) unlocks it").decoration(TextDecoration.ITALIC, false));
 					mGui.setItem(2, GUIUtils.createBasicItem(Material.IRON_BLOCK, 1, Component.text("Lock the listing", NamedTextColor.GOLD), desc, true))
-						.onClick((clickEvent) -> {
+						.onClick((clickEvent) ->
 							Bukkit.getScheduler().runTaskAsynchronously(Plugin.getInstance(), () -> {
 								if (mGui.mFocusedListing != null) {
 									if (!MarketManager.lockListing(mGui.mPlayer, mGui.mFocusedListing)) {
 										mGui.mPlayer.sendMessage(Component.text("Failed to lock listing, please retry momentarily.", NamedTextColor.RED));
 									}
 								}
-								mGui.mIsLoadingData = 2;
+								mGui.mIsLoadingData = MarketGui.LoadingStatus.REQUEST_PAGE_ASYNC;
 								mGui.update();
-							});
-						});
+							})
+						);
 				}
 
 				desc = new ArrayList<>();
@@ -247,24 +245,24 @@ public class TabBuyListing implements MarketGuiTab {
 				desc.add(Component.text("The owner will not be able to revert it").decoration(TextDecoration.ITALIC, false));
 				desc.add(Component.text("The may only claim back the items for himself").decoration(TextDecoration.ITALIC, false));
 				mGui.setItem(4, GUIUtils.createBasicItem(Material.WITHER_ROSE, 1, Component.text("Expire the listing", NamedTextColor.GOLD), desc, true))
-					.onClick((clickEvent) -> {
+					.onClick((clickEvent) ->
 						Bukkit.getScheduler().runTaskAsynchronously(Plugin.getInstance(), () -> {
 							if (mGui.mFocusedListing != null) {
 								if (!MarketManager.expireListing(mGui.mPlayer, mGui.mFocusedListing, "manual expiry")) {
 									mGui.mPlayer.sendMessage(Component.text("Failed to expire listing, please retry momentarily.", NamedTextColor.RED));
 								}
 							}
-							mGui.mIsLoadingData = 2;
+							mGui.mIsLoadingData = MarketGui.LoadingStatus.REQUEST_PAGE_ASYNC;
 							mGui.update();
-						});
-					});
+						})
+					);
 
 			}
 
 			desc = new ArrayList<>();
 			desc.add(Component.text("Click this to delete the listing").decoration(TextDecoration.ITALIC, false));
 			desc.add(Component.text("THIS ACTION IS NOT REVERTABLE", NamedTextColor.RED).decoration(TextDecoration.ITALIC, false).decoration(TextDecoration.BOLD, true));
-			desc.add(Component.text("You will recieve the listing's claimable items,").decoration(TextDecoration.ITALIC, false));
+			desc.add(Component.text("You will receive the listing's claimable items,").decoration(TextDecoration.ITALIC, false));
 			desc.add(Component.text("like if you were the owner").decoration(TextDecoration.ITALIC, false));
 			desc.add(Component.text("The listing won't exist anymore").decoration(TextDecoration.ITALIC, false));
 			mGui.setItem(6, GUIUtils.createBasicItem(Material.LAVA_BUCKET, 1, Component.text("Claim and delete the listing", NamedTextColor.GOLD), desc, true))
@@ -323,7 +321,7 @@ public class TabBuyListing implements MarketGuiTab {
 	public void onSwitch() {
 		mGui.setTitle(TAB_TITLE);
 		mGui.setSize(TAB_SIZE);
-		mGui.mIsLoadingData = 2;
+		mGui.mIsLoadingData = MarketGui.LoadingStatus.REQUEST_PAGE_ASYNC;
 		mBuyListingMultiplier = 1;
 	}
 

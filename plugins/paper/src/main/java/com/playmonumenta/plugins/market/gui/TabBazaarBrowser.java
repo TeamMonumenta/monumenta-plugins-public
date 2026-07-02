@@ -35,7 +35,7 @@ public class TabBazaarBrowser implements MarketGuiTab {
 	MarketGui mGui;
 
 	Player mPlayer;
-	int mLoadingStatus;
+	LoadingStatus mLoadingStatus = LoadingStatus.REQUEST_LISTINGS_ASYNC;
 	int mCurrentPage;
 	@Nullable List<Long> mListingsIDList;
 	@Nullable List<Long> mListingsOwnedIDList;
@@ -43,7 +43,7 @@ public class TabBazaarBrowser implements MarketGuiTab {
 
 	List<MarketFilter> mLoadedMarketFilters = new ArrayList<>();
 
-	List<MarketListingIndex> mLoadedSortbyIndexes = MarketListingIndex.getAllPlayerSortable();
+	List<MarketListingIndex> mLoadedSortByIndexes = MarketListingIndex.getAllPlayerSortable();
 
 	TabBazaarBrowserState mTabBazaarBrowserState = new TabBazaarBrowserState(null);
 
@@ -59,11 +59,11 @@ public class TabBazaarBrowser implements MarketGuiTab {
 		mGui.setItem(1, MarketGuiIcons.PLAYER_LISTINGS).onClick((clickEvent) -> mGui.switchToTab(mGui.TAB_PLAYER_LISTINGS));
 		mGui.setItem(2, MarketGuiIcons.ADD_LISTING).onClick((clickEvent) -> mGui.switchToTab(mGui.TAB_ADD_LISTING));
 		mGui.setItem(3, buildQuickSearchIcon()).onClick((clickEvent) -> quickSearchAction());
-		mGui.setItem(4, buildFilterSelectionIcon()).onClick((clickEvent) -> clickFilterAction(clickEvent));
-		mGui.setItem(5, buildSortbySelectionIcon()).onClick((clickEvent) -> clickSortbyAction(clickEvent));
-		mGui.setItem(8, mGui.buildChangePageIcon(mCurrentPage, getMaxPageDisplayable())).onClick((clickEvent) -> changePageAction(clickEvent));
+		mGui.setItem(4, buildFilterSelectionIcon()).onClick(this::clickFilterAction);
+		mGui.setItem(5, buildSortBySelectionIcon()).onClick(this::clickSortByAction);
+		mGui.setItem(8, mGui.buildChangePageIcon(mCurrentPage, getMaxPageDisplayable())).onClick(this::changePageAction);
 
-		if (mLoadingStatus == 4) {
+		if (LoadingStatus.READY.equals(mLoadingStatus)) {
 			// items ready for display
 			displayItems();
 		} else {
@@ -74,7 +74,7 @@ public class TabBazaarBrowser implements MarketGuiTab {
 		loadItems();
 	}
 
-	private NjolGuiItem buildSortbySelectionIcon() {
+	private NjolGuiItem buildSortBySelectionIcon() {
 		ArrayList<Component> lore = new ArrayList<>();
 		lore.add(Component.text("Left click, Right click", NamedTextColor.WHITE).append(Component.text(" or any", NamedTextColor.GRAY)));
 		lore.add(Component.text("of your ", NamedTextColor.GRAY).append(Component.text("Hotbar keys", NamedTextColor.WHITE).append(Component.text(" to", NamedTextColor.GRAY))));
@@ -89,7 +89,7 @@ public class TabBazaarBrowser implements MarketGuiTab {
 		lore.add(Component.empty());
 		lore.add(Component.text("Current selection:"));
 
-		for (int i = 0; i < mLoadedSortbyIndexes.size(); i++) {
+		for (int i = 0; i < mLoadedSortByIndexes.size(); i++) {
 			NamedTextColor color = NamedTextColor.GRAY;
 			String header = " ";
 			if (mTabBazaarBrowserState.mSelectedSortByIndex == i) {
@@ -97,7 +97,7 @@ public class TabBazaarBrowser implements MarketGuiTab {
 				header = "⌲";
 			}
 
-			lore.add(Component.text(header + "[" + mLoadedSortbyIndexes.get(i).toString() + "]", color));
+			lore.add(Component.text(header + "[" + mLoadedSortByIndexes.get(i).toString() + "]", color));
 		}
 
 		ItemStack icon = GUIUtils.createBasicItem(Material.MAGENTA_GLAZED_TERRACOTTA, 1, Component.text("Sort By", NamedTextColor.GOLD).decoration(TextDecoration.BOLD, true), lore, false);
@@ -105,36 +105,36 @@ public class TabBazaarBrowser implements MarketGuiTab {
 		return new NjolGuiItem(icon, false);
 	}
 
-	private void clickSortbyAction(InventoryClickEvent clickEvent) {
+	private void clickSortByAction(InventoryClickEvent clickEvent) {
 		if (clickEvent.getClick().equals(ClickType.SWAP_OFFHAND)) {
 			mTabBazaarBrowserState.mSortByDesc = !mTabBazaarBrowserState.mSortByDesc;
-			mLoadingStatus = 0;
+			mLoadingStatus = LoadingStatus.REQUEST_LISTINGS_ASYNC;
 			mGui.update();
 			return;
 		}
 		int hotbarInt = clickEvent.getHotbarButton();
-		if (hotbarInt >= 0 && hotbarInt < mLoadedSortbyIndexes.size()) {
+		if (hotbarInt >= 0 && hotbarInt < mLoadedSortByIndexes.size()) {
 			mTabBazaarBrowserState.mSelectedSortByIndex = hotbarInt;
 		} else {
 			mTabBazaarBrowserState.mSelectedSortByIndex = mGui.commonMultiplierSelection(
 				clickEvent,
-				mTabBazaarBrowserState.mSelectedSortByIndex + 1, mLoadedSortbyIndexes.size()
+				mTabBazaarBrowserState.mSelectedSortByIndex + 1, mLoadedSortByIndexes.size()
 			) - 1;
 		}
-		mLoadingStatus = 0;
+		mLoadingStatus = LoadingStatus.REQUEST_LISTINGS_ASYNC;
 		mGui.update();
 	}
 
 	private void quickSearchAction() {
-		mTabBazaarBrowserState.mQuicksearchValue = "";
+		mTabBazaarBrowserState.mQuickSearchValue = "";
 		mGui.close();
 		SignUtils.newMenu(List.of("", "~~~~~~~~~~~", "Enter an item name", "'*' for any letters"))
 			.reopenIfFail(false)
 			.response((player, lines) -> {
 				if (!StringUtils.isEmpty(lines[0])) {
-					mTabBazaarBrowserState.mQuicksearchValue = lines[0];
+					mTabBazaarBrowserState.mQuickSearchValue = lines[0];
 				}
-				mLoadingStatus = 0;
+				mLoadingStatus = LoadingStatus.REQUEST_LISTINGS_ASYNC;
 				mGui.open();
 				return true;
 			})
@@ -143,15 +143,15 @@ public class TabBazaarBrowser implements MarketGuiTab {
 
 	private NjolGuiItem buildQuickSearchIcon() {
 		ArrayList<Component> lore = new ArrayList<>();
-		if (!mTabBazaarBrowserState.mQuicksearchValue.isEmpty()) {
+		if (!mTabBazaarBrowserState.mQuickSearchValue.isEmpty()) {
 			lore.add(Component.text("Current search:", NamedTextColor.WHITE));
-			lore.add(Component.text(mTabBazaarBrowserState.mQuicksearchValue, NamedTextColor.WHITE));
+			lore.add(Component.text(mTabBazaarBrowserState.mQuickSearchValue, NamedTextColor.WHITE));
 			lore.add(Component.empty());
 		}
 		lore.add(Component.text("click this to quickly", NamedTextColor.GRAY));
 		lore.add(Component.text("search by item name", NamedTextColor.GRAY));
 		lore.add(Component.empty());
-		lore.add(Component.text("this quicksearch will be added", NamedTextColor.GRAY));
+		lore.add(Component.text("this quick search will be added", NamedTextColor.GRAY));
 		lore.add(Component.text("to the selected filter", NamedTextColor.GRAY));
 		lore.add(Component.empty());
 		lore.add(Component.text("If you do not know the exact", NamedTextColor.GRAY));
@@ -162,7 +162,7 @@ public class TabBazaarBrowser implements MarketGuiTab {
 		lore.add(Component.text("will search for all items with", NamedTextColor.GRAY));
 		lore.add(Component.text("its name having 'corrupted' in it.", NamedTextColor.GRAY));
 
-		ItemStack icon = GUIUtils.createBasicItem(Material.SPYGLASS, 1, Component.text("Quicksearch Item Name", NamedTextColor.GOLD).decoration(TextDecoration.BOLD, true), lore, false);
+		ItemStack icon = GUIUtils.createBasicItem(Material.SPYGLASS, 1, Component.text("Quick search Item Name", NamedTextColor.GOLD).decoration(TextDecoration.BOLD, true), lore, false);
 
 		return new NjolGuiItem(icon, false);
 	}
@@ -181,7 +181,7 @@ public class TabBazaarBrowser implements MarketGuiTab {
 				mTabBazaarBrowserState.mSelectedFilter + 1, mLoadedMarketFilters.size()
 			) - 1;
 		}
-		mLoadingStatus = 0;
+		mLoadingStatus = LoadingStatus.REQUEST_LISTINGS_ASYNC;
 		mGui.update();
 	}
 
@@ -212,32 +212,32 @@ public class TabBazaarBrowser implements MarketGuiTab {
 	}
 
 	private void loadItems() {
-		if (mLoadingStatus == 0) { // initial data load
+		if (LoadingStatus.REQUEST_LISTINGS_ASYNC.equals(mLoadingStatus)) { // initial data load
 			// in async, load all the listingsID that are available to the player, according to his filters,
 			// and refresh the page when list is loaded
-			mLoadingStatus = 1;
+			mLoadingStatus = LoadingStatus.LOADING_LISTINGS_ASYNC;
 			Bukkit.getScheduler().runTaskAsynchronously(Plugin.getInstance(), () -> {
 				MarketFilter filter = MarketFilter.mergeOf(mGui.mForcedBlacklistFilter, mLoadedMarketFilters.get(mTabBazaarBrowserState.mSelectedFilter));
-				if (!mTabBazaarBrowserState.mQuicksearchValue.isEmpty()) {
-					MarketFilter quicksearch = new MarketFilter("Quick Search : " + mTabBazaarBrowserState.mQuicksearchValue, List.of(new FilterComponent(MarketListingIndex.NAME, Comparator.WHITELIST, List.of(mTabBazaarBrowserState.mQuicksearchValue))));
-					filter = MarketFilter.mergeOf(filter, quicksearch);
+				if (!mTabBazaarBrowserState.mQuickSearchValue.isEmpty()) {
+					MarketFilter quickSearch = new MarketFilter("Quick Search : " + mTabBazaarBrowserState.mQuickSearchValue, List.of(new FilterComponent(MarketListingIndex.NAME, Comparator.WHITELIST, List.of(mTabBazaarBrowserState.mQuickSearchValue))));
+					filter = MarketFilter.mergeOf(filter, quickSearch);
 				}
-				filter.setSorter(new Sorter(mLoadedSortbyIndexes.get(mTabBazaarBrowserState.mSelectedSortByIndex), mTabBazaarBrowserState.mSortByDesc));
+				filter.setSorter(new Sorter(mLoadedSortByIndexes.get(mTabBazaarBrowserState.mSelectedSortByIndex), mTabBazaarBrowserState.mSortByDesc));
 				filter.startWithActiveOnly(true);
 
 				mListingsIDList = MarketRedisManager.getAllListingsIdsMatchingFilter(filter);
-				mLoadingStatus = 2;
+				mLoadingStatus = LoadingStatus.REQUEST_PAGE_ASYNC;
 				mGui.update();
 			});
 		}
 
-		if (mLoadingStatus == 2) {
+		if (LoadingStatus.REQUEST_PAGE_ASYNC.equals(mLoadingStatus)) {
 			// in async, load the listings that are wanted by the listingIDList, according to the current page,
 			// and refresh the page when list is loaded
-			mLoadingStatus = 3;
+			mLoadingStatus = LoadingStatus.LOADING_PAGE_ASYNC;
 			Bukkit.getScheduler().runTaskAsynchronously(Plugin.getInstance(), () -> {
 				mListingsForPageList = loadListingsInPageFromLoadedListingsIdList();
-				mLoadingStatus = 4;
+				mLoadingStatus = LoadingStatus.READY;
 				mGui.update();
 			});
 		}
@@ -320,7 +320,7 @@ public class TabBazaarBrowser implements MarketGuiTab {
 						if (mCurrentPage < 0) {
 							mCurrentPage = maxPage - 1;
 						}
-						mLoadingStatus = 2;
+						mLoadingStatus = LoadingStatus.REQUEST_PAGE_ASYNC;
 						mGui.open();
 						return true;
 					} catch (NumberFormatException e) {
@@ -332,13 +332,13 @@ public class TabBazaarBrowser implements MarketGuiTab {
 				.open(mPlayer);
 		} else {
 			mCurrentPage = mGui.commonMultiplierSelection(clickEvent, mCurrentPage + 1, maxPage) - 1;
-			mLoadingStatus = 2;
+			mLoadingStatus = LoadingStatus.REQUEST_PAGE_ASYNC;
 			mGui.update();
 		}
 	}
 
 	int getMaxPageDisplayable() {
-		return (int) (mLoadingStatus >= 2 && mListingsIDList != null ? Math.ceil((double) mListingsIDList.size() / 45) : 0);
+		return (int) (mLoadingStatus.mCode >= LoadingStatus.REQUEST_PAGE_ASYNC.mCode && mListingsIDList != null ? Math.ceil((double) mListingsIDList.size() / 45) : 0);
 	}
 
 	@Override
@@ -356,7 +356,7 @@ public class TabBazaarBrowser implements MarketGuiTab {
 
 		mTabBazaarBrowserState = MarketManager.getTabBazaarBrowserState(mPlayer);
 
-		mLoadingStatus = 0;
+		mLoadingStatus = LoadingStatus.REQUEST_LISTINGS_ASYNC;
 		mCurrentPage = 0;
 		mListingsIDList = null;
 		mListingsForPageList = null;
@@ -364,6 +364,22 @@ public class TabBazaarBrowser implements MarketGuiTab {
 
 	@Override
 	public void onLeave() {
-		mLoadingStatus = -1;
+		mLoadingStatus = LoadingStatus.CLOSED;
+	}
+
+	private enum LoadingStatus {
+		CLOSED(-1),
+		REQUEST_LISTINGS_ASYNC(0),
+		LOADING_LISTINGS_ASYNC(1),
+		REQUEST_PAGE_ASYNC(2),
+		LOADING_PAGE_ASYNC(3),
+		READY(4),
+		;
+
+		final int mCode;
+
+		LoadingStatus(int code) {
+			mCode = code;
+		}
 	}
 }
