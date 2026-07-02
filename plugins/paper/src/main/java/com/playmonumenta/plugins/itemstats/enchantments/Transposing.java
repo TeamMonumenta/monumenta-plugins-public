@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.itemstats.enchantments;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Constants;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.itemstats.Enchantment;
@@ -112,7 +113,7 @@ public class Transposing implements Enchantment, Listener {
 	}
 
 	private @Nullable String getTransposeFailReason(Player p1, Player p2) {
-		if (!p1.getWorld().equals(p2.getWorld()) || p1.getLocation().distanceSquared(p2.getLocation()) > MAX_TRANSPOSE_DISTANCE * MAX_TRANSPOSE_DISTANCE) {
+		if (LocUtil.notWithinRangeAnyWorld(p1.getLocation(), p2.getLocation(), MAX_TRANSPOSE_DISTANCE)) {
 			return "Can't transpose that far!";
 		}
 		if (p1.getY() < 0) {

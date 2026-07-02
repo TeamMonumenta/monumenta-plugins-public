@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.itemstats.infusions;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Constants;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.effects.Effect;
@@ -15,7 +16,7 @@ import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 
 public class Bloodlust implements Infusion {
-	private static final int DISTANCE_SQUARED = 8 * 8; // 8 blocks
+	private static final double DISTANCE = 8;
 	private static final String BLOODLUST_EFFECT = "BloodlustDamage";
 	private static final int MAX_STACKS = 10;
 	private static final double DAMAGE_BONUS = 0.005;
@@ -34,7 +35,7 @@ public class Bloodlust implements Infusion {
 
 	@Override
 	public void onHemorrhage(Plugin plugin, Player player, double value, HemorrhageEvent event) {
-		if (event.getMob().getLocation().distanceSquared(player.getLocation()) <= DISTANCE_SQUARED) {
+		if (LocUtil.withinRange(event.getMob().getLocation(), player.getLocation(), DISTANCE)) {
 			applyBloodlust(plugin, player, value);
 		}
 	}

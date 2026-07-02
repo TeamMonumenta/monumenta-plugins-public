@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.itemstats.enchantments;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.itemstats.Enchantment;
@@ -47,7 +48,7 @@ public class Shielding implements Enchantment {
 	}
 
 	public static boolean doesShieldingApply(Player player, @Nullable LivingEntity source) {
-		if (source == null || player.getWorld() != source.getWorld()) {
+		if (source == null || !LocUtil.sameWorld(player.getLocation(), source.getLocation())) {
 			return false;
 		}
 		Hitbox sphereBox = new Hitbox.SphereHitbox(LocationUtils.getHalfHeightLocation(player), DISTANCE);

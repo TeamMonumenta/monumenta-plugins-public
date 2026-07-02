@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.itemstats.enchantments;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.events.DamageEvent.DamageType;
@@ -61,10 +62,11 @@ public class Sniper implements Enchantment {
 	public static double apply(Player player, Location target, double level) {
 		if (level > 0) {
 			Location eyeLoc = player.getEyeLocation();
-			if (eyeLoc.getWorld() == null || !eyeLoc.getWorld().equals(target.getWorld())) {
+			double distSquared = LocUtil.safeDistanceSquared(eyeLoc, target).orElse(-1);
+			if (distSquared < 0) {
 				return 0;
 			}
-			float distanceScaling = Math.min((float) eyeLoc.distance(target) / DISTANCE, 1);
+			float distanceScaling = Math.min((float) Math.sqrt(distSquared) / DISTANCE, 1);
 			particles(target, player, distanceScaling);
 			return (level * DAMAGE_PER_LEVEL * distanceScaling);
 		}

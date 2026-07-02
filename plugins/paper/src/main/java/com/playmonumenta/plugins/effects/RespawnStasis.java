@@ -1,6 +1,7 @@
 package com.playmonumenta.plugins.effects;
 
 import com.google.gson.JsonObject;
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.AbilityManager;
 import com.playmonumenta.plugins.itemstats.infusions.Shattered;
@@ -71,7 +72,7 @@ public class RespawnStasis extends Stasis {
 			mShatterLevel = Shattered.getShatteredLevelsEquipped(player);
 
 			if (mDeathLocation != null && mRespawnLocation != null
-				&& mDeathLocation.getWorld().equals(mRespawnLocation.getWorld())
+				&& LocUtil.sameWorld(mDeathLocation, mRespawnLocation)
 				&& mDeathLocation.getY() > 0
 				&& player.hasPermission("monumenta.deathspectate")
 				&& !player.getScoreboardTags().contains(SPECTATE_DISABLE_TAG)
@@ -89,7 +90,7 @@ public class RespawnStasis extends Stasis {
 				EntityUtils.setRemoveEntityOnUnload(stand);
 
 				Bukkit.getScheduler().runTask(Plugin.getInstance(), () -> {
-					if (player.getWorld() != stand.getWorld()) {
+					if (!LocUtil.sameWorld(player.getLocation(), stand.getLocation())) {
 						return;
 					}
 					player.setGameMode(GameMode.SPECTATOR);

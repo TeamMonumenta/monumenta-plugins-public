@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.itemstats.infusions;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.itemstats.Infusion;
 import com.playmonumenta.plugins.itemstats.enums.InfusionType;
@@ -73,7 +74,7 @@ public class Enlightening implements Infusion {
 		BukkitRunnable runnable = new BukkitRunnable() {
 			@Override
 			public void run() {
-				if (!brokenLoc.isChunkLoaded()) {
+				if (!LocUtil.isLoaded(brokenLoc)) {
 					// Chunk unloaded? Not sure how that can happen so fast.
 					cancel();
 					return;
@@ -150,6 +151,9 @@ public class Enlightening implements Infusion {
 	}
 
 	private boolean isFallingBlockAbove(Location brokenLocation) {
+		if (!LocUtil.isLoaded(brokenLocation)) {
+			return false;
+		}
 		Location testLocation = brokenLocation.clone();
 		int maxHeight = testLocation.getWorld().getMaxHeight();
 
@@ -158,7 +162,7 @@ public class Enlightening implements Infusion {
 			return true;
 		}
 
-		while (testLocation.getBlockY() < maxHeight && testLocation.isChunkLoaded()) {
+		while (testLocation.getBlockY() < maxHeight && LocUtil.isLoaded(testLocation)) {
 			// Check the next block up
 			testLocation.add(0.0, 1.0, 0.0);
 

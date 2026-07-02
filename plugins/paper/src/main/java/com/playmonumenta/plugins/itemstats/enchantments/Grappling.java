@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.itemstats.enchantments;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Constants;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.scout.Sharpshooter;
@@ -57,7 +58,7 @@ public class Grappling implements Enchantment {
 	private static final double MAX_VERTICAL_DISTANCE_PER_LEVEL = 1;
 	private static final double MAX_HORIZONTAL_DISTANCE_PER_LEVEL = 0.5;
 	private static final double FALL_DR_PER_LEVEL = -0.015;
-	private static final int PICKUP_RANGE_SQUARED = 12; // Squared distance a player can pick up a hook to replenish charges
+	private static final double PICKUP_RANGE = 3.464; // Distance a player can pick up a hook to replenish charges
 	public static final double PLAYER_HORIZONTAL_SPEED = 15.0 / 200; // Speed constant used for players. Derived through trial and error.
 	public static final double MOB_HORIZONTAL_SPEED = 29.0 / 200; // Speed constant used for mobs. Derived through trial and error.
 	private static final int COOLDOWN = 5 * 20;
@@ -254,7 +255,7 @@ public class Grappling implements Enchantment {
 					this.cancel();
 				}
 				// Cancel early and refund a charge if the player sneaks near their hook
-				if (hook.getLocation().distanceSquared(player.getLocation()) < PICKUP_RANGE_SQUARED) {
+				if (LocUtil.withinRange(hook.getLocation(), player.getLocation(), PICKUP_RANGE)) {
 					if (player.isSneaking()) {
 						Plugin.getInstance().mEffectManager.clearEffects(player, ItemCooldown.toSource(EnchantmentType.GRAPPLING));
 						player.setCooldown(COOLDOWN_ITEM, 0);
@@ -268,7 +269,7 @@ public class Grappling implements Enchantment {
 					}
 				}
 				// Cancel early if the player goes out of range
-				if (hook.getLocation().distanceSquared(player.getLocation()) > grapplingLevel * grapplingLevel) {
+				if (LocUtil.notWithinRangeAnyWorld(hook.getLocation(), player.getLocation(), grapplingLevel)) {
 					doFailEffects(player, hook.getLocation());
 					this.cancel();
 				}

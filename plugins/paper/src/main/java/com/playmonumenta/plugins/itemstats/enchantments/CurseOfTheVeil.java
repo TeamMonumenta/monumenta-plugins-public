@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.itemstats.enchantments;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.effects.EffectManager;
 import com.playmonumenta.plugins.effects.PercentDamageReceived;
@@ -146,7 +147,7 @@ public class CurseOfTheVeil implements Enchantment {
 		for (LivingEntity entity : nearbyEntities) {
 			if ((!(entity instanceof Player) && entity.getScoreboardTags().contains("Boss"))
 				|| (EntityUtils.isHostileMob(entity)
-				&& entity.getLocation().distanceSquared(player.getLocation()) < NEARBY_NORMAL_RANGE * NEARBY_NORMAL_RANGE)) {
+				&& LocUtil.withinRange(entity.getLocation(), player.getLocation(), NEARBY_NORMAL_RANGE))) {
 				return true;
 			}
 		}

@@ -1,6 +1,7 @@
 package com.playmonumenta.plugins.effects;
 
 import com.google.gson.JsonObject;
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.events.DamageEvent;
@@ -23,20 +24,23 @@ public class PrecisionStrikeDamage extends Effect {
 	public static final String effectID = "PrecisionStrikeDamage";
 	private final int mStacks;
 	private final double mAmount;
+	// TODO: We should really reconcile these two, a temp copy of non-squared is stored so we don't have to sqrt every time
 	private final double mDistanceSquared;
+	private final double mDistance;
 
 	public PrecisionStrikeDamage(int duration, int stacks, double amount, double distanceSquared) {
 		super(duration, effectID);
 		mStacks = stacks;
 		mAmount = amount;
 		mDistanceSquared = distanceSquared;
+		mDistance = Math.sqrt(distanceSquared);
 		displaysTime(false);
 	}
 
 	@Override
 	public void onDamage(LivingEntity entity, DamageEvent event, LivingEntity enemy) {
 		if (event.getType().isScalable() && event.getAbility() != ClassAbility.PRECISION_STRIKE
-			&& entity.getLocation().distanceSquared(enemy.getLocation()) >= mDistanceSquared && entity instanceof Player player) {
+			&& LocUtil.notWithinRangeAnyWorld(entity.getLocation(), enemy.getLocation(), mDistance) && entity instanceof Player player) {
 
 			World world = player.getWorld();
 			Location loc = player.getLocation();
@@ -77,7 +81,7 @@ public class PrecisionStrikeDamage extends Effect {
 				mT++;
 
 				Location to = LocationUtils.getHalfHeightLocation(target);
-				if (!to.getWorld().equals(mL.getWorld())) {
+				if (!LocUtil.sameWorld(to, mL)) {
 					cancel();
 					return;
 				}
@@ -96,7 +100,7 @@ public class PrecisionStrikeDamage extends Effect {
 						.spawnAsPlayerActive(player);
 					new PartialParticle(Particle.CRIT, mL, 2, 0, 0, 0, 0.2).spawnAsPlayerActive(player);
 
-					if (mT > 5 && mL.distance(to) < 1.1) {
+					if (mT > 5 && LocUtil.withinRange(mL, to, 1.1)) {
 						this.cancel();
 						return;
 					}

@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.itemstats.enchantments;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.events.DamageEvent;
@@ -70,7 +71,7 @@ public class Trivium implements Enchantment {
 
 	private void dealDamage(Player p, Map<ClassAbility, List<DamageEvent>> map, double value) {
 		for (List<DamageEvent> eventList : new HashSet<>(map.values())) {
-			eventList = eventList.stream().filter(e -> e.getDamagee().getWorld() == p.getWorld()).toList();
+			eventList = eventList.stream().filter(e -> LocUtil.sameWorld(e.getDamagee().getLocation(), p.getLocation())).toList();
 			if (eventList.size() >= 3) {
 				// If this tick had more than 3 of the same damage event of the same ability...
 				// Proc Trivium, damage entity for 10% more gear magic damage per level.

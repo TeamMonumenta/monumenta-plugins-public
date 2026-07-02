@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.effects;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.abilities.warrior.guardian.Bodyguard;
 import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.cosmetics.skills.warrior.guardian.BodyguardCS;
@@ -46,7 +47,7 @@ public class BodyguardDamageTransfer extends Effect {
 
 	@Override
 	public void entityTickEffect(Entity entity, boolean fourHertz, boolean twoHertz, boolean oneHertz) {
-		boolean isTooFar = mPlayer.getLocation().distanceSquared(mGuardian.getLocation()) > mRadius * mRadius;
+		boolean isTooFar = LocUtil.notWithinRangeAnyWorld(mPlayer.getLocation(), mGuardian.getLocation(), mRadius);
 
 		if (mWasTooFar && !isTooFar) {
 			mDisplay.updateItemDisplay(mCosmetic.getActiveMaterial(), mCosmetic.getActiveName());
@@ -74,8 +75,7 @@ public class BodyguardDamageTransfer extends Effect {
 		if (event.getType() == DamageEvent.DamageType.TRUE
 			|| !mPlayer.isOnline()
 			|| !mGuardian.isOnline()
-			|| !mPlayer.getWorld().equals(mGuardian.getWorld())
-			|| mPlayer.getLocation().distanceSquared(mGuardian.getLocation()) > mRadius * mRadius
+			|| LocUtil.notWithinRangeAnyWorld(mPlayer.getLocation(), mGuardian.getLocation(), mRadius)
 			|| event.isCancelled()
 			|| event.isBlocked()) {
 			return;

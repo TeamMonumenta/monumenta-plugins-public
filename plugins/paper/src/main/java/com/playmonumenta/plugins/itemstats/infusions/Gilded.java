@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.itemstats.infusions;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Constants;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.integrations.PremiumVanishIntegration;
@@ -53,7 +54,7 @@ public class Gilded implements Infusion {
 			@Override
 			public void run() {
 				final Location loc = item.getLocation().add(0, 0.15, 0);
-				if (!loc.isChunkLoaded() || item.isDead() || !item.isValid()) {
+				if (!LocUtil.isLoaded(loc) || item.isDead() || !item.isValid()) {
 					this.cancel();
 					return;
 				}

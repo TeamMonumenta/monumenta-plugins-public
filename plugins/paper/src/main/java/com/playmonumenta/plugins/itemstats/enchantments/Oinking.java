@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.itemstats.enchantments;
 
+import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.integrations.PremiumVanishIntegration;
 import com.playmonumenta.plugins.itemstats.Enchantment;
@@ -47,7 +48,7 @@ public class Oinking implements Enchantment {
 
 			@Override
 			public void run() {
-				if (!item.getLocation().isWorldLoaded() || !item.getLocation().isChunkLoaded() || item.isDead() || !item.isValid()) {
+				if (!LocUtil.isLoaded(item.getLocation()) || item.isDead() || !item.isValid()) {
 					this.cancel();
 					return;
 				}
