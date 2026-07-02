@@ -19,8 +19,8 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
 public class AbsorbingBarrier implements Enchantment {
-	private static final int HIT_DURATION_REQUIREMENT = Constants.TICKS_PER_SECOND * 4;
-	private static final int BARRIER_FULL_RECHARGE_TIME = 3;
+	private static final int HIT_DURATION_REQUIREMENT = Constants.TICKS_PER_SECOND * 3;
+	private static final int BARRIER_FULL_RECHARGE_TIME = 4;
 	private static final double HEALTH_REQ = 0.75;
 	private static final double ABSORPTION_PERCENTAGE_PER_LEVEL = 0.1;
 
