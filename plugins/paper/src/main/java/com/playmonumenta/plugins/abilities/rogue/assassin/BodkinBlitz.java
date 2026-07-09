@@ -161,7 +161,7 @@ public class BodkinBlitz extends MultipleChargeAbility {
 					tpLoc.setDirection(mPlayer.getLocation().getDirection());
 					if (mPlayer.getWorld() == tpLoc.getWorld()
 						&& !mInterruptedTeleport) {
-						PlayerUtils.playerTeleport(mPlayer, tpLoc);
+						PlayerUtils.playerTeleportRelativeDirection(mPlayer, tpLoc);
 					}
 
 					mTeleporting = false;

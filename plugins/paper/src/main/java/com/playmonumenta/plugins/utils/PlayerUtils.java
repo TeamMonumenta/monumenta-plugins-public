@@ -722,6 +722,11 @@ public class PlayerUtils {
 			TeleportFlag.EntityState.RETAIN_PASSENGERS);
 	}
 
+	public static void playerTeleportRelativeDirection(Player player, Location location) {
+		player.teleport(location, PlayerTeleportEvent.TeleportCause.PLUGIN,
+			TeleportFlag.EntityState.RETAIN_PASSENGERS, TeleportFlag.Relative.PITCH, TeleportFlag.Relative.YAW);
+	}
+
 	public static boolean hasUnlockedIsles(Player player) {
 		return ScoreboardUtils.getScoreboardValue(player, "Quest101").orElse(0) >= 12;
 	}
