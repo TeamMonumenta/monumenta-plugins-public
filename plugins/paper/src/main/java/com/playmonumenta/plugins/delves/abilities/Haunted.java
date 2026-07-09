@@ -216,10 +216,9 @@ public class Haunted {
 
 	private static void summonBeast(Player player, Location loc) {
 		String phantomName = DelvesManager.PHANTOM_NAME;
-		for (Entity nearbyEntity : player.getLocation().getNearbyEntities(100, 100, 100)) {
-			if (nearbyEntity instanceof ArmorStand && nearbyEntity.getScoreboardTags().contains(phantomName + player.getUniqueId())) {
-				return;
-			}
+		boolean resummonSuccessful = resummonBeast(player);
+		if (resummonSuccessful) {
+			return;
 		}
 		ArmorStand armorStand = Objects.requireNonNull((ArmorStand) LibraryOfSoulsIntegration.summon(loc, "LoomingConsequence"));
 		armorStand.addScoreboardTag(phantomName + player.getUniqueId());
@@ -239,12 +238,24 @@ public class Haunted {
 	}
 
 	public static void applyModifiers(Player p) {
-		String phantomName = DelvesManager.PHANTOM_NAME;
 		if (p.getGameMode() == GameMode.SPECTATOR || p.getGameMode() == GameMode.CREATIVE) {
 			return;
 		}
 		Location loc = p.getLocation().add(p.getLocation().getDirection().multiply(-10));
-		ArmorStand armorStand = null;
+
+		boolean resummonSuccessful = resummonBeast(p);
+		if (!resummonSuccessful) {
+			BukkitScheduler scheduler = Bukkit.getScheduler();
+			scheduler.runTaskLater(Plugin.getInstance(), () -> {
+				summonBeast(p, loc);
+			}, 100L);
+		}
+	}
+
+	// Resummons the haunted from an existing armor stand within 100 blocks. If successful, returns true.
+	public static boolean resummonBeast(Player p) {
+		ArmorStand armorStand;
+		String phantomName = DelvesManager.PHANTOM_NAME;
 		List<Entity> nearbyEntities = (List<Entity>) p.getWorld().getNearbyEntities(p.getLocation(), 100, 100, 100);
 		for (Entity nearbyEntity : nearbyEntities) {
 			if (nearbyEntity instanceof ArmorStand stand && nearbyEntity.getScoreboardTags().contains(phantomName + p.getUniqueId())) {
@@ -253,18 +264,13 @@ public class Haunted {
 				Location standLoc = stand.getLocation();
 				armorStand = Objects.requireNonNull((ArmorStand) LibraryOfSoulsIntegration.summon(standLoc, "LoomingConsequence"));
 				armorStand.addScoreboardTag(phantomName + p.getUniqueId());
+				followPlayer(p, armorStand, getRank(p, DelvesModifier.HAUNTED));
 
 				stand.remove();
+				return true;
 			}
 		}
-		if (armorStand == null) {
-			BukkitScheduler scheduler = Bukkit.getScheduler();
-			scheduler.runTaskLater(Plugin.getInstance(), () -> {
-				summonBeast(p, loc);
-			}, 100L);
-		} else {
-			followPlayer(p, armorStand, getRank(p, DelvesModifier.HAUNTED));
-		}
+		return false;
 	}
 
 	public static boolean isInPlayerConeView(Player player, Location targetLocation, double fovLimit) {
