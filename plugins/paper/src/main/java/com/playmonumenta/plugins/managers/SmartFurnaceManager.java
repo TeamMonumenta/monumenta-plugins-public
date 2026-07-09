@@ -173,9 +173,13 @@ public class SmartFurnaceManager implements Listener {
 
 	@EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
 	public void inventoryClickEvent(InventoryClickEvent event) {
-		Inventory inv = event.getClickedInventory();
-		if (inv != null && inv.getHolder() instanceof BlockInventoryHolder blockInventoryHolder) {
-			checkBlockAndNeighbors(blockInventoryHolder.getBlock().getState());
+		// Player may have shift+clicked an item in their own inventory into a block inventory,
+		// so don't use clicked inventory directly
+		Inventory inv = event.getWhoClicked().getOpenInventory().getTopInventory();
+		if (inv.getHolder() instanceof BlockInventoryHolder blockInventoryHolder) {
+			// Delay to just after click
+			Bukkit.getScheduler().runTask(Plugin.getInstance(), () ->
+				checkBlockAndNeighbors(blockInventoryHolder.getBlock().getState()));
 		}
 	}
 

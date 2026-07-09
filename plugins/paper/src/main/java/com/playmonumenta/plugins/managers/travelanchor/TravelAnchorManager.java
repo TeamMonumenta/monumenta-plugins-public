@@ -156,4 +156,11 @@ public class TravelAnchorManager implements Listener {
 		worldAnchors.updateAnchors();
 		mWorlds.remove(worldId);
 	}
+
+	// Stopping the shard or disabling the plugin doesn't save automatically either
+	public void onDisable() {
+		for (WorldTravelAnchors worldAnchors : mWorlds.values()) {
+			worldAnchors.updateAnchors();
+		}
+	}
 }

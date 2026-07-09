@@ -84,8 +84,8 @@ public class WorldListener implements Listener {
 	Plugin mPlugin;
 	public static final int SPAWNER_BREAK_CHEST_CHECK_RADIUS = 16;
 	public static final NamespacedKey ENTITY_SCORES_DATA_KEY = NamespacedKeyUtils.fromString("monumenta:entity_scores");
-	public int mEntityScoreLastDeleteTick = Integer.MIN_VALUE;
-	public Set<String> mEntityScoresDeletedThisTick = new HashSet<>();
+	public static int mEntityScoreLastDeleteTick = Integer.MIN_VALUE;
+	public static Set<String> mEntityScoresDeletedThisTick = new HashSet<>();
 	private static final ConcurrentHashMap<String, BoundingBox> mEntityScoreLoadBounds = new ConcurrentHashMap<>();
 
 	public WorldListener(Plugin plugin) {
@@ -236,7 +236,22 @@ public class WorldListener implements Listener {
 		mPlugin.mTrackingManager.mSilverfish.clearWorld(world);
 	}
 
-	private void saveEntityScores(Entity entity, boolean deleteFromScoreboard, String reason) {
+	public static void onDisable() {
+		// Save entity scores on plugin disabled/server stop
+		if (Plugin.IS_PLAY_SERVER) {
+			for (World world : Bukkit.getWorlds()) {
+				if (ServerProperties.getEntityScoresDisabled(world)) {
+					continue;
+				}
+
+				for (Entity entity : world.getEntities()) {
+					saveEntityScores(entity, true, "plugin disable");
+				}
+			}
+		}
+	}
+
+	private static void saveEntityScores(Entity entity, boolean deleteFromScoreboard, String reason) {
 		if (entity instanceof Player) {
 			return;
 		}

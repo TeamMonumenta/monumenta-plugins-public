@@ -559,7 +559,7 @@ public class Plugin extends JavaPlugin {
 		if (!IS_PLAY_SERVER) {
 			manager.registerEvents(NodePlanner.getInstance(), this);
 		}
-		Location spawn = Bukkit.getWorlds().get(0).getSpawnLocation();
+		Location spawn = Bukkit.getWorlds().getFirst().getSpawnLocation();
 		manager.registerEvents(new AnimalLimits(), this);
 		manager.registerEvents(new ExceptionListener(), this);
 		manager.registerEvents(mPlayerListener, this);
@@ -680,7 +680,7 @@ public class Plugin extends JavaPlugin {
 		}
 
 		// Do not track player placed blocks on dev
-		// Do not track player placed blocks on any kind of plot, or buildshard
+		// Do not track player placed blocks on any kind of plot, or build shard
 		if (IS_PLAY_SERVER
 			&& ServerProperties.lootingLimiterEnabled()
 			&& !(ServerProperties.getShardName().contains("plot") || ServerProperties.getShardName().contains("build"))) {
@@ -933,6 +933,8 @@ public class Plugin extends JavaPlugin {
 		TowerManager.unload();
 		mChessManager.unloadAll();
 		mTrackingManager.unloadTrackedEntities();
+		TravelAnchorManager.getInstance().onDisable();
+		WorldListener.onDisable();
 		if (mHttpManager != null) {
 			mHttpManager.stop();
 		}
