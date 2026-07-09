@@ -297,6 +297,7 @@ public class Plugin extends JavaPlugin {
 		HasBadWordCommand.register();
 		JingleBells.register();
 		Launch.register();
+		LecternListener.registerCommand();
 		LoadoutManagerCommand.register();
 		MailMan.registerCommands();
 		MarketCommands.register();
@@ -645,6 +646,7 @@ public class Plugin extends JavaPlugin {
 		manager.registerEvents(mPlayerSkinManager, this);
 		manager.registerEvents(mDoubleJumpManager, this);
 		manager.registerEvents(new DaylightManager(this), this);
+		manager.registerEvents(new LecternListener(), this);
 
 		if (ServerProperties.getDepthsEnabled()) {
 			manager.registerEvents(new DepthsListener(), this);
