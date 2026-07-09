@@ -32,6 +32,8 @@ public class SpellFocusedMoonbeams extends Spell {
 	private static final int MARGIN = 9;
 	private static final Vector MOON_DISPLACEMENT = new Vector(64, 15.5, 0);
 	private static final double MOON_DISTANCE = MOON_DISPLACEMENT.length();
+	private static final int POINT_COUNT = 24;
+	private static final double ANGLE_INCREMENT = 360.0 / POINT_COUNT;
 
 	private final Plugin mPlugin;
 	private final LivingEntity mBoss;
@@ -41,6 +43,7 @@ public class SpellFocusedMoonbeams extends Spell {
 	private final int mSliceCount;
 	private final Aurora.BlockDestroyer mBlockDestroyer;
 
+	private final double[] mAngles = new double[POINT_COUNT];
 	@Nullable
 	private Entity mDisplay;
 
@@ -52,6 +55,9 @@ public class SpellFocusedMoonbeams extends Spell {
 		mMoonLoc = center.clone().add(MOON_DISPLACEMENT);
 		mBlockDestroyer = blockDestroyer;
 		mSliceCount = sliceCount;
+		for (int i = 0; i < POINT_COUNT; i++) {
+			mAngles[i] = ANGLE_INCREMENT * i;
+		}
 	}
 
 	@Override
@@ -161,7 +167,7 @@ public class SpellFocusedMoonbeams extends Spell {
 	}
 
 	private void drawRandomLine() {
-		Vector dir = VectorUtils.randomHorizontalUnitVector();
+		Vector dir = pickAvailableDirection();
 		Location pointOnLine = mCenter.clone().add(VectorUtils.randomHorizontalUnitVector().multiply(FastUtils.randomDoubleInRange(MARGIN, Aurora.ARENA_RADIUS - MARGIN))).setDirection(dir);
 		Location pointOnCircle = pointOnLine.add(dir.clone().multiply(LocationUtils.rayLengthToSphereSurface(mCenter, pointOnLine, Aurora.ARENA_RADIUS)));
 
@@ -211,6 +217,45 @@ public class SpellFocusedMoonbeams extends Spell {
 			}
 		}
 		mBlockDestroyer.destroy(blocks);
+	}
+
+	private Vector pickAvailableDirection() {
+		int indexFront = getAnglesIndex(FastUtils.RANDOM.nextInt(POINT_COUNT));
+		double angleFront = mAngles[indexFront];
+		Vector a = new Vector(FastUtils.cosDeg(angleFront), 0, FastUtils.sinDeg(angleFront));
+
+		int indexBack = getAnglesIndex((indexFront + POINT_COUNT / 2) + FastUtils.randomIntInRange(-2, 2));
+		double angleBack = mAngles[indexBack];
+		Vector b = new Vector(FastUtils.cosDeg(angleBack), 0, FastUtils.sinDeg(angleBack));
+
+		// Remove
+		mAngles[indexFront] = -1;
+		mAngles[indexBack] = -1;
+
+		return a.subtract(b);
+	}
+
+	private int getAnglesIndex(int from) {
+		int index = from % POINT_COUNT;
+		if (index < 0) {
+			index += POINT_COUNT;
+		}
+
+		for (int i = 0; i < POINT_COUNT / 2; i++) {
+			int left = index - i;
+			if (left < 0) {
+				left += POINT_COUNT;
+			}
+			if (mAngles[left] >= 0) {
+				return left;
+			}
+			int right = (index + i) % POINT_COUNT;
+			if (mAngles[right] >= 0) {
+				return right;
+			}
+		}
+		// Shrug
+		return index;
 	}
 
 	@Override

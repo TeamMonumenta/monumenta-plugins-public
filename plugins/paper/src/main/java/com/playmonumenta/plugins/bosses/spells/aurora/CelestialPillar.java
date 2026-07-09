@@ -20,6 +20,8 @@ import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.type.Slab;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
@@ -53,8 +55,9 @@ public class CelestialPillar extends Spell {
 		Bukkit.getScheduler().runTaskLater(plugin, () -> {
 			for (Block block : BlockUtils.getBlocksInPillar(location, 1, 5)) {
 				if (block.isSolid()) {
+					BlockData blockData = block.getBlockData();
 					BlockDisplay spawn = world.spawn(block.getLocation(), BlockDisplay.class, display -> {
-						display.setBlock(block.getBlockData());
+						display.setBlock(blockData);
 						display.setTransformation(new Transformation(
 							new Vector3f(-0.005f),
 							new Quaternionf(),
@@ -66,6 +69,9 @@ public class CelestialPillar extends Spell {
 						EntityUtils.setRemoveEntityOnUnload(display);
 					});
 					mBlocks.add(spawn);
+					if (!(blockData instanceof Slab)) {
+						block.setType(Material.BARRIER);
+					}
 				}
 			}
 		}, 20);

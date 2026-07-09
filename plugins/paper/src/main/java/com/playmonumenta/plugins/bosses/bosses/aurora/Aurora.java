@@ -588,10 +588,9 @@ public class Aurora extends SerializedLocationBossAbilityGroup {
 					mBoss.setInvulnerable(false);
 					mBoss.setAI(true);
 					List<Player> players = playersInRange(mSpawnLoc);
-					if (players.isEmpty()) {
-						return;
+					if (!players.isEmpty()) {
+						fancyTp(FastUtils.getRandomElement(players).getLocation(), 20);
 					}
-					fancyTp(FastUtils.getRandomElement(players).getLocation(), 20);
 
 					changePhase(new SpellManager(actives), passives, null);
 					forceCastSpell(SpellAstralCollapse.class);

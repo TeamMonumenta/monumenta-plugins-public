@@ -52,8 +52,11 @@ public class SpellSupernova extends Spell {
 	private static final double HITBOX_SIZE = 0.3;
 	private static final double DAMAGE_PERCENT = 0.08;
 	private static final int ENRAGE_TIME = 40 * 20;
-	private static final int FOCUS_RANGE = 8;
-	private static final int HEALTH = 500;
+	private static final double FOCUS_RANGE_MIN = 5;
+	private static final double FOCUS_RANGE_OFFSET = 8;
+	private static final double FOCUS_RANGE_MAX = 16;
+	private static final double FOCUS_BASE = 0.8;
+	private static final int HEALTH = 550;
 	private static final String ENRAGE_NAME = "Supernova (☠)";
 	private static final String SPELL_NAME = "Supernova";
 	private static final List<List<Vector>> STARS = List.of(
@@ -143,7 +146,7 @@ public class SpellSupernova extends Spell {
 				PotionUtils.clearNegatives(mPlugin, player);
 
 				mPlugin.mPotionManager.addPotion(player, PotionManager.PotionID.BOSS, new PotionEffect(PotionEffectType.LEVITATION, ENRAGE_TIME, -1, false, false));
-				player.sendMessage(Component.text("Aurora and Delfia are preparing a devastating attack, get to the center to break their focus!", NamedTextColor.GRAY));
+				player.sendMessage(Component.text("Aurora and Delfia are preparing a devastating attack, approach the center and break their focus!", NamedTextColor.GRAY));
 				player.showBossBar(mFocusBar);
 			}, LEVITATION_TIME);
 		}
@@ -165,7 +168,11 @@ public class SpellSupernova extends Spell {
 			BossManager.getInstance().manuallyRegisterBoss(livingEntity, new BossAbilityGroup(mPlugin, "boss_aurora_focus", livingEntity) {
 				@Override
 				public void onHurtByEntityWithSource(DamageEvent event, Entity damager, LivingEntity source) {
-					if (LocationUtils.xzDistance(source.getLocation(), mRaisedCenter) > FOCUS_RANGE) {
+					if (!(source instanceof Player player)) {
+						return;
+					}
+					double dist = LocationUtils.xzDistance(source.getLocation(), mRaisedCenter);
+					if (dist > FOCUS_RANGE_MAX) {
 						world.playSound(mRaisedCenter, Sound.BLOCK_ANVIL_PLACE, SoundCategory.HOSTILE, 2.0f, 2.0f);
 						new PartialParticle(Particle.FIREWORKS_SPARK, mRaisedCenter)
 							.count(24)
@@ -175,7 +182,13 @@ public class SpellSupernova extends Spell {
 						event.setCancelled(true);
 						return;
 					}
-					world.playSound(mRaisedCenter, Sound.BLOCK_GLASS_BREAK, SoundCategory.HOSTILE, 2.0f, 0.1f);
+					double multiplier = Math.pow(FOCUS_BASE, Math.max(FOCUS_RANGE_MIN, dist) - FOCUS_RANGE_OFFSET);
+					if (multiplier >= 1) {
+						player.playSound(mRaisedCenter, Sound.BLOCK_GLASS_BREAK, SoundCategory.HOSTILE, 1.0f, 0.1f);
+					} else {
+						player.playSound(mRaisedCenter, Sound.ENTITY_WARDEN_ATTACK_IMPACT, SoundCategory.HOSTILE, 2.5f, 1.25f);
+					}
+					event.updateFinalMultiplier(multiplier);
 				}
 			});
 
@@ -198,7 +211,7 @@ public class SpellSupernova extends Spell {
 
 					int tick = mChargeUpManager.getTime();
 					int angleOffset = DEGREE_INC * tick;
-					if (tick % 3 == 0) {
+					if (tick % 5 == 0) {
 						new PPSpiral(Particle.SOUL_FIRE_FLAME, particleCenter, Aurora.ARENA_RADIUS)
 							.ticks(3)
 							.curves(1)
@@ -293,7 +306,7 @@ public class SpellSupernova extends Spell {
 						this.cancel();
 						return;
 					}
-					if (mChargeUpManager.nextTick(2)) {
+					if (mChargeUpManager.nextTick()) {
 						world.playSound(mRaisedCenter, Sound.ENTITY_GENERIC_EXPLODE, SoundCategory.HOSTILE, 4.0f, 0.1f);
 						world.playSound(mRaisedCenter, Sound.BLOCK_BEACON_DEACTIVATE, SoundCategory.HOSTILE, 4.0f, 1.0f);
 						world.playSound(mRaisedCenter, Sound.ENTITY_WARDEN_SONIC_BOOM, SoundCategory.HOSTILE, 4.0f, 0.1f);
@@ -347,7 +360,7 @@ public class SpellSupernova extends Spell {
 					Aurora.playersInRange(mCenter, true).forEach(player -> player.hideBossBar(mFocusBar));
 				}
 			};
-			runnable.runTaskTimer(mPlugin, START_DELAY, 2);
+			runnable.runTaskTimer(mPlugin, START_DELAY, 1);
 			mActiveRunnables.add(runnable);
 		}, LEVITATION_TIME);
 	}

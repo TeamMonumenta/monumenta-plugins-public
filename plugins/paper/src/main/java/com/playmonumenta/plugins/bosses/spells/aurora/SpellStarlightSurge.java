@@ -23,6 +23,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BiConsumer;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -105,8 +108,17 @@ public class SpellStarlightSurge extends Spell {
 						mPlugin.mEffectManager.addEffect(player, VULNERABILITY_SOURCE, new PercentDamageReceived(VULNERABILITY_DURATION, newPower).deleteOnLogout(true).deleteOnDeath(true));
 						mOnDebuff.accept(player, newPower);
 
-						player.playSound(player, Sound.AMBIENT_CAVE, SoundCategory.HOSTILE, 3.0f, 2.0f, 3);
-						player.sendMessage(Aurora.formatMessage("ɪɴᴄᴏᴍᴘᴇᴛᴇɴᴄᴇ...", "[Aurora]", Aurora.AURORA_COLOR));
+						Location location = player.getLocation().add(0, 1, 0);
+						new PartialParticle(Particle.DAMAGE_INDICATOR, location)
+							.count(75)
+							.delta(0.1, 0.4, 0.1)
+							.extra(1)
+							.spawnAsBoss();
+						player.playSound(location, Sound.ENTITY_WITHER_SPAWN, SoundCategory.HOSTILE, 2.0f, 0.1f);
+						player.playSound(location, Sound.ENTITY_EVOKER_PREPARE_ATTACK, SoundCategory.HOSTILE, 2.0f, 0.66f);
+
+						player.sendMessage(Aurora.formatMessage("ɪɴᴄᴏᴍᴘᴇᴛᴇɴᴄᴇ.", "[Aurora]", Aurora.AURORA_COLOR));
+						player.sendMessage(Component.text("You feel your armor crack under the starlight", NamedTextColor.RED, TextDecoration.ITALIC));
 					});
 
 					this.cancel();
@@ -123,7 +135,9 @@ public class SpellStarlightSurge extends Spell {
 			@Override
 			public synchronized void cancel() throws IllegalStateException {
 				super.cancel();
-				mBoss.setPose(Pose.STANDING);
+				if (mBoss.isValid()) {
+					mBoss.setPose(Pose.STANDING);
+				}
 			}
 		};
 		masterRunnable.runTaskTimer(mPlugin, 0, 1);
@@ -158,19 +172,17 @@ public class SpellStarlightSurge extends Spell {
 						);
 
 						new PartialParticle(Particle.FIREWORKS_SPARK, particleLoc)
-							.count(200)
+							.count(60)
 							.extra(currentRadius / 16)
 							.spawnAsBoss();
 
-						new PPSpiral(Particle.SPELL_WITCH, raisedLoc, currentRadius)
-							.countPerBlockPerCurve(10)
-							.curves(10)
-							.curveAngle(90)
+						new PPSpiral(Particle.END_ROD, raisedLoc, currentRadius)
+							.countPerBlockPerCurve(5)
+							.ticks(10)
+							.curves(4)
+							.curveAngle(360)
 							.distanceFalloff(52)
 							.spawnAsBoss();
-
-						world.playSound(topLoc, Sound.ENTITY_ILLUSIONER_PREPARE_BLINDNESS, SoundCategory.HOSTILE, 3.0f, 0.5f);
-						world.playSound(topLoc, Sound.ENTITY_ILLUSIONER_PREPARE_MIRROR, SoundCategory.HOSTILE, 3.0f, 0.5f);
 
 						spawnSurge(topLoc, selfEnergies.size(), currentRadius);
 						debuffPlayers.addAll(new Hitbox.UprightCylinderHitbox(pillar.getLocation(), 10, currentRadius).getHitPlayers(true));

@@ -36,7 +36,7 @@ import org.joml.Vector3f;
 
 public class SpellPulsarRadiation extends Spell {
 	private static final String SPELL_NAME = "Pulsar Radiation";
-	private static final double RADIUS = 1.2;
+	private static final double BEAM_SIZE = 0.5;
 	private static final double SOUND_THRESHOLD = 9;
 	private static final int DAMAGE = 60;
 	private static final double DAMAGE_PERCENT = 0.2;
@@ -105,7 +105,7 @@ public class SpellPulsarRadiation extends Spell {
 		Hitbox.approximateCylinder(
 			mRaisedCenter.clone().subtract(vec),
 			mRaisedCenter.clone().add(vec),
-			RADIUS, false
+			BEAM_SIZE, false
 		).getHitPlayers(true).forEach(this::doDamage);
 	}
 
@@ -114,7 +114,7 @@ public class SpellPulsarRadiation extends Spell {
 			return;
 		}
 		mHitPlayers.add(player);
-		Bukkit.getScheduler().runTaskLater(mPlugin, () -> mHitPlayers.remove(player), 10);
+		Bukkit.getScheduler().runTaskLater(mPlugin, () -> mHitPlayers.remove(player), 20);
 		DamageUtils.damage(mBoss, player, DamageEvent.DamageType.MAGIC, DAMAGE, null, false, false, SPELL_NAME);
 		DamageUtils.damagePercentHealth(mBoss, player, DAMAGE_PERCENT, false, false, SPELL_NAME);
 		MovementUtils.knockAway(mRaisedCenter, player, 0.8f, -0.1f, false);
@@ -184,7 +184,7 @@ public class SpellPulsarRadiation extends Spell {
 				display.setTransformation(new Transformation(
 					new Vector3f(),
 					new Quaternionf(),
-					new Vector3f(2.0f),
+					new Vector3f(1.5f),
 					new Quaternionf()
 				));
 				display.setBrightness(new Display.Brightness(15, 15));
@@ -198,7 +198,7 @@ public class SpellPulsarRadiation extends Spell {
 				display.setTransformation(new Transformation(
 					new Vector3f(),
 					new Quaternionf(),
-					new Vector3f(2.5f),
+					new Vector3f(2.0f),
 					new Quaternionf()
 				));
 				display.setBrightness(new Display.Brightness(15, 15));
@@ -212,7 +212,7 @@ public class SpellPulsarRadiation extends Spell {
 				display.setTransformation(new Transformation(
 					new Vector3f(),
 					new Quaternionf(),
-					new Vector3f(3.0f),
+					new Vector3f(2.35f),
 					new Quaternionf()
 				));
 				display.setBrightness(new Display.Brightness(15, 15));
@@ -286,21 +286,21 @@ public class SpellPulsarRadiation extends Spell {
 				}
 				laser(mDegrees, mTicks);
 
-				Quaternionf leftRotation = new Quaternionf().rotateY((float) Math.toRadians(-mDegrees - mDegreeInc / 2)).rotateX((float) (Math.PI / 4));
-				float offset = oscillatedOffset();
+				Quaternionf leftRotation = new Quaternionf().rotateY((float) Math.toRadians(-mDegrees - mDegreeInc / 2));
+				float offset = (float) (FastUtils.sin(mTicks * 0.66) * 0.05);
 
 				mBeamCore.setInterpolationDelay(-1);
 				mBeamCore.setTransformation(new Transformation(
 					new Vector3f(),
 					leftRotation,
-					new Vector3f(BEAM_LENGTH, 0.55f + offset, 0.55f + offset),
+					new Vector3f(BEAM_LENGTH, 0.45f + offset, 0.45f + offset),
 					new Quaternionf()
 				));
 				mBeamGlow.setInterpolationDelay(-1);
 				mBeamGlow.setTransformation(new Transformation(
 					new Vector3f(),
 					leftRotation,
-					new Vector3f(BEAM_LENGTH, 0.8f + offset, 0.8f + offset),
+					new Vector3f(BEAM_LENGTH, 0.5f + offset, 0.5f + offset),
 					new Quaternionf()
 				));
 
@@ -343,7 +343,7 @@ public class SpellPulsarRadiation extends Spell {
 				mBeamGlow.setTransformation(new Transformation(
 					new Vector3f(),
 					new Quaternionf(),
-					new Vector3f(mLength, 0.4f + oscillatedOffset(), 0.4f + oscillatedOffset()),
+					new Vector3f(mLength, 0.4f + (float) (FastUtils.sin(mTicks * 0.66) * 0.08), 0.4f + (float) (FastUtils.sin(mTicks * 0.66) * 0.08)),
 					new Quaternionf()
 				));
 
@@ -362,10 +362,6 @@ public class SpellPulsarRadiation extends Spell {
 			mBeamCore.setItemStack(new ItemStack(Material.PEARLESCENT_FROGLIGHT));
 			mBeamGlow.setItemStack(new ItemStack(Material.PINK_STAINED_GLASS));
 			mPhase4 = true;
-		}
-
-		private float oscillatedOffset() {
-			return (float) (FastUtils.sin(mTicks * 0.66) * 0.08);
 		}
 
 		@Override

@@ -46,7 +46,7 @@ public class LoamskattarCatalystOverride extends BaseOverride {
 
 			Aurora.useStoredCharges(player);
 			aurora.usedLoamskattarCatalyst();
-			aurora.repairBlocks(BlockUtils.getBlocksInCube(location.clone().subtract(0, 5, 0), 5));
+			aurora.repairBlocks(BlockUtils.getBlocksInCube(location, 5));
 			player.updateInventory();
 
 			plugin.mEffectManager.addEffect(player, COOLDOWN_SOURCE, new ItemCooldown(COOLDOWN, item, plugin));
