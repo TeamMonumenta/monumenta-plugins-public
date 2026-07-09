@@ -70,10 +70,7 @@ public class DamageListener implements Listener {
 
 	private final Plugin mPlugin;
 	public static final String DO_NOT_REPLACE_METADATA = "PlayerItemStatsMapUnreplacable";
-	@SuppressWarnings("deprecation")
-	public static final DamageModifier VANILLA_IFRAMES_MODIFIER = DamageModifier.valueOf("IFRAMES");
 	private static final String HEALTH_UPDATE_META = "HealthName";
-
 	private static final WeakHashMap<UUID, PlayerItemStats> mPlayerItemStatsMap = new WeakHashMap<>();
 
 	public DamageListener(Plugin plugin) {
@@ -254,6 +251,7 @@ public class DamageListener implements Listener {
 		}
 
 		// Projectile Iframes rework. Need to be placed at the end in order to get final damage.
+		// Datapack must add vanilla projectile damage_types into the bypass_cooldown tag
 		if (!event.isCancelled() && source instanceof Player
 			&& (isNotRapidfire || ElementalArrows.isElementalArrowDamage(event))
 			&& event.getType() != DamageEvent.DamageType.TRUE) {
@@ -268,7 +266,6 @@ public class DamageListener implements Listener {
 				// Otherwise, do nothing.
 				if (damage > magnitude) {
 					double extraDamage = damage - magnitude;
-					event.getEvent().setDamage(VANILLA_IFRAMES_MODIFIER, 0);
 					event.setDamageCap(extraDamage);
 					mPlugin.mEffectManager.addEffect(damagee, ProjectileIframe.SOURCE, new ProjectileIframe(duration, damage));
 				} else {
