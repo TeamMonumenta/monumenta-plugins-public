@@ -677,12 +677,12 @@ public class HyceneaRageOfTheWolf extends SerializedLocationBossAbilityGroup {
 		switch (phase) {
 			case 1, 3, 5 -> {
 				mBoss.teleport(mSpawnLoc.clone().add(0, 2, 0));
-				mBoss.setInvisible(false);
+				EntityUtils.showEntityAndNametag(mBoss);
 				mBoss.setInvulnerable(false);
 			}
 			case 2, 4 -> {
 				mBoss.teleport(mSpawnLoc.clone().add(0, 10, 0));
-				mBoss.setInvisible(true);
+				EntityUtils.hideEntityAndNametag(mBoss);
 				mBoss.setInvulnerable(true);
 			}
 			default -> {

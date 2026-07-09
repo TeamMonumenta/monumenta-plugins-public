@@ -152,6 +152,11 @@ public class VersionAdapter_unsupported implements VersionAdapter {
 	}
 
 	@Override
+	public Object appendEntityName(Entity entity, Component append) {
+		throw new UnsupportedOperationException();
+	}
+
+	@Override
 	@SuppressWarnings("ReferenceEquality")
 	public boolean isSameItem(@Nullable ItemStack item1, @Nullable ItemStack item2) {
 		return item1 == item2;
@@ -221,9 +226,21 @@ public class VersionAdapter_unsupported implements VersionAdapter {
 	}
 
 	@Override
+	public float getHeadYaw(Entity bukkitEntity) {
+		return 0;
+	}
+
+	@Override
 	@SuppressWarnings("NullAway")
 	// Can't do this without an adapter - NPE in caller is preferable to spawning an entity somewhere they didn't expect
 	public Entity spawnWorldlessEntity(EntityType type, World world) {
+		return null;
+	}
+
+	@Override
+	@SuppressWarnings("NullAway")
+	// Can't do this without an adapter - NPE in caller is preferable to spawning an entity somewhere they didn't expect
+	public Entity spawnWorldlessEntity(Class<? extends Entity> clazz, World world) {
 		return null;
 	}
 

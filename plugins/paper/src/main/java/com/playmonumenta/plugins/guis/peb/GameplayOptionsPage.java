@@ -121,22 +121,22 @@ final class GameplayOptionsPage extends PebPage {
 		).switchTo(PebGui.GLOWING_PAGE).set(2, 3);
 
 		entry(
+			Material.IRON_SWORD,
+			"Damage Indicator Options",
+			"Click to choose your preferences for damage splashes and mob health in names."
+		).switchTo(PebGui.DAMAGE_INDICATOR_PAGE).set(2, 4);
+
+		entry(
 			Material.JUKEBOX,
 			"Music Options",
 			"Click to choose your preferences across a wide variety of music"
-		).switchTo(PebGui.SOUND_CONTROLS_PAGE).set(2, 4);
+		).switchTo(PebGui.SOUND_CONTROLS_PAGE).set(2, 5);
 
 		entry(
 			Material.NOTE_BLOCK,
 			"Passive ability sounds",
 			"Click to toggle whether some sounds from long-lasting ability effects and enchantments are played."
-		).invertedToggle("Passive ability sounds: ", AbilityUtils.PASSIVE_SOUNDS_DISABLED_TAG).set(2, 5);
-
-		entry(
-			Material.GLASS_BOTTLE,
-			"Inventory Drink",
-			"Click to toggle drinking potions with a right click in any inventory."
-		).toggle("Inventory drink: ", PotionConsumeListener.INVENTORY_DRINK_TAG).set(2, 6);
+		).invertedToggle("Passive ability sounds: ", AbilityUtils.PASSIVE_SOUNDS_DISABLED_TAG).set(2, 6);
 
 		entry(
 			Material.PAPER,
@@ -155,6 +155,12 @@ final class GameplayOptionsPage extends PebPage {
 			"Toggle Radiant",
 			"Click to toggle whether Radiant provides Night Vision."
 		).invertedToggle("Night vision: ", Radiant.NIGHTVISION_DISABLED_TAG).set(3, 3);
+
+		entry(
+			Material.GLASS_BOTTLE,
+			"Inventory Drink",
+			"Click to toggle drinking potions with a right click in any inventory."
+		).toggle("Inventory drink: ", PotionConsumeListener.INVENTORY_DRINK_TAG).set(3, 4);
 
 		entry(
 			Material.TOTEM_OF_UNDYING,

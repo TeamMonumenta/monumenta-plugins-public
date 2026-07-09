@@ -44,10 +44,10 @@ public class DamageEvent extends Event implements Cancellable {
 		PROJECTILE_ENCH(1, true, "Projectile Enchantment", "🏹"),
 		MAGIC(1, true, "Magic", "⭐"),
 		OTHER(1, true, "Other", ""),
-		THORNS(1, true, "Thorns", "\uD83C\uDF35"),
-		BLAST(1, true, "Blast", "\uD83D\uDCA5"),
+		THORNS(1, true, "Thorns", "✴"),
+		BLAST(1, true, "Blast", "☄"),
 		FIRE(0.5, true, "Fire", "\uD83D\uDD25"),
-		FALL(0.5, false, "Fall", "☠"),
+		FALL(0.5, false, "Fall", "\uD83D\uDCA2"),
 		AILMENT(0, true, "Ailment", "☠"),
 		TRUE(0, false, "True", ""),
 		UNSCALABLE(0, false, "Unscalable", ""),
@@ -86,13 +86,13 @@ public class DamageEvent extends Event implements Cancellable {
 		private final double mDefenseModifier;
 		private final boolean mIsScalable;
 		private final String mDisplay;
-		private final String mSymbol;
+		private final String mIcon;
 
-		DamageType(double defenseModifier, boolean isScalable, String display, String symbol) {
+		DamageType(double defenseModifier, boolean isScalable, String display, String icon) {
 			mDefenseModifier = defenseModifier;
 			mIsScalable = isScalable;
 			mDisplay = display;
-			mSymbol = symbol;
+			mIcon = icon;
 		}
 
 
@@ -112,8 +112,8 @@ public class DamageEvent extends Event implements Cancellable {
 			return mDisplay;
 		}
 
-		public String getSymbol() {
-			return mSymbol;
+		public String getIcon() {
+			return mIcon;
 		}
 
 		public static EnumSet<DamageType> getEnumSet() {
@@ -171,7 +171,7 @@ public class DamageEvent extends Event implements Cancellable {
 	}
 
 	public record DamageModifier(double modifier, boolean multiplicative, Stage stage,
-								 EnumSet<DamageType> damageTypes) {
+	                             EnumSet<DamageType> damageTypes) {
 		public enum Stage {
 			// NOTE: ordinal (definition order) decides priority!
 			BASE(false),
@@ -212,13 +212,13 @@ public class DamageEvent extends Event implements Cancellable {
 		@Override
 		public @NotNull String toString() {
 			return "modifier=%.2f, multiplicative=%s, stage=%s, simpleTypes=%s,\ndetailedTypes=%s".formatted(
-				modifier, multiplicative, stage, damageTypes.stream().map(DamageType::getSymbol).distinct().collect(Collectors.joining()), damageTypes
+				modifier, multiplicative, stage, damageTypes.stream().map(DamageType::getIcon).distinct().collect(Collectors.joining()), damageTypes
 			);
 		}
 	}
 
 	public static class Metadata {
-
+		private boolean mExecution;
 		private DamageType mType;
 		private @Nullable ClassAbility mAbility;
 		private final @Nullable ItemStatManager.PlayerItemStats mPlayerItemStats;
@@ -233,6 +233,10 @@ public class DamageEvent extends Event implements Cancellable {
 		}
 
 		public Metadata(DamageType type, @Nullable ClassAbility ability, @Nullable ItemStatManager.PlayerItemStats playerItemStats, @Nullable String bossSpellName) {
+			this(false, type, ability, playerItemStats, bossSpellName);
+		}
+
+		public Metadata(boolean execution, DamageType type, @Nullable ClassAbility ability, @Nullable ItemStatManager.PlayerItemStats playerItemStats, @Nullable String bossSpellName) {
 			if (type == null) {
 				mType = DamageType.OTHER;
 				MMLog.warning("Attempted to construct DamageEvent with null DamageType");
@@ -240,9 +244,14 @@ public class DamageEvent extends Event implements Cancellable {
 				mType = type;
 			}
 
+			mExecution = execution;
 			mAbility = ability;
 			mPlayerItemStats = playerItemStats;
 			mBossSpellName = bossSpellName;
+		}
+
+		public boolean isExecution() {
+			return mExecution;
 		}
 
 		public DamageType getType() {
@@ -450,8 +459,8 @@ public class DamageEvent extends Event implements Cancellable {
 		return Pair.of(add, multiplier);
 	}
 
-	static final int DAMAGE_CAP = 1000000;
-	static final int DAMAGE_WARN = 10000;
+	public static final int DAMAGE_CAP = 1000000;
+	public static final int DAMAGE_WARN = 10000;
 	private boolean mHasBeenWarned = false;
 	private final UUID mEventIdentifier = UUID.randomUUID();
 
@@ -463,7 +472,7 @@ public class DamageEvent extends Event implements Cancellable {
 			damage = Math.min(damage, mDamageCap);
 		}
 		// Log big warning because damage is too high
-		if (damage >= DAMAGE_WARN) {
+		if (damage >= DAMAGE_WARN && !mMetadata.isExecution()) {
 			damageCapWarn(damage);
 		}
 		if (getCause() == DamageCause.POISON && mDamagee instanceof Player && mDamagee.getHealth() - damage <= 0) {
@@ -626,6 +635,10 @@ public class DamageEvent extends Event implements Cancellable {
 
 	public @Nullable Double getDamageCap() {
 		return mDamageCap;
+	}
+
+	public boolean isExecution() {
+		return mMetadata.isExecution();
 	}
 
 	public DamageType getType() {

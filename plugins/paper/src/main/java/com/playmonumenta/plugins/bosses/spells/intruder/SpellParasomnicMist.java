@@ -150,7 +150,6 @@ public class SpellParasomnicMist extends Spell {
 						.extra(0.7)
 						.spawnAsBoss();
 
-					mBoss.setInvisible(false);
 					mBoss.teleport(mCenter.clone().subtract(0, 15, 0));
 					players.forEach(player -> player.hideEntity(mPlugin, mBoss));
 				}
@@ -297,6 +296,7 @@ public class SpellParasomnicMist extends Spell {
 	private void finishSpell() {
 		mBoss.setAI(true);
 		mBoss.setInvulnerable(false);
+		mBoss.setInvisible(false);
 		IntruderBoss.playersInRange(mBoss.getLocation()).forEach(player -> {
 			mUnpushableTeam.removeEntity(player);
 			player.showEntity(mPlugin, mBoss);

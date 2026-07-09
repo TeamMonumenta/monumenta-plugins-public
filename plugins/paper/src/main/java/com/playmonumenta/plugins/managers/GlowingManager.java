@@ -4,6 +4,7 @@ import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.events.EntityGlowEvent;
 import com.playmonumenta.plugins.protocollib.GlowingReplacer;
 import com.playmonumenta.plugins.utils.ScoreboardUtils;
+import it.unimi.dsi.fastutil.Pair;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -39,7 +40,7 @@ public class GlowingManager {
 		final @Nullable Color mOriginalColor;
 		final boolean mOriginallyGlowing;
 		final List<GlowingInstance> mInstances = new ArrayList<>();
-		final Map<UUID, NamedTextColor> mSentPlayerData = new HashMap<>();
+		final Map<UUID, Pair<String, NamedTextColor>> mSentPlayerData = new HashMap<>();
 
 		public GlowingEntityData(Entity entity) {
 			mEntity = entity;
@@ -187,15 +188,16 @@ public class GlowingManager {
 		for (Player player : entity.getTrackedBy()) {
 			GlowingInstance activeInstance = data.getActiveInstance(player);
 			boolean activeGlowing = activeInstance != null && activeInstance.mGlowing;
-			NamedTextColor sentColor = data.mSentPlayerData.get(player.getUniqueId());
+			Pair<String, NamedTextColor> sentColor = data.mSentPlayerData.get(player.getUniqueId());
 			boolean sentGlowing = sentColor != null;
-			if ((sentColor == null || activeInstance == null || !activeGlowing || !sentColor.equals(activeInstance.mTeamColor))
+			if ((sentColor == null || activeInstance == null || !activeGlowing || !sentColor.second().equals(activeInstance.mTeamColor))
 				&& (sentGlowing || activeGlowing)) {
 				// glowing state or colour has changed, send update packets
 				if (activeInstance == null || !activeGlowing) {
 					data.mSentPlayerData.remove(player.getUniqueId());
 				} else {
-					data.mSentPlayerData.put(player.getUniqueId(), activeInstance.mTeamColor);
+					String teamName = GlowingReplacer.getColoredGlowingTeamName(activeInstance.mTeamColor, player, entity);
+					data.mSentPlayerData.put(player.getUniqueId(), Pair.of(teamName, activeInstance.mTeamColor));
 				}
 				if (entity instanceof Display display) {
 					// TODO handle color of display entities if different between players once this is something we need
@@ -204,7 +206,7 @@ public class GlowingManager {
 					}
 				} else {
 					GlowingReplacer.sendTeamUpdate(entity, player,
-						sentColor != null ? GlowingReplacer.getColoredGlowingTeamName(sentColor, entity) : null,
+						sentColor != null ? sentColor.first() : null,
 						activeInstance != null && activeGlowing ? activeInstance.mTeamColor : null);
 				}
 
@@ -241,9 +243,9 @@ public class GlowingManager {
 							display.setGlowColorOverride(data.mOriginalColor);
 						}
 						for (Player player : entity.getTrackedBy()) {
-							NamedTextColor sentColor = data.mSentPlayerData.get(player.getUniqueId());
+							Pair<String, NamedTextColor> sentColor = data.mSentPlayerData.get(player.getUniqueId());
 							if (sentColor != null) {
-								GlowingReplacer.sendTeamUpdate(entity, player, GlowingReplacer.getColoredGlowingTeamName(sentColor, entity), null);
+								GlowingReplacer.sendTeamUpdate(entity, player, sentColor.first(), null);
 							}
 						}
 						iterator.remove();

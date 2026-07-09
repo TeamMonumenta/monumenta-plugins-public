@@ -42,6 +42,7 @@ import com.playmonumenta.plugins.itemstats.enums.EnchantmentType;
 import com.playmonumenta.plugins.listeners.DamageListener;
 import com.playmonumenta.plugins.listeners.EntityListener;
 import com.playmonumenta.plugins.particle.PartialParticle;
+import com.playmonumenta.plugins.protocollib.CursedListener;
 import com.playmonumenta.plugins.server.properties.ServerProperties;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -398,7 +399,7 @@ public class EntityUtils {
 		return WATER_MOBS.contains(type);
 	}
 
-	public static boolean isVirtualMob(LivingEntity entity) {
+	public static boolean isVirtualMob(Entity entity) {
 		for (String tag : VIRTUAL_ENTITY_BOSSTAGS) {
 			if (entity.getScoreboardTags().contains(tag)) {
 				return true;
@@ -1854,5 +1855,15 @@ public class EntityUtils {
 			return;
 		}
 		entity.setRotation((float) yawPitch[0], (float) yawPitch[1]);
+	}
+
+	public static void hideEntityAndNametag(Entity entity) {
+		entity.setInvisible(true);
+		CursedListener.hideNametag(entity);
+	}
+
+	public static void showEntityAndNametag(Entity entity) {
+		entity.setInvisible(false);
+		CursedListener.showNametag(entity);
 	}
 }

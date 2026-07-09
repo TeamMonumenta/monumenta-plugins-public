@@ -1,9 +1,11 @@
 package com.playmonumenta.plugins.utils;
 
 import com.playmonumenta.plugins.bosses.bosses.FakePlayerBoss;
+import com.playmonumenta.plugins.tracking.TrackingManager;
 import java.util.HashSet;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
@@ -17,6 +19,78 @@ import org.bukkit.scoreboard.Team;
 import org.jetbrains.annotations.Nullable;
 
 public class ScoreboardUtils {
+	public static final Set<NamedTextColor> NAMED_TEXT_COLORS = new HashSet<>(16);
+	public static final Set<String> NON_PLAYER_TEAMS = new HashSet<>(32);
+
+	public static final String PLAYER_PREFIX = "player_";
+	public static final String UNPUSHABLE_PREFIX = "unpushable_";
+
+	static {
+		NAMED_TEXT_COLORS.add(NamedTextColor.BLACK);
+		NAMED_TEXT_COLORS.add(NamedTextColor.DARK_BLUE);
+		NAMED_TEXT_COLORS.add(NamedTextColor.DARK_GREEN);
+		NAMED_TEXT_COLORS.add(NamedTextColor.DARK_AQUA);
+		NAMED_TEXT_COLORS.add(NamedTextColor.DARK_RED);
+		NAMED_TEXT_COLORS.add(NamedTextColor.DARK_PURPLE);
+		NAMED_TEXT_COLORS.add(NamedTextColor.GOLD);
+		NAMED_TEXT_COLORS.add(NamedTextColor.GRAY);
+		NAMED_TEXT_COLORS.add(NamedTextColor.DARK_GRAY);
+		NAMED_TEXT_COLORS.add(NamedTextColor.BLUE);
+		NAMED_TEXT_COLORS.add(NamedTextColor.GREEN);
+		NAMED_TEXT_COLORS.add(NamedTextColor.AQUA);
+		NAMED_TEXT_COLORS.add(NamedTextColor.RED);
+		NAMED_TEXT_COLORS.add(NamedTextColor.LIGHT_PURPLE);
+		NAMED_TEXT_COLORS.add(NamedTextColor.YELLOW);
+		NAMED_TEXT_COLORS.add(NamedTextColor.WHITE);
+
+		for (NamedTextColor color : NAMED_TEXT_COLORS) {
+			String name = color.toString();
+			NON_PLAYER_TEAMS.add(name);
+			NON_PLAYER_TEAMS.add(UNPUSHABLE_PREFIX + name);
+		}
+	}
+
+	// Used to be in functions
+	public static void createGlobalTeams() {
+		for (NamedTextColor color : NAMED_TEXT_COLORS) {
+			String name = color.toString();
+			getExistingTeamOrCreate(name, team -> {
+				team.color(color);
+				team.displayName(Component.text(name, color));
+			});
+
+			getExistingTeamOrCreate(UNPUSHABLE_PREFIX + name, team -> {
+				team.color(color);
+				team.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
+			});
+
+			getExistingTeamOrCreate(PLAYER_PREFIX + name, team -> {
+				team.color(color);
+				team.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.NEVER);
+			});
+
+			getExistingTeamOrCreate(PLAYER_PREFIX + UNPUSHABLE_PREFIX + name, team -> {
+				team.color(color);
+				team.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
+				team.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.NEVER);
+			});
+		}
+		getExistingTeamOrCreate(TrackingManager.UNPUSHABLE_TEAM, team -> {
+			team.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
+		});
+
+		getExistingTeamOrCreate(PLAYER_PREFIX + TrackingManager.UNPUSHABLE_TEAM, team -> {
+			team.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
+			team.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.NEVER);
+		});
+
+		// ???
+		getExistingTeamOrCreate("Vanished", team -> {
+			team.displayName(Component.text("Vanished"));
+			team.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
+		});
+	}
+
 	public static OptionalInt getScoreboardValue(String scoreHolder, Objective objective) {
 		Score score = objective.getScore(scoreHolder);
 		if (score.isScoreSet()) {
@@ -141,14 +215,17 @@ public class ScoreboardUtils {
 		return team;
 	}
 
-	public static Team getExistingTeamOrCreate(String teamName, NamedTextColor color) {
+	public static Team getExistingTeamOrCreate(String teamName, Consumer<Team> consumer) {
 		Team team = getExistingTeam(teamName);
 		if (team == null) {
-			team = createTeam(teamName, color);
-		} else if (team.color() != color) {
-			team.color(color);
+			team = createTeam(teamName);
 		}
+		consumer.accept(team);
 		return team;
+	}
+
+	public static Team getExistingTeamOrCreate(String teamName, NamedTextColor color) {
+		return getExistingTeamOrCreate(teamName, team -> team.color(color));
 	}
 
 	public static @Nullable Team getEntityTeam(Entity entity) {
@@ -209,5 +286,19 @@ public class ScoreboardUtils {
 	public static void removeEntityToTeam(LivingEntity entity, String teamName) {
 		Team team = getExistingTeamOrCreate(teamName);
 		team.removeEntry(getScoreHolderName(entity));
+	}
+
+	public static String toPlayerTeam(String team) {
+		if (team.startsWith(PLAYER_PREFIX)) {
+			return team;
+		}
+		if (team.equals(TrackingManager.UNPUSHABLE_TEAM)) {
+			return PLAYER_PREFIX + TrackingManager.UNPUSHABLE_TEAM;
+		}
+		return PLAYER_PREFIX + team;
+	}
+
+	public static boolean teamHasPlayerVersion(String teamName) {
+		return NON_PLAYER_TEAMS.contains(teamName) || teamName.equals(TrackingManager.UNPUSHABLE_TEAM);
 	}
 }

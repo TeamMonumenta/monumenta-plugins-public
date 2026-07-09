@@ -1,7 +1,6 @@
 package com.playmonumenta.plugins.commands;
 
 import com.playmonumenta.plugins.guis.DailiesGui;
-import com.playmonumenta.plugins.itemstats.enums.Region;
 import com.playmonumenta.plugins.server.properties.ServerProperties;
 import com.playmonumenta.plugins.utils.CommandUtils;
 import com.playmonumenta.plugins.utils.PlayerUtils;
@@ -17,7 +16,7 @@ public class DailiesGuiCommand {
 			.executes((sender, args) -> {
 				// TODO: Is there anywhere that we'd need to restrict this GUI being opened at?
 				Player player = CommandUtils.getPlayerFromSender(sender);
-				int region = Region.getRegionNumber(ServerProperties.getRegion(player));
+				int region = ServerProperties.getRegionNumber(player);
 				if ((region == 2 && !PlayerUtils.hasUnlockedIsles(player))
 						|| (region == 3 && !PlayerUtils.hasUnlockedRing(player))) {
 					new DailiesGui(player, 1).open(); // opens to region 1 if player is in a region they don't have access to, ex: playerplots

@@ -3,9 +3,11 @@ package com.playmonumenta.plugins.bosses.bosses;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.bosses.SpellManager;
 import com.playmonumenta.plugins.bosses.parameters.BossParam;
+import com.playmonumenta.plugins.bosses.spells.SpellRunAction;
 import com.playmonumenta.plugins.managers.PlayerSkinManager;
+import com.playmonumenta.plugins.utils.NmsUtils;
 import com.playmonumenta.plugins.utils.ScoreboardUtils;
-import java.util.Collections;
+import java.util.List;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.scoreboard.Team;
@@ -33,7 +35,9 @@ public class FakePlayerBoss extends BossAbilityGroup {
 			team.addEntity(boss);
 		}
 
-		super.constructBoss(SpellManager.EMPTY, Collections.emptyList(), 0, null);
+		super.constructBoss(SpellManager.EMPTY, List.of(new SpellRunAction(() -> {
+			boss.setRotation(NmsUtils.getVersionAdapter().getHeadYaw(boss), boss.getPitch());
+		})), 0, null, 0, 1);
 	}
 
 	public static boolean is(Entity entity) {

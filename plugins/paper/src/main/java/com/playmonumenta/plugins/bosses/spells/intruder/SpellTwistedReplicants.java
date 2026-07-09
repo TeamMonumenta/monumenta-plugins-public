@@ -88,7 +88,6 @@ public class SpellTwistedReplicants extends Spell {
 			)
 			.toList();
 
-		mBoss.setInvisible(true);
 		mBoss.setInvulnerable(true);
 		mBoss.setAI(false);
 
@@ -180,7 +179,6 @@ public class SpellTwistedReplicants extends Spell {
 			if (mSpecCounter <= 0) {
 				mBoss.setAI(true);
 				mBoss.setInvulnerable(false);
-				mBoss.setInvisible(false);
 				mPlayers.forEach(player -> player.showEntity(mPlugin, mBoss));
 			}
 		}

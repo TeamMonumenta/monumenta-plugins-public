@@ -31,13 +31,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -109,6 +109,7 @@ import org.bukkit.craftbukkit.v1_20_R3.CraftWorld;
 import org.bukkit.craftbukkit.v1_20_R3.entity.CraftCreature;
 import org.bukkit.craftbukkit.v1_20_R3.entity.CraftEntity;
 import org.bukkit.craftbukkit.v1_20_R3.entity.CraftEntityType;
+import org.bukkit.craftbukkit.v1_20_R3.entity.CraftEntityTypes;
 import org.bukkit.craftbukkit.v1_20_R3.entity.CraftHoglin;
 import org.bukkit.craftbukkit.v1_20_R3.entity.CraftLivingEntity;
 import org.bukkit.craftbukkit.v1_20_R3.entity.CraftMob;
@@ -738,7 +739,17 @@ public class VersionAdapter_v1_20_R3 implements VersionAdapter {
 
 	@Override
 	public Object toVanillaChatComponent(net.kyori.adventure.text.Component component) {
-		return Component.Serializer.fromJson(GsonComponentSerializer.gson().serialize(component));
+		return PaperAdventure.asVanilla(component);
+	}
+
+	@Override
+	public Object appendEntityName(Entity entity, net.kyori.adventure.text.Component append) {
+		net.minecraft.world.entity.Entity nmsEntity = ((CraftEntity) entity).getHandle();
+		Component possiblyMutableName = nmsEntity.getDisplayName();
+		MutableComponent name = possiblyMutableName instanceof MutableComponent mutableComponent
+			? mutableComponent
+			: MutableComponent.create(possiblyMutableName.getContents());
+		return name.append(PaperAdventure.asVanilla(append));
 	}
 
 	@SuppressWarnings("ReferenceEquality")
@@ -943,6 +954,12 @@ public class VersionAdapter_v1_20_R3 implements VersionAdapter {
 	}
 
 	@Override
+	public float getHeadYaw(Entity bukkitEntity) {
+		net.minecraft.world.entity.Entity handle = ((CraftEntity) bukkitEntity).getHandle();
+		return handle.getYHeadRot();
+	}
+
+	@Override
 	public Entity spawnWorldlessEntity(EntityType type, World world) {
 		@Nullable
 		net.minecraft.world.entity.Entity entity = CraftEntityType.bukkitToMinecraft(type).create(((CraftWorld) world).getHandle());
@@ -950,6 +967,11 @@ public class VersionAdapter_v1_20_R3 implements VersionAdapter {
 			throw new IllegalArgumentException("Failed to create entity of type: " + type.name());
 		}
 		return entity.getBukkitEntity();
+	}
+
+	@Override
+	public Entity spawnWorldlessEntity(Class<? extends Entity> clazz, World world) {
+		return spawnWorldlessEntity(CraftEntityTypes.getEntityTypeData(clazz).entityType(), world);
 	}
 
 	@Override

@@ -81,7 +81,7 @@ public class CoupDeGrace extends Ability {
 	}
 
 	private void execute(LivingEntity le) {
-		DamageUtils.damage(mPlayer, le, DamageType.TRUE, 9001, ClassAbility.COUP_DE_GRACE, true, false);
+		DamageUtils.execute(mPlayer, le, ClassAbility.COUP_DE_GRACE);
 		mCosmetic.execution(mPlayer, le);
 		if (isLevelTwo()) {
 			mCosmetic.executionLv2(mPlayer, le);

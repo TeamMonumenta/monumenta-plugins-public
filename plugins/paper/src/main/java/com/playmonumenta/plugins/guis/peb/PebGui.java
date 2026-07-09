@@ -15,6 +15,7 @@ public class PebGui extends PagedFloweyGui {
 	public static final PagedFloweyGui.PageType BOOK_SKINS_PAGE = new PagedFloweyGui.PageType("Book Skins", 6 * 9);
 	public static final PagedFloweyGui.PageType PICKUP_AND_DISABLE_DROP_PAGE = new PagedFloweyGui.PageType("Pickup/Disable Drops", 6 * 9);
 	public static final PagedFloweyGui.PageType GLOWING_PAGE = new PagedFloweyGui.PageType("Glowing Settings", 6 * 9);
+	public static final PagedFloweyGui.PageType DAMAGE_INDICATOR_PAGE = new PagedFloweyGui.PageType("Damage Indicator Settings", 6 * 9);
 	public static final PagedFloweyGui.PageType PARTIAL_PARTICLES_PAGE = new PagedFloweyGui.PageType("Particle Settings", 6 * 9);
 	public static final PagedFloweyGui.PageType SOUND_CONTROLS_PAGE = new PagedFloweyGui.PageType("Sound Options", 6 * 9);
 	public static final PagedFloweyGui.PageType SOUND_CATEGORIES_PAGE = new PagedFloweyGui.PageType("Sound Categories", 6 * 9);
@@ -32,6 +33,7 @@ public class PebGui extends PagedFloweyGui {
 		registerPage(BOOK_SKINS_PAGE, () -> new BookSkinsPage(this));
 		registerPage(PICKUP_AND_DISABLE_DROP_PAGE, () -> new PickupAndDisableDropPage(this));
 		registerPage(GLOWING_PAGE, () -> new GlowingOptionsPage(this));
+		registerPage(DAMAGE_INDICATOR_PAGE, () -> new DamageIndicatorPage(this));
 		registerPage(PARTIAL_PARTICLES_PAGE, () -> new PartialParticlesPage(this));
 		registerPage(SOUND_CONTROLS_PAGE, () -> new SoundOptionsPage(this));
 		registerPage(SOUND_CATEGORIES_PAGE, () -> new SoundCategoriesPage(this));

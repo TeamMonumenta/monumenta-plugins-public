@@ -2,14 +2,13 @@ package com.playmonumenta.plugins.commands;
 
 import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.events.DamageEvent;
+import com.playmonumenta.plugins.utils.DamageDisplayUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import dev.jorel.commandapi.CommandAPICommand;
-import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import net.kyori.adventure.text.Component;
@@ -27,11 +26,6 @@ import static com.playmonumenta.plugins.Constants.TICKS_PER_SECOND;
 
 public class ShowMyDpsCommand {
 	private static final String TAG = "ShowMyDps";
-	private static final NumberFormat FORMAT = NumberFormat.getCompactNumberInstance(Locale.getDefault(), NumberFormat.Style.SHORT);
-
-	static {
-		FORMAT.setMaximumFractionDigits(1);
-	}
 
 	private record DPS(double damage, Map<DamageEvent.DamageType, Double> perTypeDamage,
 					   Map<ClassAbility, Double> perAbilityDamage,
@@ -42,12 +36,12 @@ public class ShowMyDpsCommand {
 
 			for (Map.Entry<DamageEvent.DamageType, Double> entry : perTypeDamage.entrySet()) {
 				TextComponent element = Component.text(entry.getKey().getDisplay() + ": ", NamedTextColor.GRAY)
-					.append(Component.text(FORMAT.format(entry.getValue()).toLowerCase(Locale.ROOT), NamedTextColor.WHITE));
+					.append(Component.text(DamageDisplayUtils.compactFormat(entry.getValue()), NamedTextColor.WHITE));
 				abilities.add(element);
 			}
 			for (Map.Entry<ClassAbility, Double> entry : perAbilityDamage.entrySet()) {
 				TextComponent element = Component.text(entry.getKey().getName() + ": ", NamedTextColor.GRAY)
-					.append(Component.text(FORMAT.format(entry.getValue()).toLowerCase(Locale.ROOT), NamedTextColor.WHITE));
+					.append(Component.text(DamageDisplayUtils.compactFormat(entry.getValue()), NamedTextColor.WHITE));
 				abilities.add(element);
 			}
 
@@ -64,11 +58,11 @@ public class ShowMyDpsCommand {
 				.append(Component.text("Damage Summary for ", NamedTextColor.GOLD)).append(bossName)
 				.appendNewline()
 				.append(Component.text("- Total Damage: ", NamedTextColor.RED)
-					.append(Component.text(FORMAT.format(damage).toLowerCase(Locale.ROOT), NamedTextColor.WHITE))
+					.append(Component.text(DamageDisplayUtils.compactFormat(damage), NamedTextColor.WHITE))
 					.append(Component.text(" (%,.1f)".formatted(damage), NamedTextColor.GRAY)))
 				.appendNewline()
 				.append(Component.text("- Damage per Second: ", NamedTextColor.DARK_RED)
-					.append(Component.text(FORMAT.format(damage / dpsTimeSeconds).toLowerCase(Locale.ROOT), NamedTextColor.WHITE))
+					.append(Component.text(DamageDisplayUtils.compactFormat(damage / dpsTimeSeconds), NamedTextColor.WHITE))
 					.append(Component.text(" (%,.1f)".formatted(damage / dpsTimeSeconds), NamedTextColor.GRAY)))
 				.appendNewline()
 				.append(Component.text("- Kill Time: ", NamedTextColor.YELLOW)

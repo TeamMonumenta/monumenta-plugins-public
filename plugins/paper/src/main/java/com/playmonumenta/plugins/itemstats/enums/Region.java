@@ -47,20 +47,12 @@ public enum Region {
 		return NONE;
 	}
 
-	public static int getRegionNumber(String name) {
-		return getRegionNumber(getRegion(name));
-	}
-
-	public static int getRegionNumber(Region region) {
-		switch (region) {
-			case VALLEY:
-				return 1;
-			case ISLES:
-				return 2;
-			case RING:
-				return 3;
-			default:
-				return 0;
-		}
+	public static Region fromNumber(int regionNumber) {
+		return switch (regionNumber) {
+			case 1 -> VALLEY;
+			case 2 -> ISLES;
+			case 3 -> RING;
+			default -> NONE;
+		};
 	}
 }

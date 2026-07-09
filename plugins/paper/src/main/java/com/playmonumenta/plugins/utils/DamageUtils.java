@@ -231,6 +231,11 @@ public class DamageUtils {
 		}
 	}
 
+	public static void execute(@Nullable LivingEntity damager, LivingEntity damagee, ClassAbility ability) {
+		DamageEvent.Metadata metadata = new DamageEvent.Metadata(true, DamageType.TRUE, ability, null, null);
+		damage(damager, damager, damagee, metadata, DamageEvent.DAMAGE_CAP, true, false, false);
+	}
+
 	public static @Nullable ItemStatManager.PlayerItemStats getDamagingPlayerItemStats(DamageEvent event) {
 		if (event.getDamager() instanceof Projectile projectile) {
 			ItemStatManager.PlayerItemStats playerItemStats = DamageListener.getProjectileItemStats(projectile);

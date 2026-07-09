@@ -87,7 +87,7 @@ public class SpellBurrow extends Spell {
 					bossAndPassengers.add(mBoss);
 					bossAndPassengers.forEach(mob -> {
 						if (mob instanceof LivingEntity livingEntity) {
-							livingEntity.setInvisible(true);
+							EntityUtils.hideEntityAndNametag(livingEntity);
 							livingEntity.setGravity(false);
 							livingEntity.setFireTicks(0);
 							livingEntity.setAI(false);
@@ -244,7 +244,7 @@ public class SpellBurrow extends Spell {
 					List<Entity> bossAndPassengers = mBoss.getPassengers();
 					bossAndPassengers.add(mBoss);
 					bossAndPassengers.forEach(mob -> {
-						mob.setInvisible(false);
+						EntityUtils.showEntityAndNametag(mob);
 						mob.setInvulnerable(false);
 						mob.setGravity(true);
 						mob.setVisibleByDefault(true);

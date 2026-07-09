@@ -1922,62 +1922,28 @@ public class ItemUtils {
 	}
 
 	public static EquipmentItems getEquipmentItems(EntityEquipment equipment) {
-		return new EquipmentItems(equipment);
+		return new EquipmentItems(
+			equipment.getHelmet(),
+			equipment.getChestplate(),
+			equipment.getLeggings(),
+			equipment.getBoots(),
+			equipment.getItemInMainHand(),
+			equipment.getItemInOffHand()
+		);
 	}
 
 	public static void setEquipmentItems(EntityEquipment equipment, EquipmentItems items) {
 		equipment.setArmorContents(items.getArmor());
-		equipment.setItemInMainHand(items.getMainhand());
-		equipment.setItemInOffHand(items.getOffhand());
+		equipment.setItemInMainHand(items.mainhand);
+		equipment.setItemInOffHand(items.offhand);
 	}
 
-	public static class EquipmentItems {
-		private final ItemStack mHelmet;
-		private final ItemStack mChestplate;
-		private final ItemStack mLeggings;
-		private final ItemStack mBoots;
-		private final ItemStack mMainhand;
-		private final ItemStack mOffhand;
-
-		private final ItemStack[] mArmor;
-
-		public EquipmentItems(EntityEquipment equipment) {
-			mHelmet = equipment.getHelmet();
-			mChestplate = equipment.getChestplate();
-			mLeggings = equipment.getLeggings();
-			mBoots = equipment.getBoots();
-			mMainhand = equipment.getItemInMainHand();
-			mOffhand = equipment.getItemInOffHand();
-
-			mArmor = equipment.getArmorContents();
-		}
+	public record EquipmentItems(@Nullable ItemStack helmet, @Nullable ItemStack chestplate,
+								 @Nullable ItemStack leggings, @Nullable ItemStack boots,
+	                             @Nullable ItemStack mainhand, @Nullable ItemStack offhand) {
 
 		public ItemStack[] getArmor() {
-			return mArmor;
-		}
-
-		public ItemStack getOffhand() {
-			return mOffhand;
-		}
-
-		public ItemStack getMainhand() {
-			return mMainhand;
-		}
-
-		public ItemStack getBoots() {
-			return mBoots;
-		}
-
-		public ItemStack getLeggings() {
-			return mLeggings;
-		}
-
-		public ItemStack getChestplate() {
-			return mChestplate;
-		}
-
-		public ItemStack getHelmet() {
-			return mHelmet;
+			return new ItemStack[]{boots, leggings, chestplate, helmet};
 		}
 	}
 }

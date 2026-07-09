@@ -4,11 +4,13 @@ import com.playmonumenta.plugins.bosses.bosses.StealthBoss;
 import com.playmonumenta.plugins.delves.abilities.Cloaked;
 import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.ItemUtils;
 import com.playmonumenta.plugins.utils.PlayerUtils;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -42,7 +44,6 @@ public class SpellStealth extends Spell {
 		// If the boss is still in stealth, exit stealth to reset armour properly
 		if (mActive) {
 			cancel();
-			endStealth();
 		}
 		if (mParameters.HIDE_GLOWING && mBoss.isGlowing()) {
 			mBoss.setGlowing(false);
@@ -54,18 +55,20 @@ public class SpellStealth extends Spell {
 
 		@Nullable
 		EntityEquipment entityEquipment = mBoss.getEquipment();
-		if (entityEquipment != null) {
+		if (entityEquipment != null && !mActive) {
 			mEquipmentItems = ItemUtils.getEquipmentItems(entityEquipment);
 			entityEquipment.clear();
 		}
-		mBoss.setInvisible(true);
+		EntityUtils.hideEntityAndNametag(mBoss);
 
 		if (mParameters.STEALTH_PASSENGERS) {
 			List<Entity> cloakedMobsList = mBoss.getPassengers();
 			for (Entity cloakedMob : cloakedMobsList) {
 				if (!(cloakedMob.getScoreboardTags().contains(STEALTH_IMMUNE)
-					|| cloakedMob.getScoreboardTags().contains(Cloaked.AVOID_CLOAKED))) {
-					if (cloakedMob instanceof LivingEntity) {
+					|| cloakedMob.getScoreboardTags().contains(Cloaked.AVOID_CLOAKED))
+				) {
+					// don't double remove equipment
+					if (cloakedMob instanceof LivingEntity && !mActive) {
 						@Nullable
 						EntityEquipment cloakedMobEquipment = ((LivingEntity) cloakedMob).getEquipment();
 						if (cloakedMobEquipment != null) {
@@ -78,7 +81,7 @@ public class SpellStealth extends Spell {
 					} else {
 						mCloakedMobs.put(cloakedMob, null);
 					}
-					cloakedMob.setInvisible(true);
+					EntityUtils.hideEntityAndNametag(cloakedMob);
 				}
 			}
 		}
@@ -86,12 +89,7 @@ public class SpellStealth extends Spell {
 
 		mActive = true;
 		if (mParameters.DURATION >= 0) {
-			mActiveTasks.add(new BukkitRunnable() {
-				@Override
-				public void run() {
-					endStealth();
-				}
-			}.runTaskLater(mPlugin, mParameters.DURATION));
+			mActiveTasks.add(Bukkit.getScheduler().runTaskLater(mPlugin, this::endStealth, mParameters.DURATION));
 		}
 
 		if (mParameters.PROXIMITY_CHECK) {
@@ -137,19 +135,17 @@ public class SpellStealth extends Spell {
 			// Fixable but not tonight, scream at me next week
 			ItemUtils.setEquipmentItems(entityEquipment, mEquipmentItems);
 		}
-		mBoss.setInvisible(false);
+		EntityUtils.showEntityAndNametag(mBoss);
 
 		if (mParameters.STEALTH_PASSENGERS) {
-			for (Entity cloakedMob : mCloakedMobs.keySet()) {
-				if (mCloakedMobs.get(cloakedMob) != null) {
-					@Nullable
-					EntityEquipment cloakedMobEquipment = ((LivingEntity) cloakedMob).getEquipment();
-					if (cloakedMobEquipment != null) {
-						ItemUtils.setEquipmentItems(cloakedMobEquipment, mCloakedMobs.get(cloakedMob));
-					}
+			mCloakedMobs.forEach((cloakedMob, equipment) -> {
+				@Nullable
+				EntityEquipment cloakedMobEquipment = ((LivingEntity) cloakedMob).getEquipment();
+				if (cloakedMobEquipment != null) {
+					ItemUtils.setEquipmentItems(cloakedMobEquipment, equipment);
 				}
-				cloakedMob.setInvisible(false);
-			}
+				EntityUtils.showEntityAndNametag(cloakedMob);
+			});
 		}
 	}
 

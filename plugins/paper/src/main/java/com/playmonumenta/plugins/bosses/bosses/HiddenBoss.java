@@ -5,12 +5,10 @@ import com.playmonumenta.plugins.bosses.SpellManager;
 import com.playmonumenta.plugins.bosses.parameters.BossParam;
 import com.playmonumenta.plugins.bosses.spells.Spell;
 import com.playmonumenta.plugins.bosses.spells.SpellRunAction;
+import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.PlayerUtils;
-import com.playmonumenta.plugins.utils.PotionUtils;
 import java.util.List;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 
 /*
  * Mob that is invisible until players are nearby
@@ -18,7 +16,6 @@ import org.bukkit.potion.PotionEffectType;
  */
 public final class HiddenBoss extends BossAbilityGroup {
 	public static final String identityTag = "boss_hidden";
-	public static final PotionEffect potion = new PotionEffect(PotionEffectType.INVISIBILITY, 10, 0, false, false);
 
 	@BossParam(help = "Applies invisibility to the boss if the player is outside the visible range")
 	public static class Parameters extends BossParameters {
@@ -28,6 +25,7 @@ public final class HiddenBoss extends BossAbilityGroup {
 		public int VISIBLE_RANGE = 5;
 	}
 
+	private boolean mWasInvisible = true;
 
 	public HiddenBoss(Plugin plugin, LivingEntity boss) {
 		super(plugin, identityTag, boss);
@@ -37,7 +35,13 @@ public final class HiddenBoss extends BossAbilityGroup {
 		// Immediately apply the effect, don't wait
 		Spell invis = new SpellRunAction(() -> {
 			if (PlayerUtils.playersInRange(mBoss.getLocation(), p.VISIBLE_RANGE, false).isEmpty()) {
-				PotionUtils.applyPotion(null, mBoss, potion);
+				EntityUtils.hideEntityAndNametag(mBoss);
+
+				mWasInvisible = true;
+			} else if (mWasInvisible) {
+				EntityUtils.showEntityAndNametag(mBoss);
+
+				mWasInvisible = false;
 			}
 		});
 		invis.run();

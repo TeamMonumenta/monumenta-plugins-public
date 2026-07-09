@@ -132,7 +132,7 @@ public class TrainingDummyBoss extends BossAbilityGroup {
 				Component hover = hoverDamage.append(hoverType).append(hoverAbility).append(hoverMob).append(hoverTimestamp);
 
 				player.sendMessage(Component.text("Damage: ", NamedTextColor.GOLD)
-					.append(Component.text(damageString + " " + type.getSymbol(), NamedTextColor.RED))
+					.append(Component.text(damageString + " " + type.getIcon(), NamedTextColor.RED))
 					.hoverEvent(HoverEvent.showText(hover)));
 
 				mDamageInstances.add(new DamageInstance(currentTick, damage));

@@ -141,6 +141,8 @@ public interface VersionAdapter {
 
 	Object toVanillaChatComponent(Component component);
 
+	Object appendEntityName(Entity entity, Component append);
+
 	/**
 	 * Check if two ItemStack instances refer to the same vanilla stack.
 	 *
@@ -212,7 +214,11 @@ public interface VersionAdapter {
 
 	void setHeadRotation(Entity bukkitEntity, float yaw, float pitch);
 
+	float getHeadYaw(Entity bukkitEntity);
+
 	Entity spawnWorldlessEntity(EntityType type, World world);
+
+	Entity spawnWorldlessEntity(Class<? extends Entity> clazz, World world);
 
 	void spawnPlayerNametag(Player clientPlayer, Player targetPlayer, Set<Map.Entry<Entity, Entity>> entities);
 

@@ -174,21 +174,24 @@ public class PlayerSkinManager implements Listener {
 	@EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
 	public void entityRemoveFromWorldEvent(EntityRemoveFromWorldEvent event) {
 		Entity entity = event.getEntity();
-		CursedListener.scheduleRemove(entity.getEntityId());
+		if (entity.isDead()) {
+			// Died, so wait for the death animation
+			CursedListener.scheduleRemove(entity.getUniqueId(), 21);
+		} else {
+			// Remove after a tick because idk
+			CursedListener.scheduleRemove(entity.getUniqueId(), 1);
+		}
 	}
 
-	@EventHandler(priority = EventPriority.HIGH, ignoreCancelled = false)
+	@EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
 	public void playerJoinEvent(PlayerJoinEvent event) {
 		Player player = event.getPlayer();
-		if (!player.hasPermission(CursedListener.PERMISSON_STRING)) {
-			return;
-		}
-		CursedListener.joinPlayer(player.getUniqueId());
+		CursedListener.joinPlayer(player);
 	}
 
 	@EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
 	public void playerQuitEvent(PlayerQuitEvent event) {
 		Player player = event.getPlayer();
-		CursedListener.leavePlayer(player.getUniqueId());
+		CursedListener.leavePlayer(player);
 	}
 }

@@ -614,7 +614,7 @@ public class ChromaBlade extends DepthsAbility {
 	}
 
 	private void doExecute(LivingEntity le) {
-		DamageUtils.damage(mPlayer, le, DamageEvent.DamageType.TRUE, 9001, ClassAbility.CHROMA_BLADE, true, false);
+		DamageUtils.execute(mPlayer, le, ClassAbility.CHROMA_BLADE);
 
 		World world = mPlayer.getWorld();
 		world.playSound(le.getLocation(), Sound.ENTITY_PLAYER_HURT, SoundCategory.PLAYERS, 0.75f, 0.75f);

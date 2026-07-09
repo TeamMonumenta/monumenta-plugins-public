@@ -4,7 +4,6 @@ import com.playmonumenta.plugins.Constants;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.events.DamageEvent;
-import com.playmonumenta.plugins.itemstats.enums.Region;
 import com.playmonumenta.plugins.particle.PartialParticle;
 import com.playmonumenta.plugins.server.properties.ServerProperties;
 import com.playmonumenta.plugins.utils.DamageUtils;
@@ -89,10 +88,11 @@ public class Bleed extends Effect {
 			// This is FAILSAFE CODE. Damage transferring immortal mobs / worms should never even receive the bleeding (unless being forced to Quiet Hemorrhage).
 			// Non-damage transferring immortal mobs shouldn't take damage in the first place.
 			if (!EntityUtils.isVirtualMob(mob)) {
+				int regionNumber = ServerProperties.getRegionNumber(player);
 				double damage = EntityUtils.isBoss(mob)
-					? (Region.getRegionNumber(ServerProperties.getRegion(player)) * HEMORRHAGE_DAMAGE_BOSS_PER_REGION)
+					? (regionNumber * HEMORRHAGE_DAMAGE_BOSS_PER_REGION)
 					: Math.min(EntityUtils.getMaxHealth(mob) * HEMORRHAGE_DAMAGE_PERCENT,
-					Region.getRegionNumber(ServerProperties.getRegion(player)) * HEMORRHAGE_DAMAGE_CAP_PER_REGION);
+					regionNumber * HEMORRHAGE_DAMAGE_CAP_PER_REGION);
 				DamageUtils.damage(player, mob, DamageEvent.DamageType.TRUE, damage, ClassAbility.BLEEDING, true, false);
 			}
 			EntityUtils.applyWeaken(Plugin.getInstance(), HEMORRHAGE_DURATION, HEMORRHAGE_WEAKEN, mob);

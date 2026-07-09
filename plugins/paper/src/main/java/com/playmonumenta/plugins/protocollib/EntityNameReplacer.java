@@ -1,7 +1,9 @@
 package com.playmonumenta.plugins.protocollib;
 
+import com.bergerkiller.bukkit.common.wrappers.ChatText;
 import com.bergerkiller.bukkit.common.wrappers.DataWatcher;
 import com.bergerkiller.generated.net.minecraft.network.protocol.game.PacketPlayOutEntityMetadataHandle;
+import com.bergerkiller.generated.net.minecraft.network.syncher.DataWatcherHandle;
 import com.bergerkiller.generated.net.minecraft.world.entity.EntityHandle;
 import com.comphenix.protocol.PacketType;
 import com.comphenix.protocol.events.PacketAdapter;
@@ -26,17 +28,34 @@ public class EntityNameReplacer extends PacketAdapter {
 	public void onPacketSending(PacketEvent event) {
 		PacketContainer packet = event.getPacket();
 		Entity entity = packet.getEntityModifier(event).read(0);
-		if (entity != null && entity.getScoreboardTags().contains("boss_upside_down")) {
-			PacketPlayOutEntityMetadataHandle handle = PacketPlayOutEntityMetadataHandle.createHandle(packet.getHandle());
-			List<DataWatcher.PackedItem<Object>> metadataItems = handle.getMetadataItems();
-			for (int i = 0; i < metadataItems.size(); i++) {
-				DataWatcher.PackedItem<Object> metadataItem = metadataItems.get(i);
-				if (metadataItem.isForKey(EntityHandle.DATA_CUSTOM_NAME)) {
-					metadataItems.set(i, metadataItem.cloneWithValue(Optional.of(NmsUtils.getVersionAdapter().toVanillaChatComponent(Component.text("Grumm")))));
-					break;
+		if (entity != null) {
+			Component name;
+			if (isUpsideDown(entity)) {
+				name = Component.text("Grumm");
+
+				PacketPlayOutEntityMetadataHandle handle = PacketPlayOutEntityMetadataHandle.createHandle(packet.getHandle());
+				List<DataWatcher.PackedItem<Object>> metadataItems = handle.getMetadataItems();
+				boolean replaced = false;
+				for (int i = 0; i < metadataItems.size(); i++) {
+					DataWatcher.PackedItem<Object> metadataItem = metadataItems.get(i);
+					if (metadataItem.isForKey(EntityHandle.DATA_CUSTOM_NAME)) {
+						metadataItems.set(i, metadataItem.cloneWithValue(Optional.of(NmsUtils.getVersionAdapter().toVanillaChatComponent(name))));
+						replaced = true;
+						break;
+					}
+				}
+				if (!replaced) {
+					// BKCommonLib is a warcrime
+					DataWatcher dataWatcher = new DataWatcher();
+					dataWatcher.set(EntityHandle.DATA_CUSTOM_NAME, ChatText.fromComponent(NmsUtils.getVersionAdapter().toVanillaChatComponent(name)));
+					DataWatcherHandle.ItemHandle backingHandle = dataWatcher.getItem(EntityHandle.DATA_CUSTOM_NAME).getBackingHandle();
+					metadataItems.add(new DataWatcher.Item<>(backingHandle).pack());
 				}
 			}
 		}
 	}
 
+	public static boolean isUpsideDown(Entity entity) {
+		return entity.getScoreboardTags().contains("boss_upside_down");
+	}
 }

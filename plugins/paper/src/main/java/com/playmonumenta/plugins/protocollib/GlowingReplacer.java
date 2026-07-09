@@ -15,7 +15,6 @@ import com.comphenix.protocol.wrappers.WrappedDataValue;
 import com.comphenix.protocol.wrappers.WrappedDataWatcher;
 import com.comphenix.protocol.wrappers.WrappedWatchableObject;
 import com.playmonumenta.plugins.Plugin;
-import com.playmonumenta.plugins.bosses.bosses.FakePlayerBoss;
 import com.playmonumenta.plugins.commands.GlowingCommand;
 import com.playmonumenta.plugins.managers.GlowingManager;
 import com.playmonumenta.plugins.utils.MMLog;
@@ -137,10 +136,14 @@ public class GlowingReplacer extends PacketAdapter implements Listener {
 		@Nullable
 		Team realTeam = ScoreboardUtils.getEntityTeam(entity);
 		String oldTeamName = null;
+		boolean showsVirtualNametag = CursedListener.showsVirtualNametag(player, entity);
 		if (oldTeam != null) {
 			oldTeamName = oldTeam;
 		} else if (realTeam != null) {
 			oldTeamName = realTeam.getName();
+			if (showsVirtualNametag && ScoreboardUtils.teamHasPlayerVersion(oldTeamName)) {
+				oldTeamName = ScoreboardUtils.toPlayerTeam(oldTeamName);
+			}
 		}
 		if (oldTeamName != null) {
 			// remove from old team first
@@ -153,9 +156,12 @@ public class GlowingReplacer extends PacketAdapter implements Listener {
 
 		String newTeamName = null;
 		if (newTeam != null) {
-			newTeamName = getColoredGlowingTeamName(newTeam, entity);
+			newTeamName = getColoredGlowingTeamName(newTeam, showsVirtualNametag, isUnpushable(entity));
 		} else if (realTeam != null) {
 			newTeamName = realTeam.getName();
+			if (showsVirtualNametag && ScoreboardUtils.teamHasPlayerVersion(newTeamName)) {
+				newTeamName = ScoreboardUtils.toPlayerTeam(newTeamName);
+			}
 		}
 		if (newTeamName != null) {
 			if (newTeam != null && SENT_TEAMS.computeIfAbsent(player.getUniqueId(), k -> new HashSet<>()).add(newTeamName)) {
@@ -163,7 +169,7 @@ public class GlowingReplacer extends PacketAdapter implements Listener {
 				PacketPlayOutScoreboardTeamHandle handle = PacketPlayOutScoreboardTeamHandle.createNew();
 				handle.setName(newTeamName);
 				handle.setMethod(PacketPlayOutScoreboardTeamHandle.METHOD_ADD);
-				handle.setVisibility(entity instanceof Player || FakePlayerBoss.is(entity) ? "never" : "always");
+				handle.setVisibility(showsVirtualNametag ? "never" : "always");
 				handle.setCollisionRule(isUnpushable(entity) ? "never" : "always");
 				handle.setColor(namedTextColorToChatColor(newTeam));
 				handle.setDisplayName(ChatText.fromMessage(newTeam.toString()));
@@ -213,8 +219,8 @@ public class GlowingReplacer extends PacketAdapter implements Listener {
 		return team != null && team.getOption(Team.Option.COLLISION_RULE) == Team.OptionStatus.NEVER;
 	}
 
-	public static String getColoredGlowingTeamName(NamedTextColor color, Entity entity) {
-		return getColoredGlowingTeamName(color, entity instanceof Player || FakePlayerBoss.is(entity), isUnpushable(entity));
+	public static String getColoredGlowingTeamName(NamedTextColor color, Player viewer, Entity entity) {
+		return getColoredGlowingTeamName(color, CursedListener.showsVirtualNametag(viewer, entity), isUnpushable(entity));
 	}
 
 	public static String getColoredGlowingTeamName(NamedTextColor color, boolean forPlayers, boolean unpushable) {

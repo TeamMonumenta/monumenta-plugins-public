@@ -143,7 +143,7 @@ public class ServerProperties {
 			// Default to highest region unlocked
 			int plotRegion = PlotManager.getPlotRegion(player);
 			if (PlayerUtils.hasUnlockedRing(player) || shard.startsWith("dev") || shard.equals("mobs")) {
-				return plotRegion;
+				return plotRegion == 0 ? 3 : plotRegion;
 			} else if (PlayerUtils.hasUnlockedIsles(player)) {
 				return plotRegion == 0 ? 2 : Math.max(plotRegion, 2);
 			} else {
@@ -168,7 +168,7 @@ public class ServerProperties {
 		if (effectiveRegion == null) {
 			return INSTANCE.mClassSpecializationsEnabled;
 		}
-		return effectiveRegion == 0 || effectiveRegion >= 2;
+		return effectiveRegion >= 2;
 	}
 
 	public static boolean getAbilityEnhancementsEnabled(@Nullable Player player) {
@@ -176,7 +176,7 @@ public class ServerProperties {
 		if (effectiveRegion == null) {
 			return INSTANCE.mAbilityEnhancementsEnabled;
 		}
-		return effectiveRegion == 0 || effectiveRegion >= 3;
+		return effectiveRegion >= 3;
 	}
 
 	public static boolean isBossProcessingDisabled() {
@@ -735,6 +735,25 @@ public class ServerProperties {
 	}
 
 	public static Region getRegion(Player player) {
-		return getAbilityEnhancementsEnabled(player) ? Region.RING : getClassSpecializationsEnabled(player) ? Region.ISLES : Region.VALLEY;
+		return Region.fromNumber(getRegionNumber(player));
+	}
+
+	public static int getRegionNumber(Player player) {
+		@Nullable
+		Integer effectiveRegion = getEffectiveRegion(player);
+		if (effectiveRegion != null) {
+			// Why must this pain be dealt to my soul
+			if (effectiveRegion == 0) {
+				return 3;
+			}
+			return effectiveRegion;
+		}
+		if (INSTANCE.mAbilityEnhancementsEnabled) {
+			return 3;
+		}
+		if (INSTANCE.mClassSpecializationsEnabled) {
+			return 2;
+		}
+		return 1;
 	}
 }

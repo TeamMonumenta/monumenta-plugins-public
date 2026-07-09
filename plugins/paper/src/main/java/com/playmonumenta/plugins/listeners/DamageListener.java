@@ -22,10 +22,13 @@ import com.playmonumenta.plugins.itemstats.enums.EnchantmentType;
 import com.playmonumenta.plugins.itemstats.enums.Operation;
 import com.playmonumenta.plugins.itemstats.enums.Slot;
 import com.playmonumenta.plugins.player.activity.ActivityManager;
+import com.playmonumenta.plugins.protocollib.CursedListener;
+import com.playmonumenta.plugins.utils.DamageDisplayUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.ItemStatUtils;
 import com.playmonumenta.plugins.utils.MMLog;
+import com.playmonumenta.plugins.utils.MetadataUtils;
 import de.tr7zw.nbtapi.NBT;
 import de.tr7zw.nbtapi.iface.ReadWriteNBT;
 import de.tr7zw.nbtapi.iface.ReadableNBT;
@@ -57,6 +60,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.event.entity.EntityDamageEvent.DamageModifier;
+import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.projectiles.ProjectileSource;
@@ -68,6 +72,7 @@ public class DamageListener implements Listener {
 	public static final String DO_NOT_REPLACE_METADATA = "PlayerItemStatsMapUnreplacable";
 	@SuppressWarnings("deprecation")
 	public static final DamageModifier VANILLA_IFRAMES_MODIFIER = DamageModifier.valueOf("IFRAMES");
+	private static final String HEALTH_UPDATE_META = "HealthName";
 
 	private static final WeakHashMap<UUID, PlayerItemStats> mPlayerItemStatsMap = new WeakHashMap<>();
 
@@ -156,6 +161,11 @@ public class DamageListener implements Listener {
 		// Damaging a dead entity can make it immortal, so prevent that
 		if (!event.getEntity().isValid()) {
 			event.setCancelled(true);
+		} else if (event.getEntity() instanceof LivingEntity damagee && MetadataUtils.checkOnceThisTick(mPlugin, damagee, HEALTH_UPDATE_META)) {
+			damagee.getScheduler().run(mPlugin, task -> {
+				CursedListener.sendNameUpdate(damagee, true);
+				MetadataUtils.removeMetadata(damagee, HEALTH_UPDATE_META);
+			}, null);
 		}
 	}
 
@@ -280,6 +290,13 @@ public class DamageListener implements Listener {
 	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
 	public void monitorDamage(DamageEvent event) {
 		ShowMyDpsCommand.onDamage(event);
+		DamageDisplayUtils.onDamage(event);
+	}
+
+
+	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+	public void monitorHeal(EntityRegainHealthEvent event) {
+		DamageDisplayUtils.onHeal(event);
 	}
 
 	public static void sendDebugMessage(Player player, DamageEvent event) {

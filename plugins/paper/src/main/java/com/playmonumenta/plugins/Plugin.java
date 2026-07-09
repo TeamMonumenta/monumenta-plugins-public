@@ -125,6 +125,7 @@ import com.playmonumenta.plugins.utils.FileUtils;
 import com.playmonumenta.plugins.utils.MMLog;
 import com.playmonumenta.plugins.utils.MetadataUtils;
 import com.playmonumenta.plugins.utils.NmsUtils;
+import com.playmonumenta.plugins.utils.ScoreboardUtils;
 import com.playmonumenta.plugins.utils.SignUtils;
 import java.io.File;
 import java.io.IOException;
@@ -453,6 +454,8 @@ public class Plugin extends JavaPlugin {
 		}
 		obj.getScore("$IsPlay").setScore(IS_PLAY_SERVER ? 1 : 0);
 		MMLog.info("Setting $IsPlay const = " + (IS_PLAY_SERVER ? 1 : 0) + " (" + (IS_PLAY_SERVER ? "play" : "build") + " server)");
+
+		ScoreboardUtils.createGlobalTeams();
 
 		PluginManager manager = getServer().getPluginManager();
 		mPlayerSkinManager = new PlayerSkinManager(this);
