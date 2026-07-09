@@ -1,6 +1,5 @@
 package com.playmonumenta.plugins.listeners;
 
-import com.google.common.collect.ImmutableMap;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.effects.PercentSpeed;
 import com.playmonumenta.plugins.integrations.CoreProtectIntegration;
@@ -26,7 +25,6 @@ import java.util.Map;
 import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.Sound;
@@ -51,21 +49,12 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.scheduler.BukkitTask;
-import org.jetbrains.annotations.Nullable;
 
 public class PotionConsumeListener implements Listener {
 	private static final int DRINK_TICK_DELAY = 4; //How many ticks between each slurp sound
 	private static final int DRINK_DURATION = 24; //Ticks of total drinking
 	public static final String INVENTORY_DRINK_TAG = "InventoryDrinkTag"; //Tag to enable this feature (drink from inventory right click)
 	private static final String INVENTORY_DRINK_SLOW_EFFECT_NAME = "InventoryDrinkSlowEffect";
-	private static final ImmutableMap<EffectType, Double> COOLDOWN_EFFECTS = ImmutableMap.<EffectType, Double>builder()
-		.put(EffectType.INSTANT_HEALTH, 0d)
-		.put(EffectType.ABSORPTION, 0d)
-		.put(EffectType.SATURATION, 0d)
-		.put(EffectType.VANILLA_REGEN, 2d)
-		.put(EffectType.RESISTANCE, 0.2d)
-		.build();
 
 	private final Plugin mPlugin;
 	/* Note that this map only contains non-canceled tasks. Everywhere these runnables are canceled they should be removed from this map */
@@ -74,9 +63,6 @@ public class PotionConsumeListener implements Listener {
 	private final Map<UUID, ItemStack> mPotionsConsumed = new HashMap<>();
 	/* This will only contain a slot number if currently consuming a potion, cleared after complete */
 	private final Map<UUID, Integer> mPotionsSlot = new HashMap<>();
-
-	/* Note that this map only contains non-canceled tasks. Everywhere these runnables are canceled they should be removed from this map */
-	private final Map<UUID, BukkitTask> mCooldowns = new HashMap<>();
 
 	public PotionConsumeListener(Plugin plugin) {
 		mPlugin = plugin;
@@ -143,16 +129,6 @@ public class PotionConsumeListener implements Listener {
 				return true;
 			}
 
-			if (cooldownApplies(customEffects) && clickedInventory.getType() != InventoryType.CHEST) {
-				if (checkPotionCooldown(player)) {
-					player.sendMessage(Component.text("Quick drink is still on cooldown!", NamedTextColor.RED));
-					player.playSound(player.getLocation(), Sound.ENTITY_SHULKER_HURT, SoundCategory.PLAYERS, 1.0f, 1.0f);
-					return true;
-				} else if (mat != Material.POTION || mRunnables.get(player.getUniqueId()) == null || ItemStatUtils.hasEnchantment(item, EnchantmentType.INSTANT_DRINK)) {
-					// Additional checks ensure that the cooldown is not started if the potion cannot be consumed because another potion is currently being consumed
-					setPotionCooldown(player);
-				}
-			}
 			return false;
 		});
 
@@ -303,9 +279,6 @@ public class PotionConsumeListener implements Listener {
 		}
 		mPotionsConsumed.remove(uuid);
 		mPotionsSlot.remove(uuid);
-		if (cooldownApplies(prevPotion)) {
-			mCooldowns.remove(uuid);
-		}
 		runnable.cancel();
 		mRunnables.remove(uuid);
 		event.setCancelled(true);
@@ -317,53 +290,6 @@ public class PotionConsumeListener implements Listener {
 		if (runnable != null) {
 			runnable.cancel();
 		}
-	}
-
-	//Set cooldown to prevent spam
-	private void setPotionCooldown(Player player) {
-		BukkitTask runnable = mCooldowns.remove(player.getUniqueId());
-		if (runnable != null) {
-			runnable.cancel();
-		}
-
-		UUID playerUUID = player.getUniqueId();
-		mCooldowns.put(playerUUID, Bukkit.getScheduler().runTaskLater(mPlugin, () -> {
-			//Don't need to put anything here - method checks if BukkitRunnable is active
-			mCooldowns.remove(playerUUID);
-		}, 20 * 5));
-	}
-
-	//Returns true if potion cooldown is up right now
-	//False if no cooldowns and the quick drink is activatable now
-	private boolean checkPotionCooldown(HumanEntity player) {
-		return mCooldowns.containsKey(player.getUniqueId());
-	}
-
-	private boolean cooldownApplies(ItemStack item) {
-		return NBT.get(item, nbt -> {
-			ReadableNBTList<ReadWriteNBT> customEffects = ItemStatUtils.getEffects(nbt);
-			return cooldownApplies(customEffects);
-		});
-	}
-
-	private boolean cooldownApplies(@Nullable ReadableNBTList<ReadWriteNBT> customEffects) {
-		if (customEffects == null) {
-			return false;
-		}
-
-		for (ReadWriteNBT effect : customEffects) {
-			if (effect.hasTag(ItemStatUtils.EFFECT_TYPE_KEY)) {
-				EffectType type = EffectType.fromType(effect.getString(ItemStatUtils.EFFECT_TYPE_KEY));
-				Double amount = COOLDOWN_EFFECTS.get(type);
-				if (amount != null) {
-					if (amount == 0 || (effect.hasTag(ItemStatUtils.EFFECT_STRENGTH_KEY) && effect.getDouble(ItemStatUtils.EFFECT_STRENGTH_KEY) >= amount)) {
-						return true;
-					}
-				}
-			}
-		}
-
-		return false;
 	}
 
 	private boolean isOnlyGlowingOrNightVision(ReadableNBTList<ReadWriteNBT> customEffects) {
