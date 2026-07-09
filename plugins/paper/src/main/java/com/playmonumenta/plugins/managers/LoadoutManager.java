@@ -902,7 +902,9 @@ public class LoadoutManager implements Listener {
 									|| loadout.mCharms.stream().anyMatch(charm -> charm.isIdentifierFor(item, false))
 									|| loadout.mZenithCharms.stream().anyMatch(charm -> charm.isIdentifierFor(item, false)))) {
 								if (InventoryUtils.canFitInInventory(item, player.getInventory())) {
-									player.getInventory().addItem(ItemUtils.clone(item));
+									ItemStack retrievedItem = ItemUtils.clone(item);
+									ItemUpdateHelper.generateItemStats(retrievedItem, List.of("Failed LoadoutManager RetrieveItemSearch"));
+									player.getInventory().addItem(retrievedItem);
 									item.setAmount(0);
 									changed = true;
 									totalRetrieved++;
@@ -997,7 +999,9 @@ public class LoadoutManager implements Listener {
 			}
 			// found item!
 			player.playSound(player.getLocation(), Sound.ENTITY_SHULKER_OPEN, SoundCategory.PLAYERS, 1.0f, 1.1f);
-			player.getInventory().addItem(ItemUtils.clone(bestResult.item()));
+			ItemStack retrievedItem = ItemUtils.clone(bestResult.item());
+			ItemUpdateHelper.generateItemStats(retrievedItem, List.of("Failed LoadoutManager RetrieveItemSearch"));
+			player.getInventory().addItem(retrievedItem);
 			player.sendMessage(Component.text("Retrieved " + ItemUtils.getPlainName(bestResult.item()) + ".", NamedTextColor.GOLD));
 			bestResult.shulker().getInventory().setItem(bestResult.slot(), null);
 			bestResult.meta().setBlockState(bestResult.shulker());
