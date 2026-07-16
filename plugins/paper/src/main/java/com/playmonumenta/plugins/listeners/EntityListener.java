@@ -839,9 +839,8 @@ public class EntityListener implements Listener {
 				}
 
 				if (potion != null) {
-					// Lingering potions don't apply sickness if they were thrown by someone else
-					ItemStatUtils.applyCustomEffects(mPlugin, player, potion,
-						cloud.getSource() instanceof Player thrower && thrower.equals(player));
+					// Lingering potions don't apply sickness
+					ItemStatUtils.applyCustomEffects(mPlugin, player, potion, false);
 				}
 			} else if (potion != null && allowEffectsOnFriendlyMobs && !EntityUtils.isHostileMob(entity) && !PotionUtils.hasNegativeEffects(potion) && !ItemStatUtils.hasNegativeEffect(potion, true)) {
 				// only affect friendly mobs on plots, and only with beneficial potions

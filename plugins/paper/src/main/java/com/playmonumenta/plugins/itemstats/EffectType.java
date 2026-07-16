@@ -643,6 +643,9 @@ public enum EffectType {
 	}
 
 	public static void applyHealingSickness(Entity entity, Plugin plugin) {
+		if (ZoneUtils.hasZoneProperty(entity.getLocation(), ZoneUtils.ZoneProperty.NO_HEALING_OR_ABSORPTION_SICKNESS)) {
+			return;
+		}
 		NavigableSet<Effect> sicks = plugin.mEffectManager.getEffects(entity, HealingSickness.effectID);
 		if (sicks != null) {
 			// Don't stack the duration of Healing Sickness
@@ -652,6 +655,9 @@ public enum EffectType {
 	}
 
 	public static void applyAbsorptionSickness(Entity entity, Plugin plugin) {
+		if (ZoneUtils.hasZoneProperty(entity.getLocation(), ZoneUtils.ZoneProperty.NO_HEALING_OR_ABSORPTION_SICKNESS)) {
+			return;
+		}
 		NavigableSet<Effect> sicks = plugin.mEffectManager.getEffects(entity, AbsorptionSickness.effectID);
 		if (sicks != null) {
 			// Don't stack the duration of Absorption Sickness
