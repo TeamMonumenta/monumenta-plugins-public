@@ -15,7 +15,6 @@ import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.events.DamageShieldedEvent;
 import com.playmonumenta.plugins.gallery.GalleryManager;
 import com.playmonumenta.plugins.itemstats.ItemStat;
-import com.playmonumenta.plugins.itemstats.ItemStatManager;
 import com.playmonumenta.plugins.itemstats.ItemStatManager.PlayerItemStats;
 import com.playmonumenta.plugins.itemstats.enums.AttributeType;
 import com.playmonumenta.plugins.itemstats.enums.EnchantmentType;
@@ -323,7 +322,6 @@ public class DamageListener implements Listener {
 	public static void addProjectileItemStats(Projectile proj, Player player) {
 		Plugin plugin = Plugin.getInstance();
 		PlayerItemStats stats = plugin.mItemStatManager.getPlayerItemStatsCopy(player);
-		ItemStatManager.processEnchantEffectsIntoStats(player, stats.getItemStats());
 		addProjectileItemStats(proj.getUniqueId(), proj, stats);
 	}
 

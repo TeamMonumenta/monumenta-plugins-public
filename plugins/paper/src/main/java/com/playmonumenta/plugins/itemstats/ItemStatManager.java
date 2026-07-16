@@ -1019,7 +1019,9 @@ public class ItemStatManager implements Listener {
 	}
 
 	public PlayerItemStats getPlayerItemStatsCopy(Player player) {
-		return new PlayerItemStats(getPlayerItemStats(player));
+		PlayerItemStats playerItemStats = new PlayerItemStats(getPlayerItemStats(player));
+		processEnchantEffectsIntoStats(player, playerItemStats.getItemStats());
+		return playerItemStats;
 	}
 
 	public void updateStats(Player player) {
