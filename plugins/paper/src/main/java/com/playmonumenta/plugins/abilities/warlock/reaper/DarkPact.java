@@ -168,8 +168,11 @@ public class DarkPact extends Ability implements KillTriggeredAbility {
 
 	@Override
 	public void entityDeathEvent(EntityDeathEvent event, boolean shouldGenDrops) {
-		updateAbsorption(true);
-		mCosmetic.onKill(mPlayer, event.getEntity());
+		Effect aestheticsEffect = mPlugin.mEffectManager.getActiveEffect(mPlayer, AESTHETICS_EFFECT_NAME);
+		if (aestheticsEffect != null) {
+			updateAbsorption(aestheticsEffect, true);
+			mCosmetic.onKill(mPlayer, event.getEntity());
+		}
 
 		Effect percentDamageEffect = mPlugin.mEffectManager.getActiveEffect(mPlayer, PERCENT_DAMAGE_DEALT_EFFECT_NAME);
 		if (percentDamageEffect != null) {
@@ -198,19 +201,20 @@ public class DarkPact extends Ability implements KillTriggeredAbility {
 		if (mob.getScoreboardTags().contains(AbilityUtils.IGNORE_TAG)) {
 			return;
 		}
-		updateAbsorption(false);
+		Effect aestheticsEffect = mPlugin.mEffectManager.getActiveEffect(mPlayer, AESTHETICS_EFFECT_NAME);
+		if (aestheticsEffect == null) {
+			return;
+		}
+		updateAbsorption(aestheticsEffect, false);
 	}
 
-	public void updateAbsorption(Boolean extendAbsorptionDuration) {
-		Effect aestheticsEffect = mPlugin.mEffectManager.getActiveEffect(mPlayer, AESTHETICS_EFFECT_NAME);
-		if (aestheticsEffect != null) {
-			double absorptionAdded = AbsorptionUtils.addAbsorption(mPlayer, mAbsorption, mMaxAbsorption, aestheticsEffect.getDuration());
-			trackAddedAbsorption(absorptionAdded);
-			if (extendAbsorptionDuration) {
-				aestheticsEffect.setDuration(aestheticsEffect.getDuration() + mDurationIncreaseOnKill);
-			} else {
-				aestheticsEffect.setDuration(aestheticsEffect.getDuration());
-			}
+	public void updateAbsorption(Effect aestheticsEffect, boolean extendAbsorptionDuration) {
+		double absorptionAdded = AbsorptionUtils.addAbsorption(mPlayer, mAbsorption, mMaxAbsorption, aestheticsEffect.getDuration());
+		trackAddedAbsorption(absorptionAdded);
+		if (extendAbsorptionDuration) {
+			aestheticsEffect.setDuration(aestheticsEffect.getDuration() + mDurationIncreaseOnKill);
+		} else {
+			aestheticsEffect.setDuration(aestheticsEffect.getDuration());
 		}
 	}
 
