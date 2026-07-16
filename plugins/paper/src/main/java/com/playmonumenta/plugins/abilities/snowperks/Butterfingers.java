@@ -20,6 +20,7 @@ import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.DASHED_LINE;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 
 public class Butterfingers extends Ability {
@@ -62,7 +63,7 @@ public class Butterfingers extends Ability {
 	}
 
 	public static Description<Butterfingers> getDescription() {
-		return new FormattedDescriptionBuilder<>(() -> INFO).arrowColor(SnowPerkGui.SNOW_ARROW_COLOR)
+		return new FormattedDescriptionBuilder<>(() -> INFO).dashedLineType(DASHED_LINE).arrowColor(SnowPerkGui.SNOW_ARROW_COLOR)
 			.addDashedLine()
 			.addLine("When you pick up a splash potion,")
 			.addLine("throw it onto the ground instead.")

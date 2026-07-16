@@ -19,6 +19,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
@@ -95,10 +96,10 @@ public class CoupDeGrace extends Ability {
 			.addLine("instantly kill them if they're at low health.")
 			.addLine("(Bosses are excluded)")
 			.addLine()
-			.addStat("Normal Kill Threshold: %p1")
-				.statValues(stat(a -> a.mNormalThreshold, COUP_1_NORMAL_THRESHOLD))
-			.addStat("Elite Kill Threshold: %p1")
-				.statValues(stat(a -> a.mEliteThreshold, COUP_1_ELITE_THRESHOLD))
+			.addStat("Normal Kill Threshold: %p")
+				.statValues(stat(a -> a.mNormalThreshold, COUP_1_NORMAL_THRESHOLD, UPGRADED_BY_L2))
+			.addStat("Elite Kill Threshold: %p")
+				.statValues(stat(a -> a.mEliteThreshold, COUP_1_ELITE_THRESHOLD, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -107,9 +108,9 @@ public class CoupDeGrace extends Ability {
 			.addDashedLine()
 			.addLine("Increase *Coup de Grace*'s kill thresholds.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Normal Kill Threshold: %p1 -> %p2")
+			.addStatComparison("Normal Kill Threshold: %p -> %p")
 				.statValues(stat(COUP_1_NORMAL_THRESHOLD), stat(a -> a.mNormalThreshold, COUP_2_NORMAL_THRESHOLD))
-			.addStatComparison("Elite Kill Threshold: %p1 -> %p2")
+			.addStatComparison("Elite Kill Threshold: %p -> %p")
 				.statValues(stat(COUP_1_ELITE_THRESHOLD), stat(a -> a.mEliteThreshold, COUP_2_ELITE_THRESHOLD))
 			.addDashedLine();
 	}

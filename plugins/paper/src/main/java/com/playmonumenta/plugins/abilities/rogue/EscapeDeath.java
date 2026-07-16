@@ -17,6 +17,7 @@ import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.potion.PotionManager.PotionID;
 import com.playmonumenta.plugins.utils.AbsorptionUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.FastUtils;
 import com.playmonumenta.plugins.utils.MessagingUtils;
@@ -78,6 +79,7 @@ public class EscapeDeath extends Ability {
 			.scoreboardId("EscapeDeath")
 			.shorthandName("ED")
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("When health drops below a threshold, stun nearby mobs.")
 			.cooldown(COOLDOWN, CHARM_COOLDOWN)
 			.addTrigger(new AbilityTriggerInfo<>("toggleJumpBoost", "toggle jump boost", EscapeDeath::toggleJumpBoost,
@@ -250,6 +252,14 @@ public class EscapeDeath extends Ability {
 			.addLine()
 			.addStat("Healing: %p HP every 1s for %t")
 				.statValues(stat(a -> a.mHealing, ENHANCEMENT_REGEN_HEAL_PERCENT), stat(a -> a.mRegenDuration, ENHANCEMENT_HEAL_DURATION))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.EXTRA_TRIGGERS_DESC)
+			.addLine("(Toggle jump boost)")
 			.addDashedLine();
 	}
 }

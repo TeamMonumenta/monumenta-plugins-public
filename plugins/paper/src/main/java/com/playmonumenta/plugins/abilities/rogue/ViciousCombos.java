@@ -27,6 +27,7 @@ import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
@@ -167,8 +168,8 @@ public class ViciousCombos extends Ability {
 			.addLine("Killing an Elite or Boss fully resets your")
 			.addLine("ability cooldowns instead.")
 			.addLine()
-			.addStat("Normal Cooldown Reduction: %t1")
-				.statValues(stat(a -> a.mCDR, VICIOUS_COMBOS_COOL_1))
+			.addStat("Normal Cooldown Reduction: %t")
+				.statValues(stat(a -> a.mCDR, VICIOUS_COMBOS_COOL_1, UPGRADED_BY_L2))
 			.addStat("Elite/Boss Cooldown Reduction: 100%")
 			.addDashedLine();
 	}
@@ -179,7 +180,7 @@ public class ViciousCombos extends Ability {
 			.addLine("Increase *Vicious Combos*'s cooldown").styles(UNDERLINED)
 			.addLine("reduction for killing normal mobs.")
 			.addLine()
-			.addStatComparison("Normal Cooldown Reduction: %t1 -> %t2")
+			.addStatComparison("Normal Cooldown Reduction: %t -> %t")
 				.statValues(stat(VICIOUS_COMBOS_COOL_1), stat(a -> a.mCDR, VICIOUS_COMBOS_COOL_2))
 			.addLine()
 			.addLine("Killing an Elite or Boss afflicts nearby")

@@ -37,6 +37,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -205,8 +206,8 @@ public class WindWalk extends MultipleChargeAbility {
 			.statValues(stat(a -> a.mDuration, WIND_WALK_DURATION))
 			.addStat("Charges: %d")
 			.statValues(stat(a -> a.mMaxCharges, WIND_WALK_MAX_CHARGES))
-			.addStat("Cooldown: %t1 (per charge)")
-			.statValues(cooldown(WIND_WALK_1_COOLDOWN))
+			.addStat("Cooldown: %t (per charge)")
+			.statValues(cooldown(WIND_WALK_1_COOLDOWN, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -218,7 +219,7 @@ public class WindWalk extends MultipleChargeAbility {
 			.addLine("Casting *Wind Walk* reduces all").styles(UNDERLINED)
 			.addLine("your other ability cooldowns.")
 			.addLine()
-			.addStatComparison("Cooldown: %t1 -> %t2 (per charge)")
+			.addStatComparison("Cooldown: %t -> %t (per charge)")
 			.statValues(cooldown(WIND_WALK_1_COOLDOWN), cooldown(WIND_WALK_2_COOLDOWN))
 			.addStat("Cooldown Reduction: %t")
 			.statValues(stat(a -> a.mCDR, WIND_WALK_CDR))

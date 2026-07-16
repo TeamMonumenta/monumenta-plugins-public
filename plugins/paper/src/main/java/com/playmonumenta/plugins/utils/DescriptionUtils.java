@@ -1,11 +1,23 @@
 package com.playmonumenta.plugins.utils;
 
 import com.playmonumenta.plugins.Constants;
+import com.playmonumenta.plugins.abilities.Ability;
+import com.playmonumenta.plugins.abilities.Description;
+import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
+import com.playmonumenta.plugins.effects.Bleed;
+import com.playmonumenta.plugins.effects.Frozen;
+import com.playmonumenta.plugins.effects.Paralyze;
+import java.util.List;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.Style;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.CENTER_ALIGN;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.SMALL_CAPS;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 
 public class DescriptionUtils {
 	/**
@@ -23,7 +35,6 @@ public class DescriptionUtils {
 	public static final Style UNDERLINED = Style.style(TextDecoration.UNDERLINED);
 	public static final Style DISABLED = DARK_GREY.decorate(TextDecoration.STRIKETHROUGH);
 	public static final Style OBFUSCATED = DARK_GREY.decorate(TextDecoration.OBFUSCATED);
-	public static final Style REGION_SCALED = Style.style(TextColor.color(0x99DDFF));
 
 	public static final Style TRIGGER_LABEL = Style.style(TextColor.color(0xEDA73D));
 	public static final Style TRIGGER_TEXT = Style.style(TextColor.color(0xFFDC73));
@@ -33,6 +44,10 @@ public class DescriptionUtils {
 	public static final Style ACTION_DENIED = Style.style(TextColor.color(0xB22222));
 	public static final Style ACTION_SELECT = Style.style(TextColor.color(0xFFFF55));
 	public static final Style ACTION_COMPLETED = Style.style(TextColor.color(0x8FFF40));
+
+	public static final Style REGION_VALLEY = Style.style(TextColor.color(0xFFE299));
+	public static final Style REGION_ISLES = Style.style(TextColor.color(0x99F6FF));
+	public static final Style REGION_RING = Style.style(TextColor.color(0xFF99CC));
 
 	public static final Style ALCHEMIST_ARROW = Style.style(TextColor.color(0x5D8514));
 	public static final Style ALCHEMIST_LORE = Style.style(TextColor.color(0xBDDE7A), TextDecoration.ITALIC);
@@ -61,19 +76,75 @@ public class DescriptionUtils {
 	public static final Style ROGUE_STEALTH = Style.style(TextColor.color(0x68388C));
 	public static final Style SHAMAN_TOTEM = Style.style(TextColor.color(0xC6927));
 
+	public static final String INDENT = " ".repeat(4);
+
+	// Blocks of text for different traits to be used to build extra descriptions
+	public static final FormattedDescriptionBuilder<Ability> NO_EXTRA_DESCRIPTION = new FormattedDescriptionBuilder<>()
+		.addDashedLine()
+		.addLine("*No extra information to display.*").styles(DARK_GREY.decorate(TextDecoration.ITALIC)).flags(CENTER_ALIGN)
+		.addDashedLine();
+	public static final Description<Ability> REGION_SCALED_DESC = new FormattedDescriptionBuilder<>()
+		.addIf((a, p) -> p == null || PlayerUtils.hasUnlockedIsles(p) || PlayerUtils.hasUnlockedRing(p), desc -> desc
+			.addLine("*Region Scaled*").styles(REGION_VALLEY).flags(SMALL_CAPS)
+			.addLine("Damage values will change depending")
+			.addLine("on the region you're currently in."));
+	public static final Description<Ability> APPLIES_ASPECTS_DESC = new FormattedDescriptionBuilder<>()
+		.addLine("*Applies Aspects*").styles(Style.style(TextColor.color(0xE6CAD8))).flags(SMALL_CAPS)
+		.addLine("Damage dealt applies certain enchants.")
+		.addLine("*(Fire, Ice, Thunder, and Wind Aspect,*").styles(DARK_GREY)
+		.addLine("*Decay, Bleeding, and Impact)*").styles(DARK_GREY);
+	public static final Description<Ability> EXTRA_TRIGGERS_DESC = new FormattedDescriptionBuilder<>()
+		.addLine("*Extra Triggers*").styles(Style.style(TextColor.color(0xBEE6BE))).flags(SMALL_CAPS)
+		.addLine("Additional triggers can be customized")
+		.addLine("in the ability trigger menu.");
+	public static final Description<Ability> STAGGER_DESC = new FormattedDescriptionBuilder<>()
+		.addLine("*Stagger*").styles(Style.style(TextColor.color(0xDE9687))).flags(SMALL_CAPS)
+		.addLine("Staggered mobs cannot attack and")
+		.addLine("their spells will be delayed.");
+	public static final Description<Ability> BLIND_DESC = new FormattedDescriptionBuilder<>()
+		.addLine("*Blind*").styles(Style.style(TextColor.color(0xDED89B))).flags(SMALL_CAPS)
+		.addLine("Blinded mobs cannot attack, but")
+		.addLine("can still cast spells.");
+	public static final Description<Ability> FROZEN_DESC = new FormattedDescriptionBuilder<>()
+		.addLine("*Frozen*").styles(Frozen.FROZEN_COLOR).flags(SMALL_CAPS)
+		.addLine("Frozen mobs cannot attack or cast")
+		.addLine("spells, and cannot be moved.");
+	public static final Description<Ability> PARALYZE_DESC = new FormattedDescriptionBuilder<>()
+		.addLine("*Paralyze*").styles(Style.style(TextColor.color(0xDED89B))).flags(SMALL_CAPS)
+		.addLine("Every *1s*, paralyzed mobs have a").styles(WHITE)
+		.addLine("%p chance to be rooted for *1s*.").statValues(stat(Paralyze.CHANCE)).styles(WHITE);
+	public static final Description<Ability> BLEED_DESC = new FormattedDescriptionBuilder<>()
+		.addLine("*Bleed*").styles(Style.style(TextColor.color(0xCC5C6F))).flags(SMALL_CAPS)
+		.addLine("Inflicts %p *Weakness* per stack.").styles(WHITE).statValues(stat(Bleed.STACK_WEAKEN))
+		.addLine("At %d stacks, deals %p max HP damage").statValues(stat(Bleed.HEMORRHAGE_STACKS), stat(Bleed.HEMORRHAGE_DAMAGE_PERCENT))
+		.addLine("and %p *Weakness* for %t.").styles(WHITE).statValues(stat(Bleed.HEMORRHAGE_WEAKEN), stat(Bleed.HEMORRHAGE_DURATION))
+		.addLine("(Reduced effectiveness on bosses)");
+
 	/**
 	 * Gets the longest width of a line in this component, in Minecraft font pixels.
 	 * Not related to string length; this represents how wide the text will appear on your screen.
-	 * @param component the component to find the longest width of
+	 * Does not account for extra width caused by bolded characters.
+	 * @param components the components to find the longest width of
 	 * @return the width of the longest line in this component
 	 */
-	public static int getLongestWidth(Component component) {
-		int longestWidth = 0;
-		String string = PlainTextComponentSerializer.plainText().serialize(component);
-		for (String line : string.split("\n ")) {
-			longestWidth = Math.max(longestWidth, getPixelWidth(line));
+	public static int getLongestWidth(List<Component> components) {
+		return components.stream().mapToInt(DescriptionUtils::getPixelWidth).max().orElse(0);
+	}
+
+	public static int getPixelWidth(Component component) {
+		int width = 0;
+		for (Component subComponent : MessagingUtils.recursiveComponents(component)) {
+			boolean bold = subComponent.hasDecoration(TextDecoration.BOLD);
+
+			if (subComponent instanceof TextComponent text) {
+				if (subComponent.font() != null && Key.key("minecraft:include/default").equals(subComponent.font())) {
+					width += text.content().length();
+				} else {
+					width += getPixelWidth(text.content(), bold);
+				}
+			}
 		}
-		return longestWidth;
+		return width;
 	}
 
 	/**
@@ -106,12 +177,12 @@ public class DescriptionUtils {
 			char character = string.charAt(i);
 			pixelWidth += switch (character) {
 				case '\n' -> 0;
-				case '.', ',', ':', '\'', 'i', '!' -> 2;
-				case '·', 'l' -> 3;
-				case ' ', '•', '(', ')', '[', ']', 't', 'I' -> 4;
+				case '.', ',', ':', '\'', 'i', '!', '·' -> 2;
+				case 'l', '•' -> 3;
+				case ' ', '(', ')', '[', ']', 't', 'I', 'ɪ' -> 4;
 				case 'f', 'k' -> 5;
-				case '▶' -> 7;
-				case '→', '–' -> 8;
+				case '▶', '–' -> 7;
+				case '→' -> 8;
 				default -> 6;
 			};
 
@@ -122,71 +193,51 @@ public class DescriptionUtils {
 		return pixelWidth;
 	}
 
-	/**
-	 * Prepends a string with spaces so that it is center aligned within a larger component.
-	 * @param component the component in which to align the input in
-	 * @param text the string to center align
-	 * @param style the style to apply to the text
-	 * @return the horizontal visual width of the string
+	/** Surrounds a component with spaces so that it is center aligned within a larger container.
+	 * NOTE: If the component has a mixture of bolded and unbolded text, the alignment won't be accurate. Use the other
+	 * @see DescriptionUtils#centeredComponent(int, Component, int)
+	 * @param container the tooltip to center align the component within
+	 * @param component the component to center align
+	 * @return A component that appears center aligned in the tooltip.
 	 */
-	public static Component centeredComponent(Component component, String text, Style style) {
-		return centeredComponent(component, text, style, false);
+	public static Component centeredComponent(List<Component> container, Component component) {
+		return centeredComponent(getLongestWidth(container), component);
 	}
 
-	/**
-	 * Prepends a string with spaces so that it is center aligned within a larger component.
-	 * @param component the component in which to align the input in
-	 * @param text the string to center align
-	 * @param color the color to apply to the text
-	 * @param bold whether the text is bolded or not
-	 * @return the horizontal visual width of the string
+	/** Surrounds a component with spaces so that it is center aligned within a larger container.
+	 * NOTE: If the component has a mixture of bolded and unbolded text, the alignment won't be accurate. Use the other
+	 * @see DescriptionUtils#centeredComponent(int, Component, int)
+	 * @param outerWidth the width of the tooltip
+	 * @param component the component to center align
+	 * @return A component that appears center aligned in the tooltip.
 	 */
-	public static Component centeredComponent(Component component, String text, TextColor color, boolean bold) {
-		return centeredComponent(component, text, Style.style(color), bold);
+	public static Component centeredComponent(int outerWidth, Component component) {
+		return centeredComponent(outerWidth, component, getPixelWidth(component));
 	}
 
-	/**
-	 * Prepends a string with spaces so that it is center aligned within a larger component.
-	 * @param component the component in which to align the input in
-	 * @param text the string to center align
-	 * @param style the style to apply to the text
-	 * @param bold whether the string is bolded or not (makes characters wider)
-	 * @return the horizontal visual width of the string
+	/** Surrounds a component with spaces so that it is center aligned within a larger container.
+	 * Use this method if the component has a mixture of bolded and unbolded text, and calculate the pixel width
+	 * of the component beforehand before passing it in.
+	 * @see DescriptionUtils#centeredComponent(int, Component, int)
+	 * @param outerWidth the width of the tooltip
+	 * @param component the component to center align
+	 * @return A component that appears center aligned in the tooltip.
 	 */
-	public static Component centeredComponent(Component component, String text, Style style, boolean bold) {
-		if (text == null || text.isBlank()) {
-			return Component.empty();
-		}
-
-		Component result = Component.text(text).style(style).decoration(TextDecoration.BOLD, bold).decoration(TextDecoration.ITALIC, false);
-
-		int outerWidth = getLongestWidth(component);
-		int innerWidth = getPixelWidth(text, bold);
+	public static Component centeredComponent(int outerWidth, Component component, int innerWidth) {
 		int pixelsToFill = (outerWidth - innerWidth) / 2;
-		if (pixelsToFill > 0) {
-			// yes, in minecraft, bolded numSpaces have more width than numSpaces, but this lets us fine-tune the width.
-			int numBoldSpaces = 0;
-			int numSpaces = 0;
-
-			for (int i = pixelsToFill / 5; i >= 0; i--) {
-				int remainder = pixelsToFill - i * 5;
-				if (remainder > 0 && remainder % 4 == 0) {
-					numBoldSpaces = i;
-					numSpaces = remainder / 4;
-					break;
-				}
-			}
-
-			Component boldSpaces = Component.text(" ".repeat(numBoldSpaces)).decoration(TextDecoration.BOLD, true);
-			Component spaces = Component.text(" ".repeat(numSpaces)).decoration(TextDecoration.BOLD, false);
-
-			result = boldSpaces.append(spaces).append(result).append(spaces).append(boldSpaces);
-		}
-
-		return result;
+		Component spaces = Component.text(" ".repeat(pixelsToFill)).font(Key.key("minecraft:include/default")).decoration(TextDecoration.BOLD, false);
+		return spaces.append(Component.empty().font(Key.key("minecraft:default")).append(component)).append(spaces);
 	}
 
+	/** Creates a component used to indicate interactable actions the player can do by clicking on the item in a GUI.
+	 * @param text the text to display
+	 * @param style the style to use on the text
+	 */
 	public static Component actionLine(String text, Style style) {
 		return Component.text("|| ", BLACK).append(Component.text(text, style));
+	}
+
+	public static Component actionLine(Component component) {
+		return Component.text("|| ", BLACK).append(component);
 	}
 }

@@ -23,6 +23,7 @@ import org.bukkit.World;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Player;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -138,7 +139,7 @@ public class WhirlwindTotem extends TotemAbility {
 			.addStat("Cooldown Reduction: %p (max %t) every %t")
 				.statValues(stat(a -> a.mCDRPercent, CDR_PERCENT), stat(a -> a.mCDRMax, CDR_MAX_PER_SECOND), stat(20))
 			.addStat("Radius: %r").statValues(stat(a -> a.mRadius, AOE_RANGE))
-			.addStat("Duration: %t1").statValues(stat(a -> a.mDuration, DURATION_1))
+			.addStat("Duration: %t").statValues(stat(a -> a.mDuration, DURATION_1, UPGRADED_BY_L2))
 			.addStat("Cooldown: %t").statValues(cooldown(COOLDOWN))
 			.addLine()
 			.addLine("*Totems* summoned while *Whirlwind Totem* is active").styles(DescriptionUtils.SHAMAN_TOTEM, UNDERLINED)
@@ -152,7 +153,7 @@ public class WhirlwindTotem extends TotemAbility {
 			.addDashedLine()
 			.addLine("Increase *Whirlwind Totem*'s duration.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Duration: %t1 -> %t2").statValues(stat(DURATION_1), stat(a -> a.mDuration, DURATION_2))
+			.addStatComparison("Duration: %t -> %t").statValues(stat(DURATION_1), stat(a -> a.mDuration, DURATION_2))
 			.addLine()
 			.addLine("*Whirlwind Totem* now grants players speed.").styles(UNDERLINED)
 			.addLine()

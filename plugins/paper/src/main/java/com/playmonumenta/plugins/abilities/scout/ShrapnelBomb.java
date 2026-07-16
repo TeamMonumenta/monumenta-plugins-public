@@ -18,6 +18,7 @@ import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.itemstats.enums.EnchantmentType;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.ItemStatUtils;
@@ -42,6 +43,7 @@ import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
@@ -62,7 +64,6 @@ public class ShrapnelBomb extends Ability {
 	private static final int SHRAP_COUNT = 3;
 	private static final double SHRAP_DISTANCE = 8;
 	private static final int STAGGER_DURATION = Constants.TICKS_PER_SECOND;
-	private static final double RANGE = 8;
 	private static final double DAMAGE_BOOST = 0.3;
 	private static final int DAMAGE_BOOST_DURATION = 5 * Constants.TICKS_PER_SECOND;
 	private static final int DAMAGE_BOOST_HITS = 1;
@@ -79,7 +80,6 @@ public class ShrapnelBomb extends Ability {
 	public static final String CHARM_SHRAPNEL_DISTANCE = "Shrapnel Bomb Shrapnel Distance";
 	public static final String CHARM_SHRAPNEL_SPREAD = "Shrapnel Bomb Shrapnel Spread";
 	public static final String CHARM_STAGGER_DURATION = "Shrapnel Bomb Stagger Duration";
-	public static final String CHARM_RANGE = "Shrapnel Bomb Range";
 	public static final String CHARM_DAMAGE_BOOST = "Shrapnel Bomb Damage Boost";
 	public static final String CHARM_DAMAGE_BOOST_DURATION = "Shrapnel Bomb Damage Boost Duration";
 	public static final String CHARM_DAMAGE_BOOST_HITS = "Shrapnel Bomb Boosted Hits";
@@ -96,7 +96,6 @@ public class ShrapnelBomb extends Ability {
 	private final double mShrapnelDistance;
 	private final double mShrapnelSpread;
 	private final int mStaggerDuration;
-	private final double mRange;
 	private final double mDamageBoost;
 	private final int mDamageBoostDuration;
 	private final int mDamageBoostHits;
@@ -108,6 +107,7 @@ public class ShrapnelBomb extends Ability {
 			.scoreboardId("ShrapnelBomb")
 			.shorthandName("SB")
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Launch a bomb that explodes, releasing shrapnel if it hits a mob.")
 			.cooldown(COOLDOWN, CHARM_COOLDOWN)
 			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", ShrapnelBomb::cast, new AbilityTrigger(AbilityTrigger.Key.LEFT_CLICK).sneaking(true),
@@ -136,7 +136,6 @@ public class ShrapnelBomb extends Ability {
 		mShrapnelDistance = CharmManager.getRadius(mPlayer, CHARM_SHRAPNEL_DISTANCE, SHRAP_DISTANCE);
 		mStaggerDuration = CharmManager.getDuration(mPlayer, CHARM_STAGGER_DURATION, STAGGER_DURATION);
 		mShrapnelSpread = CharmManager.calculateFlatAndPercentValue(mPlayer, CHARM_SHRAPNEL_SPREAD, SHRAPNEL_SPREAD);
-		mRange = CharmManager.getRadius(mPlayer, CHARM_RANGE, RANGE);
 		mDamageBoost = DAMAGE_BOOST + CharmManager.getLevelPercentDecimal(mPlayer, CHARM_DAMAGE_BOOST);
 		mDamageBoostDuration = CharmManager.getDuration(mPlayer, CHARM_DAMAGE_BOOST_DURATION, DAMAGE_BOOST_DURATION);
 		mDamageBoostHits = DAMAGE_BOOST_HITS + (int) CharmManager.getLevel(mPlayer, CHARM_DAMAGE_BOOST_HITS);
@@ -329,25 +328,24 @@ public class ShrapnelBomb extends Ability {
 			.addLine("Throw a *Shrapnel Bomb* that explodes").styles(UNDERLINED)
 			.addLine("on contact, dealing damage.")
 			.addLine()
-			.addStat("Bomb Damage: %d1R (p)")
-			.statValues(perRegion(a -> a.mBombDamage, BOMB_DAMAGE_L1[0], BOMB_DAMAGE_L1[1], BOMB_DAMAGE_L1[2]))
+			.addStat("Bomb Damage: %d (p)")
+				.statValues(perRegion(a -> a.mBombDamage, BOMB_DAMAGE_L1, UPGRADED_BY_L2))
 			.addStat("Bomb Radius: %r")
-			.statValues(stat(a -> a.mBombRadius, BOMB_RADIUS))
+				.statValues(stat(a -> a.mBombRadius, BOMB_RADIUS))
 			.addStat("Cooldown: %t")
-			.statValues(cooldown(COOLDOWN))
+				.statValues(cooldown(COOLDOWN))
 			.addLine()
-			.addLine("Direct hits stagger the mob and").styles(UNDERLINED)
-			.addLine("release shrapnel behind it.")
-			.addLine("(Shrapnel cannot damage the same mob)")
+			.addLine("Direct hits stagger the mob and release").styles(UNDERLINED)
+			.addLine("shrapnel behind it that hit other mobs.")
 			.addLine()
-			.addStat("Shrapnel Damage: %d1R (p)")
-			.statValues(perRegion(a -> a.mShrapnelDamage, SHRAP_DAMAGE_L1[0], SHRAP_DAMAGE_L1[1], SHRAP_DAMAGE_L1[2]))
-			.addStat("Count: %d")
-			.statValues(stat(a -> a.mShrapnelCount, SHRAP_COUNT))
-			.addStat("Effect: Stagger for %t")
-			.statValues(stat(a -> a.mStaggerDuration, STAGGER_DURATION))
-			.addStat("Range: %r")
-			.statValues(stat(a -> a.mRange, RANGE))
+			.addStat("Effect: Stagger for %t (on direct hit)")
+				.statValues(stat(a -> a.mStaggerDuration, STAGGER_DURATION))
+			.addStat("Shrapnel Count: %d")
+				.statValues(stat(a -> a.mShrapnelCount, SHRAP_COUNT))
+			.addStat("Shrapnel Damage: %d (p)")
+				.statValues(perRegion(a -> a.mShrapnelDamage, SHRAP_DAMAGE_L1, UPGRADED_BY_L2))
+			.addStat("Shrapnel Range: %r")
+				.statValues(stat(a -> a.mShrapnelDistance, SHRAP_DISTANCE))
 			.addDashedLine();
 	}
 
@@ -357,37 +355,46 @@ public class ShrapnelBomb extends Ability {
 			.addLine("Increase *Shrapnel Bomb*'s damage.").styles(UNDERLINED)
 			.addLine()
 			.addStatComparison("Bomb Damage: %d1 -> %d2R (p)")
-			.statValues(perRegion(BOMB_DAMAGE_L1[0], BOMB_DAMAGE_L1[1], BOMB_DAMAGE_L1[2]),
-				perRegion(a -> a.mBombDamage, BOMB_DAMAGE_L2[0], BOMB_DAMAGE_L2[1], BOMB_DAMAGE_L2[2]))
+				.statValues(perRegion(BOMB_DAMAGE_L1), perRegion(a -> a.mBombDamage, BOMB_DAMAGE_L2))
 			.addStatComparison("Shrapnel Damage: %d1 -> %d2R (p)")
-			.statValues(perRegion(SHRAP_DAMAGE_L1[0], SHRAP_DAMAGE_L1[1], SHRAP_DAMAGE_L1[2]),
-				perRegion(a -> a.mShrapnelDamage, SHRAP_DAMAGE_L2[0], SHRAP_DAMAGE_L2[1], SHRAP_DAMAGE_L2[2]))
+				.statValues(perRegion(SHRAP_DAMAGE_L1), perRegion(a -> a.mShrapnelDamage, SHRAP_DAMAGE_L2))
 			.addLine()
-			.addLine("*Shrapnel Bomb* now boosts your next").styles(UNDERLINED)
-			.addLine("instance of direct projectile damage")
-			.addLine("against targets hit with the explosion.")
+			.addLine("*Shrapnel Bomb*'s explosion now boosts").styles(UNDERLINED)
+			.addLine("the damage of the next direct projectile")
+			.addLine("against targets hit.")
 			.addLine()
-			.addStat("Damage Boost: %p for %t")
-			.statValues(stat(a -> a.mDamageBoost, DAMAGE_BOOST), stat(a -> a.mDamageBoostDuration, DAMAGE_BOOST_DURATION))
+			.addStat("Damage Boost: +%p (p) for %t")
+				.statValues(stat(a -> a.mDamageBoost, DAMAGE_BOOST), stat(a -> a.mDamageBoostDuration, DAMAGE_BOOST_DURATION))
 			.addIf((a, p) -> a != null && a.mDamageBoostHits != 1, desc -> desc
 				.addStat("Boosted Hits: %d")
-				.statValues(stat(a -> a.mDamageBoostHits, DAMAGE_BOOST_HITS)))
+					.statValues(stat(a -> a.mDamageBoostHits, DAMAGE_BOOST_HITS)))
 			.addDashedLine();
 	}
 
 	private static Description<ShrapnelBomb> getDescriptionEnhancement() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 3)
 			.addDashedLine()
-			.addLine("Mobs hit directly by *Shrapnel Bomb* explode").styles(UNDERLINED)
-			.addLine("when struck with a direct projectile.")
+			.addLine("Striking a mob directly hit by *Shrapnel Bomb*").styles(UNDERLINED)
+			.addLine("with a projectile within %t causes it to explode,")
+				.statValues(stat(a -> a.mDamageBoostDuration, DAMAGE_BOOST_DURATION))
+			.addLine("dealing damage to it and nearby mobs.")
 			.addLine()
-			.addStat("Damage: %p (p) (of weapon damage) for %t")
-			.statValues(stat(a -> a.mBombEnhancementDamage, BOMB_DAMAGE_ENHANCEMENT), stat(a -> a.mDamageBoostDuration, DAMAGE_BOOST_DURATION))
+			.addStat("Damage: %p (p) (of weapon damage)")
+				.statValues(stat(a -> a.mBombEnhancementDamage, BOMB_DAMAGE_ENHANCEMENT))
 			.addStat("Radius: %r")
-			.statValues(stat(a -> a.mBombEnhancementRadius, BOMB_RADIUS_ENHANCEMENT))
+				.statValues(stat(a -> a.mBombEnhancementRadius, BOMB_RADIUS_ENHANCEMENT))
 			.addIf((a, p) -> a != null && a.mDamageBoostHits != 1, desc -> desc
 				.addStat("Explosive Hits: %d")
-				.statValues(stat(a -> a.mDamageBoostHits, DAMAGE_BOOST_HITS)))
+					.statValues(stat(a -> a.mDamageBoostHits, DAMAGE_BOOST_HITS)))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.REGION_SCALED_DESC)
+			.addLine()
+			.add(DescriptionUtils.STAGGER_DESC)
 			.addDashedLine();
 	}
 }

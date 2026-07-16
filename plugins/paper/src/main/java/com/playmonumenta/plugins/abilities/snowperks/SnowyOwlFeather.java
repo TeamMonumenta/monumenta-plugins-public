@@ -31,6 +31,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.DASHED_LINE;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 
 public class SnowyOwlFeather extends Ability {
@@ -143,7 +144,7 @@ public class SnowyOwlFeather extends Ability {
 	}
 
 	public static Description<SnowyOwlFeather> getDescription() {
-		return new FormattedDescriptionBuilder<>(() -> INFO).arrowColor(SnowPerkGui.SNOW_ARROW_COLOR)
+		return new FormattedDescriptionBuilder<>(() -> INFO).dashedLineType(DASHED_LINE).arrowColor(SnowPerkGui.SNOW_ARROW_COLOR)
 			.addDashedLine()
 			.addLine("You can double jump to leap forward")
 			.addLine("with a %t cooldown.").statValues(stat(COOLDOWN))

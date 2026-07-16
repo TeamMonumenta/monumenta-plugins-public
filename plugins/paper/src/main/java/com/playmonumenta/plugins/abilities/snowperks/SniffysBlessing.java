@@ -17,6 +17,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.DASHED_LINE;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 
 public class SniffysBlessing extends Ability {
@@ -49,7 +50,7 @@ public class SniffysBlessing extends Ability {
 	}
 
 	public static Description<SniffysBlessing> getDescription() {
-		return new FormattedDescriptionBuilder<>(() -> INFO).arrowColor(Style.style(TextColor.color(0x551000)))
+		return new FormattedDescriptionBuilder<>(() -> INFO).dashedLineType(DASHED_LINE).arrowColor(Style.style(TextColor.color(0x551000)))
 			.addLine("*Unlock:* *Defeat Corrupted Sniffy.*").styles(Style.style(TextColor.color(0x963219)), Style.style(TextColor.color(0xB8531E)))
 			.addDashedLine()
 			.addIfElse((a, p) -> AdvancementUtils.checkAdvancement(p, ADVANCEMENT_REQ),

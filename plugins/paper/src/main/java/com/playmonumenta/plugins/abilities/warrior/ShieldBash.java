@@ -15,6 +15,7 @@ import com.playmonumenta.plugins.events.DamageEvent.DamageType;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.LocationUtils;
@@ -30,6 +31,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
@@ -63,6 +65,7 @@ public class ShieldBash extends Ability {
 			.scoreboardId("ShieldBash")
 			.shorthandName("SB")
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Bash mobs with your shield, taunting them.")
 			.cooldown(SHIELD_BASH_COOLDOWN_L1, SHIELD_BASH_COOLDOWN_L2, CHARM_COOLDOWN)
 			.addTrigger(new AbilityTriggerInfo<>("bash", "bash", ShieldBash::cast,
@@ -185,20 +188,21 @@ public class ShieldBash extends Ability {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addTrigger()
 			.addDashedLine()
-			.addLine("Stun a target mob in front of you. The target")
-			.addLine("mob and nearby mobs are also damaged and taunted.")
+			.addLine("Stun a target mob in front of you.")
+			.addLine("The target mob and nearby mobs are")
+			.addLine("also damaged and taunted.")
 			.addLine("(Elites/Bosses are rooted instead)")
 			.addLine()
 			.addStat("Effect: Stun for %t (on target mob)")
 			.statValues(stat(a -> a.mStunDuration, SHIELD_BASH_STUN))
-			.addStat("Damage: %d1R (m)")
-			.statValues(perRegion(a -> a.mDamage, SHIELD_BASH_DAMAGE_L1[0], SHIELD_BASH_DAMAGE_L1[1], SHIELD_BASH_DAMAGE_L1[2]))
+			.addStat("Damage: %d (m)")
+			.statValues(perRegion(a -> a.mDamage, SHIELD_BASH_DAMAGE_L1, UPGRADED_BY_L2))
 			.addStat("Radius: %r")
 			.statValues(stat(a -> a.mRadius, SHIELD_BASH_RADIUS))
 			.addStat("Range: %r")
 			.statValues(stat(a -> a.mRange, SHIELD_BASH_RANGE))
-			.addStat("Cooldown: %t1")
-			.statValues(cooldown(SHIELD_BASH_COOLDOWN_L1))
+			.addStat("Cooldown: %t")
+			.statValues(cooldown(SHIELD_BASH_COOLDOWN_L1, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -206,13 +210,15 @@ public class ShieldBash extends Ability {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 2)
 			.addDashedLine()
 			.addLine("Increase *Shield Bash*'s damage and").styles(UNDERLINED)
-			.addLine("reduce its cooldown. *Shield Bash*").styles(UNDERLINED)
-			.addLine("stun all mobs in front of you.")
+			.addLine("reduce its cooldown.")
 			.addLine()
-			.addStatComparison("Damage: %d1R -> %d2R (m)")
-			.statValues(perRegion(a -> a.mDamage, SHIELD_BASH_DAMAGE_L1[0], SHIELD_BASH_DAMAGE_L1[1], SHIELD_BASH_DAMAGE_L1[2]),
-				perRegion(a -> a.mDamage, SHIELD_BASH_DAMAGE_L2[0], SHIELD_BASH_DAMAGE_L2[1], SHIELD_BASH_DAMAGE_L2[2]))
-			.addStatComparison("Cooldown: %t1 -> %t2")
+			.addLine("*Shield Bash* now stuns all mobs").styles(UNDERLINED)
+			.addLine("near the target mob.")
+			.addLine()
+			.addStatComparison("Damage: %d -> %d (m)")
+				.statValues(perRegion(SHIELD_BASH_DAMAGE_L1),
+					perRegion(a -> a.mDamage, SHIELD_BASH_DAMAGE_L2))
+			.addStatComparison("Cooldown: %t -> %t")
 			.statValues(cooldown(SHIELD_BASH_COOLDOWN_L1), cooldown(SHIELD_BASH_COOLDOWN_L2))
 			.addDashedLine();
 	}
@@ -227,6 +233,13 @@ public class ShieldBash extends Ability {
 			.addLine()
 			.addStat("Cooldown Reduction: %p")
 			.statValues(stat(a -> a.mCDR, ENHANCEMENT_CDR))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.REGION_SCALED_DESC)
 			.addDashedLine();
 	}
 }

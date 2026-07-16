@@ -28,6 +28,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -166,20 +167,19 @@ public class EarthenTremor extends Ability {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addTrigger()
 			.addDashedLine()
-			.addLine("Create an earthen tremor that damages")
-			.addLine("nearby mobs, roots them, and launches")
-			.addLine("them upwards.")
+			.addLine("Create a tremor that damages nearby mobs,")
+			.addLine("roots them, and launches them upwards.")
 			.addLine()
-			.addStat("Tremor Damage: %d1 (s)").statValues(stat(a -> a.mDamage, DAMAGE_1))
+			.addStat("Tremor Damage: %d (s)").statValues(stat(a -> a.mDamage, DAMAGE_1, UPGRADED_BY_L2))
 			.addStat("Tremor Effect: Root for %t").statValues(stat(a -> a.mRootDuration, ROOT_DURATION))
 			.addStat("Tremor Radius: %r").statValues(stat(a -> a.mRadius, RADIUS))
-			.addStat("Cooldown: %t1").statValues(cooldown(COOLDOWN_1))
+			.addStat("Cooldown: %t").statValues(cooldown(COOLDOWN_1, UPGRADED_BY_L2))
 			.addLine()
 			.addLine("*Totems* are also launched upwards by").styles(DescriptionUtils.SHAMAN_TOTEM)
 			.addLine("the tremor and deal area damage when")
 			.addLine("they land.")
 			.addLine()
-			.addStat("Landing Damage: %d1 (s)").statValues(stat(a -> a.mTotemLandingDamage, TOTEM_THROW_DAMAGE_1))
+			.addStat("Landing Damage: %d (s)").statValues(stat(a -> a.mTotemLandingDamage, TOTEM_THROW_DAMAGE_1, UPGRADED_BY_L2))
 			.addStat("Landing Radius: %r").statValues(stat(a -> a.mTotemLandingRadius, TOTEM_THROW_RANGE))
 			.addDashedLine();
 	}
@@ -190,11 +190,11 @@ public class EarthenTremor extends Ability {
 			.addLine("Increase *Earthen Tremor*'s damage").styles(UNDERLINED)
 			.addLine("and reduce its cooldown.")
 			.addLine()
-			.addStatComparison("Tremor Damage: %d1 -> %d2 (s)")
+			.addStatComparison("Tremor Damage: %d -> %d (s)")
 				.statValues(stat(DAMAGE_1), stat(a -> a.mDamage, DAMAGE_2))
-			.addStatComparison("Landing Damage: %d1 -> %d2 (s)")
+			.addStatComparison("Landing Damage: %d -> %d (s)")
 				.statValues(stat(TOTEM_THROW_DAMAGE_1), stat(a -> a.mTotemLandingDamage, TOTEM_THROW_DAMAGE_2))
-			.addStatComparison("Cooldown: %t1 -> %t2")
+			.addStatComparison("Cooldown: %t -> %t")
 				.statValues(cooldown(COOLDOWN_1), cooldown(COOLDOWN_2))
 			.addDashedLine();
 	}
@@ -210,12 +210,10 @@ public class EarthenTremor extends Ability {
 			.addLine("will deal bonus magic damage (s) to that mob")
 			.addLine("mob and nearby mobs, clearing the effect.")
 			.addLine()
-			.addStat("Bonus Damage (m): %p")
+			.addStat("Bonus Damage (m): %p (of weapon base damage)")
 				.statValues(stat(a -> a.mCursedEarthScalingM, ENHANCE_MELEE_SCALING))
-			.tab().addLine("(of weapon's base damage)")
-			.addStat("Bonus Damage (p): %p")
+			.addStat("Bonus Damage (p): %p (of weapon base damage)")
 				.statValues(stat(a -> a.mCursedEarthScalingP, ENHANCE_PROJ_SCALING))
-			.tab().addLine("(of weapon's base damage)")
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mCursedEarthRadius, ENHANCE_RADIUS))
 			.addDashedLine();

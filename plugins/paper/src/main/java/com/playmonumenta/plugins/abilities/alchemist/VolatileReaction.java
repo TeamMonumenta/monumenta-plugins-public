@@ -35,6 +35,8 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.ALCHEMIST_BRUTAL;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.ALCHEMIST_GRUESOME;
@@ -445,8 +447,8 @@ public class VolatileReaction extends Ability implements PotionAbility {
 			.addLine("Additionally, the level of the *Gruesome*/*Brutal*").styles(ALCHEMIST_GRUESOME, ALCHEMIST_BRUTAL)
 			.addLine("effect applied to the main mob is increased by *1*.").styles(WHITE)
 			.addLine()
-			.addStat("Direct Damage: %p1 (s) (of potion damage)")
-				.statValues(stat(a -> a.mMainDamageMultiplier, MAIN_DAMAGE_MULTIPLIER_1))
+			.addStat("Direct Damage: %p (s) (of potion damage)")
+				.statValues(stat(a -> a.mMainDamageMultiplier, MAIN_DAMAGE_MULTIPLIER_1, UPGRADED_BY_L2))
 			.addStat("Explosion Damage: %p (s) (of potion damage)")
 				.statValues(stat(a -> a.mDetonateDamageMultiplier, DETONATION_DAMAGE_MULTIPLIER))
 			.addStat("Explosion Radius: %r")
@@ -462,7 +464,7 @@ public class VolatileReaction extends Ability implements PotionAbility {
 			.addLine()
 			.addLine("The direct damage of both explosions is increased.")
 			.addLine()
-			.addStatComparison("Direct Damage: %p1 -> %p2 (s)")
+			.addStatComparison("Direct Damage: %p -> %p (s)")
 			.statValues(stat(MAIN_DAMAGE_MULTIPLIER_1), stat(a -> a.mMainDamageMultiplier, MAIN_DAMAGE_MULTIPLIER_2))
 			.addDashedLine();
 	}
@@ -482,8 +484,8 @@ public class VolatileReaction extends Ability implements PotionAbility {
 			.addLine()
 			.addStat("Damage: %p (s) per stack (of potion damage)")
 			.statValues(stat(a -> a.mEnhancementDotPotencyPerStack, ENHANCEMENT_DOT_POTENCY_PER_STACK))
-			.addStat("Interval: every %t, -%t per stack")
-			.statValues(stat(a -> a.mEnhancementDotBaseTickDelay, ENHANCEMENT_DOT_BASE_TICK_DELAY), stat(a -> a.mEnhancementTickDelayReductionPerStack, ENHANCEMENT_DOT_TICK_DELAY_REDUCTION_PER_STACK))
+			.addStat("Interval: %t, -%t per stack")
+			.statValues(stat(a -> a.mEnhancementDotBaseTickDelay, ENHANCEMENT_DOT_BASE_TICK_DELAY, INVERT_CHARM_COLOR), stat(a -> a.mEnhancementTickDelayReductionPerStack, ENHANCEMENT_DOT_TICK_DELAY_REDUCTION_PER_STACK))
 			.addStat("Duration: %d hits per stack")
 			.statValues(stat(a -> a.mEnhancementDotTicksPerStack, ENHANCEMENT_DOT_TICKS_PER_STACK))
 			.addDashedLine();

@@ -37,6 +37,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
@@ -299,16 +300,16 @@ public class Spellshock extends Ability {
 			.addLine("ability's damage to that mob and nearby mobs, which")
 			.addLine("can trigger other mobs' *Static* in a chain reaction.").styles(STATIC_COLOR)
 			.addLine()
-			.addStat("Damage: %p1 (s) (of the ability's damage)")
-				.statValues(stat(a -> a.mSpellDamageMult, DAMAGE_1))
+			.addStat("Damage: %p (s) (of the ability's damage)")
+				.statValues(stat(a -> a.mSpellDamageMult, DAMAGE_1, UPGRADED_BY_L2))
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mRadius, SPELLSHOCK_RADIUS))
 			.addLine()
 			.addLine("Critical attacks against mobs with *Static* clear").styles(STATIC_COLOR)
 			.addLine("it to deal increased damage and inflict slowness.")
 			.addLine()
-			.addStat("Damage Boost: +%p1 (m)")
-				.statValues(stat(a -> a.mMeleeBonusMult, MELEE_BONUS_1))
+			.addStat("Damage Boost: +%p (m)")
+				.statValues(stat(a -> a.mMeleeBonusMult, MELEE_BONUS_1, UPGRADED_BY_L2))
 			.addStat("Effect: %p Slowness for %t")
 				.statValues(stat(a -> a.mSlowPotency, SLOW_POTENCY), stat(SLOW_DURATION))
 			.addDashedLine();
@@ -319,9 +320,9 @@ public class Spellshock extends Ability {
 			.addDashedLine()
 			.addLine("Increase *Spellshock*'s damage.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Damage: %p1 -> %p2 (s)")
+			.addStatComparison("Damage: %p -> %p (s)")
 				.statValues(stat(DAMAGE_1), stat(a -> a.mSpellDamageMult, DAMAGE_2))
-			.addStatComparison("Damage Boost: +%p1 -> +%p2 (m)")
+			.addStatComparison("Damage Boost: +%p -> +%p (m)")
 				.statValues(stat(MELEE_BONUS_1), stat(a -> a.mMeleeBonusMult, MELEE_BONUS_2))
 			.addLine()
 			.addLine("Triggering a *Spellshock* grants you speed.").styles(STATIC_COLOR)

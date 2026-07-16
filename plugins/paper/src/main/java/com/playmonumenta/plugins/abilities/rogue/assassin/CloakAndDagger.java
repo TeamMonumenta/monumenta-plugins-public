@@ -19,6 +19,7 @@ import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.network.ClientModHandler;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.InventoryUtils;
 import net.kyori.adventure.text.Component;
@@ -30,6 +31,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.ROGUE_STEALTH;
@@ -58,6 +60,7 @@ public class CloakAndDagger extends Ability implements KillTriggeredAbility, Abi
 			.scoreboardId("CloakAndDagger")
 			.shorthandName("CnD")
 			.descriptions(getDescription1(), getDescription2())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Killing mobs grants cloak stacks, which can be consumed to enter Stealth and buff your next melee attack.")
 			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", CloakAndDagger::cast, new AbilityTrigger(AbilityTrigger.Key.DROP),
 				AbilityTriggerInfo.HOLDING_TWO_SWORDS_RESTRICTION))
@@ -192,7 +195,7 @@ public class CloakAndDagger extends Ability implements KillTriggeredAbility, Abi
 			.addDashedLine()
 			.addLine("Killing a mob grants you %d stack of *Cloak and Dagger*.").styles(UNDERLINED)
 				.statValues(stat(a -> a.mStacksOnKill, 1))
-			.addLine("Killing an Elite or dealing %d0R damage to Bosses")
+			.addLine("Killing an Elite or dealing %d damage to Bosses")
 				.statValues(perRegion(BOSS_DAMAGE_THRESHOLD_R2, BOSS_DAMAGE_THRESHOLD_R3))
 			.addLine("grants you %d stacks instead.").styles(UNDERLINED)
 				.statValues(stat(a -> a.mStacksOnEliteKill, CLOAK_STACKS_ON_ELITE_KILL))
@@ -200,15 +203,15 @@ public class CloakAndDagger extends Ability implements KillTriggeredAbility, Abi
 			.addLine()
 			.addLine("Activate with at least %d stacks to spend all of them,")
 				.statValues(stat(CLOAK_MIN_STACKS))
-			.addLine("granting yourself *Stealth* until your next attack, which").styles(ROGUE_STEALTH)
-			.addLine("deals bonus damage.")
+			.addLine("granting yourself *Stealth* until your next attack,").styles(ROGUE_STEALTH)
+			.addLine("which deals bonus damage.")
 			.addLine()
-			.addStat("Bonus Damage: +%d1 (m) per stack")
-				.statValues(stat(a -> a.mDamageMultiplier, CLOAK_1_DAMAGE_MULTIPLIER))
+			.addStat("Bonus Damage: +%d (m) per stack")
+				.statValues(stat(a -> a.mDamageMultiplier, CLOAK_1_DAMAGE_MULTIPLIER, UPGRADED_BY_L2))
 			.addStat("Effect: Stealth for %t")
 				.statValues(stat(a -> a.mStealthDuration, STEALTH_DURATION))
-			.addStat("Max Stacks: %d1")
-				.statValues(stat(a -> a.mMaxStacks, CLOAK_1_MAX_STACKS))
+			.addStat("Max Stacks: %d")
+				.statValues(stat(a -> a.mMaxStacks, CLOAK_1_MAX_STACKS, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -218,10 +221,17 @@ public class CloakAndDagger extends Ability implements KillTriggeredAbility, Abi
 			.addLine("Increase *Cloak and Dagger*'s").styles(UNDERLINED)
 			.addLine("bonus damage and maximum stacks.")
 			.addLine()
-			.addStatComparison("Bonus Damage: +%d1 -> +%d2 (m) per stack")
+			.addStatComparison("Bonus Damage: +%d -> +%d (m) per stack")
 				.statValues(stat(CLOAK_1_DAMAGE_MULTIPLIER), stat(a -> a.mDamageMultiplier, CLOAK_2_DAMAGE_MULTIPLIER))
-			.addStatComparison("Max Stacks: %d1 -> %d2")
+			.addStatComparison("Max Stacks: %d -> %d")
 				.statValues(stat(CLOAK_1_MAX_STACKS), stat(a -> a.mMaxStacks, CLOAK_2_MAX_STACKS))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.REGION_SCALED_DESC)
 			.addDashedLine();
 	}
 }

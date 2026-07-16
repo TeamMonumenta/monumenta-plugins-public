@@ -59,7 +59,7 @@ public class AbilityCooldownRechargeRate extends SingleArgumentEffect {
 
 	@Override
 	public @Nullable String getDisplayedName() {
-		return "Cooldown Recharge Rate";
+		return "Cooldown Recharge";
 	}
 
 	@Override

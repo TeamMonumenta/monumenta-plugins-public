@@ -28,6 +28,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.inventory.ItemStack;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.DASHED_LINE;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 
 public class CarbonCapture extends Ability {
@@ -86,7 +87,7 @@ public class CarbonCapture extends Ability {
 	}
 
 	public static Description<CarbonCapture> getDescription() {
-		return new FormattedDescriptionBuilder<>(() -> INFO).arrowColor(SnowPerkGui.SNOW_ARROW_COLOR)
+		return new FormattedDescriptionBuilder<>(() -> INFO).dashedLineType(DASHED_LINE).arrowColor(SnowPerkGui.SNOW_ARROW_COLOR)
 			.addDashedLine()
 			.addLine("Killing an Elite drops +%d *Coal*.").styles(SnowPerkGui.COAL_COLOR)
 				.statValues(stat(BONUS_COAL))

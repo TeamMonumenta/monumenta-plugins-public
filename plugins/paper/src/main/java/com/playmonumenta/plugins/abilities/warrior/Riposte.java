@@ -31,6 +31,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -197,8 +198,8 @@ public class Riposte extends Ability implements AbilityWithDuration {
 			.addLine("While holding a sword or axe, periodically")
 			.addLine("block an incoming melee attack.")
 			.addLine()
-			.addStat("Cooldown: %t1")
-			.statValues(cooldown(RIPOSTE_1_COOLDOWN))
+			.addStat("Cooldown: %t")
+			.statValues(cooldown(RIPOSTE_1_COOLDOWN, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -207,7 +208,7 @@ public class Riposte extends Ability implements AbilityWithDuration {
 			.addDashedLine()
 			.addLine("Reduce *Riposte*'s cooldown.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Cooldown: %t1 -> %t2")
+			.addStatComparison("Cooldown: %t -> %t")
 			.statValues(cooldown(RIPOSTE_1_COOLDOWN), cooldown(RIPOSTE_2_COOLDOWN))
 			.addLine()
 			.addLine("Activating *Riposte* while holding a sword").styles(UNDERLINED)

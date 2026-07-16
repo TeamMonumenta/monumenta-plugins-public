@@ -22,6 +22,8 @@ import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -168,14 +170,14 @@ public class WardingRemedy extends Ability implements AbilityWithDuration {
 			.addDashedLine()
 			.addLine("Grant yourself and other nearby players")
 			.addLine("absorption every %t for the next %t.")
-				.statValues(stat(a -> a.mDelay, PULSE_DELAY), stat(a -> a.mDelay * a.mTotalPulses, PULSES * PULSE_DELAY))
+				.statValues(stat(a -> a.mDelay, PULSE_DELAY, INVERT_CHARM_COLOR), stat(a -> a.mDelay * a.mTotalPulses, PULSES * PULSE_DELAY))
 			.addLine()
 			.addStat("Effect: +%d Absorption for %t (max +%d)")
 				.statValues(stat(a -> a.mAbsorption, ABSORPTION), stat(a -> a.mAbsorptionDuration, ABSORPTION_DURATION), stat(a -> a.mMaxAbsorption, MAX_ABSORPTION))
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mRange, RANGE))
-			.addStat("Cooldown: %t1")
-				.statValues(cooldown(COOLDOWN_1))
+			.addStat("Cooldown: %t")
+				.statValues(cooldown(COOLDOWN_1, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -184,7 +186,7 @@ public class WardingRemedy extends Ability implements AbilityWithDuration {
 			.addDashedLine()
 			.addLine("Reduce *Warding Remedy*'s cooldown.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Cooldown: %t1 -> %t2")
+			.addStatComparison("Cooldown: %t -> %t")
 				.statValues(cooldown(COOLDOWN_1), cooldown(COOLDOWN_2))
 			.addLine()
 			.addLine("Passively, you and other nearby players")

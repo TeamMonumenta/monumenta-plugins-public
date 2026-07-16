@@ -41,9 +41,11 @@ import org.bukkit.entity.ThrowableProjectile;
 import org.bukkit.entity.Trident;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
+import static com.playmonumenta.plugins.utils.DescriptionUtils.WHITE;
 
 public class Volley extends MultipleChargeAbility {
 	public static final String VOLLEY_METADATA = "VolleyThisTick";
@@ -251,17 +253,16 @@ public class Volley extends MultipleChargeAbility {
 	private static Description<Volley> getDescription1() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addDashedLine()
-			.addLine("Firing a projectile while sneaking")
-			.addLine("fires a volley of %d1 projectiles")
-			.statValues(stat(a -> a.mArrows, VOLLEY_1_ARROW_COUNT))
-			.addLine("that deal increased damage.")
+			.addLine("Firing a projectile while sneaking fires a volley")
+			.addLine("of %d projectiles that deal increased damage.")
+				.statValues(stat(a -> a.mArrows, VOLLEY_1_ARROW_COUNT, UPGRADED_BY_L2))
 			.addLine()
-			.addStat("Damage: %d1 + %p1 (p) (of weapon damage)")
-			.statValues(stat(a -> a.mFlatDamage, VOLLEY_1_DAMAGE_FLAT), stat(a -> a.mPercentDamage, VOLLEY_1_DAMAGE_PERCENT))
+			.addStat("Damage: %d + %p (p) (of weapon damage)")
+				.statValues(stat(a -> a.mFlatDamage, VOLLEY_1_DAMAGE_FLAT, UPGRADED_BY_L2), stat(a -> a.mPercentDamage, VOLLEY_1_DAMAGE_PERCENT, UPGRADED_BY_L2))
 			.addStat("Charges: %d")
-			.statValues(stat(a -> a.mMaxCharges, VOLLEY_CHARGES))
+				.statValues(stat(a -> a.mMaxCharges, VOLLEY_CHARGES))
 			.addStat("Cooldown: %t (per charge)")
-			.statValues(cooldown(VOLLEY_COOLDOWN))
+				.statValues(cooldown(VOLLEY_COOLDOWN))
 			.addDashedLine();
 	}
 
@@ -270,27 +271,28 @@ public class Volley extends MultipleChargeAbility {
 			.addDashedLine()
 			.addLine("Increase *Volley*'s damage and projectile count.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Damage Boost: %d1 + %p1 -> %d2 + %p2 (p)")
-			.statValues(stat(VOLLEY_1_DAMAGE_FLAT), stat(VOLLEY_1_DAMAGE_PERCENT), stat(a -> a.mFlatDamage, VOLLEY_2_DAMAGE_FLAT), stat(a -> a.mPercentDamage, VOLLEY_2_DAMAGE_PERCENT))
-			.addStatComparison("Projectiles: %d1 -> %d2")
-			.statValues(stat(VOLLEY_1_ARROW_COUNT), stat(a -> a.mArrows, VOLLEY_2_ARROW_COUNT))
+			.addStatComparison("Damage Boost: %d + %p -> %d + %p (p)")
+				.statValues(stat(VOLLEY_1_DAMAGE_FLAT), stat(VOLLEY_1_DAMAGE_PERCENT), stat(a -> a.mFlatDamage, VOLLEY_2_DAMAGE_FLAT), stat(a -> a.mPercentDamage, VOLLEY_2_DAMAGE_PERCENT))
+			.addStatComparison("Projectiles: %d -> %d")
+				.statValues(stat(VOLLEY_1_ARROW_COUNT), stat(a -> a.mArrows, VOLLEY_2_ARROW_COUNT))
 			.addDashedLine();
 	}
 
 	private static Description<Volley> getDescriptionEnhancement() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 3)
 			.addDashedLine()
-			.addLine("Casting *Volley* temporarily empowers your weapon").styles(UNDERLINED)
-			.addLine("with Multishot and increased direct projectile damage.")
+			.addLine("Casting *Volley* temporarily empowers your").styles(UNDERLINED)
+			.addLine("weapon's projectiles with increased damage")
+			.addLine("and *+1* level of Multishot.").styles(WHITE)
 			.addLine("(Works with any weapon type)")
 			.addLine()
-			.addStat("Duration: %t")
-			.statValues(stat(a -> a.mMultiShotDuration, MULTISHOT_DURATION))
 			.addIf((a, p) -> a != null && a.mMultishotLevel != 1,
-				desc -> desc.addStat("Multishot Level: %d")
+				desc -> desc.addStat("Multishot Level: +%d")
 					.statValues(stat(a -> a.mMultishotLevel, 1)))
 			.addStat("Damage Boost: +%p (p)")
-			.statValues(stat(a -> a.mEnhancementDamage, ENHANCEMENT_DAMAGE))
+				.statValues(stat(a -> a.mEnhancementDamage, ENHANCEMENT_DAMAGE))
+			.addStat("Duration: %t")
+				.statValues(stat(a -> a.mMultiShotDuration, MULTISHOT_DURATION))
 			.addDashedLine();
 	}
 }

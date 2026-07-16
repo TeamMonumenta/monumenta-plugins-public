@@ -33,6 +33,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -231,21 +233,21 @@ public class IgnitionDrive extends Ability {
 			.addLine("Launch forwards, dealing damage to and")
 			.addLine("igniting nearby mobs upon launching.")
 			.addLine()
-			.addLine("While midair, you stun up to %d1 mobs in your")
-				.statValues(stat(a -> a.mStunLimit, STUN_LIMIT_1))
+			.addLine("While midair, you stun up to %d mobs in your")
+				.statValues(stat(a -> a.mStunLimit, STUN_LIMIT_1, UPGRADED_BY_L2))
 			.addLine("path, and you damage and ignite mobs again")
 			.addLine("upon landing.")
 			.addLine()
-			.addStat("Damage: %d1 (s)")
-				.statValues(stat(a -> a.mDamage, DAMAGE_1))
-			.addStat("Radius: %r1")
-				.statValues(stat(a -> a.mRadius, RADIUS_1))
+			.addStat("Damage: %d (s)")
+				.statValues(stat(a -> a.mDamage, DAMAGE_1, UPGRADED_BY_L2))
+			.addStat("Radius: %r")
+				.statValues(stat(a -> a.mRadius, RADIUS_1, UPGRADED_BY_L2))
 			.addStat("Effect: Fire for %t")
 				.statValues(stat(a -> a.mFireDuration, FIRE_DURATION))
 			.addStat("Effect: Stun for %t")
 				.statValues(stat(a -> a.mStunDuration, STUN_DURATION))
-			.addStat("Cooldown: %t1")
-				.statValues(cooldown(COOLDOWN_1))
+			.addStat("Cooldown: %t")
+				.statValues(cooldown(COOLDOWN_1, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -256,15 +258,15 @@ public class IgnitionDrive extends Ability {
 			.addLine("maximum mobs stunned, and launch velocity.")
 			.addLine("Additionally, reduce *Ignition Drive*'s cooldown.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Damage: %d1 -> %d2 (s)")
+			.addStatComparison("Damage: %d -> %d (s)")
 				.statValues(stat(DAMAGE_1), stat(a -> a.mDamage, DAMAGE_2))
-			.addStatComparison("Radius: %r1 -> %r2")
+			.addStatComparison("Radius: %r -> %r")
 				.statValues(stat(RADIUS_1), stat(a -> a.mRadius, RADIUS_2))
-			.addStatComparison("Max Mobs Stunned: %d1 -> %d2")
+			.addStatComparison("Max Mobs Stunned: %d -> %d")
 				.statValues(stat(STUN_LIMIT_1), stat(a -> a.mStunLimit, STUN_LIMIT_2))
 			.addStat("Velocity: +%p")
 				.statValues(stat((LAUNCH_DISTANCE_2 - LAUNCH_DISTANCE_1) / LAUNCH_DISTANCE_1))
-			.addStatComparison("Cooldown: %t1 -> %t2")
+			.addStatComparison("Cooldown: %t -> %t")
 				.statValues(cooldown(COOLDOWN_1), cooldown(COOLDOWN_2))
 			.addDashedLine();
 	}
@@ -273,7 +275,7 @@ public class IgnitionDrive extends Ability {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 3)
 			.addDashedLine()
 			.addLine("Casting *Ignition Drive* while above %p HP").styles(UNDERLINED)
-				.statValues(stat(a -> a.mEnhanceUpperHealthThreshold, ENHANCE_UPPER_THRESHOLD))
+				.statValues(stat(a -> a.mEnhanceUpperHealthThreshold, ENHANCE_UPPER_THRESHOLD, INVERT_CHARM_COLOR))
 			.addLine("reduces its cooldown.")
 			.addLine()
 			.addStat("Cooldown Reduction: %p")

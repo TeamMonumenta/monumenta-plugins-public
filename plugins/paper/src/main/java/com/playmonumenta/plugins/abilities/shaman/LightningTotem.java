@@ -31,8 +31,11 @@ import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
+import static com.playmonumenta.plugins.utils.DescriptionUtils.INDENT;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
 public class LightningTotem extends TotemAbility {
@@ -260,9 +263,9 @@ public class LightningTotem extends TotemAbility {
 			.addLine("(Elites/Bosses are immune)")
 			.addLine()
 			.addStat("Effect: Root for %t, every %t")
-				.statValues(stat(a -> a.mShockDuration, SHOCK_DURATION), stat(a -> a.mInterval, INTERVAL))
-			.addStat("Radius: %r1")
-				.statValues(stat(a -> a.mRadius, AOE_RANGE_1))
+				.statValues(stat(a -> a.mShockDuration, SHOCK_DURATION), stat(a -> a.mInterval, INTERVAL, INVERT_CHARM_COLOR))
+			.addStat("Radius: %r")
+				.statValues(stat(a -> a.mRadius, AOE_RANGE_1, UPGRADED_BY_L2))
 			.addStat("Duration: %t")
 				.statValues(stat(a -> a.mDuration, TOTEM_DURATION))
 			.addStat("Cooldown: %t")
@@ -272,12 +275,12 @@ public class LightningTotem extends TotemAbility {
 			.addLine("bonus magic damage (s) from your")
 			.addLine("attacks and projectiles.")
 			.addLine()
-			.addStat("Bonus Damage (m): %d1 + %p1 (s)")
-				.statValues(stat(a -> a.mDamageFlat, DAMAGE_FLAT_1), stat(a -> a.mDamagePercentMelee, DAMAGE_1_M))
-			.tab().addLine("(of weapon's base damage)")
-			.addStat("Bonus Damage (p): %d1 + %p1 (s)")
-				.statValues(stat(a -> a.mDamageFlat, DAMAGE_FLAT_1), stat(a -> a.mDamagePercentProj, DAMAGE_1_P))
-			.tab().addLine("(of weapon's base damage)")
+			.addStat("Bonus Damage (m): %d + %p (s)")
+				.statValues(stat(a -> a.mDamageFlat, DAMAGE_FLAT_1, UPGRADED_BY_L2), stat(a -> a.mDamagePercentMelee, DAMAGE_1_M, UPGRADED_BY_L2))
+			.addLine(INDENT + "(of weapon base damage)")
+			.addStat("Bonus Damage (p): %d + %p (s)")
+				.statValues(stat(a -> a.mDamageFlat, DAMAGE_FLAT_1, UPGRADED_BY_L2), stat(a -> a.mDamagePercentProj, DAMAGE_1_P, UPGRADED_BY_L2))
+			.addLine(INDENT + "(of weapon base damage)")
 			.addDashedLine();
 	}
 
@@ -286,22 +289,20 @@ public class LightningTotem extends TotemAbility {
 			.addDashedLine()
 			.addLine("Increase *Lightning Totem*'s damage and radius.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Bonus Damage (m): %d1 + %p1 -> %d2 + %p2 (s)")
+			.addStatComparison("Bonus Damage (m): %d + %p -> %d + %p (s)")
 				.statValues(stat(DAMAGE_FLAT_1), stat(DAMAGE_1_M), stat(a -> a.mDamageFlat, DAMAGE_FLAT_2), stat(a -> a.mDamagePercentMelee, DAMAGE_2_M))
-			.addStatComparison("Bonus Damage (p): %d1 + %p1 -> %d2 + %p2 (s)")
+			.addStatComparison("Bonus Damage (p): %d + %p -> %d + %p (s)")
 				.statValues(stat(DAMAGE_FLAT_1), stat(DAMAGE_1_P), stat(a -> a.mDamageFlat, DAMAGE_FLAT_2), stat(a -> a.mDamagePercentProj, DAMAGE_2_P))
-			.addStatComparison("Radius: %r1 -> %r2")
+			.addStatComparison("Radius: %r -> %r")
 				.statValues(stat(AOE_RANGE_1), stat(a -> a.mRadius, AOE_RANGE_2))
 			.addLine()
 			.addLine("*Lightning Totem* deals increased damage to").styles(UNDERLINED)
 			.addLine("Elites, Bosses, and mobs with full health.")
 			.addLine()
-			.addStat("High-HP Damage (m): %d + %p (s)")
-			.statValues(stat(a -> a.mDamageFlat, DAMAGE_FLAT_2), stat(a -> a.mEliteDamagePercentMelee, DAMAGE_ELITE_2_M))
-			.tab().addLine("(of weapon's base damage)")
-			.addStat("High-HP Damage (p): %d + %p (s)")
-			.statValues(stat(a -> a.mDamageFlat, DAMAGE_FLAT_2), stat(a -> a.mEliteDamagePercentProj, DAMAGE_ELITE_2_P))
-			.tab().addLine("(of weapon's base damage)")
+			.addStatComparison("High-HP Damage (m): %d + %p -> %d + %p (s)")
+				.statValues(stat(DAMAGE_FLAT_2), stat(DAMAGE_2_M), stat(a -> a.mDamageFlat, DAMAGE_FLAT_2), stat(a -> a.mEliteDamagePercentMelee, DAMAGE_ELITE_2_M))
+			.addStatComparison("High-HP Damage (p): %d + %p -> %d + %p (s)")
+				.statValues(stat(DAMAGE_FLAT_2), stat(DAMAGE_2_P), stat(a -> a.mDamageFlat, DAMAGE_FLAT_2), stat(a -> a.mEliteDamagePercentProj, DAMAGE_ELITE_2_P))
 			.addDashedLine();
 	}
 
@@ -314,7 +315,7 @@ public class LightningTotem extends TotemAbility {
 			.addLine("(Cannot create storms inside existing storms)")
 			.addLine()
 			.addStat("Storm Damage: %d (s) every %t")
-				.statValues(stat(a -> a.mStormDamage, STORM_DAMAGE), stat(a -> a.mStormInterval, STORM_INTERVAL))
+				.statValues(stat(a -> a.mStormDamage, STORM_DAMAGE), stat(a -> a.mStormInterval, STORM_INTERVAL, INVERT_CHARM_COLOR))
 			.addStat("Storm Radius: %r")
 				.statValues(stat(a -> a.mStormRadius, STORM_DAMAGE_RADIUS))
 			.addStat("Storm Duration: %t")

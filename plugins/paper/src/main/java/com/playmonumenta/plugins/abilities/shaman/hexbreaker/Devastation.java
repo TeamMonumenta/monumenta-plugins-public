@@ -32,6 +32,7 @@ import org.bukkit.entity.Damageable;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -203,8 +204,8 @@ public class Devastation extends Ability {
 			.addLine()
 			.addLine("Reduce the cooldown of the destroyed *Totem*.").styles(DescriptionUtils.SHAMAN_TOTEM)
 			.addLine()
-			.addStat("Damage: %d1 (s)").statValues(stat(a -> a.mDamage, DAMAGE_1))
-			.addStat("Radius: %r").statValues(stat(a -> a.mRadius, RADIUS_1))
+			.addStat("Damage: %d (s)").statValues(stat(a -> a.mDamage, DAMAGE_1, UPGRADED_BY_L2))
+			.addStat("Radius: %r").statValues(stat(a -> a.mRadius, RADIUS_1, UPGRADED_BY_L2))
 			.addStat("Cooldown Reduction: %t").statValues(stat(a -> a.mCooldownReduction, CDR_ON_KILL))
 			.addStat("Cooldown: %t").statValues(cooldown(COOLDOWN))
 			.addDashedLine();
@@ -215,8 +216,8 @@ public class Devastation extends Ability {
 			.addDashedLine()
 			.addLine("Increase *Devastation*'s damage and radius.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Damage: %d1 -> %d2 (s)").statValues(stat(DAMAGE_1), stat(a -> a.mDamage, DAMAGE_2))
-			.addStatComparison("Radius: %r1 -> %r2").statValues(stat(RADIUS_1), stat(a -> a.mRadius, RADIUS_2))
+			.addStatComparison("Damage: %d -> %d (s)").statValues(stat(DAMAGE_1), stat(a -> a.mDamage, DAMAGE_2))
+			.addStatComparison("Radius: %r -> %r").statValues(stat(RADIUS_1), stat(a -> a.mRadius, RADIUS_2))
 			.addLine()
 			.addLine("*Devastation* performs additional effects").styles(UNDERLINED)
 			.addLine("depending on which *Totem* was destroyed.").styles(DescriptionUtils.SHAMAN_TOTEM)

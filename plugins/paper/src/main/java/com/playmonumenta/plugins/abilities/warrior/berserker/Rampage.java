@@ -40,6 +40,8 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -293,10 +295,10 @@ public final class Rampage extends Ability implements AbilityWithChargesOrStacks
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addTrigger()
 			.addDashedLine()
-			.addLine("Spend %d stacks of *Bloodlust* to deal damage to all").styles(Bloodlust.BLOODLUST_COLOR)
-				.statValues(stat(a -> a.mBloodlustCost, BLOODLUST_COST))
-			.addLine("nearby mobs and knock them back and enter a")
-			.addLine("rampage for the next %t.")
+			.addLine("Spend %d stacks of *Bloodlust* to deal damage").styles(Bloodlust.BLOODLUST_COLOR)
+				.statValues(stat(a -> a.mBloodlustCost, BLOODLUST_COST, INVERT_CHARM_COLOR))
+			.addLine("to all nearby mobs, knock them back, and enter")
+			.addLine("a rampage for the next %t.")
 				.statValues(stat(a -> a.mInitialDuration, INITIAL_DURATION))
 			.addLine()
 			.addStat("Damage: %d (m)")
@@ -308,14 +310,15 @@ public final class Rampage extends Ability implements AbilityWithChargesOrStacks
 			.addStat("Cooldown: %t")
 				.statValues(cooldown(COOLDOWN))
 			.addLine()
-			.addLine("Recasting while *Rampage* is active spends %d *Bloodlust*").styles(UNDERLINED, Bloodlust.BLOODLUST_COLOR)
-				.statValues(stat(a -> a.mBloodlustExtensionCost, BLOODLUST_EXTEND_COST))
-			.addLine("stacks to extend the duration and deal damage again.")
+			.addLine("Recasting while *Rampage* is active spends ").styles(UNDERLINED)
+			.addLine("%d *Bloodlust* stacks to extend its duration").styles(Bloodlust.BLOODLUST_COLOR)
+				.statValues(stat(a -> a.mBloodlustExtensionCost, BLOODLUST_EXTEND_COST, INVERT_CHARM_COLOR))
+			.addLine("and deal damage again.")
 			.addLine()
 			.addStat("Duration Increase: +%t per recast")
 				.statValues(stat(a -> a.mDurationExtension, DURATION_PER_EXTENSION))
-			.addStat("Max Recast: %d1")
-				.statValues(stat(a -> a.mMaxExtensions, MAX_EXTENSIONS_L1))
+			.addStat("Max Recasts: %d")
+				.statValues(stat(a -> a.mMaxExtensions, MAX_EXTENSIONS_L1, UPGRADED_BY_L2))
 			.addStat("Max Duration: %t")
 				.statValues(stat(a -> a.mMaxDuration, MAX_DURATION))
 			.addDashedLine();
@@ -324,18 +327,18 @@ public final class Rampage extends Ability implements AbilityWithChargesOrStacks
 	private static Description<Rampage> getDescription2() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 2)
 			.addDashedLine()
-			.addLine("Increase *Rampage*'s max recast.").styles(UNDERLINED)
+			.addLine("Increase *Rampage*'s max recasts.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Max Recast: %d1 -> %d2")
+			.addStatComparison("Max Recasts: %d -> %d")
 				.statValues(stat(MAX_EXTENSIONS_L1), stat(a -> a.mMaxExtensions, MAX_EXTENSIONS_L2))
 			.addLine()
-			.addLine("Gain speed and increased melee damage")
+			.addLine("Gain increased melee damage and speed")
 			.addLine("for each *Rampage* recast.").styles(UNDERLINED)
 			.addLine()
-			.addStat("Effect: +%p Speed per recast")
-				.statValues(stat(a -> a.mSpeedEffect, SPEED_PER_EXTENSION))
 			.addStat("Effect: +%p Melee Damage per recast")
 				.statValues(stat(a -> a.mDamageEffect, DAMAGE_PER_EXTENSION))
+			.addStat("Effect: +%p Speed per recast")
+				.statValues(stat(a -> a.mSpeedEffect, SPEED_PER_EXTENSION))
 			.addDashedLine();
 	}
 }

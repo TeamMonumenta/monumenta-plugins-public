@@ -26,6 +26,7 @@ import com.playmonumenta.plugins.network.ClientModHandler;
 import com.playmonumenta.plugins.particle.PartialParticle;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.ItemStatUtils;
@@ -94,6 +95,7 @@ public class PredatorStrike extends Ability implements AbilityWithDuration {
 			.scoreboardId("PredatorStrike")
 			.shorthandName("PrS")
 			.descriptions(getDescription1(), getDescription2())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Upon activation, your next shot will travel instantly and cause a powerful explosion.")
 			.cooldown(COOLDOWN, CHARM_COOLDOWN)
 			// Put this trigger first so that they can be made the same for convenience
@@ -454,39 +456,51 @@ public class PredatorStrike extends Ability implements AbilityWithDuration {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addTrigger(1)
 			.addDashedLine()
-			.addLine("Prime a Predator Strike for %t.")
-			.statValues(stat(DURATION))
+			.addLine("Prime a *Predator Strike* for %t.").styles(UNDERLINED)
+				.statValues(stat(DURATION))
 			.addLine()
 			.addLine("While primed, the next projectile you fire")
 			.addLine("will travel instantly and explode on impact,")
 			.addLine("dealing increased damage.")
 			.addLine()
-			.addStat("Damage: %d + %p (p) (of weapon damage),")
-			.statValues(stat(a -> a.mDamage, DAMAGE), stat(a -> a.mDamageMultiplier, DAMAGE_MULTIPLIER))
+			.addStat("Damage: %d + %p (p) (of weapon damage)")
+				.statValues(stat(a -> a.mDamage, DAMAGE), stat(a -> a.mDamageMultiplier, DAMAGE_MULTIPLIER))
 			.addStat("Explosion Radius: %r")
-			.statValues(stat(a -> a.mExplodeRadius, EXPLODE_RADIUS))
+				.statValues(stat(a -> a.mExplodeRadius, EXPLODE_RADIUS))
 			.addStat("Max Range: %r")
-			.statValues(stat(MAX_RANGE))
+				.statValues(stat(MAX_RANGE))
 			.addStat("Cooldown: %t")
-			.statValues(cooldown(COOLDOWN))
+				.statValues(cooldown(COOLDOWN))
 			.addDashedLine();
 	}
 
 	private static Description<PredatorStrike> getDescription2() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 2)
 			.addDashedLine()
-			.addLine("If a mob is within %d blocks then *Predator Strike*").styles(UNDERLINED)
-			.statValues(stat(a -> a.mSplinterRequirement, SPLINTER_REQUIREMENT))
-			.addLine("splinters into a short-ranged blast, dealing")
-			.addLine("damage, knockback, and self-recoil.")
-			.addLine("Refund %p of the cooldown when it splinters.")
-			.statValues(stat(a -> a.mCooldownReduction, COOLDOWN_REDUCTION))
-			.addLine("(Sneak to cancel the splinter)")
+			.addLine("If a mob is within %d blocks of you, *Predator Strike*").styles(UNDERLINED)
+				.statValues(stat(a -> a.mSplinterRequirement, SPLINTER_REQUIREMENT))
+			.addLine("instead splinters into a short-ranged blast,")
+			.addLine("dealing more damage, knockback, and self-recoil.")
+			.addLine("(Sneak to disable splintering)")
 			.addLine()
-			.addStat("Damage: %d + %p (p) (of weapon damage),")
-			.statValues(stat(a -> a.mSplinterDamage, DAMAGE_SPLINTER), stat(a -> a.mSplinterDamageMultiplier, DAMAGE_SPLINTER_MULTIPLIER))
+			.addLine("Reduce *Predator Strike*'s cooldown by %p").styles(UNDERLINED)
+				.statValues(stat(a -> a.mCooldownReduction, COOLDOWN_REDUCTION))
+			.addLine("when it splinters.")
+			.addLine()
+			.addStat("Damage: %d + %p (p) (of weapon damage)")
+				.statValues(stat(a -> a.mSplinterDamage, DAMAGE_SPLINTER), stat(a -> a.mSplinterDamageMultiplier, DAMAGE_SPLINTER_MULTIPLIER))
 			.addStat("Radius: %r (Cone-Shaped)")
-			.statValues(stat(a -> a.mSplinterRadius, SPLINTER_RADIUS))
+				.statValues(stat(a -> a.mSplinterRadius, SPLINTER_RADIUS))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.APPLIES_ASPECTS_DESC)
+			.addLine()
+			.add(DescriptionUtils.EXTRA_TRIGGERS_DESC)
+			.addLine("(Alternate unprime trigger)")
 			.addDashedLine();
 	}
 }

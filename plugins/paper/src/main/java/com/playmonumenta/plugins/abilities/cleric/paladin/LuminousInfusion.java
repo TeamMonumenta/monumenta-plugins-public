@@ -33,6 +33,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
@@ -66,6 +67,7 @@ public class LuminousInfusion extends Ability implements AbilityWithChargesOrSta
 			.scoreboardId("LuminousInfusion")
 			.shorthandName("LI")
 			.descriptions(getDescription1(), getDescription2())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Upon activating, your next attack on a Heretic causes an explosion.")
 			.cooldown(COOLDOWN, CHARM_COOLDOWN)
 			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", LuminousInfusion::cast, new AbilityTrigger(AbilityTrigger.Key.SWAP).sneaking(false)))
@@ -267,10 +269,10 @@ public class LuminousInfusion extends Ability implements AbilityWithChargesOrSta
 			.addLine("damage to nearby mobs, knocking them away.")
 			.addLine("*Heretics* take increased damage.").styles(DescriptionUtils.CLERIC_HERETIC)
 			.addLine()
-			.addStat("Damage: %d1R (s) (to non-Heretics)")
-				.statValues(perRegion(a -> a.mDamage, DAMAGE_1[0], DAMAGE_1[1]))
-			.addStat("Damage: %d1R (s) (to Heretics)")
-				.statValues(perRegion(a -> a.mHereticDamage, HERETIC_DAMAGE_1[0], HERETIC_DAMAGE_1[1]))
+			.addStat("Damage: %d (s) (to non-Heretics)")
+				.statValues(perRegion(a -> a.mDamage, DAMAGE_1, UPGRADED_BY_L2))
+			.addStat("Damage: %d (s) (to Heretics)")
+				.statValues(perRegion(a -> a.mHereticDamage, HERETIC_DAMAGE_1, UPGRADED_BY_L2))
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mRadius, RADIUS))
 			.addStat("Charges: %d")
@@ -286,14 +288,14 @@ public class LuminousInfusion extends Ability implements AbilityWithChargesOrSta
 			.addLine("Increase *Luminous Infusion*'s damage and").styles(UNDERLINED)
 			.addLine("ignite all mobs the explosion hits.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Damage: %d1 -> %d2R (s) (to non-Heretics)")
+			.addStatComparison("Damage: %d -> %d (s) (to non-Heretics)")
 			.statValues(
-				perRegion(DAMAGE_1[0], DAMAGE_1[1]),
-				perRegion(a -> a.mDamage, DAMAGE_2[0], DAMAGE_2[1]))
-			.addStatComparison("Damage: %d1 -> %d2R (s) (to Heretics)")
+				perRegion(DAMAGE_1),
+				perRegion(a -> a.mDamage, DAMAGE_2))
+			.addStatComparison("Damage: %d -> %d (s) (to Heretics)")
 			.statValues(
-				perRegion(HERETIC_DAMAGE_1[0], HERETIC_DAMAGE_1[1]),
-				perRegion(a -> a.mHereticDamage, HERETIC_DAMAGE_2[0], HERETIC_DAMAGE_2[1]))
+				perRegion(HERETIC_DAMAGE_1),
+				perRegion(a -> a.mHereticDamage, HERETIC_DAMAGE_2))
 			.addStat("Effect: Fire for %t")
 				.statValues(stat(a -> a.mFireDuration, FIRE_DURATION))
 			.addLine()
@@ -304,6 +306,15 @@ public class LuminousInfusion extends Ability implements AbilityWithChargesOrSta
 				.statValues(stat(a -> a.mBlindDuration, BLIND_DURATION))
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mBlindRadius, BLIND_RADIUS))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.REGION_SCALED_DESC)
+			.addLine()
+			.add(DescriptionUtils.BLIND_DESC)
 			.addDashedLine();
 	}
 }

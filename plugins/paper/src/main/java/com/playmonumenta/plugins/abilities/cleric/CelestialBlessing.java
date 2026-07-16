@@ -26,6 +26,7 @@ import org.bukkit.entity.Player;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 import static com.playmonumenta.plugins.Constants.TICKS_PER_SECOND;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -138,9 +139,9 @@ public class CelestialBlessing extends Ability {
 			.addLine("Damage dealt to mobs during this effect")
 			.addLine("marks them as *Heretics*.").styles(DescriptionUtils.CLERIC_HERETIC)
 			.addLine()
-			.addStat("Effect: +%p1 Damage for %t")
+			.addStat("Effect: +%p Damage for %t")
 				.statValues(
-					stat(a -> a.mExtraDamage, CELESTIAL_1_EXTRA_DAMAGE),
+					stat(a -> a.mExtraDamage, CELESTIAL_1_EXTRA_DAMAGE, UPGRADED_BY_L2),
 					stat(a -> a.mDuration, CELESTIAL_DURATION))
 			.addStat("Effect: +%p Speed for %t")
 				.statValues(
@@ -159,7 +160,7 @@ public class CelestialBlessing extends Ability {
 			.addLine("Increase *Celestial Blessing*'s").styles(UNDERLINED)
 			.addLine("damage boost.")
 			.addLine()
-			.addStatComparison("Effect: +%p1 -> +%p2 Damage")
+			.addStatComparison("Effect: +%p -> +%p Damage")
 				.statValues(
 					stat(CELESTIAL_1_EXTRA_DAMAGE),
 					stat(a -> a.mExtraDamage, CELESTIAL_2_EXTRA_DAMAGE))

@@ -1,6 +1,7 @@
 package com.playmonumenta.plugins.abilities;
 
 import com.playmonumenta.plugins.Plugin;
+import com.playmonumenta.plugins.abilities.mage.elementalist.ElementalSpiritFire;
 import com.playmonumenta.plugins.abilities.mage.elementalist.ElementalSpiritIce;
 import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
@@ -10,8 +11,11 @@ import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.PlayerUtils;
 import com.playmonumenta.plugins.utils.ScoreboardUtils;
 import com.playmonumenta.plugins.utils.StringUtils;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +25,7 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.Style;
 import net.kyori.adventure.text.format.TextColor;
@@ -34,9 +39,12 @@ import static com.playmonumenta.plugins.utils.DescriptionUtils.CLERIC_ARROW;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.DARK_GREY;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.DISABLED;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.GREY;
+import static com.playmonumenta.plugins.utils.DescriptionUtils.INDENT;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.MAGE_ARROW;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.RED;
-import static com.playmonumenta.plugins.utils.DescriptionUtils.REGION_SCALED;
+import static com.playmonumenta.plugins.utils.DescriptionUtils.REGION_ISLES;
+import static com.playmonumenta.plugins.utils.DescriptionUtils.REGION_RING;
+import static com.playmonumenta.plugins.utils.DescriptionUtils.REGION_VALLEY;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.ROGUE_ARROW;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.SCOUT_ARROW;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.SHAMAN_ARROW;
@@ -45,14 +53,52 @@ import static com.playmonumenta.plugins.utils.DescriptionUtils.TRIGGER_TEXT;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.WARLOCK_ARROW;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.WARRIOR_ARROW;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.WHITE;
-import static com.playmonumenta.plugins.utils.DescriptionUtils.actionLine;
 
 @SuppressWarnings("PMD.TooManyStaticImports")
-public class FormattedDescriptionBuilder<T extends Ability> extends DescriptionBuilder<T> {
+public class FormattedDescriptionBuilder<T extends Ability> implements MultiLineDescription<T> {
 	private static final List<Style> ARROW_COLORS = List.of(ALCHEMIST_ARROW, CLERIC_ARROW, MAGE_ARROW, ROGUE_ARROW, SCOUT_ARROW, SHAMAN_ARROW, WARLOCK_ARROW, WARRIOR_ARROW);
 
+	protected final Supplier<AbilityInfo<T>> mInfo;
+	private final List<DescriptionLine<T>> mDescriptions;
 	private final int mDescriptionLevel;
-	private @Nullable Style mArrowColor = null;
+
+	private @Nullable Style mArrowColor;
+	private int mPadding;
+	private LineFlag mDashedLineType;
+	private Style mDashedLineColor;
+
+	// For FDB, treat each DescriptionLine in the list as its own line (usually)!
+	// Some lines will have flags too for things that need to be calculated at runtime.
+	public enum LineFlag {
+		DASHED_LINE,
+		DIAMOND_LINE,
+		DOTTED_LINE,
+
+		// In the future will maybe make CENTER_ALIGN or RIGHT_ALIGN flags, maybe a COLLAPSIBLE one
+		NO_PADDING,
+		CENTER_ALIGN,
+		SMALL_CAPS
+	}
+
+	// For tracking description info per line
+	private record DescriptionLine<T extends Ability>(Description<T> description, EnumSet<LineFlag> flags) {
+		boolean has(LineFlag flag) {
+			return flags.contains(flag);
+		}
+	}
+
+	private record ComponentLine(Component component, EnumSet<LineFlag> flags) {
+		static final EnumSet<LineFlag> HORIZONTAL_LINE_FLAGS =
+			EnumSet.of(LineFlag.DASHED_LINE, LineFlag.DIAMOND_LINE, LineFlag.DOTTED_LINE);
+
+		boolean isHorizontalLine() {
+			return !Collections.disjoint(flags, HORIZONTAL_LINE_FLAGS);
+		}
+
+		boolean has(LineFlag flag) {
+			return flags.contains(flag);
+		}
+	}
 
 	public FormattedDescriptionBuilder() {
 		this(() -> null);
@@ -63,18 +109,62 @@ public class FormattedDescriptionBuilder<T extends Ability> extends DescriptionB
 	}
 
 	public FormattedDescriptionBuilder(Supplier<AbilityInfo<T>> info, int level) {
-		super(info);
+		mInfo = info;
+		mDescriptions = new ArrayList<>();
 		mDescriptionLevel = level;
+
+		mArrowColor = null;
+		mPadding = 8;
+		mDashedLineType = LineFlag.DIAMOND_LINE;
+		mDashedLineColor = BLACK;
 	}
 
-	public FormattedDescriptionBuilder<T> arrowColor(Style color) {
+	public FormattedDescriptionBuilder<T> arrowColor(@Nullable Style color) {
 		mArrowColor = color;
 		return this;
 	}
 
-	@Override
-	public FormattedDescriptionBuilder<T> add(Description<T> description) {
-		mDescriptions.add(description);
+	public FormattedDescriptionBuilder<T> padding(int padding) {
+		mPadding = padding;
+		return this;
+	}
+
+	public FormattedDescriptionBuilder<T> dashedLineType(LineFlag flag) {
+		mDashedLineType = flag;
+		return this;
+	}
+
+	public FormattedDescriptionBuilder<T> dashedLineColor(Style color) {
+		mDashedLineColor = color;
+		return this;
+	}
+
+	public FormattedDescriptionBuilder<T> cloneSettings() {
+		return new FormattedDescriptionBuilder<>(mInfo, mDescriptionLevel)
+			.arrowColor(mArrowColor)
+			.padding(mPadding)
+			.dashedLineType(mDashedLineType)
+			.dashedLineColor(mDashedLineColor);
+	}
+
+	// Internal method; should typically not be used
+	public FormattedDescriptionBuilder<T> add(Description<T> description, LineFlag... flags) {
+		if (description instanceof FormattedDescriptionBuilder<T> fdb) {
+			mDescriptions.addAll(fdb.mDescriptions);
+		} else {
+			EnumSet<LineFlag> flagSet = EnumSet.noneOf(LineFlag.class);
+			flagSet.addAll(Arrays.asList(flags));
+			mDescriptions.add(new DescriptionLine<>(description, flagSet));
+		}
+		return this;
+	}
+
+	public FormattedDescriptionBuilder<T> add(Description<T> description, EnumSet<LineFlag> flags) {
+		if (description instanceof FormattedDescriptionBuilder<T> fdb) {
+			mDescriptions.addAll(fdb.mDescriptions);
+		} else {
+			mDescriptions.add(new DescriptionLine<>(description, flags));
+		}
 		return this;
 	}
 
@@ -85,13 +175,24 @@ public class FormattedDescriptionBuilder<T extends Ability> extends DescriptionB
 	public static class StatValue<S extends Ability> {
 		private final BiFunction<S, Player, ? extends Number> mRealValue;
 		private final BiFunction<S, Player, ? extends Number> mBaseValue;
-		private final boolean mInvertColor;
+		private final EnumSet<StatFlag> mFlags = EnumSet.noneOf(StatFlag.class);
+
+		public enum StatFlag {
+			// mutually exclusive, controlling level behavior
+			UPGRADED_BY_L2,
+			UPGRADED_BY_ENHANCE,
+			UPGRADED_BY_BOTH,
+			DISABLE,
+
+			INVERT_CHARM_COLOR,
+			REGION_SCALED
+		}
 
 		/**
 		 * Used on abilities that repeat the same stat across multiple levels. i.e. 6 -> 12 damage.
 		 * Helps define formatting behavior (i.e. which level to display charm bonus, which level to strike out)
 		 */
-		public enum StatLevel {
+		public enum LevelBehavior {
 			ENABLED(a -> false, a -> true), // never greyed out; always shows charm bonus
 			DISABLED(a -> true, a -> false), // always greyed out, never shows charm bonus
 
@@ -104,105 +205,113 @@ public class FormattedDescriptionBuilder<T extends Ability> extends DescriptionB
 			NOT_ENHANCED_2(a -> a.isEnhanced() && a.isLevelTwo(), a -> !a.isEnhanced() && a.isLevelTwo()),
 			ENHANCED(a -> false, Ability::isEnhanced),
 
-			// value changes between Level 1 and Enhancement
-			LEVEL_1_E(Ability::isEnhanced, a -> !a.isEnhanced());
+			// value changes between Level 1 and Enhancement only
+			NOT_ENHANCED_1_EXCLUSIVE(Ability::isEnhanced, a -> !a.isEnhanced());
 
-			private final Predicate<Ability> mGreyCondition;
+			private final Predicate<Ability> mDisableCondition;
 			private final Predicate<Ability> mCharmBonusCondition;
 
-			StatLevel(Predicate<Ability> strikeoutCondition, Predicate<Ability> charmBonusCondition) {
-				mGreyCondition = strikeoutCondition;
+			LevelBehavior(Predicate<Ability> disableCondition, Predicate<Ability> charmBonusCondition) {
+				mDisableCondition = disableCondition;
 				mCharmBonusCondition = charmBonusCondition;
 			}
 		}
 
 		public StatValue(BiFunction<S, Player, ? extends Number> baseValue) {
-			this(baseValue, baseValue, false);
+			this(baseValue, baseValue);
 		}
 
 		public StatValue(BiFunction<S, Player, ? extends Number> realValue, BiFunction<S, Player, ? extends Number> baseValue) {
-			this(realValue, baseValue, false);
-		}
-
-		public StatValue(BiFunction<S, Player, ? extends Number> realValue, BiFunction<S, Player, ? extends Number> baseValue, boolean invertColor) {
 			mRealValue = realValue;
 			mBaseValue = baseValue;
-			mInvertColor = invertColor;
 		}
 
-		public static <S extends Ability> StatValue<S> stat(Number baseValue) {
-			return new StatValue<>((a, p) -> baseValue);
+		public StatValue<S> addFlags(StatFlag... flags) {
+			mFlags.addAll(Arrays.asList(flags));
+			return this;
 		}
 
-		public static <S extends Ability> StatValue<S> stat(BiFunction<S, Player, ? extends Number> baseValueGetter) {
-			return new StatValue<>(baseValueGetter);
+		public StatValue<S> addFlags(EnumSet<StatFlag> flags) {
+			mFlags.addAll(flags);
+			return this;
 		}
 
-		public static <S extends Ability> StatValue<S> stat(Function<S, ? extends Number> realValue, Number baseValue) {
-			return new StatValue<>((a, p) -> realValue.apply(a), (a, p) -> baseValue);
+		// Static factory methods for abilities to use
+		public static <S extends Ability> StatValue<S> stat(Number baseValue, StatFlag... flags) {
+			return new StatValue<S>((a, p) -> baseValue).addFlags(flags);
 		}
 
-		public static <S extends Ability> StatValue<S> stat(BiFunction<S, Player, ? extends Number> realValueGetter, BiFunction<S, Player, ? extends Number> baseValueGetter) {
-			return new StatValue<>(realValueGetter, baseValueGetter);
+		public static <S extends Ability> StatValue<S> stat(BiFunction<S, Player, ? extends Number> baseValueGetter, StatFlag... flags) {
+			return new StatValue<>(baseValueGetter).addFlags(flags);
 		}
 
-		public static <S extends Ability> StatValue<S> perRegion(Number... baseValues) {
-			BiFunction<S, Player, ? extends Number> baseValueGetter = (a, p) -> {
-				if (baseValues.length <= 3) {
-					return AbilityUtils.getRegionScaled(p, baseValues);
-				} else {
-					throw new IllegalArgumentException("StatValue.perRegion() only accepts 2 or 3 region values!");
-				}
-			};
-			return new StatValue<>(baseValueGetter);
+		public static <S extends Ability> StatValue<S> stat(Function<S, ? extends Number> realValue, Number baseValue, StatFlag... flags) {
+			return new StatValue<S>((a, p) -> realValue.apply(a), (a, p) -> baseValue).addFlags(flags);
 		}
 
-		public static <S extends Ability> StatValue<S> perRegion(Function<S, ? extends Number> realValue, Number... baseValues) {
-			BiFunction<S, Player, ? extends Number> baseValueGetter = (a, p) -> {
-				if (baseValues.length <= 3) {
-					return AbilityUtils.getRegionScaled(p, baseValues);
-				} else {
-					throw new IllegalArgumentException("StatValue.perRegion() only accepts 2 or 3 region values!");
-				}
-			};
-			return new StatValue<>((a, p) -> realValue.apply(a), baseValueGetter);
+		public static <S extends Ability> StatValue<S> stat(BiFunction<S, Player, ? extends Number> realValueGetter, BiFunction<S, Player, ? extends Number> baseValueGetter, StatFlag... flags) {
+			return new StatValue<>(realValueGetter, baseValueGetter).addFlags(flags);
 		}
 
-		public static <S extends Ability> StatValue<S> perLevel(Number... baseValues) {
-			BiFunction<S, Player, ? extends Number> baseValueGetter = (a, p) -> {
-				if (baseValues.length == 2) {
-					return (a == null || a.isLevelOne()) ? baseValues[0] : baseValues[1];
-				} else {
-					throw new IllegalArgumentException("StatValue.perLevel() only accepts 2 values!");
-				}
-			};
-			return new StatValue<>(baseValueGetter);
+		public static <S extends Ability> StatValue<S> perRegion(double[] regionalValues, StatFlag... flags) {
+			if (regionalValues.length == 2) {
+				return perRegion(regionalValues[0], regionalValues[1], flags);
+			} else if (regionalValues.length == 3) {
+				return perRegion(regionalValues[0], regionalValues[1], regionalValues[2], flags);
+			} else {
+				throw new IllegalArgumentException("perRegion array should only have 2 or 3 values!");
+			}
 		}
 
-		public static <S extends Ability> StatValue<S> perLevel(Function<S, ? extends Number> realValue, Number... baseValues) {
-			BiFunction<S, Player, ? extends Number> baseValue = (a, p) -> {
-				if (baseValues.length == 2) {
-					return (a == null || a.isLevelOne()) ? baseValues[0] : baseValues[1];
-				} else {
-					throw new IllegalArgumentException("StatValue.perLevel() only accepts 2 values!");
-				}
-			};
-			return new StatValue<>((a, p) -> realValue.apply(a), baseValue);
+		public static <S extends Ability> StatValue<S> perRegion(Function<S, ? extends Number> realValue, double[] regionalValues, StatFlag... flags) {
+			if (regionalValues.length == 2) {
+				return perRegion(realValue, regionalValues[0], regionalValues[1], flags);
+			} else if (regionalValues.length == 3) {
+				return perRegion(realValue, regionalValues[0], regionalValues[1], regionalValues[2], flags);
+			} else {
+				throw new IllegalArgumentException("perRegion array should only have 2 or 3 values!");
+			}
 		}
 
-		public static <S extends Ability> StatValue<S> cooldown(int baseValue) {
-			return new StatValue<>((a, p) -> a.getCharmCooldown(baseValue), (a, p) -> baseValue, true);
+		public static <S extends Ability> StatValue<S> perRegion(Number region1, Number region2, StatFlag... flags) {
+			return new StatValue<S>((a, p) -> AbilityUtils.getRegionScaled(p, region1, region2)).addFlags(StatFlag.REGION_SCALED).addFlags(flags);
 		}
 
-		public static <S extends Ability> StatValue<S> scoreboard(String objective) {
-			return new StatValue<>((a, p) -> ScoreboardUtils.getScoreboardValue(p, objective).orElse(0));
+		public static <S extends Ability> StatValue<S> perRegion(Number region1, Number region2, Number region3, StatFlag... flags) {
+			return new StatValue<S>((a, p) -> AbilityUtils.getRegionScaled(p, region1, region2, region3)).addFlags(StatFlag.REGION_SCALED).addFlags(flags);
+		}
+
+		public static <S extends Ability> StatValue<S> perRegion(Function<S, ? extends Number> realValue, Number region1, Number region2, StatFlag... flags) {
+			return new StatValue<S>((a, p) -> realValue.apply(a), (a, p) -> AbilityUtils.getRegionScaled(p, region1, region2)).addFlags(StatFlag.REGION_SCALED).addFlags(flags);
+		}
+
+		public static <S extends Ability> StatValue<S> perRegion(Function<S, ? extends Number> realValue, Number region1, Number region2, Number region3, StatFlag... flags) {
+			return new StatValue<S>((a, p) -> realValue.apply(a), (a, p) -> AbilityUtils.getRegionScaled(p, region1, region2, region3)).addFlags(StatFlag.REGION_SCALED).addFlags(flags);
+		}
+
+		public static <S extends Ability> StatValue<S> perLevel(Number level1, Number level2, StatFlag... flags) {
+			return new StatValue<S>((a, p) -> (a == null || a.isLevelOne()) ? level1 : level2).addFlags(flags);
+		}
+
+		public static <S extends Ability> StatValue<S> perLevel(Function<S, ? extends Number> realValue, Number level1, Number level2, StatFlag... flags) {
+			return new StatValue<S>((a, p) -> realValue.apply(a), (a, p) -> (a == null || a.isLevelOne()) ? level1 : level2).addFlags(flags);
+		}
+
+		public static <S extends Ability> StatValue<S> cooldown(int baseValue, StatFlag... flags) {
+			EnumSet<StatFlag> newFlags = EnumSet.of(StatFlag.INVERT_CHARM_COLOR);
+			newFlags.addAll(List.of(flags));
+			return new StatValue<S>((a, p) -> a.getCharmCooldown(baseValue), (a, p) -> baseValue).addFlags(newFlags);
+		}
+
+		public static <S extends Ability> StatValue<S> scoreboard(String objective, StatFlag... flags) {
+			return new StatValue<S>((a, p) -> ScoreboardUtils.getScoreboardValue(p, objective).orElse(0)).addFlags(flags);
 		}
 
 		/**
 		 * <p>Creates a Component containing the numerical value of the stat, alongside any bonus from charms.
 		 * Only displays charm bonus when the ability is at the corresponding level.
 		 * The number format depends on the content of the placeholder string in the description.
-		 * The placeholder string has format "%[formatOption][disableChar?][regionScaled?]".</p>
+		 * The placeholder string has format "%[formatOption]".</p>
 		 *
 		 * <p>formatOption: required. Determines how the stat value is represented.
 		 * <ul>
@@ -210,13 +319,6 @@ public class FormattedDescriptionBuilder<T extends Ability> extends DescriptionB
 		 * <li>%p = percentage, i.e. 20%</li>
 		 * <li>%r = radius/range, i.e. 2.5 Blocks</li>
 		 * <li>%t = time, i.e. 2.5s </li>
-		 * </ul></p>
-		 *
-		 * <p>levelOption: not required. Determines how the stat should behave when other levels are selected.
-		 * Used when a stat (for example, damage) gets upgraded from L1 to L2. L1 should grey out if L2 is selected.
-		 * <ul>
-		 * <li>%d1 = this is the stat at level 1.</li>
-		 * <li>%d2 = this is the stat at level 2.</li>
 		 * </ul></p>
 		 *
 		 * @param ability the ability this stat value is for
@@ -229,59 +331,45 @@ public class FormattedDescriptionBuilder<T extends Ability> extends DescriptionB
 				hasSign = true;
 				placeholder = placeholder.substring(1);
 			}
-			boolean regionScaled = placeholder.contains("R");
-			if (regionScaled) {
-				placeholder = placeholder.replace("R", "");
-			}
 
-			String formatOption = (placeholder.length() >= 2) ? placeholder.substring(1, 2) : "d";
-			String levelOption = (placeholder.length() >= 3) ? placeholder.substring(2) : "0";
-
+			char formatOption = placeholder.charAt(1);
 			Function<Double, String> valueFormat = switch (formatOption) {
-				case "r" -> value -> StringUtils.to2DP(value) + " Blocks";
-				case "p" -> StringUtils::multiplierToPercentageWithSign;
-				case "t" -> value -> StringUtils.ticksToSeconds(value) + "s";
+				case 'r' -> value -> StringUtils.to2DP(value) + " Blocks";
+				case 'p' -> StringUtils::multiplierToPercentageWithSign;
+				case 't' -> value -> StringUtils.ticksToSeconds(value) + "s";
 				default -> StringUtils::to2DP; // case 'd'
 			};
 
-			StatLevel level = switch (descriptionLevel) {
-				case 1 -> switch (levelOption) {
-					case "1" -> StatLevel.LEVEL_1; // this stat gets upgraded by L2
-					case "1u" -> StatLevel.LEVEL_1_E; // this stat gets upgraded by ONLY the enhance
-					case "1e" -> StatLevel.NOT_ENHANCED_1; // this stat gets upgraded by both L2 and enhance
-					default -> StatLevel.ENABLED;
-				};
-				case 2 -> switch (levelOption) {
-					case "1", "1e" -> StatLevel.DISABLED; // this L1 stat should appear disabled since it's replaced by L2
-					case "2e" -> StatLevel.NOT_ENHANCED_2; // this L2 stat gets upgraded by the enhance
-					default -> StatLevel.LEVEL_2;
-				};
-				case 3 -> switch (levelOption) {
-					case "1e", "2e", "1u" -> StatLevel.DISABLED; // this L1/L2 stat should appear disabled since it's replaced by enhance
-					default -> StatLevel.ENHANCED;
-				};
-				default -> StatLevel.ENABLED;
-			};
+			LevelBehavior level = getLevelBehavior(descriptionLevel);
+			boolean invertColor = mFlags.contains(StatFlag.INVERT_CHARM_COLOR);
+			boolean regionScaled = mFlags.contains(StatFlag.REGION_SCALED);
 
 			Component output = Component.text((hasSign ? "+" : "") + valueFormat.apply(mBaseValue.apply(ability, player).doubleValue()));
-			if (regionScaled) {
-				output = output.style(REGION_SCALED);
+
+			// Only give region-scaled values a region-corresponding color if the player has R2/R3 unlocked
+			if (regionScaled && player != null && (PlayerUtils.hasUnlockedIsles(player) || PlayerUtils.hasUnlockedRing(player))) {
+				Style regionStyle = switch (ServerProperties.getRegion(player)) {
+					case ISLES -> REGION_ISLES;
+					case RING -> REGION_RING;
+					default -> REGION_VALLEY;
+				};
+				output = output.style(regionStyle);
 			}
 			if (ability == null) {
-				if (level == StatLevel.DISABLED) {
+				if (level == LevelBehavior.DISABLED) {
 					return output.style(DISABLED);
 				}
 				return output;
-			} else if (level.mGreyCondition.test(ability)) {
+			} else if (level.mDisableCondition.test(ability)) {
 				return output.style(DISABLED);
 			} else if (level.mCharmBonusCondition.test(ability)) {
 				double diff = mRealValue.apply(ability, player).doubleValue() - mBaseValue.apply(ability, player).doubleValue();
 				if (Math.abs(diff) > 0.001) {
 					boolean positive = diff >= 0;
 					String sign = positive ? "+" : "";
-					TextColor color = CharmManager.getCharmEffectColor(positive, mInvertColor, false); // Don't use pink in the skill descriptions
+					TextColor color = CharmManager.getCharmEffectColor(positive, invertColor, false); // Don't use pink in the skill descriptions
 
-					if (formatOption.equals("r")) {
+					if (formatOption == 'r') {
 						output = Component.text((hasSign ? "+" : "") + StringUtils.to2DP(mBaseValue.apply(ability, player).doubleValue()))
 							.append(Component.text(" (" + sign + StringUtils.to2DP(diff) + ") ", color))
 							.append(Component.text("Blocks"));
@@ -294,25 +382,55 @@ public class FormattedDescriptionBuilder<T extends Ability> extends DescriptionB
 				return output;
 			}
 		}
+
+		private LevelBehavior getLevelBehavior(int descriptionLevel) {
+			LevelBehavior level;
+			if (mFlags.contains(StatFlag.DISABLE)) {
+				level = LevelBehavior.DISABLED;
+			} else {
+				level = switch (descriptionLevel) {
+					case 1 -> {
+						if (mFlags.contains(StatFlag.UPGRADED_BY_L2)) {
+							yield LevelBehavior.LEVEL_1;
+						}
+						if (mFlags.contains(StatFlag.UPGRADED_BY_ENHANCE)) {
+							yield LevelBehavior.NOT_ENHANCED_1_EXCLUSIVE;
+						}
+						if (mFlags.contains(StatFlag.UPGRADED_BY_BOTH)) {
+							yield LevelBehavior.NOT_ENHANCED_1;
+						}
+						yield LevelBehavior.ENABLED;
+					}
+					case 2 -> {
+						if (mFlags.contains(StatFlag.UPGRADED_BY_ENHANCE)) {
+							yield LevelBehavior.NOT_ENHANCED_2;
+						}
+						yield LevelBehavior.LEVEL_2;
+					}
+					case 3 -> LevelBehavior.ENHANCED;
+					default -> LevelBehavior.ENABLED;
+				};
+			}
+			return level;
+		}
 	}
 
 	/**
-	 * Inserts a placeholder for a width-adaptive dashed line.
-	 * Will be replaced with the correct width at the final get() method in the builder.
-	 * @see FormattedDescriptionBuilder#get(Ability, Player)
-	 * @see FormattedDescriptionBuilder#applyDashedLines(Component)
+	 * Inserts a width-adaptive dashed line.
+	 * Will be replaced with the correct width at the final getLines() method.
+	 * @see FormattedDescriptionBuilder#getLines(Ability, Player)
 	 */
 	public FormattedDescriptionBuilder<T> addDashedLine() {
-		return add((a, p) -> Component.text("---"));
+		return add((a, p) -> Component.space(), mDashedLineType);
 	}
 
 	public FormattedDescriptionBuilder<T> addLine() {
-		return add((a, p) -> Component.newline().appendSpace());
+		return add((a, p) -> Component.space());
 	}
 
 	public FormattedDescriptionBuilder<T> addLine(String string) {
 		return add((a, p) -> {
-			Component line = Component.text(" " + string, GREY);
+			Component line = Component.text(string, GREY);
 
 			if (!(string.startsWith("*") && string.endsWith("*"))) {
 				line = line.replaceText(builder -> {
@@ -326,20 +444,17 @@ public class FormattedDescriptionBuilder<T extends Ability> extends DescriptionB
 				});
 			}
 
-			return line.appendNewline().appendSpace();
+			return line;
 		});
-	}
-
-	public FormattedDescriptionBuilder<T> tab() {
-		return add((a, p) -> Component.text(" ".repeat(5)));
 	}
 
 	public FormattedDescriptionBuilder<T> addListItem(String str) {
 		return add((a, p) -> {
 			Component value = Component.text(str, WHITE);
-			value = applyStatStyling(value);
 
-			return Component.text(" ".repeat(5)).append(Component.text("- ", DARK_GREY)).append(value).appendNewline().appendSpace();
+			value = applyParentheticalStyle(value);
+
+			return Component.text(INDENT + "• ", DARK_GREY).append(value);
 		});
 	}
 
@@ -350,9 +465,10 @@ public class FormattedDescriptionBuilder<T extends Ability> extends DescriptionB
 			Component label = Component.text(nameAndValue[0] + ":", GREY);
 			Component value = Component.text(nameAndValue.length > 1 ? nameAndValue[1] : "", WHITE);
 
-			value = applyStatStyling(value);
+			value = applyPrepositionStyle(value);
+			value = applyParentheticalStyle(value);
 
-			return Component.text(" ▶ ", getArrowColor()).append(label).append(value).appendNewline().appendSpace();
+			return Component.text("▶ ", getArrowColor()).append(label).append(value);
 		});
 	}
 
@@ -365,49 +481,61 @@ public class FormattedDescriptionBuilder<T extends Ability> extends DescriptionB
 			Component arrow = Component.text(" →", GREY);
 			Component newValue = Component.text(parts[2], WHITE);
 
-			// We want 2 -> 4 Blocks, not 2 Blocks -> 4 Blocks!
 			oldValue = oldValue.replaceText(builder -> {
-				builder.match("%r(\\w*)");
-				builder.replacement((matchResult, b) -> b.content("%d" + matchResult.group(1)));
+				// We want 2 -> 4 Blocks, not 2 Blocks -> 4 Blocks!
+				builder.match("%r");
+				builder.replacement((matchResult, b) -> b.content("%d"));
+			}).replaceText(builder -> {
+				// Add a text flag so that the later .statValues() call knows to disable stats to the left of the arrow
+				builder.match("\\+?%[dprt]\\w*");
+				builder.replacement((matchResult, b) -> b.content(matchResult.group() + "DISABLE"));
 			});
 
-			newValue = applyStatStyling(newValue);
+			newValue = applyPrepositionStyle(newValue);
+			newValue = applyParentheticalStyle(newValue);
 
-			return Component.text(" ▶ ", getArrowColor()).append(label).append(oldValue).append(arrow).append(newValue).appendNewline().appendSpace();
-		});
-	}
-
-	/**
-	 * Applies consistent styling for stats, such as automatically coloring certain prepositions or parentheticals.
-	 * @param component the component to style
-	 * @return the styled component
-	 */
-	private static Component applyStatStyling(Component component) {
-		return component.replaceText(builder -> {
-			// Prepositions like "for" in "20% Slowness for 5s" should be GREY
-			builder.match("\\s(for|every|over|of|per|if|to|\\+)\\s|,");
-			builder.replacement((matchResult, b) -> b.style(GREY));
-		}).replaceText(builder -> {
-			// Parentheticals in stats "(max 4 mobs)" should be DARK_GREY
-			builder.match("\\(.*?\\)");
-			builder.replacement((matchResult, b) -> b.style(DARK_GREY));
+			return Component.text("▶ ", getArrowColor()).append(label).append(oldValue).append(arrow).append(newValue);
 		});
 	}
 
 	public FormattedDescriptionBuilder<T> addIf(BiPredicate<T, Player> condition, UnaryOperator<FormattedDescriptionBuilder<T>> descApplier) {
-		return add((a, p) -> condition.test(a, p) ? descApplier.apply(new FormattedDescriptionBuilder<>(mInfo, mDescriptionLevel)).get(a, p) : Component.empty());
+		FormattedDescriptionBuilder<T> otherDescription = descApplier.apply(cloneSettings());
+
+		for (DescriptionLine<T> line : otherDescription.mDescriptions) {
+			Description<T> conditionalLine = (a, p) -> condition.test(a, p) ? line.description().get(a, p) : Component.empty();
+			add(conditionalLine, line.flags());
+		}
+		return this;
 	}
 
 	public FormattedDescriptionBuilder<T> addIfElse(BiPredicate<T, Player> condition, UnaryOperator<FormattedDescriptionBuilder<T>> descIfTrue, UnaryOperator<FormattedDescriptionBuilder<T>> descIfFalse) {
-		return add((a, p) -> condition.test(a, p) ? descIfTrue.apply(new FormattedDescriptionBuilder<>(mInfo, mDescriptionLevel)).get(a, p) : descIfFalse.apply(new FormattedDescriptionBuilder<>(mInfo, mDescriptionLevel)).get(a, p));
+		FormattedDescriptionBuilder<T> trueDescription = descIfTrue.apply(cloneSettings());
+		FormattedDescriptionBuilder<T> falseDescription = descIfFalse.apply(cloneSettings());
+
+		for (DescriptionLine<T> line : trueDescription.mDescriptions) {
+			Description<T> conditionalLine = (a, p) -> condition.test(a, p) ? line.description().get(a, p) : Component.empty();
+			add(conditionalLine, line.flags());
+		}
+		for (DescriptionLine<T> line : falseDescription.mDescriptions) {
+			Description<T> conditionalLine = (a, p) -> condition.test(a, p) ? Component.empty() : line.description().get(a, p);
+			add(conditionalLine, line.flags());
+		}
+		return this;
 	}
 
 	public <S extends Ability> FormattedDescriptionBuilder<T> addOtherAbility(Supplier<AbilityInfo<S>> otherInfo, Class<S> otherClass, UnaryOperator<FormattedDescriptionBuilder<S>> descApplier) {
-		FormattedDescriptionBuilder<S> otherDescription = descApplier.apply(new FormattedDescriptionBuilder<>(otherInfo, mDescriptionLevel));
-		return add((a, p) -> otherDescription.get(Plugin.getInstance().mAbilityManager.getPlayerAbilityIgnoringSilence(p, otherClass), p));
+		FormattedDescriptionBuilder<S> otherDescription = descApplier.apply(new FormattedDescriptionBuilder<>(otherInfo, mDescriptionLevel).arrowColor(mArrowColor));
+
+		// Need to convert all Description<S> into Description<T>, then add them all to our mDescriptions
+		for (DescriptionLine<S> line : otherDescription.mDescriptions) {
+			Description<S> otherLineDescription = line.description();
+			Description<T> convertedDescription = (a, p) -> otherLineDescription.get(Plugin.getInstance().mAbilityManager.getPlayerAbilityIgnoringSilence(p, otherClass), p);
+			add(convertedDescription, line.flags());
+		}
+		return this;
 	}
 
-	public FormattedDescriptionBuilder<T> addCharmEffects() {
+	public FormattedDescriptionBuilder<T> addCharmEffects(Player player) {
 		AbilityInfo<T> ability = mInfo.get();
 		if (ability == null) {
 			return this;
@@ -417,45 +545,56 @@ public class FormattedDescriptionBuilder<T extends Ability> extends DescriptionB
 			return this;
 		}
 
-		return add((a, p) -> {
-			if (p == null || !PlayerUtils.hasUnlockedRing(p)) {
-				return Component.empty();
-			}
+		if (!PlayerUtils.hasUnlockedRing(player)) {
+			return this;
+		}
 
-			boolean charmsEnabled = ServerProperties.getAbilityEnhancementsEnabled(p);
+		boolean charmsEnabled = ServerProperties.getAbilityEnhancementsEnabled(player);
 
-			Component component = Component.text(" ▶ ", getArrowColor()).append(Component.text("Charm Effects: ", GREY));
-
-			HashSet<Map.Entry<String, Double>> charmEffects = new HashSet<>(CharmManager.getInstance().getSummaryOfAllAttributes(p, CharmManager.CharmType.NORMAL).entrySet());
-			charmEffects.removeIf(entry -> !entry.getKey().contains(abilityName));
-
-			// let's sort them in terms of their order of definition
-			List<String> effectOrder = Plugin.getInstance().mCharmManager.mCharmEffectList;
-			List<Map.Entry<String, Double>> sortedEffects = charmEffects.stream()
-				.sorted(Comparator.comparingInt(entry -> effectOrder.indexOf(CharmManager.getPlainEffectName(entry.getKey()))))
-				.toList();
-
-			if (sortedEffects.isEmpty()) {
-				return component.append(Component.text("None", DARK_GREY)).appendNewline().appendSpace();
+		HashSet<Map.Entry<String, Double>> charmEffects = new HashSet<>(CharmManager.getInstance().getSummaryOfAllAttributes(player, CharmManager.CharmType.NORMAL).entrySet());
+		charmEffects.removeIf(entry -> {
+			if (ability == ElementalSpiritFire.INFO) {
+				// Because it has "Fire/Ice Elemental Spirit X" charm effects
+				return !entry.getKey().contains("Elemental Spirit");
 			} else {
-				if (!charmsEnabled) {
-					component = component.append(Component.text("Disabled", RED));
-				}
-				component = component.appendNewline().appendSpace();
-				for (Map.Entry<String, Double> entry : sortedEffects) {
-					String effectName = CharmManager.getPlainEffectName(entry.getKey());
-					double value = entry.getValue();
-
-					Style style = charmsEnabled ? Style.style(CharmManager.getCharmEffectColor(value > 0, effectName)) : DISABLED;
-					Component effect = Component.text((value > 0 ? "+" : "") + StringUtils.to2DP(value) + (entry.getKey().contains("%") ? "% " : " ") + effectName, style);
-					Component line = Component.text("      - ", DARK_GREY).append(effect);
-
-					component = component.append(line).appendNewline().appendSpace();
-				}
+				return !entry.getKey().contains(abilityName);
 			}
-
-			return component;
 		});
+
+		// let's sort them in terms of their order of definition
+		List<String> effectOrder = Plugin.getInstance().mCharmManager.mCharmEffectList;
+		List<Map.Entry<String, Double>> sortedEffects = charmEffects.stream()
+			.sorted(Comparator.comparingInt(entry -> effectOrder.indexOf(CharmManager.getPlainEffectName(entry.getKey()))))
+			.toList();
+
+		if (sortedEffects.isEmpty()) {
+			addStat("Charm Effects: *None*").styles(DARK_GREY);
+		} else {
+			if (charmsEnabled) {
+				addStat("Charm Effects:");
+			} else {
+				addStat("Charm Effects: *Disabled*").styles(RED);
+			}
+			for (Map.Entry<String, Double> entry : sortedEffects) {
+				String effectName = CharmManager.getPlainEffectName(entry.getKey());
+				double value = entry.getValue();
+
+				Style style = charmsEnabled ? Style.style(CharmManager.getCharmEffectColor(value > 0, effectName)) : DISABLED;
+				String effectString = (value > 0 ? "+" : "") + StringUtils.to2DP(value) + (entry.getKey().contains("%") ? "% " : " ") + effectName;
+				addListItem("*" + effectString + "*").styles(style);
+			}
+		}
+
+		return this;
+	}
+
+	public FormattedDescriptionBuilder<T> flags(LineFlag... flags) {
+		if (mDescriptions.isEmpty()) {
+			throw new IllegalStateException("No descriptions to apply flags to!");
+		}
+
+		DescriptionLine<T> previousLine = mDescriptions.removeLast();
+		return add(previousLine.description(), flags);
 	}
 
 	/**
@@ -470,20 +609,25 @@ public class FormattedDescriptionBuilder<T extends Ability> extends DescriptionB
 			throw new IllegalStateException("No descriptions to apply stat values to!");
 		}
 
-		Description<T> lastDescription = mDescriptions.remove(mDescriptions.size() - 1);
+		DescriptionLine<T> previousLine = mDescriptions.removeLast();
 		return add((a, p) -> {
-			Component component = lastDescription.get();
+			Component component = previousLine.description().get();
 
 			for (StatValue<T> statValue : statValues) {
 				component = component.replaceText(builder -> {
-					builder.match("\\+?%[dprt]\\w*");
+					builder.match("(\\+?%[dprt])\\w*");
 					builder.once();
-					builder.replacement((matchResult, b) -> statValue.get(a, p, matchResult.group(), mDescriptionLevel));
+					builder.replacement((matchResult, b) -> {
+						if (matchResult.group().contains("DISABLE")) {
+							statValue.addFlags(StatValue.StatFlag.DISABLE);
+						}
+						return statValue.get(a, p, matchResult.group(1), mDescriptionLevel);
+					});
 				});
 			}
 
 			return component;
-		});
+		}, previousLine.flags());
 	}
 
 	public FormattedDescriptionBuilder<T> styles(Style... styles) {
@@ -502,43 +646,145 @@ public class FormattedDescriptionBuilder<T extends Ability> extends DescriptionB
 			throw new IllegalStateException("No descriptions to apply styles to!");
 		}
 
-		Description<T> lastDescription = mDescriptions.remove(mDescriptions.size() - 1);
+		DescriptionLine<T> previousLine = mDescriptions.removeLast();
 		return add((a, p) -> {
-			Component component = lastDescription.get();
+			Component component = previousLine.description().get();
 			for (Style style : styles) {
 				component = component.replaceText(builder -> {
 					builder.match("\\*(.*?)\\*");
 					builder.once();
-					builder.replacement((matchResult, b) -> Component.text(matchResult.group(1), style));
+					builder.replacement((matchResult, b) -> b.content(matchResult.group(1)).style(style));
 				});
 			}
 			return component;
+		}, previousLine.flags());
+	}
+
+	public FormattedDescriptionBuilder<T> addTrigger() {
+		return addTrigger(0);
+	}
+
+	public FormattedDescriptionBuilder<T> addTrigger(int index) {
+		return addTrigger(index, null);
+	}
+
+	public FormattedDescriptionBuilder<T> addTrigger(int index, @Nullable String extraCondition, LineFlag... flags) {
+		return add((a, p) -> {
+			AbilityTriggerInfo<T> triggerInfo = getTriggerInfo(index, p);
+			return triggerInfo == null ? Component.empty() : triggerInfo.getTriggerComponent();
+		}).add((a, p) -> {
+			AbilityTriggerInfo<T> triggerInfo = getTriggerInfo(index, p);
+			return triggerInfo == null ? Component.empty() : triggerInfo.getRequirementComponent(extraCondition);
+		}, flags);
+	}
+
+	private @Nullable AbilityTriggerInfo<T> getTriggerInfo(int index, @Nullable Player p) {
+		AbilityInfo<T> info = mInfo.get();
+		if (info == null) {
+			return null;
+		}
+		List<AbilityTriggerInfo<T>> triggers = info.getTriggers();
+		if (index > triggers.size()) {
+			return null;
+		}
+		AbilityTriggerInfo<T> triggerInfo = triggers.get(index);
+		if (p == null) {
+			return triggerInfo;
+		} else {
+			return triggerInfo.withCustomTrigger(info, p);
+		}
+	}
+
+	public FormattedDescriptionBuilder<T> addCustomTrigger(String trigger, LineFlag... flags) {
+		return add((a, p) -> Component.text("Trigger: ", TRIGGER_LABEL).append(Component.text(trigger, TRIGGER_TEXT)), flags);
+	}
+
+	public FormattedDescriptionBuilder<T> addAction(String string, Style style) {
+		return add((a, p) -> DescriptionUtils.actionLine(string, style), LineFlag.NO_PADDING);
+	}
+
+	public FormattedDescriptionBuilder<T> addAction(Component component) {
+		return add((a, p) -> DescriptionUtils.actionLine(component), LineFlag.NO_PADDING);
+	}
+
+	@Override
+	public List<Component> getLines(@Nullable T ability, @Nullable Player player) {
+		List<ComponentLine> lines = new ArrayList<>();
+		for (DescriptionLine<T> line : mDescriptions) {
+			Component component = line.description().get(ability, player);
+			if (component == Component.empty()) {
+				continue;
+			}
+
+			component = applyDamageTypeIcons(component);
+			if (!line.has(LineFlag.NO_PADDING)) {
+				component = applyPadding(component);
+			}
+			if (line.has(LineFlag.SMALL_CAPS)) {
+				component = applySmallCaps(component);
+			}
+
+			lines.add(new ComponentLine(component, line.flags()));
+		}
+
+		// Apply horizontal lines; they will be slightly wider than the actual longest width of the box
+		int textWidth = lines.stream().mapToInt(line -> DescriptionUtils.getPixelWidth(line.component())).max().orElse(0);
+		List<ComponentLine> step1 = new ArrayList<>();
+		for (ComponentLine line : lines) {
+			Component component = line.component();
+			if (line.isHorizontalLine()) {
+				component = applyHorizontalLine(textWidth, line.flags());
+			}
+			step1.add(new ComponentLine(component, line.flags()));
+		}
+
+		// We need to recompute box width since the horizontal lines widened it by a bit. But the width should be final from now on
+		int finalWidth = step1.stream().mapToInt(line -> DescriptionUtils.getPixelWidth(line.component())).max().orElse(0);
+		List<Component> step2 = new ArrayList<>();
+		for (ComponentLine line : step1) {
+			Component component = line.component();
+			if (line.has(LineFlag.CENTER_ALIGN)) {
+				component = applyCenterAlign(finalWidth, component);
+			}
+			step2.add(component);
+		}
+
+		return step2;
+	}
+
+	@Override
+	public Component get(@Nullable T ability, @Nullable Player player) {
+		List<Component> lines = getLines(ability, player);
+		Component output = Component.empty();
+		for (int i = 0; i < lines.size(); i++) {
+			output = output.append(lines.get(i));
+			if (i < lines.size() - 1) {
+				output = output.appendNewline();
+			}
+		}
+		return output;
+	}
+
+	// Private helper methods beyond this point
+
+	/**
+	 * Applies consistent styling for stats, such as automatically coloring certain prepositions or parentheticals.
+	 * @param component the component to style
+	 * @return the styled component
+	 */
+	private static Component applyPrepositionStyle(Component component) {
+		return component.replaceText(builder -> {
+			// Prepositions like "for" in "20% Slowness for 5s" should be GREY
+			builder.match("\\s(for|every|over|of|per|if|to|\\+)\\s|,");
+			builder.replacement((matchResult, b) -> b.style(GREY));
 		});
 	}
 
-	/**
-	 * Replaces instances of (m), (p), or (s) in the line component with damage type icons.
-	 * (m) - Melee
-	 * (p) - Projectile
-	 * (s) - Magic
-	 * @param component the Component to find and replace in
-	 * @return a Component with damage type icons added in
-	 */
-	private static Component applyDamageTypeIcons(Component component) {
+	private static Component applyParentheticalStyle(Component component) {
 		return component.replaceText(builder -> {
-			builder.match("\\((m|p|s|h|m\\/p)\\)");
-			builder.replacement((matchResult, b) -> {
-				Component icon = switch (matchResult.group(1)) {
-					case "m" -> Component.text("🗡", TextColor.color(0xFF5555));
-					case "p" -> Component.text("🏹", TextColor.color(0x00AAAA));
-					case "s" -> Component.text("⭐", TextColor.color(0xAA00AA));
-					case "m/p" -> Component.text("🗡", TextColor.color(0xFF5555)) // for Hunting Companion
-						.append(Component.text("/", DARK_GREY))
-						.append(Component.text("🏹", TextColor.color(0x00AAAA)));
-					default -> Component.empty();
-				};
-				return Component.text("(", DARK_GREY).append(icon).append(Component.text(")", DARK_GREY));
-			});
+			// Parentheticals in stats "(max 4 mobs)" should be DARK_GREY
+			builder.match("\\(.*?\\)");
+			builder.replacement((matchResult, b) -> b.style(DARK_GREY));
 		});
 	}
 
@@ -570,83 +816,81 @@ public class FormattedDescriptionBuilder<T extends Ability> extends DescriptionB
 	}
 
 	/**
-	 * Replaces all "---" placeholders with lines of em dashes adapting to the width of the longest line in the description.
-	 * @param component the component to replace dashed lines in
-	 * @return a component with "---" replaced with horizontal dashed lines
-	 * @see FormattedDescriptionBuilder#addDashedLine()
+	 * Replaces instances of (m), (p), or (s) in the line component with damage type icons.
+	 * (m) - Melee
+	 * (p) - Projectile
+	 * (s) - Magic
+	 * @param component the Component to find and replace in
+	 * @return a Component with damage type icons added in
 	 */
-	public static Component applyDashedLines(Component component) {
-		// divide the width of the box by the width of a dash, plus some padding
-		int dashesNeeded = (int) Math.ceil((DescriptionUtils.getLongestWidth(component) + 4) / 8d);
+	private static Component applyDamageTypeIcons(Component component) {
 		return component.replaceText(builder -> {
-			builder.match("---");
-			builder.replacement(Component.text("–".repeat(dashesNeeded), BLACK.decorate(TextDecoration.BOLD)));
+			builder.match("\\((m|p|s|h|m\\/p)\\)");
+			builder.replacement((matchResult, b) -> {
+				Component icon = switch (matchResult.group(1)) {
+					case "m" -> Component.text("🗡", TextColor.color(0xFF5555));
+					case "p" -> Component.text("🏹", TextColor.color(0x00AAAA));
+					case "s" -> Component.text("⭐", TextColor.color(0xAA00AA));
+					case "m/p" -> Component.text("🗡", TextColor.color(0xFF5555)) // for Hunting Companion
+						.append(Component.text("/", DARK_GREY))
+						.append(Component.text("🏹", TextColor.color(0x00AAAA)));
+					default -> Component.empty();
+				};
+				return Component.text("(", DARK_GREY).append(icon).append(Component.text(")", DARK_GREY));
+			});
 		});
 	}
 
-	@Override
-	public FormattedDescriptionBuilder<T> addTrigger() {
-		return addTrigger(0);
+	private Component applyPadding(Component component) {
+		if (mPadding > 0) {
+			Component spaces = Component.text(" ".repeat(mPadding)).font(Key.key("minecraft:include/default")).decoration(TextDecoration.BOLD, false);
+			return spaces.append(Component.empty().font(Key.key("minecraft:default")).append(component)).append(spaces);
+		} else {
+			return component;
+		}
 	}
 
-	@Override
-	public FormattedDescriptionBuilder<T> addTrigger(int index) {
-		return addTrigger(index, null);
-	}
-
-	@Override
-	public FormattedDescriptionBuilder<T> addTrigger(int index, @Nullable String extraCondition) {
-		return add((a, p) -> {
-			AbilityInfo<T> info = mInfo.get();
-			if (info == null) {
-				return Component.empty();
-			}
-			List<AbilityTriggerInfo<T>> triggers = info.getTriggers();
-			if (index > triggers.size()) {
-				return Component.empty();
-			}
-			AbilityTriggerInfo<T> triggerInfo = triggers.get(index);
-			AbilityTriggerInfo<T> customTrigger;
-			if (p == null) {
-				customTrigger = triggerInfo;
-			} else {
-				customTrigger = triggerInfo.withCustomTrigger(info, p);
-			}
-
-			return customTrigger.getAsFormattedLines(extraCondition).appendNewline().appendSpace();
+	private Component applySmallCaps(Component component) {
+		return component.replaceText(builder -> {
+			builder.match("[a-zA-Z]+");
+			builder.replacement((matchResult, b) -> {
+				String originalText = matchResult.group();
+				String smallCapsText = StringUtils.smallCaps(originalText);
+				return b.content(smallCapsText);
+			});
 		});
 	}
 
-	public FormattedDescriptionBuilder<T> addCustomTrigger(String trigger) {
-		return add((a, p) -> Component.text(" Trigger: ", TRIGGER_LABEL).append(Component.text(trigger, TRIGGER_TEXT)).appendNewline().appendSpace());
-	}
+	/**
+	 * Replaces all horizontal line flags with filler lines adapting to the width of the tooltip box.
+	 * @param boxWidth the pixel width of the tooltip box
+	 * @return a component with horizontal dashed lines filling the box width
+	 */
+	private Component applyHorizontalLine(int boxWidth, EnumSet<LineFlag> flags) {
+		if (flags.contains(LineFlag.DASHED_LINE)) {
+			int dashesNeeded = (int) Math.ceil(boxWidth / 8d);
+			return Component.text("–".repeat(dashesNeeded), mDashedLineColor.decorate(TextDecoration.BOLD));
+		} else if (flags.contains(LineFlag.DOTTED_LINE)) {
+			int dashesNeeded = (int) Math.ceil(boxWidth / 3d);
+			return Component.text("·".repeat(dashesNeeded), mDashedLineColor.decorate(TextDecoration.BOLD));
+		} else if (flags.contains(LineFlag.DIAMOND_LINE)) {
+			int pairsNeeded = (int) Math.ceil((boxWidth - 15) / 11d);
 
-	public FormattedDescriptionBuilder<T> addAction(String string, Style style) {
-		return add((a, p) -> actionLine(string, style));
-	}
-
-	@Override
-	public Component get(@Nullable T ability, @Nullable Player player) {
-		Component output = Component.empty();
-		for (int i = 0; i < mDescriptions.size(); i++) {
-			Component component = mDescriptions.get(i).get(ability, player);
-
-			// Apply any final replacements here!
-			component = applyDamageTypeIcons(component);
-
-			// add newlines for any dashed lines that aren't the last line
-			if (i != mDescriptions.size() - 1) {
-				component = component.replaceText(builder -> {
-					builder.match("---");
-					builder.replacement("---\n ");
-				});
-			}
-
-			output = output.append(component);
+			return Component.text("◆", mDashedLineColor)
+				.append(Component.text("·" + "–·".repeat(pairsNeeded)).decorate(TextDecoration.BOLD))
+				.append(Component.text("◆", mDashedLineColor).decoration(TextDecoration.BOLD, false));
 		}
 
-		output = applyDashedLines(output);
+		// should not happen!
+		throw new IllegalArgumentException("applyHorizontalLine called without LineFlags!");
+	}
 
-		return output;
+	/**
+	 * Replaces all horizontal line flags with filler lines adapting to the width of the tooltip box.
+	 * @param boxWidth the pixel width of the tooltip box
+	 * @return a component with horizontal dashed lines filling the box width
+	 */
+	private Component applyCenterAlign(int boxWidth, Component component) {
+		return DescriptionUtils.centeredComponent(boxWidth, component);
 	}
 }

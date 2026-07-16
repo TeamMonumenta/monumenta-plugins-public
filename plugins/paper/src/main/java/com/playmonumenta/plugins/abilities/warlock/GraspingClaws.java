@@ -17,7 +17,6 @@ import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.events.DamageEvent.DamageType;
 import com.playmonumenta.plugins.itemstats.ItemStatManager;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
-import com.playmonumenta.plugins.itemstats.enchantments.Grappling;
 import com.playmonumenta.plugins.network.ClientModHandler;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
@@ -42,8 +41,10 @@ import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
+import static com.playmonumenta.plugins.utils.DescriptionUtils.INDENT;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
 public class GraspingClaws extends Ability implements AbilityWithDuration {
@@ -89,7 +90,7 @@ public class GraspingClaws extends Ability implements AbilityWithDuration {
 			.simpleDescription("Fire a projectile that damages, pulls, and slows mobs.")
 			.cooldown(COOLDOWN, CHARM_COOLDOWN)
 			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", GraspingClaws::cast, new AbilityTrigger(AbilityTrigger.Key.DROP).sneaking(true),
-				new AbilityTriggerInfo.TriggerRestriction("holding a scythe or projectile weapon", player -> ItemUtils.isHoe(player.getInventory().getItemInMainHand()) || (ItemUtils.isProjectileWeapon(player.getInventory().getItemInMainHand()) && !Grappling.playerHoldingHook(player)))))
+				AbilityTriggerInfo.HOLDING_SCYTHE_RESTRICTION))
 			.displayItem(Material.BOW);
 
 	private final double mAmplifier;
@@ -302,8 +303,8 @@ public class GraspingClaws extends Ability implements AbilityWithDuration {
 			.addLine()
 			.addStat("Damage: %d (s)")
 				.statValues(stat(a -> a.mPullDamage, PULL_DAMAGE))
-			.addStat("Effect: %p1 Slowness for %t")
-				.statValues(stat(a -> a.mAmplifier, AMPLIFIER_1), stat(a -> a.mSlowDuration, DURATION))
+			.addStat("Effect: %p Slowness for %t")
+				.statValues(stat(a -> a.mAmplifier, AMPLIFIER_1, UPGRADED_BY_L2), stat(a -> a.mSlowDuration, DURATION))
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mPullRadius, PULL_RADIUS))
 			.addStat("Cooldown: %t")
@@ -316,7 +317,7 @@ public class GraspingClaws extends Ability implements AbilityWithDuration {
 			.addDashedLine()
 			.addLine("Increase *Grasping Claws*'s slowness.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Effect: %p1 -> %p2 Slowness")
+			.addStatComparison("Effect: %p -> %p Slowness")
 				.statValues(stat(AMPLIFIER_1), stat(a -> a.mAmplifier, AMPLIFIER_2))
 			.addLine()
 			.addLine("After casting *Grasping Claws*, your next attack").styles(UNDERLINED)
@@ -326,7 +327,7 @@ public class GraspingClaws extends Ability implements AbilityWithDuration {
 			.addLine()
 			.addStat("Cleave Damage: +%d + %p (s)")
 				.statValues(stat(a -> a.mCleaveDamageFlat, CLEAVE_FLAT_DAMAGE), stat(a -> a.mCleaveDamagePercent, CLEAVE_PERCENT_DAMAGE))
-			.tab().addLine("(of the attack's damage)")
+			.addLine(INDENT + "(of the attack's damage)")
 			.addStat("Cleave Radius: %r")
 				.statValues(stat(a -> a.mCleaveRadius, CLEAVE_RADIUS))
 			.addDashedLine();

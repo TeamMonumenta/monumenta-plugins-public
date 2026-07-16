@@ -36,6 +36,8 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -252,12 +254,12 @@ public class TotemicConsecration extends MultipleChargeAbility {
 			.addLine("mobs in its area, plus bonus damage based on its")
 			.addLine("remaining duration.")
 			.addLine()
-			.addStat("Damage: %d1 (s), +%d1 per %t of duration left").styles(DescriptionUtils.SHAMAN_TOTEM)
-				.statValues(stat(a -> a.mBaseDamage, DAMAGE_1), stat(a -> a.mBonusDamage, BONUS_DAMAGE), stat(a -> a.mDurationPerBonus, DURATION_PER_BONUS))
+			.addStat("Damage: %d (s), +%d per %t of duration left").styles(DescriptionUtils.SHAMAN_TOTEM)
+				.statValues(stat(a -> a.mBaseDamage, DAMAGE_1, UPGRADED_BY_L2), stat(a -> a.mBonusDamage, BONUS_DAMAGE), stat(a -> a.mDurationPerBonus, DURATION_PER_BONUS, INVERT_CHARM_COLOR))
 			.addStat("Charges: %d")
 				.statValues(stat(a -> a.mMaxCharges, CHARGES))
-			.addStat("Cooldown: %t1 (per charge)")
-				.statValues(cooldown(COOLDOWN_1))
+			.addStat("Cooldown: %t (per charge)")
+				.statValues(cooldown(COOLDOWN_1, UPGRADED_BY_L2))
 			.addLine()
 			.addLine("*Sacred Totems* grant resistance to players inside.").styles(SACRED_COLOR)
 			.addLine()
@@ -265,7 +267,7 @@ public class TotemicConsecration extends MultipleChargeAbility {
 			.statValues(stat(a -> a.mResistance, RESISTANCE))
 			.addLine()
 			.addLine("If a player's health drops below %p HP, the *Totem*").styles(DescriptionUtils.SHAMAN_TOTEM)
-				.statValues(stat(a -> a.mHealthThreshold, HEALTH_THRESHOLD))
+				.statValues(stat(a -> a.mHealthThreshold, HEALTH_THRESHOLD, INVERT_CHARM_COLOR))
 			.addLine("loses its *Sacred* power to grant them absorption.").styles(SACRED_COLOR)
 			.addLine()
 			.addStat("Effect: +%p Absorption for %t")
@@ -276,11 +278,12 @@ public class TotemicConsecration extends MultipleChargeAbility {
 	private static Description<TotemicConsecration> getDescription2() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 2)
 			.addDashedLine()
-			.addLine("Increase *Totemic Consecration*'s damage and decrease its cooldown.").styles(UNDERLINED)
+			.addLine("Increase *Totemic Consecration*'s damage").styles(UNDERLINED)
+			.addLine("and decrease its cooldown.")
 			.addLine()
-			.addStatComparison("Damage: %d1 -> %d2 (s)")
+			.addStatComparison("Damage: %d -> %d (s)")
 				.statValues(stat(DAMAGE_1), stat(a -> a.mBaseDamage, DAMAGE_2))
-			.addStatComparison("Cooldown: %t1 -> %t2")
+			.addStatComparison("Cooldown: %t -> %t")
 				.statValues(cooldown(COOLDOWN_1), cooldown(COOLDOWN_2))
 			.addLine()
 			.addLine("Consecrating a *Totem* as a *Sacred Totem*").styles(DescriptionUtils.SHAMAN_TOTEM, SACRED_COLOR)

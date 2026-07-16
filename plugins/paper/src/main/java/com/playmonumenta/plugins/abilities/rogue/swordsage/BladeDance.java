@@ -15,6 +15,7 @@ import com.playmonumenta.plugins.events.DamageEvent.DamageType;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.LocationUtils;
@@ -31,6 +32,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
@@ -63,6 +65,7 @@ public class BladeDance extends Ability {
 			.shorthandName("BD")
 			.actionBarColor(TextColor.color(150, 0, 0))
 			.descriptions(getDescription1(), getDescription2())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Damage nearby mobs and become immune to damage for a short time.")
 			.cooldown(COOLDOWN_1, COOLDOWN_2, CHARM_COOLDOWN)
 			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", BladeDance::cast, new AbilityTrigger(AbilityTrigger.Key.DROP),
@@ -154,14 +157,14 @@ public class BladeDance extends Ability {
 				.statValues(stat(a -> a.mInvulnDuration, INVULN_DURATION))
 			.addLine("deal damage and root nearby mobs.")
 			.addLine()
-			.addStat("Damage: %d1R (m)")
-				.statValues(perRegion(a -> a.mDamage, DANCE_1_DAMAGE[0], DANCE_1_DAMAGE[1]))
-			.addStat("Effect: Root for %t1")
-				.statValues(stat(a -> a.mSlowDuration, SLOW_DURATION_1))
+			.addStat("Damage: %d (m)")
+				.statValues(perRegion(a -> a.mDamage, DANCE_1_DAMAGE, UPGRADED_BY_L2))
+			.addStat("Effect: Root for %t")
+				.statValues(stat(a -> a.mSlowDuration, SLOW_DURATION_1, UPGRADED_BY_L2))
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mRadius, DANCE_RADIUS))
-			.addStat("Cooldown: %t1")
-				.statValues(cooldown(COOLDOWN_1))
+			.addStat("Cooldown: %t")
+				.statValues(cooldown(COOLDOWN_1, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -171,13 +174,20 @@ public class BladeDance extends Ability {
 			.addLine("Increase *Blade Dance*'s damage and").styles(UNDERLINED)
 			.addLine("root duration, and reduce its cooldown.")
 			.addLine()
-			.addStatComparison("Damage: %d1 -> %d2R (m)")
-				.statValues(perRegion(DANCE_1_DAMAGE[0], DANCE_1_DAMAGE[1]),
-					perRegion(a -> a.mDamage, DANCE_2_DAMAGE[0], DANCE_2_DAMAGE[1]))
-			.addStatComparison("Effect: %t1 -> %t2 Root")
+			.addStatComparison("Damage: %d -> %d (m)")
+				.statValues(perRegion(DANCE_1_DAMAGE),
+					perRegion(a -> a.mDamage, DANCE_2_DAMAGE))
+			.addStatComparison("Effect: %t -> %t Root")
 				.statValues(stat(SLOW_DURATION_1), stat(a -> a.mSlowDuration, SLOW_DURATION_2))
-			.addStatComparison("Cooldown: %t1 -> %t2")
+			.addStatComparison("Cooldown: %t -> %t")
 				.statValues(cooldown(COOLDOWN_1), cooldown(COOLDOWN_2))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.REGION_SCALED_DESC)
 			.addDashedLine();
 	}
 }

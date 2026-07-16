@@ -33,6 +33,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.DASHED_LINE;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 
 public class SnowLeopardClaw extends Ability {
@@ -152,7 +153,7 @@ public class SnowLeopardClaw extends Ability {
 	}
 
 	public static Description<SnowLeopardClaw> getDescription() {
-		return new FormattedDescriptionBuilder<>(() -> INFO).arrowColor(SnowPerkGui.SNOW_ARROW_COLOR)
+		return new FormattedDescriptionBuilder<>(() -> INFO).dashedLineType(DASHED_LINE).arrowColor(SnowPerkGui.SNOW_ARROW_COLOR)
 			.addDashedLine()
 			.addLine("Attacking a mob causes %d slash that hits").statValues(stat(BASE_SLASH_AMOUNT))
 			.addLine("that mob or other mobs within %d blocks").statValues(stat(RADIUS))

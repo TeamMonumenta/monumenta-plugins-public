@@ -6,6 +6,7 @@ import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.server.properties.ServerProperties;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.MessagingUtils;
 import com.playmonumenta.plugins.utils.ScoreboardUtils;
 import it.unimi.dsi.fastutil.ints.IntList;
@@ -47,6 +48,7 @@ public class AbilityInfo<T extends Ability> {
 	private @Nullable String mHotbarName;
 	// Description provider
 	private List<Description<T>> mDescriptions = List.of((a, p) -> Component.empty());
+	private Description<Ability> mExtraDescription = DescriptionUtils.NO_EXTRA_DESCRIPTION;
 	// Simplified description
 	private @Nullable String mSimpleDescription = null;
 	// Color used by action bar messages
@@ -217,6 +219,11 @@ public class AbilityInfo<T extends Ability> {
 
 	public AbilityInfo<T> description(String description) {
 		mDescriptions = List.of((a, p) -> Component.text(description));
+		return this;
+	}
+
+	public AbilityInfo<T> extraDescription(Description<Ability> extraDescription) {
+		mExtraDescription = extraDescription;
 		return this;
 	}
 
@@ -418,6 +425,23 @@ public class AbilityInfo<T extends Ability> {
 		return mDescriptions.get(level - 1).get(ability, player);
 	}
 
+	public List<Component> getDescriptionLines(int level, @Nullable Player player, boolean useAbility) {
+		return getDescriptionLines(level, player, useAbility ? getPlayerAbility(Plugin.getInstance(), player) : null);
+	}
+
+	public List<Component> getDescriptionLines(int level, @Nullable Player player, @Nullable T ability) {
+		Description<T> description = mDescriptions.get(level - 1);
+		if (description instanceof FormattedDescriptionBuilder<T> fdb) {
+			return fdb.getLines(ability, player);
+		} else {
+			return List.of(description.get(ability, player));
+		}
+	}
+
+	public Description<Ability> getExtraDescription() {
+		return mExtraDescription;
+	}
+
 	public Component getFormattedDescription(@Nullable Player player, int skillLevel, boolean enabled) throws IndexOutOfBoundsException {
 		Component description = getDescription(skillLevel, player, true);
 
@@ -501,6 +525,10 @@ public class AbilityInfo<T extends Ability> {
 		return mActionBarColor;
 	}
 
+	public boolean hasAltDescription(@Nullable Player player) {
+		return !mExtraDescription.get(player).equals(DescriptionUtils.NO_EXTRA_DESCRIPTION.get());
+	}
+
 	public void sendDescriptions(CommandSender sender) {
 		sender.sendMessage(getFormattedDescriptions(sender instanceof Player player ? player : null, 2, false, true, true));
 	}
@@ -546,6 +574,9 @@ public class AbilityInfo<T extends Ability> {
 				formattedDescriptions.add(MessagingUtils.toGson(description));
 			}
 			info.add("formattedDescriptions", formattedDescriptions);
+		}
+		if (mExtraDescription != null) {
+			info.addProperty("extraDescription", MessagingUtils.plainText(mExtraDescription.get()));
 		}
 		if (!mTriggers.isEmpty()) {
 			JsonArray descriptions = new JsonArray();

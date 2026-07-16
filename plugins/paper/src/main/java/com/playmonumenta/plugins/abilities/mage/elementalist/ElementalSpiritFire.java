@@ -24,6 +24,7 @@ import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -147,8 +148,8 @@ public class ElementalSpiritFire extends BaseElementalSpirit {
 			.addLine("*Fire Spirit* dashes there and deals").styles(DescriptionUtils.MAGE_FIRE)
 			.addLine("*Fire* damage to mobs in its path.").styles(DescriptionUtils.MAGE_FIRE)
 			.addLine()
-			.addStat("Damage: %d1 (s)")
-				.statValues(stat(a -> a.mLevelDamage, DAMAGE_1))
+			.addStat("Damage: %d (s)")
+				.statValues(stat(a -> a.mLevelDamage, DAMAGE_1, UPGRADED_BY_L2))
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mSize, HITBOX))
 			.addStat("Cooldown: %t")
@@ -159,8 +160,8 @@ public class ElementalSpiritFire extends BaseElementalSpirit {
 			.addLine("*Ice* damage in the area over time.").styles(DescriptionUtils.MAGE_ICE)
 			.addLine()
 			.addOtherAbility(() -> ElementalSpiritIce.INFO, ElementalSpiritIce.class, desc -> desc
-				.addStat("Damage: %d1 (s) every %t for %t")
-					.statValues(stat(a -> a.mLevelDamage, ElementalSpiritIce.DAMAGE_1), stat(ElementalSpiritIce.PULSE_INTERVAL), stat(ElementalSpiritIce.PULSE_INTERVAL * ElementalSpiritIce.PULSES))
+				.addStat("Damage: %d (s) every %t for %t")
+					.statValues(stat(a -> a.mLevelDamage, ElementalSpiritIce.DAMAGE_1, UPGRADED_BY_L2), stat(ElementalSpiritIce.PULSE_INTERVAL), stat(ElementalSpiritIce.PULSE_INTERVAL * ElementalSpiritIce.PULSES))
 				.addStat("Radius: %r")
 					.statValues(stat(a -> a.mSize, ElementalSpiritIce.SIZE))
 				.addStat("Cooldown: %t")
@@ -170,11 +171,11 @@ public class ElementalSpiritFire extends BaseElementalSpirit {
 			.addLine("it deals bonus damage based on the")
 			.addLine("projectile weapon's base damage.")
 			.addLine()
-			.addStat("Fire Spirit Bonus Damage: +%p1 (s)")
-				.statValues(stat(a -> a.mLevelBowMultiplier, BOW_MULTIPLIER_1))
+			.addStat("Fire Spirit Bonus Damage: +%p (s)")
+				.statValues(stat(a -> a.mLevelBowMultiplier, BOW_MULTIPLIER_1, UPGRADED_BY_L2))
 			.addOtherAbility(() -> ElementalSpiritIce.INFO, ElementalSpiritIce.class, desc -> desc
-				.addStat("Ice Spirit Bonus Damage: +%p1 (s)")
-					.statValues(stat(a -> a.mLevelBowMultiplier, ElementalSpiritIce.BOW_MULTIPLIER_1)))
+				.addStat("Ice Spirit Bonus Damage: +%p (s)")
+					.statValues(stat(a -> a.mLevelBowMultiplier, ElementalSpiritIce.BOW_MULTIPLIER_1, UPGRADED_BY_L2)))
 			.addDashedLine();
 	}
 
@@ -184,16 +185,16 @@ public class ElementalSpiritFire extends BaseElementalSpirit {
 			.addLine("Increase *Elemental Spirits*' damage and").styles(UNDERLINED)
 			.addLine("the bonus damage from *Elemental Arrows*.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Fire Spirit Damage: %d1 -> %d2 (s)")
+			.addStatComparison("Fire Spirit Damage: %d -> %d (s)")
 				.statValues(stat(DAMAGE_1), stat(a -> a.mLevelDamage, DAMAGE_2))
 			.addOtherAbility(() -> ElementalSpiritIce.INFO, ElementalSpiritIce.class, desc1 -> desc1
-				.addStatComparison("Ice Spirit Damage: %d1 -> %d2 (s)")
+				.addStatComparison("Ice Spirit Damage: %d -> %d (s)")
 				.statValues(stat(ElementalSpiritIce.DAMAGE_1), stat(a -> a.mLevelDamage, ElementalSpiritIce.DAMAGE_2)))
 			.addLine()
-			.addStatComparison("Fire Spirit Bonus Damage: +%p1 -> +%p2 (s)")
+			.addStatComparison("Fire Spirit Bonus Damage: +%p -> +%p (s)")
 				.statValues(stat(BOW_MULTIPLIER_1), stat(a -> a.mLevelBowMultiplier, BOW_MULTIPLIER_2))
 			.addOtherAbility(() -> ElementalSpiritIce.INFO, ElementalSpiritIce.class, desc2 -> desc2
-				.addStatComparison("Ice Spirit Bonus Damage: +%p1 -> +%p2 (s)")
+				.addStatComparison("Ice Spirit Bonus Damage: +%p -> +%p (s)")
 					.statValues(stat(ElementalSpiritIce.BOW_MULTIPLIER_1), stat(a -> a.mLevelBowMultiplier, ElementalSpiritIce.BOW_MULTIPLIER_2)))
 			.addDashedLine();
 	}

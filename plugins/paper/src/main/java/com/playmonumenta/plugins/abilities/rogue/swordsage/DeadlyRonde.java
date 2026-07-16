@@ -17,6 +17,7 @@ import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.network.ClientModHandler;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.InventoryUtils;
 import com.playmonumenta.plugins.utils.MovementUtils;
@@ -30,6 +31,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -71,6 +74,7 @@ public class DeadlyRonde extends Ability implements AbilityWithChargesOrStacks {
 			.scoreboardId("DeadlyRonde")
 			.shorthandName("DR")
 			.descriptions(getDescription1(), getDescription2())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Damage nearby mobs when striking after casting an ability.")
 			.displayItem(Material.BLAZE_ROD);
 
@@ -270,16 +274,17 @@ public class DeadlyRonde extends Ability implements AbilityWithChargesOrStacks {
 			.addStat("Effect: +%p Speed")
 				.statValues(stat(a -> a.mSpeed, RONDE_SPEED_BONUS))
 			.addLine()
-			.addLine("Attacks spend *1* stack to deal bonus").styles(WHITE)
+			.addLine("Attacks spend %d stack to deal bonus").styles(WHITE)
+				.statValues(stat(a -> a.mStacksReq, RONDE_STACKS_REQ, INVERT_CHARM_COLOR))
 			.addLine("damage to mobs in front of you.")
 			.addLine("(Deals less damage if attack isn't charged)")
 			.addLine()
-			.addStat("Damage: %d1R (m)")
-				.statValues(perRegion(a -> a.mDamage, RONDE_1_DAMAGE[0], RONDE_1_DAMAGE[1]))
+			.addStat("Damage: %d (m)")
+				.statValues(perRegion(a -> a.mDamage, RONDE_1_DAMAGE, UPGRADED_BY_L2))
 			.addStat("Radius: %r (Cone-Shaped)")
 				.statValues(stat(a -> a.mRadius, RONDE_RADIUS))
-			.addStat("Max Rondes: %d1")
-				.statValues(stat(a -> a.mMaxStacks, RONDE_1_MAX_STACKS))
+			.addStat("Max Stacks: %d")
+				.statValues(stat(a -> a.mMaxStacks, RONDE_1_MAX_STACKS, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -289,11 +294,18 @@ public class DeadlyRonde extends Ability implements AbilityWithChargesOrStacks {
 			.addLine("Increase *Deadly Ronde*'s").styles(UNDERLINED)
 			.addLine("damage and maximum stacks.")
 			.addLine()
-			.addStatComparison("Damage: %d1 -> %d2R (m)")
-				.statValues(perRegion(RONDE_1_DAMAGE[0], RONDE_1_DAMAGE[1]),
-					perRegion(a -> a.mDamage, RONDE_2_DAMAGE[0], RONDE_2_DAMAGE[1]))
-			.addStatComparison("Max Stacks: %d1 -> %d2")
+			.addStatComparison("Damage: %d -> %d (m)")
+				.statValues(perRegion(RONDE_1_DAMAGE),
+					perRegion(a -> a.mDamage, RONDE_2_DAMAGE))
+			.addStatComparison("Max Stacks: %d -> %d")
 				.statValues(stat(RONDE_1_MAX_STACKS), stat(a -> a.mMaxStacks, RONDE_2_MAX_STACKS))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.REGION_SCALED_DESC)
 			.addDashedLine();
 	}
 }

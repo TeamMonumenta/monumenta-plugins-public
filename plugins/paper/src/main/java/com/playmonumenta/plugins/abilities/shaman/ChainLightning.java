@@ -32,6 +32,9 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_BOTH;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_ENHANCE;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -276,10 +279,10 @@ public class ChainLightning extends MultipleChargeAbility {
 			.addLine("The lightning can bounce to nearby")
 			.addLine("*Totems* to extend its range.").styles(DescriptionUtils.SHAMAN_TOTEM)
 			.addLine()
-			.addStat("Damage: %d1e (s)")
-				.statValues(stat((a, p) -> a.mFinalDamage, (a, p) -> DAMAGE_1 + BONUS_DAMAGE_1 * AbilityUtils.getEffectiveTotalSkillPoints(p)))
-			.addStat("Max Mobs: %d1")
-				.statValues(stat(a -> a.mTargets, TARGETS_1))
+			.addStat("Damage: %d (s)")
+				.statValues(stat((a, p) -> a.mFinalDamage, (a, p) -> DAMAGE_1 + BONUS_DAMAGE_1 * AbilityUtils.getEffectiveTotalSkillPoints(p), UPGRADED_BY_BOTH))
+			.addStat("Max Mobs: %d")
+				.statValues(stat(a -> a.mTargets, TARGETS_1, UPGRADED_BY_L2))
 			.addStat("Bounce Range: %r")
 				.statValues(stat(a -> a.mBounceRange, BOUNCE_RANGE))
 			.addStat("Charges: %d")
@@ -295,10 +298,10 @@ public class ChainLightning extends MultipleChargeAbility {
 			.addLine("Increase *Chain Lightning*'s damage").styles(UNDERLINED)
 			.addLine("and maximum mobs hit.")
 			.addLine()
-			.addStatComparison("Damage: %d1e -> %d2e (s)")
+			.addStatComparison("Damage: %d -> %d (s)")
 				.statValues(stat((a, p) -> DAMAGE_1 + BONUS_DAMAGE_1 * AbilityUtils.getEffectiveTotalSkillPoints(p)),
-					stat((a, p) -> a.mFinalDamage, (a, p) -> DAMAGE_2 + BONUS_DAMAGE_2 * AbilityUtils.getEffectiveTotalSkillPoints(p)))
-			.addStatComparison("Max Mobs: %d1 -> %d2")
+					stat((a, p) -> a.mFinalDamage, (a, p) -> DAMAGE_2 + BONUS_DAMAGE_2 * AbilityUtils.getEffectiveTotalSkillPoints(p), UPGRADED_BY_ENHANCE))
+			.addStatComparison("Max Mobs: %d -> %d")
 				.statValues(stat(TARGETS_1), stat(a -> a.mTargets, TARGETS_2))
 			.addDashedLine();
 	}

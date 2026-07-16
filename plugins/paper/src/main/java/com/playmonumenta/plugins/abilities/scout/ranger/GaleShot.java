@@ -54,6 +54,8 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
@@ -384,32 +386,35 @@ public class GaleShot extends Ability implements AbilityWithChargesOrStacks, Abi
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addDashedLine()
 			.addLine("Casting %d abilities turns your next")
-			.statValues(stat(a -> a.mAbilityRequirement, ABILITY_REQ))
+				.statValues(stat(a -> a.mAbilityRequirement, ABILITY_REQ, INVERT_CHARM_COLOR))
 			.addLine("projectile into a *Gale Shot*, granting").styles(UNDERLINED)
 			.addLine("infinite pierce and increased damage.")
-			.addLine("(Only imbues the central projectile.)")
+			.addLine("(Only imbues main projectile of Multishot)")
 			.addLine()
-			.addStat("Damage: %d1 + %p1 (p) (of weapon damage)")
-			.statValues(stat(a -> a.mDamageFlat, DAMAGE_L1), stat(a -> a.mDamagePercent, DAMAGE_PERCENT_L1))
+			.addStat("Damage: %d + %p (p) (of weapon damage)")
+				.statValues(stat(a -> a.mDamageFlat, DAMAGE_L1, UPGRADED_BY_L2), stat(a -> a.mDamagePercent, DAMAGE_PERCENT_L1, UPGRADED_BY_L2))
 			.addIf((a, p) -> a != null && a.mShotCount != 1, desc -> desc
 				.addStat("Shots: %d")
-				.statValues(stat(a -> a.mShotCount, 1)))
+					.statValues(stat(a -> a.mShotCount, 1)))
 			.addDashedLine();
 	}
 
 	private static Description<GaleShot> getDescription2() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 2)
 			.addDashedLine()
-			.addLine("Increase *Gale Shot*'s damage. *Gale Shot* now inflicts slowness.").styles(UNDERLINED, UNDERLINED)
+			.addLine("Increase *Gale Shot*'s damage.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Damage: %d1 + %p1 -> %d2 + %p2 (p) (of weapon damage)")
+			.addLine("*Gale Shot* now inflicts slowness.").styles(UNDERLINED)
+			.addLine()
+			.addStatComparison("Damage: %d + %p -> %d + %p (p)")
 			.statValues(stat(DAMAGE_L1), stat(DAMAGE_PERCENT_L1),
 				stat(a -> a.mDamageFlat, DAMAGE_L2), stat(a -> a.mDamagePercent, DAMAGE_PERCENT_L2))
 			.addStat("Effect: %p Slowness for %t")
-			.statValues(stat(a -> a.mSlownessAmplifier, SLOWNESS_AMPLIFIER), stat(a -> a.mSlownessDuration, SLOWNESS_DURATION))
+				.statValues(stat(a -> a.mSlownessAmplifier, SLOWNESS_AMPLIFIER), stat(a -> a.mSlownessDuration, SLOWNESS_DURATION))
 			.addLine()
-			.addLine("Landing %d *Gale Shots* on the same mob refreshes *Gale Shot*.").styles(UNDERLINED, UNDERLINED)
-			.statValues(stat(a -> a.mShotRequirement, SHOT_REQ))
+			.addLine("Landing %d *Gale Shots* on the same mob").styles(UNDERLINED)
+				.statValues(stat(a -> a.mShotRequirement, SHOT_REQ, INVERT_CHARM_COLOR))
+			.addLine("refreshes *Gale Shot*.").styles(UNDERLINED)
 			.addDashedLine();
 	}
 

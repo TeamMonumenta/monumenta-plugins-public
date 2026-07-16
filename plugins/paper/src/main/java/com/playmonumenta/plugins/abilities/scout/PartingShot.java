@@ -21,6 +21,7 @@ import com.playmonumenta.plugins.itemstats.enchantments.Recoil;
 import com.playmonumenta.plugins.itemstats.enums.EnchantmentType;
 import com.playmonumenta.plugins.managers.GlowingManager;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.ItemStatUtils;
@@ -133,6 +134,7 @@ public class PartingShot extends Ability implements AbilityWithDuration {
 			.scoreboardId("PartingShot")
 			.shorthandName("PS")
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("When health drops below a threshold, amplify your next shot with recoil.")
 			.cooldown(COOLDOWN, CHARM_COOLDOWN)
 			.displayItem(Material.TRIPWIRE_HOOK)
@@ -452,11 +454,11 @@ public class PartingShot extends Ability implements AbilityWithDuration {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 3)
 			.addDashedLine()
 			.addLine("*Parting Shot*'s projectile spawns a *Dummy*").styles(UNDERLINED, DUMMY_COLOR)
-			.addLine("that taunts and explodes when killed.")
+			.addLine("that taunts mobs and explodes when killed.")
 			.addLine()
 			.addStat("Health: %d")
 			.statValues(stat(a -> a.mHealth, HEALTH))
-			.addStat("Damage: %d")
+			.addStat("Damage: %d (p)")
 			.statValues(stat(a -> a.mDummyDamage, DUMMY_DAMAGE))
 			.addStat("Radius: %r")
 			.statValues(stat(a -> a.mDummyRadius, DUMMY_RADIUS))
@@ -470,6 +472,13 @@ public class PartingShot extends Ability implements AbilityWithDuration {
 			.statValues(stat(a -> a.mRevealDuration, REVEAL_DURATION))
 			.addStat("Effect: %p Vulnerability for %t")
 			.statValues(stat(a -> a.mVulnLevel, VULN_AMPLIFIER), stat(a -> a.mRevealDuration, REVEAL_DURATION))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.STAGGER_DESC)
 			.addDashedLine();
 	}
 }

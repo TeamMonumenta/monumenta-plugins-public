@@ -3,7 +3,7 @@ package com.playmonumenta.plugins.abilities.mage;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
-import com.playmonumenta.plugins.abilities.DescriptionBuilder;
+import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.events.AbilityCastEvent;
@@ -61,7 +61,7 @@ public class Channeling extends Ability {
 		return false; // only changes event damage
 	}
 
-	public static DescriptionBuilder<Channeling> getDescription() {
+	public static Description<Channeling> getDescription() {
 		return new FormattedDescriptionBuilder<>(() -> INFO)
 			.addLine("Your ability damage is boosted by")
 			.addLine("your wand's Spell Power stat.")

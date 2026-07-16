@@ -48,6 +48,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.WHITE;
@@ -429,8 +430,8 @@ public class EsotericEnhancements extends Ability implements PotionAbility {
 			.addIf((a, p) -> a != null && a.mCreeperCount != 1, desc -> desc
 				.addStat("Aberrations Spawned: %d")
 					.statValues(stat(a -> a.mCreeperCount, 1)))
-			.addStat("Damage: %d1 + %p1 (s) (of potion damage)")
-				.statValues(stat(a -> a.mDamageRaw, POTION_DAMAGE_RAW_1), stat(a -> a.mDamageMultiplier, POTION_DAMAGE_MULTIPLIER_1))
+			.addStat("Damage: %d + %p (s) (of potion damage)")
+				.statValues(stat(a -> a.mDamageRaw, POTION_DAMAGE_RAW_1, UPGRADED_BY_L2), stat(a -> a.mDamageMultiplier, POTION_DAMAGE_MULTIPLIER_1, UPGRADED_BY_L2))
 			.addStat("Effect: %p Slowness for %t")
 				.statValues(stat(a -> a.mSlow, SLOW_AMOUNT), stat(a -> a.mSlowDuration, SLOW_DURATION))
 			.addStat("Radius: %r")
@@ -446,7 +447,7 @@ public class EsotericEnhancements extends Ability implements PotionAbility {
 			.addLine("Increase the *Aberration*'s damage, and").styles(ABERRATION_COLOR)
 			.addLine("it now inflicts *Level 2* *Brutal*.").styles(WHITE, DescriptionUtils.ALCHEMIST_BRUTAL)
 			.addLine()
-			.addStatComparison("Damage: %d1 + %p1 -> %d2 + %p2 (s)")
+			.addStatComparison("Damage: %d + %p -> %d + %p (s)")
 				.statValues(stat(POTION_DAMAGE_RAW_1), stat(POTION_DAMAGE_MULTIPLIER_1), stat(a -> a.mDamageRaw, POTION_DAMAGE_RAW_2), stat(a -> a.mDamageMultiplier, POTION_DAMAGE_MULTIPLIER_2))
 			.addDashedLine();
 	}

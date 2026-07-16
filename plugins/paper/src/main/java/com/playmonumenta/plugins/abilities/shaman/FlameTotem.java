@@ -27,6 +27,9 @@ import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_ENHANCE;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -200,10 +203,10 @@ public class FlameTotem extends TotemAbility {
 			.addLine("damage to nearby mobs.")
 			.addLine("(Will only damage mobs in line of sight)")
 			.addLine()
-			.addStat("Damage: %d1 (s) every %t")
-				.statValues(stat(a -> a.mDamage, DAMAGE_1), stat(a -> a.mInterval, INTERVAL))
-			.addStat("Radius: %r1")
-				.statValues(stat(a -> a.mRadius, AOE_RANGE_1))
+			.addStat("Damage: %d (s) every %t")
+				.statValues(stat(a -> a.mDamage, DAMAGE_1, UPGRADED_BY_L2), stat(a -> a.mInterval, INTERVAL, INVERT_CHARM_COLOR))
+			.addStat("Radius: %r")
+				.statValues(stat(a -> a.mRadius, AOE_RANGE_1, UPGRADED_BY_L2))
 			.addStat("Duration: %t")
 				.statValues(stat(a -> a.mDuration, DURATION))
 			.addStat("Cooldown: %t")
@@ -211,8 +214,8 @@ public class FlameTotem extends TotemAbility {
 			.addLine()
 			.addLine("Casting non-*Totem* abilities inside *Flame*").styles(DescriptionUtils.SHAMAN_TOTEM, UNDERLINED)
 			.addLine("*Totem*'s area increases its damage").styles(UNDERLINED)
-			.addLine("by +%d (s), up to %d1u times.")
-				.statValues(stat(a -> a.mBonusDamageFlat, ABILITY_FLAT_DMG_ADDITION), stat(a -> a.mAbilityLimit, ABILITY_LIMIT))
+			.addLine("by +%d (s), up to %d times.")
+				.statValues(stat(a -> a.mBonusDamageFlat, ABILITY_FLAT_DMG_ADDITION), stat(a -> a.mAbilityLimit, ABILITY_LIMIT, UPGRADED_BY_ENHANCE))
 			.addDashedLine();
 	}
 
@@ -221,9 +224,9 @@ public class FlameTotem extends TotemAbility {
 			.addDashedLine()
 			.addLine("Increase *Flame Totem*'s damage and radius.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Damage: %d1 -> %d2 (s) every %t")
+			.addStatComparison("Damage: %d -> %d (s) every %t")
 				.statValues(stat(DAMAGE_1), stat(a -> a.mDamage, DAMAGE_2), stat(a -> a.mInterval, INTERVAL))
-			.addStatComparison("Radius: %r1 -> %r2")
+			.addStatComparison("Radius: %r -> %r")
 				.statValues(stat(AOE_RANGE_1), stat(a -> a.mRadius, AOE_RANGE_2))
 			.addLine()
 			.addLine("Mobs take +%p damage from *Flame Totem* with").styles(UNDERLINED)
@@ -239,16 +242,17 @@ public class FlameTotem extends TotemAbility {
 			.addLine("damage can be increased by casting non-")
 			.addLine("*Totem* abilities.").styles(DescriptionUtils.SHAMAN_TOTEM)
 			.addLine()
-			.addStatComparison("Max Increases: %d1e -> %d3")
+			.addStatComparison("Max Increases: %d -> %d")
 				.statValues(stat(ABILITY_LIMIT), stat(a -> a.mAbilityLimit, ABILITY_LIMIT_ENHANCE))
 			.addLine()
 			.addLine("Mobs within *Flame Totem*'s area take increased").styles(UNDERLINED)
 			.addLine("damage from non-*Totem* abilities.").styles(DescriptionUtils.SHAMAN_TOTEM)
 			.addLine()
-			.addLine("*Flame Totem*'s final pulse now ignites mobs.").styles(UNDERLINED)
-			.addLine()
 			.addStat("Damage Boost: +%p (s)")
 				.statValues(stat(a -> a.mEnhanceDamageAmplifier, ENHANCE_DAMAGE_BOOST))
+			.addLine()
+			.addLine("*Flame Totem*'s final pulse now ignites mobs.").styles(UNDERLINED)
+			.addLine()
 			.addStat("Effect: Fire for %t")
 				.statValues(stat(IGNITION_DURATION))
 			.addDashedLine();

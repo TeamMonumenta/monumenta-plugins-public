@@ -30,6 +30,7 @@ import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.WHITE;
 
@@ -284,7 +285,7 @@ public class Bezoar extends Ability {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addDashedLine()
 			.addLine("Spawn a *Bezoar* for every %d mobs killed").styles(BEZOAR_COLOR)
-				.statValues(stat(a -> a.mFrequency, FREQUENCY))
+				.statValues(stat(a -> a.mFrequency, FREQUENCY, INVERT_CHARM_COLOR))
 			.addLine("within %d blocks of you, lasting for %t.")
 				.statValues(
 					stat(a -> a.mRadius, RADIUS),
@@ -322,7 +323,7 @@ public class Bezoar extends Ability {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 3)
 			.addDashedLine()
 			.addLine("Every %d *Bezoars* becomes a *Philosopher's Stone*").styles(BEZOAR_COLOR, PHILOSOPHER_COLOR)
-				.statValues(stat(PHILOSOPHER_STONE_BEZOAR_COUNT))
+				.statValues(stat(PHILOSOPHER_STONE_BEZOAR_COUNT, INVERT_CHARM_COLOR))
 			.addLine("instead, and picking it up grants you increased")
 			.addLine("potion recharge rate and absorption.")
 			.addLine()

@@ -67,10 +67,10 @@ public class Deadeye extends Ability {
 
 	public static Description<Deadeye> getDescription() {
 		return new FormattedDescriptionBuilder<>(() -> INFO)
-			.addLine("Deal an additional %p (p) per block")
+			.addLine("Deal +%p (p) damage per block away you")
 			.statValues(stat(a -> a.mDamageBonusPerBlock, DAMAGE_BONUS))
-			.addLine("distance to the mob, up to %d block scaling.")
+			.addLine("are from the target, up to %d blocks.")
 			.statValues(stat(a -> a.mMaxDistance, MAX_DISTANCE))
-			.addLine("*Predator Strike* gains double the damage bonus.").styles(UNDERLINED);
+			.addLine("*Predator Strike* gains double the bonus.").styles(UNDERLINED);
 	}
 }

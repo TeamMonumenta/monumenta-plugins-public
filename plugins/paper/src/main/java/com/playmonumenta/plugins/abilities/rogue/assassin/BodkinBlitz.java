@@ -37,6 +37,7 @@ import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.ROGUE_STEALTH;
@@ -255,16 +256,16 @@ public class BodkinBlitz extends MultipleChargeAbility {
 			.addLine("Your next *Stealthed* attack deals").styles(ROGUE_STEALTH)
 			.addLine("bonus damage.")
 			.addLine()
-			.addStat("Bonus Damage: +%d1 (m)")
-				.statValues(stat(a -> a.mBonusDmg, BONUS_DMG_1))
-			.addStat("Effect: Stealth for %t1")
-				.statValues(stat(a -> a.mStealthDuration, STEALTH_DURATION_1))
-			.addStat("Teleport Distance: %r1")
-				.statValues(stat(a -> a.mDistance, DISTANCE_1))
+			.addStat("Bonus Damage: +%d (m)")
+				.statValues(stat(a -> a.mBonusDmg, BONUS_DMG_1, UPGRADED_BY_L2))
+			.addStat("Effect: Stealth for %t")
+				.statValues(stat(a -> a.mStealthDuration, STEALTH_DURATION_1, UPGRADED_BY_L2))
+			.addStat("Teleport Distance: %r")
+				.statValues(stat(a -> a.mDistance, DISTANCE_1, UPGRADED_BY_L2))
 			.addStat("Charges: %d")
 				.statValues(stat(a -> a.mMaxCharges, MAX_CHARGES))
-			.addStat("Cooldown: %t1 (per charge)")
-				.statValues(cooldown(COOLDOWN_1))
+			.addStat("Cooldown: %t (per charge)")
+				.statValues(cooldown(COOLDOWN_1, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -275,13 +276,13 @@ public class BodkinBlitz extends MultipleChargeAbility {
 			.addLine("*Stealth* duration, and teleport distance,").styles(ROGUE_STEALTH)
 			.addLine("and reduce its cooldown.")
 			.addLine()
-			.addStatComparison("Damage: +%d1 -> +%d2 (m)")
+			.addStatComparison("Damage: +%d -> +%d (m)")
 				.statValues(stat(BONUS_DMG_1), stat(a -> a.mBonusDmg, BONUS_DMG_2))
-			.addStatComparison("Effect: %t1 -> %t2 Stealth")
+			.addStatComparison("Effect: %t -> %t Stealth")
 				.statValues(stat(STEALTH_DURATION_1), stat(a -> a.mStealthDuration, STEALTH_DURATION_2))
-			.addStatComparison("Teleport Distance: %r1 -> %r2")
+			.addStatComparison("Teleport Distance: %r -> %r")
 				.statValues(stat(DISTANCE_1), stat(a -> a.mDistance, DISTANCE_2))
-			.addStatComparison("Cooldown: %t1 -> %t2 (per charge)")
+			.addStatComparison("Cooldown: %t -> %t (per charge)")
 				.statValues(cooldown(COOLDOWN_1), cooldown(COOLDOWN_2))
 			.addDashedLine();
 	}

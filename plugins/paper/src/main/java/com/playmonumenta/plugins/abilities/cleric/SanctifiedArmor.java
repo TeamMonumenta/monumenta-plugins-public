@@ -39,6 +39,7 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -242,13 +243,13 @@ public class SanctifiedArmor extends Ability implements AbilityWithDuration {
 			.addLine("knockback resistance. Any *Heretic* that attacks").styles(DescriptionUtils.CLERIC_HERETIC)
 			.addLine("you will be knocked away and slowed.")
 			.addLine()
-			.addStat("Effect: +%p1 Resistance")
-				.statValues(stat(a -> a.mResistance, RESISTANCE_AMPLIFIER_1))
+			.addStat("Effect: +%p Resistance")
+				.statValues(stat(a -> a.mResistance, RESISTANCE_AMPLIFIER_1, UPGRADED_BY_L2))
 			.addStat("Effect: +%p Knockback Resistance")
 				.statValues(stat(a -> a.mKBR, KBR))
-			.addStat("Effect: %p1 Slowness for %t")
+			.addStat("Effect: %p Slowness for %t")
 				.statValues(
-					stat(a -> a.mSlowness, SLOWNESS_AMPLIFIER_1),
+					stat(a -> a.mSlowness, SLOWNESS_AMPLIFIER_1, UPGRADED_BY_L2),
 					stat(a -> a.mSlownessDuration, SLOWNESS_DURATION))
 			.addStat("Cooldown: %t")
 				.statValues(cooldown(SANCTIFY_COOLDOWN))
@@ -265,11 +266,11 @@ public class SanctifiedArmor extends Ability implements AbilityWithDuration {
 			.addLine("extends its duration by +%t.")
 				.statValues(stat(a -> a.mEliteDurationExtension, ELITE_DURATION))
 			.addLine()
-			.addStatComparison("Effect: +%p1 -> +%p2 Resistance")
+			.addStatComparison("Effect: +%p -> +%p Resistance")
 				.statValues(
 					stat(RESISTANCE_AMPLIFIER_1),
 					stat(a -> a.mResistance, RESISTANCE_AMPLIFIER_2))
-			.addStatComparison("Effect: %p1 -> %p2 Slowness")
+			.addStatComparison("Effect: %p -> %p Slowness")
 				.statValues(
 					stat(SLOWNESS_AMPLIFIER_1),
 					stat(a -> a.mSlowness, SLOWNESS_AMPLIFIER_2))

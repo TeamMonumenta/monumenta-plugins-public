@@ -20,6 +20,7 @@ import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.network.ClientModHandler;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.LocationUtils;
@@ -37,6 +38,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
@@ -78,6 +80,7 @@ public class RendingRazor extends Ability {
 			.scoreboardId("RendingRazor")
 			.shorthandName("RR")
 			.descriptions(getDescription1(), getDescription2())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Throw a razor that rends through mobs. Grants cooldown reduction per hit.")
 			.cooldown(COOLDOWN_L1, COOLDOWN_L2, CHARM_COOLDOWN)
 			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", RendingRazor::cast,
@@ -250,35 +253,45 @@ public class RendingRazor extends Ability {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addTrigger()
 			.addDashedLine()
-			.addLine("Throw a spinning razor that rends through mobs before returning.")
-			.addLine("Each hit grants faster cooldown recharge rate.")
+			.addLine("Throw a spinning razor that pierces through mobs")
+			.addLine("before returning to you, damaging mobs again.")
+			.addLine()
+			.addLine("Each hit grants you faster cooldown recharge.")
 			.addLine("(Doesn't reduce this ability's cooldown)")
 			.addLine()
-			.addStat("Damage: %d0R (p)")
-			.statValues(perRegion(a -> a.mDamage, DAMAGE[0], DAMAGE[1]))
-			.addStat("Effect: +%p Cooldown Recharge Rate for %t (per hit)")
-			.statValues(stat(a -> a.mCDRBuff, CDR_EFFECT), stat(a -> a.mCDRDuration, CDR_DURATION))
-			.addStat("Max Duration: %t")
-			.statValues(stat(a -> a.mMaxDuration, CDR_DURATION * MAX_CDR_COUNT))
-			.addStat("Radius: %r1")
-			.statValues(stat(a -> a.mRadius, RADIUS_L1))
-			.addStat("Cooldown: %t1")
-			.statValues(cooldown(COOLDOWN_L1))
+			.addStat("Damage: %d (p)")
+				.statValues(perRegion(a -> a.mDamage, DAMAGE))
+			.addStat("Effect: +%p Cooldown Recharge for +%t (max %t)")
+				.statValues(stat(a -> a.mCDRBuff, CDR_EFFECT), stat(a -> a.mCDRDuration, CDR_DURATION), stat(a -> a.mMaxDuration, CDR_DURATION * MAX_CDR_COUNT))
+			.addStat("Radius: %r")
+				.statValues(stat(a -> a.mRadius, RADIUS_L1, UPGRADED_BY_L2))
+			.addStat("Cooldown: %t")
+				.statValues(cooldown(COOLDOWN_L1, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
 	private static Description<RendingRazor> getDescription2() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 2)
 			.addDashedLine()
-			.addLine("Increase *Rending Razor*'s radius and reduce its cooldown.").styles(UNDERLINED)
+			.addLine("Increase *Rending Razor*'s radius and").styles(UNDERLINED)
+			.addLine("reduce its cooldown.")
 			.addLine()
-			.addStatComparison("Radius: %r1 -> %r2")
-			.statValues(stat(RADIUS_L1), stat(a -> a.mRadius, RADIUS_L2))
-			.addStat("Cooldown: %t1 -> %t2")
-			.statValues(cooldown(COOLDOWN_L1), cooldown(COOLDOWN_L2))
+			.addLine("*Rending Razor* inflicts %d stacks of *Bleed* per hit.").styles(UNDERLINED, Bleed.BLEED_COLOR)
+				.statValues(stat(a -> a.mBleed, BLEED))
 			.addLine()
-			.addLine("*Rending Razor* inflicts %d stacks of *Bleed*.").styles(UNDERLINED, Bleed.BLEED_COLOR)
-			.statValues(stat(a -> a.mBleed, BLEED))
+			.addStatComparison("Radius: %r -> %r")
+				.statValues(stat(RADIUS_L1), stat(a -> a.mRadius, RADIUS_L2))
+			.addStatComparison("Cooldown: %t -> %t")
+				.statValues(cooldown(COOLDOWN_L1), cooldown(COOLDOWN_L2))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.REGION_SCALED_DESC)
+			.addLine()
+			.add(DescriptionUtils.BLEED_DESC)
 			.addDashedLine();
 	}
 }

@@ -24,6 +24,7 @@ import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.DASHED_LINE;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.WHITE;
 
@@ -91,7 +92,7 @@ public class ShatterProofOrnament extends Ability {
 	}
 
 	public static Description<ShatterProofOrnament> getDescription() {
-		return new FormattedDescriptionBuilder<>(() -> INFO).arrowColor(SnowPerkGui.SNOW_ARROW_COLOR)
+		return new FormattedDescriptionBuilder<>(() -> INFO).dashedLineType(DASHED_LINE).arrowColor(SnowPerkGui.SNOW_ARROW_COLOR)
 			.addDashedLine()
 			.addLine("Once per game, you revive with %p *HP*").styles(WHITE).statValues(stat(REVIVE_HP))
 			.addLine("and %t of invulnerability when you take").statValues(stat(INVULN_DURATION))

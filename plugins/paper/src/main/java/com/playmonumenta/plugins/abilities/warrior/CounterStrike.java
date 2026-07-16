@@ -27,6 +27,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
@@ -166,8 +167,8 @@ public class CounterStrike extends Ability {
 			.addLine("Attacking a mob with a *Counter Strike* will").styles(COUNTER_COLOR)
 			.addLine("deal increased damage and remove it.")
 			.addLine()
-			.addStat("Damage Boost: +%p1 (m)")
-				.statValues(stat(a -> a.mDamage, DAMAGE_1))
+			.addStat("Damage Boost: +%p (m)")
+				.statValues(stat(a -> a.mDamage, DAMAGE_1, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -179,7 +180,7 @@ public class CounterStrike extends Ability {
 			.addLine("Taunting a mob now primes a *Counter Strike*").styles(COUNTER_COLOR)
 			.addLine("against them. (Max once per mob)")
 			.addLine()
-			.addStatComparison("Damage Boost: +%p1 -> +%p2 (m)")
+			.addStatComparison("Damage Boost: +%p -> +%p (m)")
 				.statValues(stat(DAMAGE_1), stat(a -> a.mDamage, DAMAGE_2))
 			.addDashedLine();
 	}

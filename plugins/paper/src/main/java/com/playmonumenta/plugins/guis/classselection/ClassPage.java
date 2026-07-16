@@ -8,13 +8,17 @@ import com.playmonumenta.plugins.integrations.MonumentaNetworkRelayIntegration;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.GUIUtils;
+import java.util.List;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.Style;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.inventory.ItemStack;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.DOTTED_LINE;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.ACTION_COMPLETED;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.ACTION_SELECT;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.WHITE;
@@ -46,7 +50,7 @@ public class ClassPage extends Page {
 			classIndex++;
 		}
 
-		Component mainMenuDescription = new FormattedDescriptionBuilder<>()
+		List<Component> mainMenuDescription = new FormattedDescriptionBuilder<>()
 			.addDashedLine()
 			.addLine("Choose a class and assign your")
 			.addLine("*Skill Points* here.").styles(ClassSelectionGui.SKILL_POINT_COLOR)
@@ -55,9 +59,9 @@ public class ClassPage extends Page {
 			.addLine("reassign your points at any time,")
 			.addLine("at no cost.")
 			.addDashedLine()
-			.get();
-		Component mainMenuName = DescriptionUtils.centeredComponent(mainMenuDescription, "Main Menu", WHITE, true);
-		ItemStack mainMenuItem = GUIUtils.createBasicItem(Material.SCUTE, 1, mainMenuName, mainMenuDescription, 99, true);
+			.getLines();
+		Component mainMenuName = DescriptionUtils.centeredComponent(mainMenuDescription, Component.text("Main Menu", WHITE.decorate(TextDecoration.BOLD)));
+		ItemStack mainMenuItem = GUIUtils.createBasicItem(Material.SCUTE, 1, mainMenuName, mainMenuDescription, true);
 
 		GUIUtils.setGuiNbtTag(mainMenuItem, "texture", "class_select_main_menu", mGui.mGuiTextures);
 		setHeaderIcon(mainMenuItem);
@@ -68,16 +72,16 @@ public class ClassPage extends Page {
 		}
 
 		if (mGui.hasClass()) {
-			Component resetDescription = new FormattedDescriptionBuilder<>()
+			List<Component> resetDescription = new FormattedDescriptionBuilder<>().dashedLineType(DOTTED_LINE)
 				.addDashedLine()
 				.addLine("Reset your class and all assigned")
 				.addLine("points, allowing you to pick a")
 				.addLine("different class.")
 				.addDashedLine()
 				.addAction("Click to reset your class.", ACTION_SELECT)
-				.get();
-			Component resetName = DescriptionUtils.centeredComponent(resetDescription, "Reset Class", WHITE, true);
-			ItemStack resetItem = GUIUtils.createBasicItem(Material.CYAN_BED, 1, resetName, resetDescription, 99, true);
+				.getLines();
+			Component resetName = DescriptionUtils.centeredComponent(resetDescription, Component.text("Reset Class", WHITE.decorate(TextDecoration.BOLD)));
+			ItemStack resetItem = GUIUtils.createBasicItem(Material.CYAN_BED, 1, resetName, resetDescription, true);
 			GUIUtils.setGuiNbtTag(
 				resetItem,
 				"texture",
@@ -100,15 +104,15 @@ public class ClassPage extends Page {
 			// Possibly create reset spec item
 			final var spec = PlayerSpec.getPlayerSpec(mGui.mPlayer);
 			if (mGui.hasSpec()) {
-				Component specResetDescription = new FormattedDescriptionBuilder<>()
+				List<Component> specResetDescription = new FormattedDescriptionBuilder<>().dashedLineType(DOTTED_LINE)
 					.addDashedLine()
 					.addLine("Reset your class specialization, allowing")
 					.addLine("you to pick a different one.")
 					.addDashedLine()
 					.addAction("Click to reset your specialization.", ACTION_SELECT)
-					.get();
-				Component specResetName = DescriptionUtils.centeredComponent(specResetDescription, "Reset Specialization", WHITE, true);
-				ItemStack specResetItem = GUIUtils.createBasicItem(Material.RED_BANNER, 1, specResetName, specResetDescription, 99, true);
+					.getLines();
+				Component specResetName = DescriptionUtils.centeredComponent(specResetDescription, Component.text("Reset Specialization", WHITE.decorate(TextDecoration.BOLD)));
+				ItemStack specResetItem = GUIUtils.createBasicItem(Material.RED_BANNER, 1, specResetName, specResetDescription, true);
 				GUIUtils.setGuiNbtTag(specResetItem, "texture", "cross_gui_reset_spec", mGui.mGuiTextures);
 				if (playerClass != PlayerClass.NONE) {
 					GUIUtils.setGuiNbtTag(
@@ -129,15 +133,15 @@ public class ClassPage extends Page {
 					});
 			}
 
-			Component triggersDescription = new FormattedDescriptionBuilder<>()
+			List<Component> triggersDescription = new FormattedDescriptionBuilder<>().dashedLineType(DOTTED_LINE)
 				.addDashedLine()
 				.addLine("View and change which keybinds")
 				.addLine("are used to cast abilities.")
 				.addDashedLine()
 				.addAction("Click to view ability triggers.", ACTION_SELECT)
-				.get();
-			Component triggersName = DescriptionUtils.centeredComponent(triggersDescription, "Change Ability Triggers", WHITE, true);
-			ItemStack triggersItem = GUIUtils.createBasicItem(Material.JIGSAW, 1, triggersName, triggersDescription, 99, true);
+				.getLines();
+			Component triggersName = DescriptionUtils.centeredComponent(triggersDescription, Component.text("Change Ability Triggers", WHITE.decorate(TextDecoration.BOLD)));
+			ItemStack triggersItem = GUIUtils.createBasicItem(Material.JIGSAW, 1, triggersName, triggersDescription, true);
 			GUIUtils.setGuiNbtTag(triggersItem, "texture", "class_select_trigger", mGui.mGuiTextures);
 			mGui.setItem(5, 6, triggersItem)
 				.onClick(event -> {
@@ -176,23 +180,28 @@ public class ClassPage extends Page {
 			return;
 		}
 
-		Component description = classToItemize.getDescription(mGui.mPlayerToView).appendNewline().appendSpace();
+		List<Component> description = classToItemize.getDescription(mGui.mPlayerToView);
 
-		Component instruction;
+		String text;
+		Style style;
 		if (chosen) {
-			instruction = DescriptionUtils.centeredComponent(description, "Click to view your skills!", ACTION_COMPLETED);
+			text = "Click to view your skills!";
+			style = ACTION_COMPLETED;
 		} else if (otherChosen || mGui.mReadOnly) {
-			instruction = DescriptionUtils.centeredComponent(description, "Click to view %s's skills!".formatted(classToItemize.className()), ACTION_SELECT);
+			text = "Click to view %s's skills!".formatted(classToItemize.className());
+			style = ACTION_SELECT;
 		} else {
-			instruction = DescriptionUtils.centeredComponent(description, "Click to choose %s!".formatted(classToItemize.className()), ACTION_SELECT);
+			text = "Click to choose %s!".formatted(classToItemize.className());
+			style = ACTION_SELECT;
 		}
-		description = description.append(instruction);
 
-		Component name = DescriptionUtils.centeredComponent(description, classToItemize.className(), classToItemize.color(), true);
+		description.add(DescriptionUtils.centeredComponent(description, Component.text(text, style)));
+
+		Component name = DescriptionUtils.centeredComponent(description, Component.text(classToItemize.className(), classToItemize.color(), TextDecoration.BOLD));
 
 		ItemStack classItem = GUIUtils.createBasicItem(
 			otherChosen ? Material.BARRIER : classToItemize.displayItem(), 1,
-			name, description, 99, true);
+			name, description, true);
 
 		mGui.setItem(
 				row,

@@ -22,6 +22,7 @@ import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.ItemStatUtils;
 import com.playmonumenta.plugins.utils.LocationUtils;
 import com.playmonumenta.plugins.utils.MetadataUtils;
+import com.playmonumenta.plugins.utils.PlayerUtils;
 import java.util.EnumSet;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Color;
@@ -36,6 +37,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffectType;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.DARK_GREY;
@@ -68,6 +70,7 @@ public class ArcaneStrike extends Ability {
 			.shorthandName("AS")
 			.actionBarColor(TextColor.color(220, 147, 249))
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Attack an enemy with a wand to damage nearby mobs.")
 			.cooldown(COOLDOWN, CHARM_COOLDOWN)
 			.displayItem(Material.GOLDEN_SWORD);
@@ -190,10 +193,10 @@ public class ArcaneStrike extends Ability {
 			.addLine("Mobs that are on fire or slowed take")
 			.addLine("bonus damage.")
 			.addLine()
-			.addStat("Damage: %d1 + %p1 (s) (of the attack's damage)")
-				.statValues(stat(a -> a.mDamageBonus, DAMAGE_1), stat(a -> a.mWandScaling, WAND_SCALING_1))
-			.addStat("Bonus Damage: +%d1 (s) if on fire/slowed")
-				.statValues(stat(a -> a.mDamageBonusAffected, BONUS_DAMAGE_1))
+			.addStat("Damage: %d + %p (s) (of the attack's damage)")
+				.statValues(stat(a -> a.mDamageBonus, DAMAGE_1, UPGRADED_BY_L2), stat(a -> a.mWandScaling, WAND_SCALING_1, UPGRADED_BY_L2))
+			.addStat("Bonus Damage: +%d (s) if on fire/slowed")
+				.statValues(stat(a -> a.mDamageBonusAffected, BONUS_DAMAGE_1, UPGRADED_BY_L2))
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mRadius, RADIUS))
 			.addStat("Cooldown: %t")
@@ -206,9 +209,9 @@ public class ArcaneStrike extends Ability {
 			.addDashedLine()
 			.addLine("Increase *Arcane Strike*'s damage.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Damage: %d1 + %p1 -> %d2 + %p2 (s)")
+			.addStatComparison("Damage: %d + %p -> %d + %p (s)")
 				.statValues(stat(DAMAGE_1), stat(WAND_SCALING_1), stat(a -> a.mDamageBonus, DAMAGE_2), stat(a -> a.mWandScaling, WAND_SCALING_2))
-			.addStatComparison("Bonus Damage: +%d1 -> +%d2 (s)")
+			.addStatComparison("Bonus Damage: +%d -> +%d (s)")
 				.statValues(stat(BONUS_DAMAGE_1), stat(a -> a.mDamageBonusAffected, BONUS_DAMAGE_2))
 			.addDashedLine();
 	}
@@ -222,8 +225,6 @@ public class ArcaneStrike extends Ability {
 			.addLine()
 			.addLine("Your wand's Aspect enchantments are")
 			.addLine("applied to all mobs in the explosion.")
-			.addLine("*(Fire, Ice, Thunder, Wind Aspect,*").styles(DARK_GREY)
-			.addLine("*Decay, and Bleeding)*").styles(DARK_GREY)
 			.addLine()
 			.addLine("*Arcane Strike* now weakens mobs it hits.").styles(UNDERLINED)
 			.addLine("*(Weakens all damage types, instead of*").styles(DARK_GREY)
@@ -234,4 +235,12 @@ public class ArcaneStrike extends Ability {
 			.addDashedLine();
 	}
 
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addIfElse((a, p) -> p != null && PlayerUtils.hasUnlockedRing(p),
+				desc -> desc.addDashedLine()
+					.add(DescriptionUtils.APPLIES_ASPECTS_DESC)
+					.addDashedLine(),
+				desc -> desc.add(DescriptionUtils.NO_EXTRA_DESCRIPTION));
+	}
 }

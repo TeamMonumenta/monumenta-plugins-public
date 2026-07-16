@@ -37,6 +37,7 @@ import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -214,8 +215,8 @@ public class Starfall extends Ability {
 			.addLine("upon landing, dealing *Fire* damage,").styles(DescriptionUtils.MAGE_FIRE)
 			.addLine("igniting mobs, and knocking them away.")
 			.addLine()
-			.addStat("Damage: %d1 (s)")
-				.statValues(stat(a -> a.mLevelDamage, DAMAGE_1))
+			.addStat("Damage: %d (s)")
+				.statValues(stat(a -> a.mLevelDamage, DAMAGE_1, UPGRADED_BY_L2))
 			.addStat("Effect: Fire for %t")
 				.statValues(stat(a -> a.mFireDuration, FIRE_TICKS))
 			.addStat("Radius: %r")
@@ -232,7 +233,7 @@ public class Starfall extends Ability {
 			.addDashedLine()
 			.addLine("Increase *Starfall*'s damage.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Damage: %d1 -> %d2 (s)")
+			.addStatComparison("Damage: %d -> %d (s)")
 				.statValues(stat(DAMAGE_1), stat(a -> a.mLevelDamage, DAMAGE_2))
 			.addDashedLine();
 	}

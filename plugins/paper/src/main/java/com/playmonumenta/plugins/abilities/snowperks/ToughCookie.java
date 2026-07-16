@@ -12,6 +12,7 @@ import com.playmonumenta.plugins.utils.PlayerUtils;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.DASHED_LINE;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.WHITE;
 
@@ -44,7 +45,7 @@ public class ToughCookie extends Ability {
 	}
 
 	public static Description<ToughCookie> getDescription() {
-		return new FormattedDescriptionBuilder<>(() -> INFO).arrowColor(SnowPerkGui.SNOW_ARROW_COLOR)
+		return new FormattedDescriptionBuilder<>(() -> INFO).dashedLineType(DASHED_LINE).arrowColor(SnowPerkGui.SNOW_ARROW_COLOR)
 			.addDashedLine()
 			.addLine("You gain +%p *Max Health*.").styles(WHITE, WHITE)
 				.statValues(stat(HEALTH_BOOST), stat(RESIST_BOOST))

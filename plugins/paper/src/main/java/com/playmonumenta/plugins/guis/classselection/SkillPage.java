@@ -9,13 +9,17 @@ import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.GUIUtils;
 import com.playmonumenta.plugins.utils.PlayerUtils;
+import java.util.List;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.Style;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.inventory.ItemStack;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.DOTTED_LINE;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.ACTION_COMPLETED;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.ACTION_SELECT;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.LIGHT_GREY;
@@ -51,6 +55,10 @@ public class SkillPage extends Page {
 				mGui.setEnhanceIcon(row, column + 3, mClass, ability);
 			}
 
+			if (ability.hasAltDescription(mGui.mPlayerToView) && mGui.mViewAltDescriptions) {
+				mGui.addAltDescriptionAlert(skillIndex, true);
+			}
+
 			skillIndex++;
 		}
 
@@ -61,29 +69,31 @@ public class SkillPage extends Page {
 		}
 
 		// Summary
-		Component description = mClass.getDescription(mGui.mPlayerToView).appendNewline().appendSpace();
+		List<Component> description = mClass.getDescription(mGui.mPlayerToView);
 
-		Component name = DescriptionUtils.centeredComponent(description, mClass.className(), mClass.color(), true);
+		Component name = DescriptionUtils.centeredComponent(description, Component.text(mClass.className(), mClass.color(), TextDecoration.BOLD));
 
-		setHeaderIcon(GUIUtils.createBasicItem(mClass.displayItem(), 1, name, description, 99, true));
+		setHeaderIcon(GUIUtils.createBasicItem(mClass.displayItem(), 1, name, description, true));
 
 		// Back button
-		Component backDescription = new FormattedDescriptionBuilder<>()
-			.addDashedLine()
-			.addAction("Click to go back.", ACTION_SELECT)
-			.get();
-		Component backName = DescriptionUtils.centeredComponent(backDescription, "Return", LIGHT_GREY, true);
-		ItemStack backButton = GUIUtils.createBasicItem(Material.ARROW, 1, backName, backDescription, 99, true);
-		GUIUtils.setGuiNbtTag(backButton, "texture", "skill_select_back", mGui.mGuiTextures);
-		setBackIcon(backButton).onClick(event -> {
-			if (event.isShiftClick()) {
-				return;
-			}
-			mGui.mPage = new ClassPage(mGui);
-			mGui.update();
+		if (!mGui.mReadOnly) {
+			List<Component> backDescription = new FormattedDescriptionBuilder<>().dashedLineType(DOTTED_LINE)
+				.addDashedLine()
+				.addAction("Click to go back.", ACTION_SELECT)
+				.getLines();
+			Component backName = DescriptionUtils.centeredComponent(backDescription, Component.text("Return", LIGHT_GREY.decorate(TextDecoration.BOLD)));
+			ItemStack backButton = GUIUtils.createBasicItem(Material.ARROW, 1, backName, backDescription, true);
+			GUIUtils.setGuiNbtTag(backButton, "texture", "skill_select_back", mGui.mGuiTextures);
+			setBackIcon(backButton).onClick(event -> {
+				if (event.isShiftClick()) {
+					return;
+				}
+				mGui.mPage = new ClassPage(mGui);
+				mGui.update();
 
-			mGui.mPlayer.playSound(mGui.mPlayer, Sound.BLOCK_BAMBOO_WOOD_BUTTON_CLICK_ON, SoundCategory.PLAYERS, 1f, 1f);
-		});
+				mGui.mPlayer.playSound(mGui.mPlayer, Sound.BLOCK_BAMBOO_WOOD_BUTTON_CLICK_ON, SoundCategory.PLAYERS, 1f, 1f);
+			});
+		}
 
 		// Set gui identifier
 		setGuiIdentifier(hasRingAccess ? "gui_class_2_2" : "gui_class_2_1");
@@ -95,15 +105,15 @@ public class SkillPage extends Page {
 		boolean isSpecOne = mGui.isClass(mClass, mClass.specOne());
 		boolean isSpecTwo = mGui.isClass(mClass, mClass.specTwo());
 		if (isSpecOne || isSpecTwo) {
-			Component specResetDescription = new FormattedDescriptionBuilder<>()
+			List<Component> specResetDescription = new FormattedDescriptionBuilder<>().dashedLineType(DOTTED_LINE)
 				.addDashedLine()
 				.addLine("Reset your class specialization, allowing")
 				.addLine("you to pick a different one.")
 				.addDashedLine()
 				.addAction("Click to reset your specialization.", ACTION_SELECT)
-				.get();
-			Component specResetName = DescriptionUtils.centeredComponent(specResetDescription, "Reset Specialization", WHITE, true);
-			ItemStack specResetItem = GUIUtils.createBasicItem(Material.RED_BANNER, 1, specResetName, specResetDescription, 99, true);
+				.getLines();
+			Component specResetName = DescriptionUtils.centeredComponent(specResetDescription, Component.text("Reset Specialization", WHITE.decorate(TextDecoration.BOLD)));
+			ItemStack specResetItem = GUIUtils.createBasicItem(Material.RED_BANNER, 1, specResetName, specResetDescription, true);
 			GUIUtils.setGuiNbtTag(specResetItem, "texture", "cross_gui_reset_spec", mGui.mGuiTextures);
 			GUIUtils.setGuiNbtTag(
 				specResetItem,
@@ -146,24 +156,28 @@ public class SkillPage extends Page {
 		boolean isSpec = mGui.isClass(mClass, spec);
 		boolean otherSpec = hasSpec && !isSpec;
 
-		Component description = spec.getDescription(mGui.mPlayerToView).appendNewline().appendSpace();
+		List<Component> description = spec.getDescription(mGui.mPlayerToView);
 
 		// Unlocked and possibly using this spec
-		Component instruction;
+		String text;
+		Style style;
 		if (isSpec) {
-			instruction = DescriptionUtils.centeredComponent(description, "Click to view your skills!", ACTION_COMPLETED);
+			text = "Click to view your skills!";
+			style = ACTION_COMPLETED;
 		} else if (isClass && !hasSpec && !mGui.mReadOnly) {
-			instruction = DescriptionUtils.centeredComponent(description, "Click to choose %s!".formatted(spec.specName()), ACTION_SELECT);
+			text = "Click to choose %s!".formatted(spec.specName());
+			style = ACTION_SELECT;
 		} else {
-			instruction = DescriptionUtils.centeredComponent(description, "Click to view %s's skills!".formatted(spec.specName()), ACTION_SELECT);
+			text = "Click to view %s's skills!".formatted(spec.specName());
+			style = ACTION_SELECT;
 		}
-		description = description.append(instruction);
+		description.add(DescriptionUtils.centeredComponent(description, Component.text(text, style)));
 
-		Component name = DescriptionUtils.centeredComponent(description, spec.specName(), mClass.color(), true);
+		Component name = DescriptionUtils.centeredComponent(description, Component.text(spec.specName(), mClass.color(), TextDecoration.BOLD));
 
 		ItemStack specItem = GUIUtils.createBasicItem(
 			otherSpec ? Material.BARRIER : spec.displayItem(), 1,
-			name, description, 99, true
+			name, description, true
 		);
 
 		mGui.setItem(BOTTOM, column, specItem)

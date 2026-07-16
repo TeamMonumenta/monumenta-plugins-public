@@ -34,6 +34,7 @@ import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -82,6 +83,7 @@ public class ThunderStep extends Ability {
 			.scoreboardId("ThunderStep")
 			.shorthandName("TS")
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Teleport forward, damaging mobs at the origin and destination.")
 			.cooldown(COOLDOWN_TICKS, CHARM_COOLDOWN)
 			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", ThunderStep::cast, new AbilityTrigger(AbilityTrigger.Key.DROP),
@@ -237,12 +239,12 @@ public class ThunderStep extends Ability {
 			.addLine("and teleport forwards, dealing damage")
 			.addLine("again at your destination.")
 			.addLine()
-			.addStat("Damage: %d1 (s)")
-				.statValues(stat(a -> a.mLevelDamage, DAMAGE_1))
+			.addStat("Damage: %d (s)")
+				.statValues(stat(a -> a.mLevelDamage, DAMAGE_1, UPGRADED_BY_L2))
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mRadius, SIZE))
-			.addStat("Teleport Distance: %r1")
-				.statValues(stat(a -> a.mLevelDistance, DISTANCE_1))
+			.addStat("Teleport Distance: %r")
+				.statValues(stat(a -> a.mLevelDistance, DISTANCE_1, UPGRADED_BY_L2))
 			.addStat("Cooldown: %t")
 				.statValues(cooldown(COOLDOWN_TICKS))
 			.addDashedLine();
@@ -254,9 +256,9 @@ public class ThunderStep extends Ability {
 			.addLine("Increase *Thunder Step*'s damage").styles(UNDERLINED)
 			.addLine("and teleport distance.")
 			.addLine()
-			.addStatComparison("Damage: %d1 -> %d2 (s)")
+			.addStatComparison("Damage: %d -> %d (s)")
 				.statValues(stat(DAMAGE_1), stat(a -> a.mLevelDamage, DAMAGE_2))
-			.addStatComparison("Teleport Distance: %r1 -> %r2")
+			.addStatComparison("Teleport Distance: %r -> %r")
 				.statValues(stat(DISTANCE_1), stat(a -> a.mLevelDistance, DISTANCE_2))
 			.addDashedLine();
 	}
@@ -274,10 +276,18 @@ public class ThunderStep extends Ability {
 			.addLine()
 			.addLine("If you don't recast it, your next")
 			.addLine("*Thunder Step* will paralyze mobs it hits.").styles(UNDERLINED)
-			.addLine("(25% chance to Root for 1s, every 1s)")
 			.addLine()
 			.addStat("Effect: Paralysis for %t")
 				.statValues(stat(ENHANCEMENT_PARALYZE_DURATION))
 			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addIfElse((a, p) -> p != null && PlayerUtils.hasUnlockedRing(p),
+				desc -> desc.addDashedLine()
+					.add(DescriptionUtils.PARALYZE_DESC)
+					.addDashedLine(),
+				desc -> desc.add(DescriptionUtils.NO_EXTRA_DESCRIPTION));
 	}
 }

@@ -274,7 +274,7 @@ public class AbilityTriggerInfo<T extends Ability> {
 		}
 	}
 
-	public Component getAsFormattedLines(@Nullable String extraCondition) {
+	public Component getTriggerComponent() {
 		// Handle trigger component: all the 4 base keys, plus sneaking to cover most of the "default triggers" we have.
 		Component keyComp = switch (mTrigger.getKey()) {
 			case LEFT_CLICK -> Component.text("").append(Component.keybind(Constants.Keybind.ATTACK));
@@ -289,6 +289,10 @@ public class AbilityTriggerInfo<T extends Ability> {
 			keyComp = keyComp.append(Component.text(" while Sneaking"));
 		}
 
+		return Component.text("Trigger: ", TRIGGER_LABEL).append(keyComp.style(TRIGGER_TEXT));
+	}
+
+	public Component getRequirementComponent(@Nullable String extraCondition) {
 		StringBuilder builder = new StringBuilder();
 		List<String> conditions = new ArrayList<>();
 		if (mRestriction != null && mRestriction.includeInDescription()) {
@@ -346,19 +350,12 @@ public class AbilityTriggerInfo<T extends Ability> {
 			builder.append(" (sneaking if holding shield)");
 		}
 
-		Component trigger = Component.text(" Trigger: ", TRIGGER_LABEL)
-			.append(keyComp.style(TRIGGER_TEXT));
-
 		String requirement = StringUtils.trim(builder.toString());
-		if (!requirement.isBlank()) {
+		if (requirement.isBlank()) {
+			return Component.empty();
+		} else {
 			requirement = requirement.substring(0, 1).toUpperCase(Locale.ROOT) + requirement.substring(1); // capitalize first letter
-			trigger = trigger.appendNewline().appendSpace()
-				.append(Component.text(" Requirement: ", REQUIREMENT_LABEL))
-				.append(Component.text(requirement, REQUIREMENT_TEXT));
+			return Component.text("Requirement: ", REQUIREMENT_LABEL).append(Component.text(requirement, REQUIREMENT_TEXT));
 		}
-
-		return trigger;
-
 	}
-
 }

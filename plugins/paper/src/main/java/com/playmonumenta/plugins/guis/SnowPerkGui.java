@@ -37,6 +37,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
 import net.kyori.adventure.text.Component;
@@ -53,6 +54,8 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.CENTER_ALIGN;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.DASHED_LINE;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.scoreboard;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 
@@ -187,7 +190,7 @@ public class SnowPerkGui extends FloweyGui {
 
 	@Override
 	protected void render() {
-		Component mainMenuDescription = new FormattedDescriptionBuilder<>().arrowColor(SNOW_ARROW_COLOR)
+		List<Component> mainMenuDescription = new FormattedDescriptionBuilder<>().arrowColor(SNOW_ARROW_COLOR).dashedLineType(DASHED_LINE)
 			.addDashedLine()
 			.addLine("You have %d out of %d *Snow Points* remaining.").styles(SNOW_POINT_COLOR)
 				.statValues(scoreboard(REMAINING_POINTS), scoreboard(TOTAL_POINTS))
@@ -211,12 +214,12 @@ public class SnowPerkGui extends FloweyGui {
 			.addStat("Total Coal Collected: %d")
 				.statValues(scoreboard(COAL_COLLECTED))
 			.addDashedLine()
-			.get(mPlayer);
+			.getLines(mPlayer);
 
 		mainMenuDescription = makeLinesJolly(mainMenuDescription, true, mLightParity);
 
 		int remainingPoints = ScoreboardUtils.getScoreboardValue(mPlayer, REMAINING_POINTS).orElse(0);
-		Component mainMenuName = DescriptionUtils.centeredComponent(mainMenuDescription, "Snow Points", SNOW_POINT_COLOR, true);
+		Component mainMenuName = DescriptionUtils.centeredComponent(mainMenuDescription, Component.text("Snow Points", SNOW_POINT_COLOR.decorate(TextDecoration.BOLD)));
 		FloweyGuiItem.builder().maxLoreLength(99)
 			.name(mainMenuName)
 			.lore(mainMenuDescription)
@@ -224,16 +227,16 @@ public class SnowPerkGui extends FloweyGui {
 			.material(remainingPoints > 0 ? Material.SNOW_BLOCK : Material.COAL_BLOCK)
 			.set(this, 0, 4);
 
-		Component resetDescription = new FormattedDescriptionBuilder<>().arrowColor(SNOW_ARROW_COLOR)
+		List<Component> resetDescription = new FormattedDescriptionBuilder<>().arrowColor(SNOW_ARROW_COLOR).dashedLineType(DASHED_LINE)
 			.addDashedLine()
 			.addLine("Reset your perks and all assigned")
 			.addLine("points, allowing you to pick new")
 			.addLine("*Snow Perks*.").styles(SNOW_POINT_COLOR)
 			.addDashedLine()
 			.addAction("Click to reset your perks.", DescriptionUtils.ACTION_SELECT)
-			.get();
+			.getLines();
 		resetDescription = makeLinesJolly(resetDescription, true, mLightParity);
-		Component resetName = DescriptionUtils.centeredComponent(resetDescription, "Reset Snow Perks", SNOW_POINT_COLOR, true);
+		Component resetName = DescriptionUtils.centeredComponent(resetDescription, Component.text("Reset Snow Perks", SNOW_POINT_COLOR.decorate(TextDecoration.BOLD)));
 		FloweyGuiItem.builder(Material.POWDER_SNOW_BUCKET).maxLoreLength(99)
 			.name(resetName)
 			.lore(resetDescription)
@@ -248,11 +251,11 @@ public class SnowPerkGui extends FloweyGui {
 		boolean page2Unlocked = ScoreboardUtils.getScoreboardValue(mPlayer, MAX_COAL_COLLECTED).orElse(0) >= 600;
 
 		if (page == 1) {
-			Component forwardDescription = new FormattedDescriptionBuilder<>().arrowColor(SNOW_ARROW_COLOR)
+			List<Component> forwardDescription = new FormattedDescriptionBuilder<>().arrowColor(SNOW_ARROW_COLOR).dashedLineType(DASHED_LINE)
 				.addDashedLine()
 				// Can't center components within FDB yet so manually add spaces :sob:
-				.addLine("*Unlock:* *Reach a personal best of*").styles(DescriptionUtils.REQUIREMENT_LABEL, DescriptionUtils.REQUIREMENT_TEXT)
-				.tab().addLine("*600 Coal collected in a run.*").styles(DescriptionUtils.REQUIREMENT_TEXT)
+				.addLine("*Unlock:* *Reach a personal best of*").styles(DescriptionUtils.REQUIREMENT_LABEL, DescriptionUtils.REQUIREMENT_TEXT).flags(CENTER_ALIGN)
+				.addLine("*600 Coal collected in a run.*").styles(DescriptionUtils.REQUIREMENT_TEXT).flags(CENTER_ALIGN)
 				.addLine()
 				.addStat("Personal Best: %d *Coal*").styles(COAL_COLOR).statValues(scoreboard(MAX_COAL_COLLECTED))
 				.addLine()
@@ -261,10 +264,10 @@ public class SnowPerkGui extends FloweyGui {
 				.addIfElse((a, p) -> page2Unlocked,
 					desc -> desc.addAction("Click to go to page 2!", DescriptionUtils.ACTION_SELECT),
 					desc -> desc.addAction("Page not unlocked yet!", DescriptionUtils.ACTION_DENIED))
-				.get(mPlayer);
+				.getLines(mPlayer);
 			forwardDescription = makeLinesJolly(forwardDescription, true, mLightParity);
 			FloweyGuiItem.builder(Material.ARROW).maxLoreLength(99)
-				.name(DescriptionUtils.centeredComponent(forwardDescription, "Next Page", SNOW_POINT_COLOR, true))
+				.name(DescriptionUtils.centeredComponent(forwardDescription, Component.text("Next Page", SNOW_POINT_COLOR.decorate(TextDecoration.BOLD))))
 				.lore(forwardDescription)
 				.onMouseClick(() -> {
 					if (page2Unlocked) {
@@ -278,15 +281,15 @@ public class SnowPerkGui extends FloweyGui {
 				})
 				.set(this, 0, 8);
 		} else {
-			Component forwardDescription = new FormattedDescriptionBuilder<>()
+			List<Component> forwardDescription = new FormattedDescriptionBuilder<>().dashedLineType(DASHED_LINE)
 				.addDashedLine()
 				.addLine("Go to the previous page of *Snow Perks*.").styles(SNOW_POINT_COLOR)
 				.addDashedLine()
 				.addAction("Click to go to page 1!", DescriptionUtils.ACTION_SELECT)
-				.get();
+				.getLines();
 			forwardDescription = makeLinesJolly(forwardDescription, true, mLightParity);
 			FloweyGuiItem.builder(Material.ARROW).maxLoreLength(99)
-				.name(DescriptionUtils.centeredComponent(forwardDescription, "Previous Page", SNOW_POINT_COLOR, true))
+				.name(DescriptionUtils.centeredComponent(forwardDescription, Component.text("Previous Page", SNOW_POINT_COLOR.decorate(TextDecoration.BOLD))))
 				.lore(forwardDescription)
 				.onMouseClick(() -> {
 					mPlayer.playSound(mPlayer, Sound.BLOCK_BAMBOO_WOOD_BUTTON_CLICK_ON, SoundCategory.PLAYERS, 1f, 1f);
@@ -332,25 +335,23 @@ public class SnowPerkGui extends FloweyGui {
 				.append(Component.text(StringUtils.smallCaps(alreadySelected ? " [Active]" : " [Inactive]"), alreadySelected ? DescriptionUtils.GOLD : DescriptionUtils.DARK_GREY)
 					.decoration(TextDecoration.BOLD, false).decoration(TextDecoration.UNDERLINED, false));
 
-			Component instruction;
+			List<Component> description = perk.getDescriptionLines(1, mPlayer, false);
 			Material paneColor;
 			if (alreadySelected) {
-				instruction = DescriptionUtils.actionLine("Perk already selected.", DescriptionUtils.ACTION_COMPLETED).appendNewline()
-					.append(DescriptionUtils.actionLine("Click to deselect!", DescriptionUtils.ACTION_SELECT));
+				description.add(DescriptionUtils.actionLine("Perk already selected.", DescriptionUtils.ACTION_COMPLETED));
+				description.add(DescriptionUtils.actionLine("Click to deselect!", DescriptionUtils.ACTION_SELECT));
 				paneColor = isAchievementPerk ? Material.GREEN_STAINED_GLASS_PANE : Material.CYAN_STAINED_GLASS_PANE;
 			} else if (!unlockedPerk) {
-				instruction = DescriptionUtils.actionLine("Perk not unlocked!", DescriptionUtils.ACTION_DENIED);
+				description.add(DescriptionUtils.actionLine("Perk not unlocked!", DescriptionUtils.ACTION_DENIED));
 				paneColor = Material.RED_STAINED_GLASS_PANE;
 			} else if (!enoughPoints) {
-				instruction = DescriptionUtils.actionLine("Not enough points!", DescriptionUtils.ACTION_DENIED);
+				description.add(DescriptionUtils.actionLine("Not enough points!", DescriptionUtils.ACTION_DENIED));
 				paneColor = Material.BLACK_STAINED_GLASS_PANE;
 			} else {
-				instruction = DescriptionUtils.actionLine("Click to select this perk!", DescriptionUtils.ACTION_SELECT);
+				description.add(DescriptionUtils.actionLine("Click to select this perk!", DescriptionUtils.ACTION_SELECT));
 				paneColor = Material.WHITE_STAINED_GLASS_PANE;
 			}
 
-			Component description = perk.getDescription(1, mPlayer, false);
-			description = description.appendNewline().append(instruction);
 			description = makeLinesJolly(description, alreadySelected, mLightParity);
 
 			Runnable togglePerk = () -> {
@@ -401,35 +402,41 @@ public class SnowPerkGui extends FloweyGui {
 
 	/**
 	 * Replaces regular FormattedDescriptionBuilder dashed lines with dotted lines with animated lights.
-	 * @param component the description to replace dashed lines with animated light lines
+	 * @param components the description to replace dashed lines with animated light lines
 	 * @param lightEnabled whether or not the lights should be turned on or not.
 	 * @param lightParity which frame of the light animation to use (2-frame animation)
-	 * @return a component with animated light lines
+	 * @return a list of components with animated light lines
 	 */
-	private Component makeLinesJolly(Component component, boolean lightEnabled, boolean lightParity) {
-		for (int i = 0; i < 2; i++) {
-			boolean lineParity = i % 2 == 0;
-			component = component.replaceText(builder -> {
+	private List<Component> makeLinesJolly(List<Component> components, boolean lightEnabled, boolean lightParity) {
+		List<Component> result = new ArrayList<>();
+		AtomicBoolean lineParity = new AtomicBoolean(true);
+
+		for (Component component : components) {
+			result.add(component.replaceText(builder -> {
 				builder.match("–+");
-				builder.once();
 				builder.replacement((matchResult, b) -> {
 					Component line = Component.text("·", DescriptionUtils.BLACK.decorate(TextDecoration.BOLD));
 
 					int width = matchResult.group().length() * 8;
 					int dashPairsNeeded = (int) Math.ceil((width - 4) / 7d);
 					for (int j = 0; j < dashPairsNeeded; j++) {
-						boolean lightOn = lightEnabled && (j + (lightParity ^ lineParity ? 1 : 0)) % 2 == 0;
+						boolean lightOn = lightEnabled && (j + (lightParity ^ lineParity.get() ? 1 : 0)) % 2 == 0;
 						TextColor color = LIGHT_COLORS.get(j % 5);
 
 						line = line.append(Component.text("•", lightOn ? Style.style(color) : DescriptionUtils.BLACK))
 							.append(Component.text("·", DescriptionUtils.BLACK));
 					}
+
+					// Using AtomicBoolean here as a wrapper to echo back info from the lambda that we replaced the first
+					// line and should flip the light parity for the next replacement
+					lineParity.set(!lineParity.get());
+
 					return line;
 				});
-			});
+			}));
 		}
 
-		return component;
+		return result;
 	}
 
 	private void resetSnowPerks() {

@@ -52,6 +52,7 @@ import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -418,17 +419,17 @@ public class WindBomb extends Ability {
 			.addDashedLine()
 			.addLine("Throw a *Wind Bomb* that floats in the air").styles(UNDERLINED)
 			.addLine("for %t. Shooting it causes it to explode,")
-			.statValues(stat(a -> a.mBombDuration, DURATION))
+				.statValues(stat(a -> a.mBombDuration, DURATION))
 			.addLine("pulling mobs to the center.")
 			.addLine()
-			.addStat("Damage: %d1 + %p1 (p) (of weapon damage)")
-			.statValues(stat(a -> a.mBombDamageFlat, DAMAGE_FLAT_L1), stat(a -> a.mBombDamagePercent, DAMAGE_PERCENT_L1))
+			.addStat("Damage: %d + %p (p) (of weapon damage)")
+				.statValues(stat(a -> a.mBombDamageFlat, DAMAGE_FLAT_L1, UPGRADED_BY_L2), stat(a -> a.mBombDamagePercent, DAMAGE_PERCENT_L1, UPGRADED_BY_L2))
 			.addStat("Effect: Slow Falling for %t")
-			.statValues(stat(a -> a.mSlowfallDuration, SLOW_FALL_DURATION))
+				.statValues(stat(a -> a.mSlowfallDuration, SLOW_FALL_DURATION))
 			.addStat("Radius: %r")
-			.statValues(stat(a -> a.mRadius, RADIUS))
-			.addStat("Cooldown: %t1")
-			.statValues(cooldown(COOLDOWN_1))
+				.statValues(stat(a -> a.mRadius, RADIUS))
+			.addStat("Cooldown: %t")
+				.statValues(cooldown(COOLDOWN_1, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 

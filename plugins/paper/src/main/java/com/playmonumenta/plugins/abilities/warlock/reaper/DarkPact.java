@@ -24,6 +24,7 @@ import com.playmonumenta.plugins.network.ClientModHandler;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.AbsorptionUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.ItemUtils;
 import com.playmonumenta.plugins.utils.LocationUtils;
@@ -42,10 +43,13 @@ import org.bukkit.event.entity.EntityDeathEvent;
 import org.jetbrains.annotations.Nullable;
 
 import static com.playmonumenta.plugins.Constants.TICKS_PER_SECOND;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perLevel;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
+import static com.playmonumenta.plugins.utils.DescriptionUtils.INDENT;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.RED;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
@@ -85,6 +89,7 @@ public class DarkPact extends Ability implements KillTriggeredAbility {
 			.scoreboardId("DarkPact")
 			.shorthandName("DaP")
 			.descriptions(getDescription1(), getDescription2())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Deal extra melee damage and gain absorption per kill at the cost of not being able to heal for a short period of time.")
 			.cooldown(COOLDOWN, CHARM_COOLDOWN)
 			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", DarkPact::cast, new AbilityTrigger(AbilityTrigger.Key.DROP).sneaking(false),
@@ -255,20 +260,20 @@ public class DarkPact extends Ability implements KillTriggeredAbility {
 			.addLine("Enter a *Dark Pact* that grants increased").styles(PACT_COLOR)
 			.addLine("melee damage but prevents you from healing.")
 			.addLine()
-			.addStat("Effect: +%p1 Melee Damage")
-				.statValues(stat(a -> a.mPercentDamageDealt, PERCENT_DAMAGE_DEALT_1))
+			.addStat("Effect: +%p Melee Damage")
+				.statValues(stat(a -> a.mPercentDamageDealt, PERCENT_DAMAGE_DEALT_1, UPGRADED_BY_L2))
 			.addStat("Effect: *-100% Healing*").styles(RED)
-			.tab().addLine("(after %t, becomes -66% Healing)")
+			.addLine(INDENT + "(after %t, becomes -66% Healing)")
 				.statValues(stat(DURATION))
 			.addStat("Duration: %t")
 				.statValues(stat(a -> a.mDuration, DURATION))
 			.addStat("Cooldown: %t")
 				.statValues(cooldown(COOLDOWN))
 			.addLine()
-			.addLine("Killing a mob or dealing %d0R damage to a boss")
-			.statValues(perRegion(BOSS_DAMAGE_THRESHOLD_R2, BOSS_DAMAGE_THRESHOLD_R3))
+			.addLine("Killing a mob or dealing %d damage to a boss")
+				.statValues(perRegion(BOSS_DAMAGE_THRESHOLD_R2, BOSS_DAMAGE_THRESHOLD_R3))
 			.addLine("grants you absorption. Additionally, killing a mob")
-			.addLine("extends the duration of *Pact*.").styles(PACT_COLOR)
+			.addLine("extends the duration of the *Pact*.").styles(PACT_COLOR)
 			.addLine()
 			.addStat("Effect: +%d Absorption per kill (max +%d)")
 				.statValues(stat(a -> a.mAbsorption, ABSORPTION_ON_KILL), stat(a -> a.mMaxAbsorption, MAX_ABSORPTION))
@@ -276,7 +281,7 @@ public class DarkPact extends Ability implements KillTriggeredAbility {
 				.statValues(stat(a -> a.mDurationIncreaseOnKill, DURATION_INCREASE_ON_KILL))
 			.addLine()
 			.addLine("You may recast *Dark Pact* after %t to").styles(UNDERLINED)
-				.statValues(stat(a -> a.mRestrictionDuration, CANCEL_WINDOW))
+				.statValues(stat(a -> a.mRestrictionDuration, CANCEL_WINDOW, INVERT_CHARM_COLOR))
 			.addLine("cancel the pact early.")
 			.addDashedLine();
 	}
@@ -295,6 +300,13 @@ public class DarkPact extends Ability implements KillTriggeredAbility {
 			.addOtherAbility(() -> SoulRend.INFO, SoulRend.class,
 				desc -> desc.addStat("Healing: %d HP")
 					.statValues(perLevel(a -> a.mDarkPactHeal, SoulRend.DARK_PACT_HEAL_1, SoulRend.DARK_PACT_HEAL_2)))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.REGION_SCALED_DESC)
 			.addDashedLine();
 	}
 

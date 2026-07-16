@@ -22,6 +22,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
@@ -119,10 +120,10 @@ public class InterconnectedHavoc extends Ability {
 			.addLine("with lines that periodically damage mobs")
 			.addLine("touching them.")
 			.addLine()
-			.addStat("Damage: %d1 (s) every 1s")
-				.statValues(stat(a -> a.mDamage, DAMAGE_1))
-			.addStat("Max Distance: %r1")
-				.statValues(stat(a -> a.mRange, RANGE_1))
+			.addStat("Damage: %d (s) every 1s")
+				.statValues(stat(a -> a.mDamage, DAMAGE_1, UPGRADED_BY_L2))
+			.addStat("Max Distance: %r")
+				.statValues(stat(a -> a.mRange, RANGE_1, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -132,9 +133,9 @@ public class InterconnectedHavoc extends Ability {
 			.addLine("Increase *Interconnected Havoc*'s damage").styles(UNDERLINED)
 			.addLine("and max totem distance.")
 			.addLine()
-			.addStatComparison("Damage: %d1 -> %d2 (s) every 1s")
+			.addStatComparison("Damage: %d -> %d (s) every 1s")
 				.statValues(stat(DAMAGE_1), stat(a -> a.mDamage, DAMAGE_2))
-			.addStatComparison("Max Distance: %r1 -> %r2")
+			.addStatComparison("Max Distance: %r -> %r")
 				.statValues(stat(RANGE_1), stat(a -> a.mRange, RANGE_2))
 			.addDashedLine();
 	}

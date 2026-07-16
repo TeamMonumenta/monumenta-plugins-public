@@ -9,6 +9,7 @@ import com.playmonumenta.plugins.guis.SnowPerkGui;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.DASHED_LINE;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 
 public class CoalLauncher extends Ability {
@@ -28,7 +29,7 @@ public class CoalLauncher extends Ability {
 	}
 
 	public static Description<CoalLauncher> getDescription() {
-		return new FormattedDescriptionBuilder<>(() -> INFO).arrowColor(SnowPerkGui.SNOW_ARROW_COLOR)
+		return new FormattedDescriptionBuilder<>(() -> INFO).dashedLineType(DASHED_LINE).arrowColor(SnowPerkGui.SNOW_ARROW_COLOR)
 			.addDashedLine()
 			.addLine("Start the game with a *Coal Launcher* that").styles(SnowPerkGui.COAL_COLOR)
 			.addLine("can launch *Coal* long distances and").styles(SnowPerkGui.COAL_COLOR)

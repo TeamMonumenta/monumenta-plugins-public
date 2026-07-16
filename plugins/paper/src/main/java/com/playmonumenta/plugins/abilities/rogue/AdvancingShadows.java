@@ -34,6 +34,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -285,10 +286,10 @@ public class AdvancingShadows extends Ability {
 			.addLine("Teleport to a target mob in front of you")
 			.addLine("and gain increased melee damage.")
 			.addLine()
-			.addStat("Effect: +%p1 Melee Damage for %t")
-				.statValues(stat(a -> a.mPercentDamageDealt, DAMAGE_BONUS_1), stat(a -> a.mDuration, DURATION))
-			.addStat("Range: %r1")
-				.statValues(stat(a -> a.mActivationRange, ADVANCING_SHADOWS_RANGE_1))
+			.addStat("Effect: +%p Melee Damage for %t")
+				.statValues(stat(a -> a.mPercentDamageDealt, DAMAGE_BONUS_1, UPGRADED_BY_L2), stat(a -> a.mDuration, DURATION))
+			.addStat("Range: %r")
+				.statValues(stat(a -> a.mActivationRange, ADVANCING_SHADOWS_RANGE_1, UPGRADED_BY_L2))
 			.addStat("Cooldown: %t")
 				.statValues(cooldown(ADVANCING_SHADOWS_COOLDOWN))
 			.addDashedLine();
@@ -303,9 +304,9 @@ public class AdvancingShadows extends Ability {
 			.addLine("Knock away all other mobs near")
 			.addLine("the target mob when you teleport.")
 			.addLine()
-			.addStatComparison("Effect: +%p1 -> +%p2 Melee Damage")
+			.addStatComparison("Effect: +%p -> +%p Melee Damage")
 				.statValues(stat(DAMAGE_BONUS_1), stat(a -> a.mPercentDamageDealt, DAMAGE_BONUS_2))
-			.addStatComparison("Range: %r1 -> %r2")
+			.addStatComparison("Range: %r -> %r")
 				.statValues(stat(ADVANCING_SHADOWS_RANGE_1), stat(a -> a.mActivationRange, ADVANCING_SHADOWS_RANGE_2))
 			.addStat("Knockback Radius: %r")
 				.statValues(stat(a -> a.mKnockbackRadius, ADVANCING_SHADOWS_AOE_KNOCKBACK_RANGE))

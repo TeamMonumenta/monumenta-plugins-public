@@ -27,6 +27,9 @@ import org.bukkit.World;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_BOTH;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_ENHANCE;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perLevel;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
@@ -64,6 +67,7 @@ public class FrostNova extends Ability {
 			.scoreboardId("FrostNova")
 			.shorthandName("FN")
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Damage and slow nearby mobs.")
 			.cooldown(COOLDOWN_TICKS_1, COOLDOWN_TICKS_2, COOLDOWN_TICKS_1 - ENHANCED_COOLDOWN_TICKS, COOLDOWN_TICKS_2 - ENHANCED_COOLDOWN_TICKS, CHARM_COOLDOWN)
 			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", FrostNova::cast, new AbilityTrigger(AbilityTrigger.Key.LEFT_CLICK).sneaking(true),
@@ -138,14 +142,14 @@ public class FrostNova extends Ability {
 			.addLine()
 			.addLine("Mobs and players on fire are extinguished.")
 			.addLine()
-			.addStat("Damage: %d1e (s)")
-				.statValues(stat(a -> a.mBaseDamage, DAMAGE_1))
-			.addStat("Normal Effect: %p1 Slowness for %t")
-				.statValues(stat(a -> a.mLevelSlowMultiplier, SLOW_MULTIPLIER_1), stat(a -> a.mDuration, DURATION_TICKS))
+			.addStat("Damage: %d (s)")
+				.statValues(stat(a -> a.mBaseDamage, DAMAGE_1, UPGRADED_BY_BOTH))
+			.addStat("Normal Effect: %p Slowness for %t")
+				.statValues(stat(a -> a.mLevelSlowMultiplier, SLOW_MULTIPLIER_1, UPGRADED_BY_L2), stat(a -> a.mDuration, DURATION_TICKS))
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mRadius, SIZE))
-			.addStat("Cooldown: %t1e")
-				.statValues(cooldown(COOLDOWN_TICKS_1))
+			.addStat("Cooldown: %t")
+				.statValues(cooldown(COOLDOWN_TICKS_1, UPGRADED_BY_BOTH))
 			.addDashedLine();
 	}
 
@@ -155,12 +159,12 @@ public class FrostNova extends Ability {
 			.addLine("Increase *Frost Nova*'s damage and").styles(UNDERLINED)
 			.addLine("slowness, and reduce its cooldown.")
 			.addLine()
-			.addStatComparison("Damage: %d1e -> %d2e (s)")
-				.statValues(stat(DAMAGE_1), stat(a -> a.mBaseDamage, DAMAGE_2))
-			.addStatComparison("Effect: %p1 -> %p2 Slowness")
+			.addStatComparison("Damage: %d -> %d (s)")
+				.statValues(stat(DAMAGE_1), stat(a -> a.mBaseDamage, DAMAGE_2, UPGRADED_BY_ENHANCE))
+			.addStatComparison("Effect: %p -> %p Slowness")
 				.statValues(stat(SLOW_MULTIPLIER_1), stat(a -> a.mLevelSlowMultiplier, SLOW_MULTIPLIER_2))
-			.addStatComparison("Cooldown: %t1e -> %t2e")
-				.statValues(cooldown(COOLDOWN_TICKS_1), cooldown(COOLDOWN_TICKS_2))
+			.addStatComparison("Cooldown: %t -> %t")
+				.statValues(cooldown(COOLDOWN_TICKS_1), cooldown(COOLDOWN_TICKS_2, UPGRADED_BY_ENHANCE))
 			.addDashedLine();
 	}
 
@@ -177,15 +181,23 @@ public class FrostNova extends Ability {
 			.addLine("and are afflicted with anti-heal.")
 			.addLine("(Elites/Bosses aren't frozen)")
 			.addLine()
-			.addStatComparison("Damage: %d1e -> %d3 (s)")
+			.addStatComparison("Damage: %d -> %d (s)")
 				.statValues(perLevel(DAMAGE_1, DAMAGE_2), perLevel(a -> a.mLevelDamage, DAMAGE_1 * ENHANCED_DAMAGE_MODIFIER, DAMAGE_2 * ENHANCED_DAMAGE_MODIFIER))
 			.addStat("Effect: Frozen for %t")
 				.statValues(stat(a -> a.mFrozenDuration, ENHANCED_FROZEN_DURATION))
 			.addStat("Effect: -100% Healing for %t")
 				.statValues(stat(a -> a.mFrozenDuration, ENHANCED_FROZEN_DURATION))
-			.addStatComparison("Cooldown: %t1e -> %t3")
+			.addStatComparison("Cooldown: %t -> %t")
 				.statValues(perLevel(COOLDOWN_TICKS_1, COOLDOWN_TICKS_2), perLevel(a -> a.getCharmCooldown(a.isLevelOne() ? COOLDOWN_TICKS_1 - ENHANCED_COOLDOWN_TICKS : COOLDOWN_TICKS_2 - ENHANCED_COOLDOWN_TICKS), COOLDOWN_TICKS_1 - ENHANCED_COOLDOWN_TICKS, COOLDOWN_TICKS_2 - ENHANCED_COOLDOWN_TICKS))
 			.addDashedLine();
 	}
 
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addIfElse((a, p) -> p != null && PlayerUtils.hasUnlockedRing(p),
+				desc -> desc.addDashedLine()
+					.add(DescriptionUtils.FROZEN_DESC)
+					.addDashedLine(),
+				desc -> desc.add(DescriptionUtils.NO_EXTRA_DESCRIPTION));
+	}
 }

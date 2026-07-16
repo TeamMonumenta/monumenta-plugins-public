@@ -13,6 +13,7 @@ import com.playmonumenta.plugins.cosmetics.skills.cleric.seraph.KeeperVirtueCS;
 import com.playmonumenta.plugins.integrations.LibraryOfSoulsIntegration;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.server.properties.ServerProperties;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.FastUtils;
 import com.playmonumenta.plugins.utils.LocationUtils;
 import com.playmonumenta.plugins.utils.MMLog;
@@ -32,6 +33,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.GREY;
@@ -91,6 +93,7 @@ public class KeeperVirtue extends Ability implements AbilityWithCustomDisplay {
 			.scoreboardId("KeeperVirtue")
 			.shorthandName("KV")
 			.descriptions(getDescription1(), getDescription2())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("An angelic spirit follows you, supporting nearby players and attacking mobs.")
 			.displayItem(Material.MUSIC_DISC_RELIC)
 			.secondaryAbilities(KeeperVirtueHarmingFlare.INFO, KeeperVirtueShieldingFlare.INFO);
@@ -265,22 +268,22 @@ public class KeeperVirtue extends Ability implements AbilityWithCustomDisplay {
 				.statValues(stat(a -> a.mAbsorption, ABSORPTION), stat(a -> a.mAbsorptionDuration, ABSORPTION_DURATION))
 			.addStat("Effect: %d Hit Blocked (m/p) for %t")
 				.statValues(stat(a -> a.mHitNegations, HIT_NEGATIONS), stat(a -> a.mHitNegationDuration, HIT_NEGATION_DURATION))
-			.addStat("Cooldown: %t1 (per Shielding Flare)")
-				.statValues(stat(a -> a.mShieldingCooldown, SHIELDING_COOLDOWN_1))
+			.addStat("Cooldown: %t (per Shielding Flare)")
+				.statValues(stat(a -> a.mShieldingCooldown, SHIELDING_COOLDOWN_1, UPGRADED_BY_L2))
 			.addLine()
 			.addLine("Attacks, projectiles, *Hallowed Beam* and *Ethereal*").styles(UNDERLINED, UNDERLINED)
 			.addLine("*Ascension* will send a *Harming Flare* to the attacked").styles(UNDERLINED, HARMING_COLOR)
 			.addLine("mob, or the closest mob within %d blocks if it died.")
 				.statValues(stat(a -> a.mRedirectRange, REDIRECT_RANGE))
 			.addLine()
-			.addStat("Damage: %d0R (s)")
+			.addStat("Damage: %d (s)")
 				.statValues(perRegion(a -> a.mDamage, DAMAGE_R2, DAMAGE_R3))
 			.addStat("Effect: Fire for %t")
 				.statValues(stat(a -> a.mFireDuration, FIRE_DURATION))
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mHarmingRadius, HARMING_RADIUS))
-			.addStat("Cooldown: %t1 (per Harming Flare)")
-				.statValues(stat(a -> a.mHarmingCooldown, HARMING_COOLDOWN_1))
+			.addStat("Cooldown: %t (per Harming Flare)")
+				.statValues(stat(a -> a.mHarmingCooldown, HARMING_COOLDOWN_1, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -289,9 +292,9 @@ public class KeeperVirtue extends Ability implements AbilityWithCustomDisplay {
 			.addDashedLine()
 			.addLine("Reduce the cooldowns of both flares.")
 			.addLine()
-			.addStatComparison("Cooldown: %t1 -> %t2 (per Shielding Flare)")
+			.addStatComparison("Cooldown: %t -> %t (per Shielding Flare)")
 				.statValues(stat(SHIELDING_COOLDOWN_1), stat(a -> a.mShieldingCooldown, SHIELDING_COOLDOWN_2))
-			.addStatComparison("Cooldown: %t1 -> %t2 (per Harming Flare)")
+			.addStatComparison("Cooldown: %t -> %t (per Harming Flare)")
 				.statValues(stat(HARMING_COOLDOWN_1), stat(a -> a.mHarmingCooldown, HARMING_COOLDOWN_2))
 			.addLine()
 			.addLine("*Sanctified Armor* activating will now send a").styles(UNDERLINED)
@@ -302,10 +305,17 @@ public class KeeperVirtue extends Ability implements AbilityWithCustomDisplay {
 			.addLine("briefly stun targets during the effect.")
 			.addLine("(Does not stun in their radius.)")
 			.addLine()
-			.addStatComparison("Damage: %d1 -> %d2R (s)")
+			.addStatComparison("Damage: %d -> %d (s)")
 				.statValues(perRegion(DAMAGE_R2, DAMAGE_R3), perRegion(a -> a.mDamageToR, DAMAGE_TOR_R2, DAMAGE_TOR_R3))
 			.addStat("Effect: Stun for %t")
 				.statValues(stat(a -> a.mEnhanceStunDuration, ENHANCE_STUN_DURATION))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.REGION_SCALED_DESC)
 			.addDashedLine();
 	}
 }

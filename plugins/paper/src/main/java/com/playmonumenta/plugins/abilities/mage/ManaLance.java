@@ -25,6 +25,7 @@ import org.bukkit.World;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -116,12 +117,12 @@ public class ManaLance extends MultipleChargeAbility {
 			.addLine("Fire a beam that deals *Arcane* damage").styles(DescriptionUtils.MAGE_ARCANE)
 			.addLine("to mobs in a line in front of you.")
 			.addLine()
-			.addStat("Damage: %d1 (s)")
-				.statValues(stat(a -> a.mDamage, DAMAGE_1))
+			.addStat("Damage: %d (s)")
+				.statValues(stat(a -> a.mDamage, DAMAGE_1, UPGRADED_BY_L2))
 			.addStat("Range: %r")
 				.statValues(stat(a -> a.mRange, RANGE))
-			.addStat("Cooldown: %t1")
-				.statValues(cooldown(COOLDOWN_1))
+			.addStat("Cooldown: %t")
+				.statValues(cooldown(COOLDOWN_1, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -131,9 +132,9 @@ public class ManaLance extends MultipleChargeAbility {
 			.addLine("Increase *Mana Lance*'s damage").styles(UNDERLINED)
 			.addLine("and reduce its cooldown.")
 			.addLine()
-			.addStatComparison("Damage: %d1 -> %d2 (s)")
+			.addStatComparison("Damage: %d -> %d (s)")
 				.statValues(stat(DAMAGE_1), stat(a -> a.mDamage, DAMAGE_2))
-			.addStatComparison("Cooldown: %t1 -> %t2")
+			.addStatComparison("Cooldown: %t -> %t")
 				.statValues(cooldown(COOLDOWN_1), cooldown(COOLDOWN_2))
 			.addDashedLine();
 	}
@@ -143,7 +144,7 @@ public class ManaLance extends MultipleChargeAbility {
 			.addDashedLine()
 			.addLine("*Mana Lance* gains an additional charge.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Charges: %d1 -> %d3")
+			.addStatComparison("Charges: %d -> %d")
 				.statValues(stat(1), stat(a -> a.mMaxCharges, 2))
 			.addDashedLine();
 	}

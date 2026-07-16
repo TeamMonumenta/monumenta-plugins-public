@@ -18,6 +18,7 @@ import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.LocationUtils;
@@ -40,6 +41,7 @@ import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
 import static com.playmonumenta.plugins.abilities.AbilityTriggerInfo.TriggerRestriction.HOLDING_SHIELD;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
@@ -83,6 +85,7 @@ public class ShieldWall extends Ability implements AbilityWithChargesOrStacks {
 			.scoreboardId("ShieldWall")
 			.shorthandName("SW")
 			.descriptions(getDescription1(), getDescription2())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Block to generate wall that can block projectiles and mobs from entering.")
 			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", ShieldWall::cast,
 				new AbilityTrigger(AbilityTrigger.Key.SWAP), HOLDING_SHIELD))
@@ -364,12 +367,12 @@ public class ShieldWall extends Ability implements AbilityWithChargesOrStacks {
 			.addLine("enemy projectiles at the cost of *1* durability.").styles(WHITE)
 			.addLine("Recharge durability when *Shield Wall* is down.").styles(UNDERLINED)
 			.addLine()
-			.addStat("Radius: %r1")
-				.statValues(stat(a -> a.mRadius, SHIELD_WALL_RADIUS_L1))
+			.addStat("Radius: %r")
+				.statValues(stat(a -> a.mRadius, SHIELD_WALL_RADIUS_L1, UPGRADED_BY_L2))
 			.addStat("Height: %r")
 				.statValues(stat(a -> a.mHeight, SHIELD_WALL_HEIGHT))
-			.addStat("Max Durability: %d1")
-				.statValues(stat(a -> a.mMaxDurability, SHIELD_WALL_DURABILITY_L1))
+			.addStat("Max Durability: %d")
+				.statValues(stat(a -> a.mMaxDurability, SHIELD_WALL_DURABILITY_L1, UPGRADED_BY_L2))
 			.addStat("Recharge: +%d every %t")
 				.statValues(stat(a -> a.mRecharge, SHIELD_WALL_RECHARGE_COUNT),
 				stat(SHIELD_WALL_RECHARGE))
@@ -379,12 +382,12 @@ public class ShieldWall extends Ability implements AbilityWithChargesOrStacks {
 			.addLine("that taunts, damages, and stuns mobs.")
 			.addLine("(Elites/Bosses are rooted instead)")
 			.addLine()
-			.addStat("Damage: %d1R (m)")
-				.statValues(perRegion(a -> a.mDamage, SHIELD_WALL_DAMAGE_L1[0], SHIELD_WALL_DAMAGE_L1[1]))
+			.addStat("Damage: %d (m)")
+				.statValues(perRegion(a -> a.mDamage, SHIELD_WALL_DAMAGE_L1, UPGRADED_BY_L2))
 			.addStat("Effect: Stun for %t")
 				.statValues(stat(a -> a.mStunDuration, SHIELD_WALL_BASH_STUN_DURATION))
-			.addStat("Cooldown: %t1")
-				.statValues(cooldown(SHIELD_WALL_COOLDOWN_L1))
+			.addStat("Cooldown: %t")
+				.statValues(cooldown(SHIELD_WALL_COOLDOWN_L1, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -394,15 +397,22 @@ public class ShieldWall extends Ability implements AbilityWithChargesOrStacks {
 			.addLine("Increase *Shield Wall*'s radius, durability,").styles(UNDERLINED)
 			.addLine("damage, and reduce its cooldown.")
 			.addLine()
-			.addStatComparison("Radius: %r1 -> %r2")
+			.addStatComparison("Radius: %r -> %r")
 				.statValues(stat(SHIELD_WALL_RADIUS_L1), stat(a -> a.mRadius, SHIELD_WALL_RADIUS_L2))
-			.addStatComparison("Max Durability: %d1 -> %d2")
+			.addStatComparison("Max Durability: %d -> %d")
 				.statValues(stat(SHIELD_WALL_DURABILITY_L1), stat(a -> a.mMaxDurability, SHIELD_WALL_DURABILITY_L2))
-			.addStatComparison("Damage: %d1 -> %d2R (m)")
-				.statValues(perRegion(SHIELD_WALL_DAMAGE_L1[0], SHIELD_WALL_DAMAGE_L1[1]),
-					perRegion(a -> a.mDamage, SHIELD_WALL_DAMAGE_L2[0], SHIELD_WALL_DAMAGE_L2[1]))
-			.addStatComparison("Cooldown: %t1 -> %t2")
+			.addStatComparison("Damage: %d -> %d (m)")
+				.statValues(perRegion(SHIELD_WALL_DAMAGE_L1),
+					perRegion(a -> a.mDamage, SHIELD_WALL_DAMAGE_L2))
+			.addStatComparison("Cooldown: %t -> %t")
 				.statValues(cooldown(SHIELD_WALL_COOLDOWN_L1), cooldown(SHIELD_WALL_COOLDOWN_L2))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.REGION_SCALED_DESC)
 			.addDashedLine();
 	}
 

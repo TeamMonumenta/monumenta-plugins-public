@@ -9,6 +9,7 @@ import com.playmonumenta.plugins.guis.SnowPerkGui;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.DASHED_LINE;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 
 public class CoalInsurance extends Ability {
@@ -29,7 +30,7 @@ public class CoalInsurance extends Ability {
 	}
 
 	public static Description<CoalInsurance> getDescription() {
-		return new FormattedDescriptionBuilder<>(() -> INFO).arrowColor(SnowPerkGui.SNOW_ARROW_COLOR)
+		return new FormattedDescriptionBuilder<>(() -> INFO).dashedLineType(DASHED_LINE).arrowColor(SnowPerkGui.SNOW_ARROW_COLOR)
 			.addDashedLine()
 			.addLine("Dying with undeposited *Coal* automatically").styles(SnowPerkGui.COAL_COLOR)
 			.addLine("deposits %p of it into the pile.").statValues(stat(COAL_SAVED))

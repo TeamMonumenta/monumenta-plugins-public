@@ -27,6 +27,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -151,12 +152,12 @@ public class CosmicMoonblade extends Ability {
 			.addLine("Each slash reduces all your other ability")
 			.addLine("cooldowns if at least *1* mob was hit.").styles(WHITE)
 			.addLine()
-			.addStat("Damage: %d1 (s) per slash")
-				.statValues(stat(a -> a.mDamage, DAMAGE_1))
+			.addStat("Damage: %d (s) per slash")
+				.statValues(stat(a -> a.mDamage, DAMAGE_1, UPGRADED_BY_L2))
 			.addStat("Radius: %r (Cone-Shaped)")
 				.statValues(stat(a -> a.mRange, RADIUS))
-			.addStat("Cooldown Reduction: %t1 per slash ")
-				.statValues(stat(a -> a.mLevelReduction, CDR_TICKS_1))
+			.addStat("Cooldown Reduction: %t per slash")
+				.statValues(stat(a -> a.mLevelReduction, CDR_TICKS_1, UPGRADED_BY_L2))
 			.addStat("Cooldown: %t")
 				.statValues(cooldown(COOLDOWN))
 			.addDashedLine();
@@ -172,9 +173,9 @@ public class CosmicMoonblade extends Ability {
 			.addLine("If *Cosmic Moonblade* killed a mob, reduce").styles(UNDERLINED)
 			.addLine("your ability cooldowns even further.")
 			.addLine()
-			.addStatComparison("Damage: %d1 -> %d2 (s)")
+			.addStatComparison("Damage: %d -> %d (s)")
 				.statValues(stat(DAMAGE_1), stat(a -> a.mDamage, DAMAGE_2))
-			.addStatComparison("Cooldown Reduction: %t1 -> %t2")
+			.addStatComparison("Cooldown Reduction: %t -> %t")
 				.statValues(stat(CDR_TICKS_1), stat(a -> a.mLevelReduction, CDR_TICKS_2))
 			.addStat("Kill Cooldown Reduction: %t")
 				.statValues(stat(a -> a.mKillCDR, CDR_TICKS_KILL))

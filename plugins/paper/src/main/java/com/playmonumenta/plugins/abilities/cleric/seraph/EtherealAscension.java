@@ -35,6 +35,7 @@ import com.playmonumenta.plugins.network.ClientModHandler;
 import com.playmonumenta.plugins.potion.PotionManager;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.LocationUtils;
@@ -117,6 +118,7 @@ public class EtherealAscension extends Ability implements AbilityWithDuration {
 			.scoreboardId("EtherealAscension")
 			.shorthandName("Asc")
 			.descriptions(getDescription1(), getDescription2())
+			.extraDescription(getExtraDescription())
 			.actionBarColor(ASCENDED_COLOR.color())
 			.simpleDescription("Take flight temporarily and convert your projectiles into magical orbs that damage mobs and buff players.")
 			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", EtherealAscension::cast, new AbilityTrigger(AbilityTrigger.Key.SWAP)))
@@ -442,10 +444,10 @@ public class EtherealAscension extends Ability implements AbilityWithDuration {
 			.addLine("You can double jump to dash forwards. (%t cooldown)")
 				.statValues(stat(ASCENSION_DASH_COOLDOWN))
 			.addLine()
-			.addStat("Damage: %d + %p0R (s) (of the projectile's damage)")
+			.addStat("Damage: %d + %p (s) (of the projectile's damage)")
 				.statValues(
 					stat(a -> a.mAscensionOrbDamageFlat, ASCENSION_ORB_DAMAGE_FLAT),
-					perRegion(a -> a.mAscensionOrbDamagePercent, ASCENSION_ORB_DAMAGE_PERCENT[0], ASCENSION_ORB_DAMAGE_PERCENT[1]))
+					perRegion(a -> a.mAscensionOrbDamagePercent, ASCENSION_ORB_DAMAGE_PERCENT))
 			.addStat("Effect: +%p Damage for %t")
 				.statValues(
 					stat(a -> a.mAscensionOrbDamageBonus, ASCENSION_ORB_DAMAGE_BONUS),
@@ -480,6 +482,18 @@ public class EtherealAscension extends Ability implements AbilityWithDuration {
 				.statValues(
 					stat(a -> a.mAscensionDurationExtension, ASCENSION_DURATION_EXTENSION),
 					stat(a -> a.mAscensionMaxDurationExtension, ASCENSION_DURATION_MAX_EXTENSION))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.REGION_SCALED_DESC)
+			.addLine()
+			.add(DescriptionUtils.APPLIES_ASPECTS_DESC)
+			.addLine()
+			.add(DescriptionUtils.EXTRA_TRIGGERS_DESC)
+			.addLine("(Alternate dash trigger)")
 			.addDashedLine();
 	}
 

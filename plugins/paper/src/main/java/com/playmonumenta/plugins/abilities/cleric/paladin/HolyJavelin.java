@@ -38,6 +38,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
@@ -75,6 +76,7 @@ public class HolyJavelin extends Ability implements AbilityWithDuration {
 			.shorthandName("HJ")
 			.actionBarColor(TextColor.color(255, 255, 50))
 			.descriptions(getDescription1(), getDescription2())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Throw a piercing spear of light that ignites and damages mobs.")
 			.cooldown(COOLDOWN_1, COOLDOWN_2, CHARM_COOLDOWN)
 			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", HolyJavelin::cast,
@@ -220,16 +222,16 @@ public class HolyJavelin extends Ability implements AbilityWithDuration {
 			.addLine("will also deal *Divine Justice*'s damage").styles(UNDERLINED)
 			.addLine("to other mobs hit by the spear.")
 			.addLine()
-			.addStat("Damage: %d1R (s) (to non-Heretics)")
-				.statValues(perRegion(a -> a.mDamage, DAMAGE_1[0], DAMAGE_1[1]))
-			.addStat("Damage: %d1R (s) (to Heretics)")
-				.statValues(perRegion(a -> a.mHereticDamage, HERETIC_DAMAGE_1[0], HERETIC_DAMAGE_1[1]))
+			.addStat("Damage: %d (s) (to non-Heretics)")
+				.statValues(perRegion(a -> a.mDamage, DAMAGE_1, UPGRADED_BY_L2))
+			.addStat("Damage: %d (s) (to Heretics)")
+				.statValues(perRegion(a -> a.mHereticDamage, HERETIC_DAMAGE_1, UPGRADED_BY_L2))
 			.addStat("Effect: Fire for %t")
 				.statValues(stat(FIRE_DURATION))
 			.addStat("Range: %r")
 				.statValues(stat(a -> a.mRange, RANGE))
-			.addStat("Cooldown: %t1")
-				.statValues(cooldown(COOLDOWN_1))
+			.addStat("Cooldown: %t")
+				.statValues(cooldown(COOLDOWN_1, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -239,13 +241,13 @@ public class HolyJavelin extends Ability implements AbilityWithDuration {
 			.addLine("Increase *Holy Javelin*'s damage and").styles(UNDERLINED)
 			.addLine("reduce its cooldown.")
 			.addLine()
-			.addStatComparison("Damage: %d1 -> %d2R (s) (to non-Heretics)")
-				.statValues(perRegion(DAMAGE_1[0], DAMAGE_1[1]),
-					perRegion(a -> a.mDamage, DAMAGE_2[0], DAMAGE_2[1]))
-			.addStatComparison("Damage: %d1 -> %d2R (s) (to Heretics)")
-				.statValues(perRegion(HERETIC_DAMAGE_1[0], HERETIC_DAMAGE_1[1]),
-					perRegion(a -> a.mHereticDamage, HERETIC_DAMAGE_2[0], HERETIC_DAMAGE_2[1]))
-			.addStatComparison("Cooldown: %t1 -> %t2")
+			.addStatComparison("Damage: %d -> %d (s) (to non-Heretics)")
+				.statValues(perRegion(DAMAGE_1),
+					perRegion(a -> a.mDamage, DAMAGE_2))
+			.addStatComparison("Damage: %d -> %d (s) (to Heretics)")
+				.statValues(perRegion(HERETIC_DAMAGE_1),
+					perRegion(a -> a.mHereticDamage, HERETIC_DAMAGE_2))
+			.addStatComparison("Cooldown: %t -> %t")
 			.statValues(
 				cooldown(COOLDOWN_1),
 				cooldown(COOLDOWN_2))
@@ -259,6 +261,13 @@ public class HolyJavelin extends Ability implements AbilityWithDuration {
 			.addLine()
 			.addStat("Damage Bonus: +%p (s)")
 				.statValues(stat(a -> a.mDJDamageBonus, DIVINE_JUSTICE_BONUS_DAMAGE))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.REGION_SCALED_DESC)
 			.addDashedLine();
 	}
 

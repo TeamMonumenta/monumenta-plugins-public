@@ -23,7 +23,10 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
+import static com.playmonumenta.plugins.utils.DescriptionUtils.INDENT;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
 public class BrutalAlchemy extends Ability implements PotionAbility {
@@ -354,22 +357,22 @@ public class BrutalAlchemy extends Ability implements PotionAbility {
 			.addLine()
 			.addStat("Base Damage: %d + %p (s) every %t for %t")
 				.statValues(stat(a -> a.mDotBaseFlatDamage, DOT_FLAT_BASE), stat(a -> a.mDotBaseMultDamage, DOT_MULT_BASE), stat(DOT_PERIOD), stat(a -> a.mDuration, DOT_DURATION))
-			.tab().addLine("(of potion damage)")
+			.addLine(INDENT + "(of potion damage)")
 			.addLine()
 			.addLine("Reapplying *Brutal* onto a mob refreshes its").styles(DescriptionUtils.ALCHEMIST_BRUTAL)
 			.addLine("duration and increases the effect's damage.")
 			.addLine()
-			.addStat("Stack Damage: +%d1 + %p1 (s) per extra stack")
-				.statValues(stat(a -> a.getFlatIncrease(1), DOT_FLAT_INCREASE_1), stat(a -> a.getMultIncrease(1), DOT_MULT_INCREASE_1))
+			.addStat("Stack Damage: +%d + %p (s) per extra stack")
+				.statValues(stat(a -> a.getFlatIncrease(1), DOT_FLAT_INCREASE_1, UPGRADED_BY_L2), stat(a -> a.getMultIncrease(1), DOT_MULT_INCREASE_1, UPGRADED_BY_L2))
 			.addLine()
 			.addLine("Reaching %d stacks of *Brutal* on a mob causes").styles(DescriptionUtils.ALCHEMIST_BRUTAL)
-			.statValues(stat(a -> a.mRefreshesNeededToExplode + 1, REFRESHES_NEEDED_TO_EXPLODE + 1))
+			.statValues(stat(a -> a.mRefreshesNeededToExplode + 1, REFRESHES_NEEDED_TO_EXPLODE + 1, INVERT_CHARM_COLOR))
 			.addLine("the effect to explode, instantly dealing its")
 			.addLine("remaining damage, plus bonus damage, and")
 			.addLine("clearing the effect.")
 			.addLine()
-			.addStat("Bonus Damage: %p1 (s) (of potion damage)")
-				.statValues(stat(a -> a.getExplosionDamageMult(1), DOT_EXPLOSION_MULT_1))
+			.addStat("Bonus Damage: %p (s) (of potion damage)")
+				.statValues(stat(a -> a.getExplosionDamageMult(1), DOT_EXPLOSION_MULT_1, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -379,16 +382,16 @@ public class BrutalAlchemy extends Ability implements PotionAbility {
 			.addLine("Increase your *Brutal* potions' damage per").styles(DescriptionUtils.ALCHEMIST_BRUTAL)
 			.addLine("stack and the bonus damage on explosion.")
 			.addLine()
-			.addStatComparison("Stack Damage: +%d1 + %p1 -> +%d2 + %p2 (s)")
+			.addStatComparison("Stack Damage: +%d + %p -> +%d + %p (s)")
 				.statValues(stat(DOT_FLAT_INCREASE_1), stat(DOT_MULT_INCREASE_1), stat(a -> a.getFlatIncrease(2), DOT_FLAT_INCREASE_2), stat(a -> a.getMultIncrease(2), DOT_MULT_INCREASE_2))
-			.addStatComparison("Bonus Damage: %p1 -> %p2 (s)")
+			.addStatComparison("Bonus Damage: %p -> %p (s)")
 				.statValues(stat(DOT_EXPLOSION_MULT_1), stat(a -> a.getExplosionDamageMult(2), DOT_EXPLOSION_MULT_2))
 			.addLine()
 			.addLine("When boosted by *Volatile Reaction* to Level 3:").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Stack Damage: +%d2 + %p2 -> +%d3 + %p3 (s)")
+			.addStatComparison("Stack Damage: +%d + %p -> +%d + %p (s)")
 				.statValues(stat(DOT_FLAT_INCREASE_2), stat(DOT_MULT_INCREASE_2), stat(a -> a.getFlatIncrease(3), DOT_FLAT_INCREASE_3), stat(a -> a.getMultIncrease(3), DOT_MULT_INCREASE_3))
-			.addStatComparison("Bonus Damage: %p2 -> %p3 (s)")
+			.addStatComparison("Bonus Damage: %p -> %p (s)")
 				.statValues(stat(DOT_EXPLOSION_MULT_2), stat(a -> a.getExplosionDamageMult(3), DOT_EXPLOSION_MULT_3))
 			.addDashedLine();
 	}

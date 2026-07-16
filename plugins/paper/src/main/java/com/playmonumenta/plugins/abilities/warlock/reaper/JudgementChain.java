@@ -34,6 +34,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.DARK_GREY;
@@ -233,8 +234,8 @@ public class JudgementChain extends MultipleChargeAbility {
 			.addLine()
 			.addLine("Deal increased damage to *Chained* mobs.").styles(CHAIN_COLOR)
 			.addLine()
-			.addStat("Damage Boost: +%p1 to *Chained* mobs").styles(CHAIN_COLOR)
-				.statValues(stat(a -> a.mChainDmgBonus, DMG_BOOST_1))
+			.addStat("Damage Boost: +%p to *Chained* mobs").styles(CHAIN_COLOR)
+				.statValues(stat(a -> a.mChainDmgBonus, DMG_BOOST_1, UPGRADED_BY_L2))
 			.addStat("Effect: %p Slowness for %t")
 				.statValues(stat(a -> a.mSlowAmount, SLOWNESS_AMOUNT), stat(a -> a.mDebuffDuration, DEBUFF_DURATION))
 			.addStat("Effect: %p Weakness for %t")
@@ -251,12 +252,12 @@ public class JudgementChain extends MultipleChargeAbility {
 			.addDashedLine()
 			.addLine("Increase *Judgement Chain*'s damage boost.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Damage Boost: +%p1 -> +%p2 to *Chained* mobs").styles(CHAIN_COLOR)
+			.addStatComparison("Damage Boost: +%p -> +%p to *Chained* mobs").styles(CHAIN_COLOR)
 				.statValues(stat(DMG_BOOST_1), stat(a -> a.mChainDmgBonus, DMG_BOOST_2))
 			.addLine()
 			.addLine("*Judgement Chain* now *Chains* and teleports %d").styles(UNDERLINED, CHAIN_COLOR)
 				.statValues(stat(a -> a.mExtraTargets, EXTRA_TARGETS))
-			.addLine("additional mobs that are closest to the target.")
+			.addLine("additional mobs closest to the target.")
 			.addLine()
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mExtraTargetRadius, EXTRA_TARGET_RADIUS))

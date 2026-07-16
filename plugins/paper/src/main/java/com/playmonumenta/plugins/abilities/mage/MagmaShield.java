@@ -27,6 +27,8 @@ import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_ENHANCE;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -146,14 +148,14 @@ public class MagmaShield extends MultipleChargeAbility {
 			.addLine("Deal *Fire* damage, ignite, and").styles(DescriptionUtils.MAGE_FIRE)
 			.addLine("knock back mobs in front of you.")
 			.addLine()
-			.addStat("Damage: %d1 (s)")
-				.statValues(stat(a -> a.mLevelDamage, DAMAGE_1))
+			.addStat("Damage: %d (s)")
+				.statValues(stat(a -> a.mLevelDamage, DAMAGE_1, UPGRADED_BY_L2))
 			.addStat("Effect: Fire for %t")
 				.statValues(stat(a -> a.mFireDuration, FIRE_TICKS))
 			.addStat("Radius: %r (Cone-Shaped)")
 				.statValues(stat(a -> a.mRadius, RADIUS))
-			.addStat("Cooldown: %t1u")
-				.statValues(cooldown(COOLDOWN_TICKS))
+			.addStat("Cooldown: %t")
+				.statValues(cooldown(COOLDOWN_TICKS, UPGRADED_BY_ENHANCE))
 			.addDashedLine();
 	}
 
@@ -162,7 +164,7 @@ public class MagmaShield extends MultipleChargeAbility {
 			.addDashedLine()
 			.addLine("Increase *Magma Shield*'s damage.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Damage: %d1 -> %d2 (s)")
+			.addStatComparison("Damage: %d -> %d (s)")
 				.statValues(stat(DAMAGE_1), stat(a -> a.mLevelDamage, DAMAGE_2))
 			.addDashedLine();
 	}
@@ -186,7 +188,7 @@ public class MagmaShield extends MultipleChargeAbility {
 				.statValues(stat(a -> a.mFireAbilityBonusDamage, ENHANCEMENT_FIRE_ABILITY_DAMAGE_BONUS), stat(a -> a.mEnhancementDuration, ENHANCEMENT_BONUS_DURATION))
 			.addStatComparison("Charges: %d -> %d")
 				.statValues(stat(1), stat(a -> a.mMaxCharges, 2))
-			.addStatComparison("Cooldown: %t1e -> %t3 (per charge)")
+			.addStatComparison("Cooldown: %t -> %t (per charge)")
 				.statValues(cooldown(COOLDOWN_TICKS), cooldown(ENHANCEMENT_COOLDOWN))
 			.addDashedLine();
 	}

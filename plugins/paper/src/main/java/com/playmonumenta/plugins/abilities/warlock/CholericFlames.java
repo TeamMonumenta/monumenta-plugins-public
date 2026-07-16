@@ -28,6 +28,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -125,8 +126,8 @@ public class CholericFlames extends Ability {
 			.addDashedLine()
 			.addLine("Damage and ignite all nearby mobs.")
 			.addLine()
-			.addStat("Damage: %d1 (s)")
-				.statValues(stat(a -> a.mDamage, DAMAGE_1))
+			.addStat("Damage: %d (s)")
+				.statValues(stat(a -> a.mDamage, DAMAGE_1, StatFlag.UPGRADED_BY_L2))
 			.addStat("Effect: Fire for %t")
 				.statValues(stat(a -> a.mDuration, DURATION))
 			.addStat("Radius: %r")
@@ -143,7 +144,7 @@ public class CholericFlames extends Ability {
 			.addLine()
 			.addLine("*Choleric Flames* now inflicts anti-heal.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Damage: %d1 -> %d2 (s)")
+			.addStatComparison("Damage: %d -> %d (s)")
 				.statValues(stat(DAMAGE_1), stat(a -> a.mDamage, DAMAGE_2))
 			.addStat("Effect: -100% Healing for %t")
 				.statValues(stat(a -> a.mDuration, DURATION))

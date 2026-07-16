@@ -20,6 +20,7 @@ import com.playmonumenta.plugins.itemstats.enchantments.Inferno;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.AbsorptionUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.LocationUtils;
@@ -29,15 +30,21 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.kyori.adventure.text.format.Style;
+import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.SMALL_CAPS;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
+import static com.playmonumenta.plugins.utils.DescriptionUtils.INDENT;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.WHITE;
 
@@ -75,6 +82,7 @@ public class AmplifyingHex extends Ability {
 			.scoreboardId("AmplifyingHex")
 			.shorthandName("AH")
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Deal damage to mobs in front of you for each debuff they currently have.")
 			.cooldown(COOLDOWN, CHARM_COOLDOWN)
 			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", AmplifyingHex::cast, new AbilityTrigger(AbilityTrigger.Key.LEFT_CLICK).sneaking(true),
@@ -259,11 +267,11 @@ public class AmplifyingHex extends Ability {
 			.addLine("(Fire, Slowness, Weakness, Bleed, etc.)")
 			.addLine()
 			.addStat("Damage: %d (s) per debuff")
-				.statValues(perRegion(a -> a.mDamage, DAMAGE[0], DAMAGE[1], DAMAGE[2]))
-			.tab().addLine("+%d1 per *extra debuff level* (max level %d1)").styles(WHITE)
-				.statValues(stat(a -> a.mAmplifierDamage, AMPLIFIER_DAMAGE_1), stat(a -> a.mAmplifierCap + 1, AMPLIFIER_CAP_1 + 1))
-			.addStat("Radius: %r1 (Cone-Shaped)")
-				.statValues(stat(a -> a.mRadius, RADIUS_1))
+				.statValues(perRegion(a -> a.mDamage, DAMAGE))
+			.addLine(INDENT + "+%d per *extra debuff level* (max level %d)").styles(WHITE)
+				.statValues(stat(a -> a.mAmplifierDamage, AMPLIFIER_DAMAGE_1, UPGRADED_BY_L2), stat(a -> a.mAmplifierCap + 1, AMPLIFIER_CAP_1 + 1, UPGRADED_BY_L2))
+			.addStat("Radius: %r (Cone-Shaped)")
+				.statValues(stat(a -> a.mRadius, RADIUS_1, UPGRADED_BY_L2))
 			.addStat("Cooldown: %t")
 				.statValues(cooldown(COOLDOWN))
 			.addDashedLine();
@@ -275,9 +283,9 @@ public class AmplifyingHex extends Ability {
 			.addLine("Increase *Amplifying Hex*'s bonus damage per extra").styles(UNDERLINED)
 			.addLine("debuff level and its radius.")
 			.addLine()
-			.addStatComparison("Damage: +%d1 -> +%d2 per extra debuff level (max level %d2)")
+			.addStatComparison("Damage: +%d -> +%d per extra debuff level (max level %d)")
 				.statValues(stat(AMPLIFIER_DAMAGE_1), stat(a -> a.mAmplifierDamage, AMPLIFIER_DAMAGE_2), stat(a -> a.mAmplifierCap + 1, AMPLIFIER_CAP_2 + 1))
-			.addStatComparison("Radius: %r1 -> %r2")
+			.addStatComparison("Radius: %r -> %r")
 				.statValues(stat(RADIUS_1), stat(a -> a.mRadius, RADIUS_2))
 			.addDashedLine();
 	}
@@ -286,13 +294,31 @@ public class AmplifyingHex extends Ability {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 3)
 			.addDashedLine()
 			.addLine("If you're above %p HP, *Amplifying Hex*").styles(UNDERLINED)
-				.statValues(stat(a -> a.mEnhanceHealthThreshold, ENHANCEMENT_HEALTH_THRESHOLD))
+				.statValues(stat(a -> a.mEnhanceHealthThreshold, ENHANCEMENT_HEALTH_THRESHOLD, INVERT_CHARM_COLOR))
 			.addLine("will reduce your health to %p and deal more")
-				.statValues(stat(a -> a.mEnhanceHealthThreshold, ENHANCEMENT_HEALTH_THRESHOLD))
+				.statValues(stat(a -> a.mEnhanceHealthThreshold, ENHANCEMENT_HEALTH_THRESHOLD, INVERT_CHARM_COLOR))
 			.addLine("damage the more health you lost.")
 			.addLine()
 			.addStat("Damage Boost: +%p (s) per 1% HP lost")
 				.statValues(stat(a -> a.mEnhanceDamageBonus / 100, ENHANCEMENT_DAMAGE_MOD / 100))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.REGION_SCALED_DESC)
+			.addLine()
+			.addLine("*Debuffs*").styles(Style.style(TextColor.color(0xDE9BB7))).flags(SMALL_CAPS)
+			.addLine("Debuff level depends on the effect's potency.")
+			.addLine("Debuffs include the following:")
+			.addListItem("Fire (+Inferno levels)")
+			.addListItem("Slowness (1 level per 10%)")
+			.addListItem("Weakness (1 level per 10%)")
+			.addListItem("Vulnerability (1 level per 10%)")
+			.addListItem("Damage over Time (1 level per 1 DPS)").styles(WHITE)
+			.addListItem("Bleed (1 level per stack)")
+			.addListItem("Anti-Heal, Stun, Stagger, Silence")
 			.addDashedLine();
 	}
 }

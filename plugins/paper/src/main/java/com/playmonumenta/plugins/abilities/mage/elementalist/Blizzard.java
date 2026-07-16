@@ -32,6 +32,8 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -159,12 +161,12 @@ public class Blizzard extends Ability {
 			.addLine()
 			.addLine("*Blizzard* does not interact with *Spellshock*.").styles(UNDERLINED, UNDERLINED)
 			.addLine()
-			.addStat("Damage: %d1 (s) every %t")
-				.statValues(stat(a -> a.mLevelDamage, DAMAGE_1), stat(a -> a.mTickDelay, DAMAGE_INTERVAL))
-			.addStat("Effect: %p1 Slowness for %t")
-				.statValues(stat(a -> a.mLevelSlowMultiplier, SLOW_MULTIPLIER_1), stat(SLOW_TICKS))
-			.addStat("Radius: %r1")
-				.statValues(stat(a -> a.mLevelSize, SIZE_1))
+			.addStat("Damage: %d (s) every %t")
+				.statValues(stat(a -> a.mLevelDamage, DAMAGE_1, UPGRADED_BY_L2), stat(a -> a.mTickDelay, DAMAGE_INTERVAL, INVERT_CHARM_COLOR))
+			.addStat("Effect: %p Slowness for %t")
+				.statValues(stat(a -> a.mLevelSlowMultiplier, SLOW_MULTIPLIER_1, UPGRADED_BY_L2), stat(SLOW_TICKS))
+			.addStat("Radius: %r")
+				.statValues(stat(a -> a.mLevelSize, SIZE_1, UPGRADED_BY_L2))
 			.addStat("Duration: %t")
 				.statValues(stat(a -> a.mDuration, DURATION_TICKS))
 			.addStat("Cooldown: %t")
@@ -178,11 +180,11 @@ public class Blizzard extends Ability {
 			.addLine("Increase *Blizzard*'s damage,").styles(UNDERLINED)
 			.addLine("slowness, and radius.")
 			.addLine()
-			.addStatComparison("Damage: %d1 -> %d2 (s)")
+			.addStatComparison("Damage: %d -> %d (s)")
 				.statValues(stat(DAMAGE_1), stat(a -> a.mLevelDamage, DAMAGE_2))
-			.addStatComparison("Effect: %p1 -> %p2 Slowness")
+			.addStatComparison("Effect: %p -> %p Slowness")
 				.statValues(stat(SLOW_MULTIPLIER_1), stat(a -> a.mLevelSlowMultiplier, SLOW_MULTIPLIER_2))
-			.addStatComparison("Radius: %r1 -> %r2")
+			.addStatComparison("Radius: %r -> %r")
 				.statValues(stat(SIZE_1), stat(a -> a.mLevelSize, SIZE_2))
 			.addDashedLine();
 	}

@@ -36,6 +36,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitScheduler;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.DASHED_LINE;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.OBFUSCATED;
 
@@ -115,7 +116,7 @@ public class CreeperMistletoe extends Ability {
 	}
 
 	public static Description<CreeperMistletoe> getDescription() {
-		return new FormattedDescriptionBuilder<>(() -> INFO).arrowColor(SnowPerkGui.ACHIEVEMENT_ARROW_COLOR)
+		return new FormattedDescriptionBuilder<>(() -> INFO).dashedLineType(DASHED_LINE).arrowColor(SnowPerkGui.ACHIEVEMENT_ARROW_COLOR)
 			.addLine("*Unlock:* *Pile up 100 Coal within 45s of starting.*").styles(DescriptionUtils.REQUIREMENT_LABEL, DescriptionUtils.REQUIREMENT_TEXT)
 			.addDashedLine()
 			.addIfElse((a, p) -> !AdvancementUtils.checkAdvancement(p, ADVANCEMENT_REQ),

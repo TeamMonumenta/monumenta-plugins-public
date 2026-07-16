@@ -32,6 +32,7 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -235,8 +236,8 @@ public class MelancholicLament extends Ability {
 			.addDashedLine()
 			.addLine("Weaken and taunt all nearby mobs.")
 			.addLine()
-			.addStat("Effect: %p1 Weakness for %t")
-				.statValues(stat(a -> a.mWeakenEffect, WEAKEN_EFFECT_1), stat(a -> a.mWeakenDuration, DURATION))
+			.addStat("Effect: %p Weakness for %t")
+				.statValues(stat(a -> a.mWeakenEffect, WEAKEN_EFFECT_1, UPGRADED_BY_L2), stat(a -> a.mWeakenDuration, DURATION))
 			.addStat("Radius: %r")
 			.statValues(stat(a -> a.mRadius, RADIUS))
 			.addStat("Cooldown: %t")
@@ -251,7 +252,7 @@ public class MelancholicLament extends Ability {
 			.addLine("and lower the duration of your potion")
 			.addLine("debuffs on cast.")
 			.addLine()
-			.addStatComparison("Effect: %p1 -> %p2 Weakness")
+			.addStatComparison("Effect: %p -> %p Weakness")
 				.statValues(stat(WEAKEN_EFFECT_1), stat(a -> a.mWeakenEffect, WEAKEN_EFFECT_2))
 			.addStat("Effect: -%t Debuff Duration")
 				.statValues(stat(a -> a.mReductionTime, CLEANSE_REDUCTION))

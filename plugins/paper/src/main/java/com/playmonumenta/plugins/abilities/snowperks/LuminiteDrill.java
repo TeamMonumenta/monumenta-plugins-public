@@ -33,8 +33,10 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockDamageEvent;
 import org.bukkit.inventory.ItemStack;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.DASHED_LINE;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.scoreboard;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
+import static com.playmonumenta.plugins.utils.DescriptionUtils.INDENT;
 
 public class LuminiteDrill extends Ability {
 	private static final String SCOREBOARD = "LuminiteDrill";
@@ -158,9 +160,9 @@ public class LuminiteDrill extends Ability {
 	}
 
 	public static Description<LuminiteDrill> getDescription() {
-		return new FormattedDescriptionBuilder<>(() -> INFO).arrowColor(SnowPerkGui.ACHIEVEMENT_ARROW_COLOR)
+		return new FormattedDescriptionBuilder<>(() -> INFO).dashedLineType(DASHED_LINE).arrowColor(SnowPerkGui.ACHIEVEMENT_ARROW_COLOR)
 			.addLine("*Unlock:* *Break 100 spawners in the furthest*").styles(DescriptionUtils.REQUIREMENT_LABEL, DescriptionUtils.REQUIREMENT_TEXT)
-			.tab().addLine("*parts of the map.* (%d broken so far!)").styles(DescriptionUtils.REQUIREMENT_TEXT).statValues(scoreboard("CoalruptedSpawnersBroken"))
+			.addLine(INDENT + "*parts of the map.* (%d broken so far!)").styles(DescriptionUtils.REQUIREMENT_TEXT).statValues(scoreboard("CoalruptedSpawnersBroken"))
 			.addDashedLine()
 			.addIfElse((a, p) -> AdvancementUtils.checkAdvancement(p, ADVANCEMENT_REQ),
 				desc -> desc.addTrigger()

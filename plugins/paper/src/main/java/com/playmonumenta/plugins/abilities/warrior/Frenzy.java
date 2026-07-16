@@ -19,6 +19,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDeathEvent;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
@@ -113,8 +114,8 @@ public class Frenzy extends Ability {
 			.addDashedLine()
 			.addLine("Killing a mob grants you attack speed.")
 			.addLine()
-			.addStat("Effect: +%p1 Attack Speed for %t")
-				.statValues(stat(a -> a.mPercentAttackSpeedEffect, PERCENT_ATTACK_SPEED_EFFECT_1), stat(a -> a.mDuration, DURATION))
+			.addStat("Effect: +%p Attack Speed for %t")
+				.statValues(stat(a -> a.mPercentAttackSpeedEffect, PERCENT_ATTACK_SPEED_EFFECT_1, UPGRADED_BY_L2), stat(a -> a.mDuration, DURATION))
 			.addDashedLine();
 	}
 
@@ -124,7 +125,7 @@ public class Frenzy extends Ability {
 			.addLine("Increase *Frenzy*'s attack speed and").styles(UNDERLINED)
 			.addLine("also gain speed when it activates.")
 			.addLine()
-			.addStatComparison("Effect: +%p1 -> +%p2 Attack Speed")
+			.addStatComparison("Effect: +%p -> +%p Attack Speed")
 				.statValues(stat(PERCENT_ATTACK_SPEED_EFFECT_1), stat(a -> a.mPercentAttackSpeedEffect, PERCENT_ATTACK_SPEED_EFFECT_2))
 			.addStat("Effect: +%p Speed for %t")
 				.statValues(stat(a -> a.mSpeedPotency, PERCENT_SPEED), stat(a -> a.mDuration, DURATION))

@@ -40,6 +40,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
@@ -260,12 +261,12 @@ public class RestlessSouls extends Ability {
 			.addLine("*Vexes* attack on contact, dealing damage,").styles(VEX_COLOR)
 			.addLine("silencing the mob, and then disappearing.")
 			.addLine()
-			.addStat("Damage: %d1 (s)")
-				.statValues(stat(a -> a.mDamage, DAMAGE_1))
-			.addStat("Effect: Silence for %t1")
-				.statValues(stat(a -> a.mSilenceTime, SILENCE_DURATION_1))
-			.addStat("Max Vexes: %d1")
-				.statValues(stat(a -> a.mVexCap, VEX_CAP_1))
+			.addStat("Damage: %d (s)")
+				.statValues(stat(a -> a.mDamage, DAMAGE_1, UPGRADED_BY_L2))
+			.addStat("Effect: Silence for %t")
+				.statValues(stat(a -> a.mSilenceTime, SILENCE_DURATION_1, UPGRADED_BY_L2))
+			.addStat("Max Vexes: %d")
+				.statValues(stat(a -> a.mVexCap, VEX_CAP_1, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -275,12 +276,12 @@ public class RestlessSouls extends Ability {
 			.addLine("Increase *Restless Souls*'s damage,").styles(UNDERLINED)
 			.addLine("silence duration, and maximum *Vexes*.").styles(VEX_COLOR)
 			.addLine()
-			.addStatComparison("Damage: %d1 -> %d2 (s)")
-			.statValues(stat(DAMAGE_1), stat(a -> a.mDamage, DAMAGE_2))
-			.addStatComparison("Effect: %t1 -> %t2 Silence")
-			.statValues(stat(SILENCE_DURATION_1), stat(a -> a.mSilenceTime, SILENCE_DURATION_2))
-			.addStatComparison("Max Vexes: %d1 -> %d2")
-			.statValues(stat(VEX_CAP_1), stat(a -> a.mVexCap, VEX_CAP_2))
+			.addStatComparison("Damage: %d -> %d (s)")
+				.statValues(stat(DAMAGE_1), stat(a -> a.mDamage, DAMAGE_2))
+			.addStatComparison("Effect: %t -> %t Silence")
+				.statValues(stat(SILENCE_DURATION_1), stat(a -> a.mSilenceTime, SILENCE_DURATION_2))
+			.addStatComparison("Max Vexes: %d -> %d")
+				.statValues(stat(VEX_CAP_1), stat(a -> a.mVexCap, VEX_CAP_2))
 			.addLine()
 			.addLine("*Vexes* inflict bonus debuffs depending").styles(VEX_COLOR)
 			.addLine("on what abilities you have on cooldown.")

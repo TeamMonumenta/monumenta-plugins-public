@@ -35,6 +35,7 @@ import org.bukkit.entity.Player;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 import static com.playmonumenta.plugins.Constants.TICKS_PER_MINUTE;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -193,12 +194,12 @@ public class Challenge extends Ability {
 			.addLine("Taunt all nearby mobs, gaining absorption and")
 			.addLine("increased melee damage for each mob.")
 			.addLine()
-			.addStat("Effect: +%p1 Melee Damage per mob (max +%p1)")
-				.statValues(stat(a -> a.mPercentDamageDealtPerMob, PERCENT_DAMAGE_DEALT_PER_1),
-					stat(a -> a.mPercentDamageDealtEffect, PERCENT_DAMAGE_DEALT_EFFECT_1))
-			.addStat("Effect: +%d1 Absorption per mob (max +%d1)")
+			.addStat("Effect: +%p Melee Damage per mob (max +%p)")
+				.statValues(stat(a -> a.mPercentDamageDealtPerMob, PERCENT_DAMAGE_DEALT_PER_1, UPGRADED_BY_L2),
+					stat(a -> a.mPercentDamageDealtEffect, PERCENT_DAMAGE_DEALT_EFFECT_1, UPGRADED_BY_L2))
+			.addStat("Effect: +%d Absorption per mob (max +%d)")
 				.statValues(stat(a -> a.mAbsorptionPerMob, ABSORPTION_PER_MOB),
-					stat(a -> a.mMaxAbsorption, MAX_ABSORPTION_1))
+					stat(a -> a.mMaxAbsorption, MAX_ABSORPTION_1, UPGRADED_BY_L2))
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mRadius, CHALLENGE_RANGE))
 			.addStat("Duration: %t")
@@ -215,11 +216,11 @@ public class Challenge extends Ability {
 			.addLine("absorption. *Challenge* provides speed for").styles(UNDERLINED)
 			.addLine("each taunted mob.")
 			.addLine()
-			.addStatComparison("Effect: +%p1 -> +%p2 Melee Damage (max +%p2)")
+			.addStatComparison("Effect: +%p -> +%p Melee Damage (max +%p2)")
 				.statValues(stat(PERCENT_DAMAGE_DEALT_PER_1),
 					stat(a -> a.mPercentDamageDealtPerMob, PERCENT_DAMAGE_DEALT_PER_2),
 					stat(a -> a.mPercentDamageDealtEffect, PERCENT_DAMAGE_DEALT_EFFECT_2))
-			.addStatComparison("Effect: +%d1 -> +%d2 Max Absorption")
+			.addStatComparison("Effect: +%d -> +%d Max Absorption")
 				.statValues(stat(MAX_ABSORPTION_1),
 					stat(a -> a.mMaxAbsorption, MAX_ABSORPTION_2))
 			.addStat("Effect: +%p Speed per mob (max +%p)")

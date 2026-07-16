@@ -40,6 +40,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -302,8 +303,8 @@ public class Panacea extends Ability implements AbilityWithDuration {
 			.addLine("Other players hit by the mixture gain absorption,")
 			.addLine("and have their potion debuffs' durations reduced.")
 			.addLine()
-			.addStat("Effect: +%d1 Absorption for %t (max +%d)")
-				.statValues(stat(a -> a.mShieldAllies, SHIELD_ALLIES_1), stat(a -> a.mAbsorptionDuration, ABSORPTION_DURATION), stat(a -> a.mMaxAbsorption, MAX_SHIELD))
+			.addStat("Effect: +%d Absorption for %t (max +%d)")
+				.statValues(stat(a -> a.mShieldAllies, SHIELD_ALLIES_1, UPGRADED_BY_L2), stat(a -> a.mAbsorptionDuration, ABSORPTION_DURATION), stat(a -> a.mMaxAbsorption, MAX_SHIELD))
 			.addStat("Effect: -%t Debuff Duration")
 				.statValues(stat(a -> a.mDebuffReduction, DEBUFF_REDUCTION))
 			.addLine()
@@ -316,8 +317,8 @@ public class Panacea extends Ability implements AbilityWithDuration {
 			.addLine()
 			.addStat("Damage: %p (s) (of potion damage)")
 				.statValues(stat(a -> a.mDamageMult, DAMAGE_FRACTION))
-			.addStat("Effect: Root for %t1")
-				.statValues(stat(a -> a.mSlowTicks, SLOW_TICKS_1))
+			.addStat("Effect: Root for %t")
+				.statValues(stat(a -> a.mSlowTicks, SLOW_TICKS_1, UPGRADED_BY_L2))
 			.addStat("Effect: +%d Absorption per mob for %t")
 				.statValues(stat(a -> a.mShieldMobs, SHIELD_MOBS), stat(a -> a.mAbsorptionDuration, ABSORPTION_DURATION), stat(a -> a.mMaxAbsorption, MAX_SHIELD))
 			.addStat("Absorption Radius: %r")
@@ -343,9 +344,9 @@ public class Panacea extends Ability implements AbilityWithDuration {
 			.addLine()
 			.addLine("*Panacea* now inflicts *Level 2* *Gruesome* and *Brutal*.").styles(UNDERLINED, WHITE, DescriptionUtils.ALCHEMIST_GRUESOME, DescriptionUtils.ALCHEMIST_BRUTAL)
 			.addLine()
-			.addStatComparison("Effect: +%d1 -> +%d2 Absorption")
+			.addStatComparison("Effect: +%d -> +%d Absorption")
 				.statValues(stat(SHIELD_ALLIES_1), stat(a -> a.mShieldAllies, SHIELD_ALLIES_2))
-			.addStatComparison("Effect: %t1 -> %t2 Root")
+			.addStatComparison("Effect: %t -> %t Root")
 				.statValues(stat(SLOW_TICKS_1), stat(a -> a.mSlowTicks, SLOW_TICKS_2))
 			.addDashedLine();
 	}

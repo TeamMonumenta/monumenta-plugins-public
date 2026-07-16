@@ -43,8 +43,11 @@ import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
+import static com.playmonumenta.plugins.utils.DescriptionUtils.TRIGGER_TEXT;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
 public class MeteorSlam extends Ability {
@@ -439,28 +442,29 @@ public class MeteorSlam extends Ability {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addTrigger()
 			.addDashedLine()
-			.addLine("Vault upwards and gain Jump Boost.")
+			.addLine("Vault upwards and gain jump boost.")
+			.addLine()
 			.addLine("Passively, falling more than %d blocks creates")
-			.statValues(stat(a -> a.mThreshold, AUTOMATIC_THRESHOLD))
+				.statValues(stat(a -> a.mThreshold, AUTOMATIC_THRESHOLD, INVERT_CHARM_COLOR))
 			.addLine("a slam upon landing, dealing more damage for")
 			.addLine("each block fallen. Fall damage is cancelled")
 			.addLine("if any mob was hit by the slam.")
 			.addLine()
-			.addStat("Effect: Jump Boost %d1 for %t")
-				.statValues(stat(a -> a.mJumpBoost + 1, JUMP_AMPLIFIER_L1 + 1), stat(a -> a.mDuration, DURATION_TICKS))
-			.addStat("Slam Damage: %d1 (m) per block (%d block softcap)")
-				.statValues(stat(a -> a.mSlamDamage, SLAM_DAMAGE_PER_BLOCK_L1),
+			.addStat("Effect: Jump Boost %d for %t")
+				.statValues(stat(a -> a.mJumpBoost + 1, JUMP_AMPLIFIER_L1 + 1, UPGRADED_BY_L2), stat(a -> a.mDuration, DURATION_TICKS))
+			.addStat("Slam Damage: %d (m) per block (%d block softcap)")
+				.statValues(stat(a -> a.mSlamDamage, SLAM_DAMAGE_PER_BLOCK_L1, UPGRADED_BY_L2),
 					stat(a -> a.mMaxHeight, MAX_HEIGHT))
 			.addStat("Slam Radius: %r")
 				.statValues(stat(a -> a.mSlamRadius, SLAM_RADIUS))
-			.addStat("Cooldown: %t1")
-				.statValues(cooldown(COOLDOWN_L1))
+			.addStat("Cooldown: %t")
+				.statValues(cooldown(COOLDOWN_L1, UPGRADED_BY_L2))
 			.addLine()
-			.addLine("Sneaking while midair spends %d stack of *Bloodlust*").styles(Bloodlust.BLOODLUST_COLOR)
-				.statValues(stat(a -> a.mGroundPoundBloodlustCost, GROUND_POUND_BLOODLUST_COST))
-			.addLine("to lunge downwards and enhance your next slam,")
-			.addLine("increasing its damage and radius, and causing it")
-			.addLine("to ignite mobs, and knock them back.")
+			.addLine("*Sneaking* midair spends %d stack of *Bloodlust*").styles(TRIGGER_TEXT, Bloodlust.BLOODLUST_COLOR)
+				.statValues(stat(a -> a.mGroundPoundBloodlustCost, GROUND_POUND_BLOODLUST_COST, INVERT_CHARM_COLOR))
+			.addLine("to turn the slam into a ground pound with")
+			.addLine("more damage, more radius, and causing it")
+			.addLine("to ignite mobs and knock them back.")
 			.addLine("(Can cast once per vault)")
 			.addLine()
 			.addStat("Damage Boost: +%p")
@@ -478,15 +482,16 @@ public class MeteorSlam extends Ability {
 			.addLine("Increase *Meteor Slam*'s damage, jump").styles(UNDERLINED)
 			.addLine("boost level and reduce its cooldown.")
 			.addLine()
-			.addStatComparison("Effect: %d1 -> %d2 Jump Boost")
+			.addStatComparison("Effect: Jump Boost %d -> Jump Boost %d")
 				.statValues(stat(JUMP_AMPLIFIER_L1 + 1),
 					stat(a -> a.mJumpBoost + 1, JUMP_AMPLIFIER_L2 + 1))
-			.addStatComparison("Slam Damage: %d1 -> %d2 (m) per block")
+			.addStatComparison("Slam Damage: %d -> %d (m) per block")
 				.statValues(stat(SLAM_DAMAGE_PER_BLOCK_L1), stat(a -> a.mSlamDamage, SLAM_DAMAGE_PER_BLOCK_L2))
-			.addStatComparison("Cooldown: %t1 -> %t2")
+			.addStatComparison("Cooldown: %t -> %t")
 				.statValues(cooldown(COOLDOWN_L1), cooldown(COOLDOWN_L2))
 			.addLine()
-			.addLine("Ground Pound now inflicts vulnerability and slowness.")
+			.addLine("*Meteor Slam*'s ground pound now inflicts").styles(UNDERLINED)
+			.addLine("vulnerability and slowness.")
 			.addLine()
 			.addStat("Effect: %p Vulnerability for %t")
 				.statValues(stat(a -> a.mGroundPoundSlownessMultiplier, GROUND_POUND_SLOWNESS_MULTIPLIER), stat(a -> a.mGroundPoundSlownessDuration, GROUND_POUND_SLOWNESS_DURATION))

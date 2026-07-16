@@ -40,6 +40,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.DARK_GREY;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.WHITE;
@@ -309,12 +310,12 @@ public class SpiritcatcherOrbs extends Ability implements AbilityWithChargesOrSt
 			.addLine("nearby mobs with the same name. If the mob dies, the")
 			.addLine("*Spiritflame* continues to burn where it died.").styles(SPIRITFLAME_COLOR)
 			.addLine()
-			.addStat("Damage: %d1 (s) every 1s")
-				.statValues(stat(a -> a.mFlameDamage, SPIRITFLAME_DAMAGE_1))
+			.addStat("Damage: %d (s) every 1s")
+				.statValues(stat(a -> a.mFlameDamage, SPIRITFLAME_DAMAGE_1, UPGRADED_BY_L2))
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mFlameRange, SPIRITFLAME_RANGE))
-			.addStat("Duration: %t1")
-				.statValues(stat(a -> a.mFlameDuration, SPIRITFLAME_DURATION_1))
+			.addStat("Duration: %t")
+				.statValues(stat(a -> a.mFlameDuration, SPIRITFLAME_DURATION_1, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -323,9 +324,9 @@ public class SpiritcatcherOrbs extends Ability implements AbilityWithChargesOrSt
 			.addDashedLine()
 			.addLine("Increase the damage and duration of *Spiritflame*.").styles(SPIRITFLAME_COLOR)
 			.addLine()
-			.addStatComparison("Damage: %d1 -> %d2 (s) every 1s")
+			.addStatComparison("Damage: %d -> %d (s) every 1s")
 				.statValues(stat(SPIRITFLAME_DAMAGE_1), stat(a -> a.mFlameDamage, SPIRITFLAME_DAMAGE_2))
-			.addStatComparison("Duration: %t1 -> %t2")
+			.addStatComparison("Duration: %t -> %t")
 				.statValues(stat(SPIRITFLAME_DURATION_1), stat(a -> a.mFlameDuration, SPIRITFLAME_DURATION_2))
 			.addLine()
 			.addLine("*Spiritflame* now weakens the afflicted mob and").styles(SPIRITFLAME_COLOR)

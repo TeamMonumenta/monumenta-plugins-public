@@ -29,6 +29,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perLevel;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
@@ -307,12 +308,12 @@ public class IronTincture extends Ability implements AbilityWithChargesOrStacks 
 			.addLine()
 			.addLine("Refunds a charge if no one picks it up.")
 			.addLine()
-			.addStat("Effect: +%d1 Absorption for %t (max +%d1)")
-				.statValues(stat(a -> a.mAbsorption, ABSORPTION_1), stat(a -> a.mDuration, ABSORPTION_DURATION), stat(a -> a.mAbsorption * 2, ABSORPTION_1 * 2))
+			.addStat("Effect: +%d Absorption for %t (max +%d)")
+				.statValues(stat(a -> a.mAbsorption, ABSORPTION_1, UPGRADED_BY_L2), stat(a -> a.mDuration, ABSORPTION_DURATION), stat(a -> a.mAbsorption * 2, ABSORPTION_1 * 2, UPGRADED_BY_L2))
 			.addStat("Charges: %d")
 				.statValues(stat(a -> a.mMaxCharges, CHARGES))
-			.addStat("Cooldown: %t1 (refreshes all charges at once)")
-				.statValues(cooldown(COOLDOWN_1))
+			.addStat("Cooldown: %t (refreshes all charges at once)")
+				.statValues(cooldown(COOLDOWN_1, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -322,9 +323,9 @@ public class IronTincture extends Ability implements AbilityWithChargesOrStacks 
 			.addLine("Increase *Iron Tincture*'s absorption and").styles(UNDERLINED)
 			.addLine("reduce its cooldown.")
 			.addLine()
-			.addStatComparison("Effect: +%d1 -> +%d2 Absorption (max +%d2)")
+			.addStatComparison("Effect: +%d -> +%d Absorption (max +%d)")
 				.statValues(stat(ABSORPTION_1), stat(a -> a.mAbsorption, ABSORPTION_2), stat(a -> a.mAbsorption * 2, ABSORPTION_2 * 2))
-			.addStatComparison("Cooldown: %t1 -> %t2")
+			.addStatComparison("Cooldown: %t -> %t")
 				.statValues(cooldown(COOLDOWN_1), cooldown(COOLDOWN_2))
 			.addLine()
 			.addLine("The tincture's effect now grants resistance")

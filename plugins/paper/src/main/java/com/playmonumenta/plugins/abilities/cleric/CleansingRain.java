@@ -33,6 +33,8 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
 import static com.playmonumenta.plugins.Constants.TICKS_PER_SECOND;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_ENHANCE;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -256,10 +258,10 @@ public class CleansingRain extends Ability implements AbilityWithDuration {
 				.statValues(
 					stat(a -> a.mRainHealing, CLEANSING_HEALING_INCREMENT),
 					stat(a -> a.mRainHealingMaxDebuffs, CLEANSING_HEALING_MAX_DEBUFFS))
-			.addStat("Radius: %r1u")
-				.statValues(stat(a -> a.mRadius, CLEANSING_RADIUS))
-			.addStat("Duration: %t1")
-				.statValues(stat(a -> a.mRainDuration, CLEANSING_1_DURATION))
+			.addStat("Radius: %r")
+				.statValues(stat(a -> a.mRadius, CLEANSING_RADIUS, UPGRADED_BY_ENHANCE))
+			.addStat("Duration: %t")
+				.statValues(stat(a -> a.mRainDuration, CLEANSING_1_DURATION, UPGRADED_BY_L2))
 			.addStat("Cooldown: %t")
 				.statValues(cooldown(CLEANSING_COOLDOWN))
 			.addDashedLine();
@@ -274,7 +276,7 @@ public class CleansingRain extends Ability implements AbilityWithDuration {
 			.addLine()
 			.addStat("Effect: +%p Resistance")
 				.statValues(stat(a -> a.mResistancePotency, PERCENT_DAMAGE_RESIST))
-			.addStatComparison("Duration: %t1 -> %t2")
+			.addStatComparison("Duration: %t -> %t")
 				.statValues(
 					stat(CLEANSING_1_DURATION),
 					stat(a -> a.mRainDuration, CLEANSING_2_DURATION))
@@ -289,7 +291,7 @@ public class CleansingRain extends Ability implements AbilityWithDuration {
 			.addLine("Any player who enters the rain keeps its effect")
 			.addLine("for the full duration, even after leaving.")
 			.addLine()
-			.addStatComparison("Radius: %r1e -> %r3")
+			.addStatComparison("Radius: %r -> %r")
 				.statValues(
 					stat(CLEANSING_RADIUS),
 					stat(a -> a.mRadius, CLEANSING_RADIUS_ENHANCED))

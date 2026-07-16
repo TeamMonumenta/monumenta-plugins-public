@@ -27,6 +27,7 @@ import com.playmonumenta.plugins.network.ClientModHandler;
 import com.playmonumenta.plugins.potion.PotionManager;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.MovementUtils;
 import com.playmonumenta.plugins.utils.NmsUtils;
@@ -52,6 +53,8 @@ import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
@@ -90,6 +93,7 @@ public class Lockdown extends Ability implements AbilityWithChargesOrStacks, Abi
 			.scoreboardId("Lockdown")
 			.shorthandName("Ld")
 			.descriptions(getDescription1(), getDescription2())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Enter a stance that suspends you, recast to shoot.")
 			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", Lockdown::cast, new AbilityTrigger(AbilityTrigger.Key.LEFT_CLICK),
 				AbilityTriggerInfo.HOLDING_PROJECTILE_WEAPON_RESTRICTION))
@@ -376,23 +380,23 @@ public class Lockdown extends Ability implements AbilityWithChargesOrStacks, Abi
 			.addTrigger()
 			.addDashedLine()
 			.addLine("Enter *Lockdown* after %t, suspending you").styles(UNDERLINED)
-			.statValues(stat(a -> a.mInitialChargeTime, INITIAL_LOAD_TIME))
+				.statValues(stat(a -> a.mInitialChargeTime, INITIAL_LOAD_TIME, INVERT_CHARM_COLOR))
 			.addLine("in the air and loading %d shots.")
-			.statValues(stat(a -> a.mMaxCharges, SHOT_COUNT))
+				.statValues(stat(a -> a.mMaxCharges, SHOT_COUNT))
 			.addLine()
 			.addLine("Recast *Lockdown* to fire a shot. Missing").styles(UNDERLINED)
 			.addLine("a shot will immediately end *Lockdown*.").styles(UNDERLINED)
 			.addLine("(Swap weapons to cancel Lockdown)")
 			.addLine()
-			.addStat("Damage: %d1R (p)")
-			.statValues(perRegion(a -> a.mDamageFlat, DAMAGE_L1[0], DAMAGE_L1[1]))
+			.addStat("Damage: %d (p)")
+				.statValues(perRegion(a -> a.mDamageFlat, DAMAGE_L1, UPGRADED_BY_L2))
 			.addIf((a, p) -> a != null && a.mPierce > 0, desc -> desc
 				.addStat("Pierce: %d")
 				.statValues(stat(a -> a.mPierce, 0)))
 			.addStat("Max Distance: %r")
-			.statValues(stat(a -> a.mDistance, MAX_DISTANCE))
+				.statValues(stat(a -> a.mDistance, MAX_DISTANCE))
 			.addStat("Cooldown: %t")
-			.statValues(cooldown(COOLDOWN))
+				.statValues(cooldown(COOLDOWN))
 			.addDashedLine();
 	}
 
@@ -402,10 +406,17 @@ public class Lockdown extends Ability implements AbilityWithChargesOrStacks, Abi
 			.addLine("Increase *Lockdown*'s damage.").styles(UNDERLINED)
 			.addLine()
 			.addStatComparison("Damage: %d1 -> %d2R (p)")
-			.statValues(perRegion(DAMAGE_L1[0], DAMAGE_L1[1]), perRegion(a -> a.mDamageFlat, DAMAGE_L2[0], DAMAGE_L2[1]))
+				.statValues(perRegion(DAMAGE_L1), perRegion(a -> a.mDamageFlat, DAMAGE_L2))
 			.addLine()
 			.addLine("Extend *Lockdown* by %d shot upon kill.").styles(UNDERLINED)
-			.statValues(stat(a -> a.mKillExtension, KILL_BONUS))
+				.statValues(stat(a -> a.mKillExtension, KILL_BONUS))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.REGION_SCALED_DESC)
 			.addDashedLine();
 	}
 }

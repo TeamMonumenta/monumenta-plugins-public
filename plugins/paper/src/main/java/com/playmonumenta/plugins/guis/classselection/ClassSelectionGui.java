@@ -1,5 +1,6 @@
 package com.playmonumenta.plugins.guis.classselection;
 
+import com.playmonumenta.plugins.Constants;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.AbilityManager;
@@ -17,6 +18,7 @@ import com.playmonumenta.plugins.utils.MMLog;
 import com.playmonumenta.plugins.utils.PlayerUtils;
 import com.playmonumenta.plugins.utils.ScoreboardUtils;
 import com.playmonumenta.plugins.utils.ZoneUtils;
+import java.util.List;
 import java.util.Objects;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -28,9 +30,12 @@ import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.CENTER_ALIGN;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.SMALL_CAPS;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.scoreboard;
 
 public class ClassSelectionGui extends NjolGui {
@@ -42,10 +47,31 @@ public class ClassSelectionGui extends NjolGui {
 	private static final String UNLOCK_SPECS = "Quest103";
 	private static final int UNLOCK_SPECS_MIN = 6;
 
+	// When viewing alt descriptions, show exclamation marks over the abilities that do have alt descriptions!
+	public record AlertItemInfo(int slot, int xOffset, int yOffset) { }
+
+	public static final List<AlertItemInfo> ALERT_INDEXES_SKILL_PAGE = List.of(
+		new AlertItemInfo(1, 0, -1),
+		new AlertItemInfo(3, 2, -1),
+		new AlertItemInfo(2, -1, -2),
+		new AlertItemInfo(5, 0, -2),
+		new AlertItemInfo(13, -3, -2),
+		new AlertItemInfo(31, 1, 0),
+		new AlertItemInfo(22, -3, -2),
+		new AlertItemInfo(40, 1, 0)
+	);
+	public static final List<AlertItemInfo> ALERT_INDEXES_SPEC_PAGE = List.of(
+		new AlertItemInfo(19, 1, 0),
+		new AlertItemInfo(29, 1, 0),
+		new AlertItemInfo(39, 1, 0)
+	);
+
 	protected final boolean mFromYellowTess;
 	protected final boolean mWasYellowTessOnCooldown;
 	protected final boolean mGuiTextures;
+
 	protected Page mPage;
+	protected boolean mViewAltDescriptions;
 
 	protected final Player mPlayerToView;
 	protected final boolean mReadOnly;
@@ -72,6 +98,7 @@ public class ClassSelectionGui extends NjolGui {
 		}
 		mPlayerToView = playerToView;
 		mReadOnly = readOnly;
+		mViewAltDescriptions = false;
 	}
 
 	@Override
@@ -114,7 +141,7 @@ public class ClassSelectionGui extends NjolGui {
 
 			Material material = currentEnhanceCount == 0 ? Material.BARRIER : Material.ENCHANTING_TABLE;
 
-			Component description = new FormattedDescriptionBuilder<>()
+			List<Component> description = new FormattedDescriptionBuilder<>()
 				.addDashedLine()
 				.addLine("You have %d out of %d *Enhancement*").styles(ENHANCEMENT_POINT_COLOR)
 					.statValues(scoreboard(AbilityUtils.REMAINING_ENHANCE), scoreboard(AbilityUtils.TOTAL_ENHANCE))
@@ -128,11 +155,11 @@ public class ClassSelectionGui extends NjolGui {
 					desc -> desc.addLine("Enhancements are currently *disabled*").styles(DescriptionUtils.RED))
 				.addLine("in this region.")
 				.addDashedLine()
-				.get(mPlayerToView);
+				.getLines(mPlayerToView);
 
-			Component name = DescriptionUtils.centeredComponent(description, "Enhancement Points", ENHANCEMENT_POINT_COLOR, true);
+			Component name = DescriptionUtils.centeredComponent(description, Component.text("Enhancement Points", ENHANCEMENT_POINT_COLOR.decorate(TextDecoration.BOLD)));
 
-			ItemStack summaryItem = GUIUtils.createBasicItem(material, 1, name, description, 99, true);
+			ItemStack summaryItem = GUIUtils.createBasicItem(material, 1, name, description, true);
 			GUIUtils.setGuiNbtTag(
 				summaryItem,
 				"texture",
@@ -147,7 +174,7 @@ public class ClassSelectionGui extends NjolGui {
 			int currentSpecCount = remainingSpecPoints();
 			Material material = currentSpecCount == 0 ? Material.BARRIER : Material.SAND;
 
-			Component description = new FormattedDescriptionBuilder<>()
+			List<Component> description = new FormattedDescriptionBuilder<>()
 				.addDashedLine()
 				.addLine("You have %d out of %d *Specialization*").styles(SPEC_POINT_COLOR)
 				.statValues(scoreboard(AbilityUtils.REMAINING_SPEC), scoreboard(AbilityUtils.TOTAL_SPEC))
@@ -161,11 +188,11 @@ public class ClassSelectionGui extends NjolGui {
 					desc -> desc.addLine("Specializations are currently *disabled*").styles(DescriptionUtils.RED))
 				.addLine("in this region.")
 				.addDashedLine()
-				.get(mPlayerToView);
+				.getLines(mPlayerToView);
 
-			Component name = DescriptionUtils.centeredComponent(description, "Specialization Points", SPEC_POINT_COLOR, true);
+			Component name = DescriptionUtils.centeredComponent(description, Component.text("Specialization Points", SPEC_POINT_COLOR.decorate(TextDecoration.BOLD)));
 
-			ItemStack summaryItem = GUIUtils.createBasicItem(material, 1, name, description, 99, true);
+			ItemStack summaryItem = GUIUtils.createBasicItem(material, 1, name, description, true);
 			GUIUtils.setGuiNbtTag(
 				summaryItem,
 				"texture",
@@ -180,7 +207,7 @@ public class ClassSelectionGui extends NjolGui {
 
 		Material material = currentSkillCount == 0 ? Material.BARRIER : Material.GREEN_CONCRETE;
 
-		Component description = new FormattedDescriptionBuilder<>()
+		List<Component> description = new FormattedDescriptionBuilder<>()
 			.addDashedLine()
 			.addLine("You have %d out of %d *Skill Points*").styles(SKILL_POINT_COLOR)
 			.statValues(scoreboard(AbilityUtils.REMAINING_SKILL), scoreboard(AbilityUtils.TOTAL_LEVEL))
@@ -189,11 +216,11 @@ public class ClassSelectionGui extends NjolGui {
 			.addLine("*Skill Points* are used to unlock new").styles(SKILL_POINT_COLOR)
 			.addLine("abilities or upgrade existing ones.")
 			.addDashedLine()
-			.get(mPlayerToView);
+			.getLines(mPlayerToView);
 
-		Component name = DescriptionUtils.centeredComponent(description, "Skill Points", SKILL_POINT_COLOR, true);
+		Component name = DescriptionUtils.centeredComponent(description, Component.text("Skill Points", SKILL_POINT_COLOR.decorate(TextDecoration.BOLD)));
 
-		ItemStack summaryItem = GUIUtils.createBasicItem(material, 1, name, description, 99, true);
+		ItemStack summaryItem = GUIUtils.createBasicItem(material, 1, name, description, true);
 		GUIUtils.setGuiNbtTag(
 			summaryItem,
 			"texture",
@@ -218,31 +245,50 @@ public class ClassSelectionGui extends NjolGui {
 			currentLevel = 0;
 		}
 
-		Component description = new FormattedDescriptionBuilder<>(() -> ability)
-			.addDashedLine()
-			.add((a, p) -> {
-				var result = new FormattedDescriptionBuilder<>(() -> ability);
+		List<Component> description;
+		if (mViewAltDescriptions) {
+			description = new FormattedDescriptionBuilder<>()
+				.addLine("*Extra Information*").styles(DescriptionUtils.GREY.decorate(TextDecoration.UNDERLINED)).flags(CENTER_ALIGN, SMALL_CAPS)
+				.add(ability.getExtraDescription())
+				.getLines(mPlayerToView);
+			description.add(DescriptionUtils.actionLine(Component.text("Press ", DescriptionUtils.ACTION_COMPLETED)
+				.append(Component.keybind(Constants.Keybind.SWAP_OFFHAND).append(Component.text(" to go back!")))));
+			if (currentLevel != 0) {
+				description.add(DescriptionUtils.actionLine("Click to remove this ability.", DescriptionUtils.ACTION_SELECT));
+			}
+		} else {
+			description = new FormattedDescriptionBuilder<>(() -> ability)
+				.addDashedLine()
+				.add((a, p) -> {
+					var result = new FormattedDescriptionBuilder<>(() -> ability).padding(0);
 
-				if (displayedSpec != null && !ServerProperties.getClassSpecializationsEnabled(p)) {
-					result.addStat("Current Level: *Disabled*").styles(DescriptionUtils.RED);
-				} else {
-					switch (currentLevel) {
-						case 0 -> result.addStat("Current Level: *Not Selected*").styles(DescriptionUtils.DARK_GREY);
-						case 1 -> result.addStat("Current Level: Level 1");
-						case 2 -> result.addStat("Current Level: Level 2");
-						case 3 -> result.addStat("Current Level: Level 1 *[Enhanced]*")
-							.styles(ServerProperties.getAbilityEnhancementsEnabled(p) ? ENHANCEMENT_POINT_COLOR : DescriptionUtils.DISABLED);
-						case 4 -> result.addStat("Current Level: Level 2 *[Enhanced]*")
-							.styles(ServerProperties.getAbilityEnhancementsEnabled(p) ? ENHANCEMENT_POINT_COLOR : DescriptionUtils.DISABLED);
-						default -> MMLog.severe("", new IllegalStateException("Unexpected " + ability.getDisplayName() + " ability level: " + currentLevel + " for player " + mPlayer.getName()));
+					if (displayedSpec != null && !ServerProperties.getClassSpecializationsEnabled(p)) {
+						result.addStat("Current Level: *Disabled*").styles(DescriptionUtils.RED);
+					} else {
+						switch (currentLevel) {
+							case 0 -> result.addStat("Current Level: *Not Selected*").styles(DescriptionUtils.DARK_GREY);
+							case 1 -> result.addStat("Current Level: Level 1");
+							case 2 -> result.addStat("Current Level: Level 2");
+							case 3 -> result.addStat("Current Level: Level 1 *[Enhanced]*")
+								.styles(ServerProperties.getAbilityEnhancementsEnabled(p) ? ENHANCEMENT_POINT_COLOR : DescriptionUtils.DISABLED);
+							case 4 -> result.addStat("Current Level: Level 2 *[Enhanced]*")
+								.styles(ServerProperties.getAbilityEnhancementsEnabled(p) ? ENHANCEMENT_POINT_COLOR : DescriptionUtils.DISABLED);
+							default -> MMLog.severe("", new IllegalStateException("Unexpected " + ability.getDisplayName() + " ability level: " + currentLevel + " for player " + mPlayer.getName()));
+						}
 					}
-				}
-				return result.get(p);
-			})
-			.addCharmEffects()
-			.addDashedLine()
-			.addIf((a, p) -> currentLevel != 0, desc -> desc.addAction("Click to remove this ability.", DescriptionUtils.ACTION_SELECT))
-			.get(mPlayerToView);
+					return result.get(p);
+				})
+				.addCharmEffects(mPlayerToView)
+				.addDashedLine()
+				.addIf((a, p) -> ability.hasAltDescription(mPlayerToView), desc -> {
+					Component viewAltDescription = Component.text("Press ", DescriptionUtils.ACTION_COMPLETED)
+						.append(Component.keybind(Constants.Keybind.SWAP_OFFHAND)
+							.append(Component.text(" to view extra info!")));
+					return desc.addAction(viewAltDescription);
+				})
+				.addIf((a, p) -> currentLevel != 0, desc -> desc.addAction("Click to remove this ability.", DescriptionUtils.ACTION_SELECT))
+				.getLines(mPlayerToView);
+		}
 
 		String quest216Message = ability.getQuest216Message();
 		Component quest216Component;
@@ -252,7 +298,7 @@ public class ClassSelectionGui extends NjolGui {
 				TextDecoration.ITALIC,
 				TextDecoration.OBFUSCATED
 			);
-			description = description.appendNewline().appendSpace().append(quest216Component);
+			description.add(quest216Component);
 		} else {
 			quest216Component = null;
 		}
@@ -262,9 +308,9 @@ public class ClassSelectionGui extends NjolGui {
 		}
 		Component name = Component.empty();
 		if (ability.getDisplayName() != null) {
-			name = DescriptionUtils.centeredComponent(description, ability.getDisplayName(), displayedClass.color(), true);
+			name = DescriptionUtils.centeredComponent(description, Component.text(ability.getDisplayName(), displayedClass.color(), TextDecoration.BOLD));
 		}
-		ItemStack abilityIcon = GUIUtils.createBasicItem(item, 1, name, description, 99, true);
+		ItemStack abilityIcon = GUIUtils.createBasicItem(item, 1, name, description, true);
 		GUIUtils.setGuiNbtTag(abilityIcon, "texture", ability.getDisplayName(), mGuiTextures);
 		setItem(row, column, abilityIcon).onClick(event -> {
 			if (event.isShiftClick()) {
@@ -273,7 +319,12 @@ public class ClassSelectionGui extends NjolGui {
 			if (quest216Component != null) {
 				mPlayer.sendMessage(quest216Component);
 			}
-			applyAbilityChosen(displayedClass, displayedSpec, ability, 0);
+			if (event.getClick().equals(ClickType.SWAP_OFFHAND)) {
+				mViewAltDescriptions = !mViewAltDescriptions;
+				mPlayer.playSound(mPlayer, Sound.ITEM_SPYGLASS_USE, SoundCategory.PLAYERS, 1f, mViewAltDescriptions ? 1f : 0.75f);
+			} else {
+				applyAbilityChosen(displayedClass, displayedSpec, ability, 0);
+			}
 			update();
 		});
 	}
@@ -308,27 +359,25 @@ public class ClassSelectionGui extends NjolGui {
 			canSelect = level - currentLevel <= remainingSpec;
 		}
 
-		Component instruction;
-		if (!isClass(displayedClass, displayedSpec)) {
-			instruction = Component.empty();
-		} else if (!canSelect) {
-			instruction = DescriptionUtils.actionLine("Cannot select ability!", DescriptionUtils.ACTION_DENIED).appendNewline().appendSpace()
-				.append(DescriptionUtils.actionLine("Not enough points!", DescriptionUtils.ACTION_DENIED));
-		} else if (currentLevel < level) {
-			instruction = DescriptionUtils.actionLine("Click to select!", DescriptionUtils.ACTION_SELECT);
-		} else {
-			instruction = DescriptionUtils.actionLine("Ability already selected.", DescriptionUtils.ACTION_COMPLETED);
-		}
+		List<Component> description = ability.getDescriptionLines(level, mPlayerToView, true);
 
-		Component lore = ability.getDescription(level, mPlayerToView, true);
-		lore = lore.appendNewline().append(instruction);
+		if (isClass(displayedClass, displayedSpec)) {
+			if (!canSelect) {
+				description.add(DescriptionUtils.actionLine("Cannot select ability!", DescriptionUtils.ACTION_DENIED));
+				description.add(DescriptionUtils.actionLine("Not enough points!", DescriptionUtils.ACTION_DENIED));
+			} else if (currentLevel < level) {
+				description.add(DescriptionUtils.actionLine("Click to select!", DescriptionUtils.ACTION_SELECT));
+			} else {
+				description.add(DescriptionUtils.actionLine("Ability already selected.", DescriptionUtils.ACTION_COMPLETED));
+			}
+		}
 
 		Component name = Component.text(Objects.requireNonNull(ability.getDisplayName()), displayedClass.color())
 			.decoration(TextDecoration.ITALIC, false).decoration(TextDecoration.BOLD, true)
 			.append(Component.text(" [Lv. %s]".formatted(level), DescriptionUtils.GOLD).decoration(TextDecoration.BOLD, false));
 
 		Material newMat = currentLevel >= level ? Material.LIME_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE;
-		levelItem = GUIUtils.createBasicItem(newMat, 1, name, lore, 99, true);
+		levelItem = GUIUtils.createBasicItem(newMat, 1, name, description, true);
 
 		GUIUtils.setGuiNbtTag(
 			levelItem,
@@ -390,30 +439,28 @@ public class ClassSelectionGui extends NjolGui {
 			}
 		}
 
-		Component instruction;
-		if (!isClass(displayedClass, null)) {
-			instruction = Component.empty();
-		} else if (hasEnhancement) {
-			instruction = DescriptionUtils.actionLine("Enhancement already selected.", DescriptionUtils.ACTION_COMPLETED).appendNewline().appendSpace()
-				.append(DescriptionUtils.actionLine("Click to deselect!", DescriptionUtils.ACTION_SELECT));
-		} else if (ScoreboardUtils.getScoreboardValue(mPlayerToView, AbilityUtils.REMAINING_ENHANCE).orElse(0) == 0) {
-			instruction = DescriptionUtils.actionLine("Cannot select enhancement!", DescriptionUtils.ACTION_DENIED).appendNewline().appendSpace()
-				.append(DescriptionUtils.actionLine("Not enough points!", DescriptionUtils.ACTION_DENIED));
-		} else if (isDisabled) {
-			instruction = DescriptionUtils.actionLine("Cannot select enhancement!", DescriptionUtils.ACTION_DENIED).appendNewline().appendSpace()
-				.append(DescriptionUtils.actionLine("Ability must be selected first!", DescriptionUtils.ACTION_DENIED));
-		} else {
-			instruction = DescriptionUtils.actionLine("Click to select!", DescriptionUtils.ACTION_SELECT);
-		}
+		List<Component> description = ability.getDescriptionLines(3, mPlayerToView, true);
 
-		Component description = ability.getDescription(3, mPlayerToView, true).appendNewline().appendSpace();
-		description = description.append(instruction);
+		if (isClass(displayedClass, null)) {
+			if (hasEnhancement) {
+				description.add(DescriptionUtils.actionLine("Enhancement already selected.", DescriptionUtils.ACTION_COMPLETED));
+				description.add(DescriptionUtils.actionLine("Click to deselect!", DescriptionUtils.ACTION_SELECT));
+			} else if (ScoreboardUtils.getScoreboardValue(mPlayerToView, AbilityUtils.REMAINING_ENHANCE).orElse(0) == 0) {
+				description.add(DescriptionUtils.actionLine("Cannot select enhancement!", DescriptionUtils.ACTION_DENIED));
+				description.add(DescriptionUtils.actionLine("Not enough points!", DescriptionUtils.ACTION_DENIED));
+			} else if (isDisabled) {
+				description.add(DescriptionUtils.actionLine("Cannot select enhancement!", DescriptionUtils.ACTION_DENIED));
+				description.add(DescriptionUtils.actionLine("Ability must be selected first!", DescriptionUtils.ACTION_DENIED));
+			} else {
+				description.add(DescriptionUtils.actionLine("Click to select!", DescriptionUtils.ACTION_SELECT));
+			}
+		}
 
 		Component name = Component.text(Objects.requireNonNull(ability.getDisplayName()), displayedClass.color())
 			.decoration(TextDecoration.ITALIC, false).decoration(TextDecoration.BOLD, true)
 			.append(Component.text(" [Enhancement]", DescriptionUtils.GOLD).decoration(TextDecoration.BOLD, false));
 
-		newItem = GUIUtils.createBasicItem(newMat, 1, name, description, 99, true);
+		newItem = GUIUtils.createBasicItem(newMat, 1, name, description, true);
 		GUIUtils.setGuiNbtTag(
 			newItem,
 			"texture",
@@ -652,5 +699,17 @@ public class ClassSelectionGui extends NjolGui {
 					.addEffect(mPlayer, "YellowTessSilence", new AbilitySilence(30 * 20));
 			}
 		}
+	}
+
+	protected void addAltDescriptionAlert(int abilityIndex, boolean isSkillPage) {
+		AlertItemInfo alertInfo = (isSkillPage ? ALERT_INDEXES_SKILL_PAGE : ALERT_INDEXES_SPEC_PAGE).get(abilityIndex);
+		int xOffset = alertInfo.xOffset();
+		// Need to adjust alert targets leftwards 1 slot for R3 gui
+		if (isSkillPage && PlayerUtils.hasUnlockedRing(mPlayerToView) && abilityIndex % 2 == 0) {
+			xOffset -= 1;
+		}
+
+		ItemStack alert = GUIUtils.createAlert(xOffset, alertInfo.yOffset());
+		setItem(alertInfo.slot(), alert);
 	}
 }

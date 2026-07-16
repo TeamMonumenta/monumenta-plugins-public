@@ -23,6 +23,7 @@ import com.playmonumenta.plugins.listeners.DamageListener;
 import com.playmonumenta.plugins.network.ClientModHandler;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.ItemStatUtils;
 import com.playmonumenta.plugins.utils.ItemUtils;
@@ -51,6 +52,8 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
@@ -107,6 +110,7 @@ public class QuiverStorm extends Ability implements AbilityWithChargesOrStacks {
 			.scoreboardId("QuiverStorm")
 			.shorthandName("QS")
 			.descriptions(getDescription1(), getDescription2())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Projectiles will fire additional arrows.")
 			.displayItem(Material.BLAZE_ROD);
 
@@ -400,22 +404,22 @@ public class QuiverStorm extends Ability implements AbilityWithChargesOrStacks {
 			.addDashedLine()
 			.addLine("Firing a projectile will fire extra shots that")
 			.addLine("inherit %p of non-damage enchants.")
-			.statValues(stat(ENCHANT_RATIO))
+				.statValues(stat(ENCHANT_RATIO))
 			.addLine()
-			.addStat("Damage: %p1 (of weapon damage) (p) (per shot)")
-			.statValues(stat(a -> a.mDamagePercent, DAMAGE_PERCENT_L1))
+			.addStat("Damage: %p1 (p) (of weapon damage) per shot")
+				.statValues(stat(a -> a.mDamagePercent, DAMAGE_PERCENT_L1, UPGRADED_BY_L2))
 			.addStat("Fire Rate: %t1")
-			.statValues(stat(a -> a.mDelay, DELAY_L1))
+				.statValues(stat(a -> a.mDelay, DELAY_L1, UPGRADED_BY_L2, INVERT_CHARM_COLOR))
 			.addStat("Shots: %d")
-			.statValues(stat(a -> a.mPassive, PASSIVE_ARROW))
+				.statValues(stat(a -> a.mPassive, PASSIVE_ARROW))
 			.addLine()
-			.addLine("Landing *Lockdown* adds %d shots to your next").styles(UNDERLINED)
-			.statValues(stat(a -> a.mLockdownRefund, LD_ARROW))
-			.addLine("shot, whereas landing *Predator Strike* adds %d shots.").styles(UNDERLINED)
-			.statValues(stat(a -> a.mPstrikeArrowRefund, PSTRIKE_ARROW))
+			.addLine("Landing *Lockdown* adds %d shot to your next").styles(UNDERLINED)
+				.statValues(stat(a -> a.mLockdownRefund, LD_ARROW))
+			.addLine("storm, and landing *Predator Strike* adds %d shots.").styles(UNDERLINED)
+				.statValues(stat(a -> a.mPstrikeArrowRefund, PSTRIKE_ARROW))
 			.addLine()
-			.addStat("Max Shots: %d1")
-			.statValues(stat(a -> a.mMaxCharges, MAX_ARROW_L1))
+			.addStat("Max Extra Shots: %d1")
+				.statValues(stat(a -> a.mMaxCharges, MAX_ARROW_L1, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -423,14 +427,21 @@ public class QuiverStorm extends Ability implements AbilityWithChargesOrStacks {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 2)
 			.addDashedLine()
 			.addLine("Increase *Quiver Storm*'s damage,").styles(UNDERLINED)
-			.addLine("fire rate, and max shot count.")
+			.addLine("fire rate, and max extra shots.")
 			.addLine()
-			.addStatComparison("Damage: %p1 -> %p2")
-			.statValues(stat(DAMAGE_PERCENT_L1), stat(a -> a.mDamagePercent, DAMAGE_PERCENT_L2))
-			.addStatComparison("Fire Rate: %t1 -> %t2")
-			.statValues(stat(DELAY_L1), stat(a -> a.mDelay, DELAY_L2))
-			.addStatComparison("Max Shots: %d1 -> %d2")
-			.statValues(stat(MAX_ARROW_L1), stat(a -> a.mMaxCharges, MAX_ARROW_L2))
+			.addStatComparison("Damage: %p -> %p")
+				.statValues(stat(DAMAGE_PERCENT_L1), stat(a -> a.mDamagePercent, DAMAGE_PERCENT_L2))
+			.addStatComparison("Fire Rate: %t -> %t")
+				.statValues(stat(DELAY_L1), stat(a -> a.mDelay, DELAY_L2, INVERT_CHARM_COLOR))
+			.addStatComparison("Max Extra Shots: %d -> %d")
+				.statValues(stat(MAX_ARROW_L1), stat(a -> a.mMaxCharges, MAX_ARROW_L2))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.APPLIES_ASPECTS_DESC)
 			.addDashedLine();
 	}
 

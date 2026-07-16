@@ -23,6 +23,9 @@ import org.bukkit.World;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Player;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_ENHANCE;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -155,12 +158,12 @@ public class CleansingTotem extends TotemAbility {
 			.addLine("Summon a *Totem* that periodically heals").styles(DescriptionUtils.SHAMAN_TOTEM)
 			.addLine("all nearby players.")
 			.addLine()
-			.addStat("Healing: %p1u HP every 1s")
-				.statValues(stat(a -> a.mHealPercentBase, HEAL_PERCENT))
+			.addStat("Healing: %p HP every %t")
+				.statValues(stat(a -> a.mHealPercentBase, HEAL_PERCENT, UPGRADED_BY_ENHANCE), stat(a -> a.mInterval, INTERVAL, INVERT_CHARM_COLOR))
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mRadius, AOE_RANGE))
-			.addStat("Duration: %t1")
-				.statValues(stat(a -> a.mDuration, DURATION_1))
+			.addStat("Duration: %t")
+				.statValues(stat(a -> a.mDuration, DURATION_1, UPGRADED_BY_L2))
 			.addStat("Cooldown: %t")
 				.statValues(cooldown(COOLDOWN))
 			.addDashedLine();
@@ -176,7 +179,7 @@ public class CleansingTotem extends TotemAbility {
 				.statValues(stat(a -> a.mCleanses, CLEANSES))
 			.addLine("its duration.")
 			.addLine()
-			.addStatComparison("Duration: %t1 -> %t2")
+			.addStatComparison("Duration: %t -> %t")
 				.statValues(stat(DURATION_1), stat(a -> a.mDuration, DURATION_2))
 			.addDashedLine();
 	}
@@ -187,11 +190,11 @@ public class CleansingTotem extends TotemAbility {
 			.addLine("Increase *Cleansing Totem*'s healing, and").styles(UNDERLINED)
 			.addLine("it now cleanses debuffs on every pulse.")
 			.addLine()
-			.addStatComparison("Healing: +%p1e -> +%p3 HP every 1s")
+			.addStatComparison("Healing: +%p -> +%p HP every 1s")
 				.statValues(stat(HEAL_PERCENT), stat(a -> a.mHealPercent, HEAL_PERCENT + ENHANCE_HEALING_PERCENT))
 			.addLine()
 			.addLine("Excess healing from *Cleansing Totem* is").styles(UNDERLINED)
-			.addLine("now converted into up to %d absorption, ")
+			.addLine("now converted into up to %d absorption,")
 				.statValues(stat(a -> a.mAbsorbCap, ENHANCE_ABSORB_CAP))
 			.addLine("which lasts for %t.")
 				.statValues(stat(ABSORPTION_DURATION))

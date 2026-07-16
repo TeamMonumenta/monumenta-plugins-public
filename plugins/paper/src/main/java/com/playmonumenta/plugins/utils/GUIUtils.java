@@ -51,6 +51,16 @@ public class GUIUtils {
 		return filler;
 	}
 
+	public static ItemStack createAlert(int xOffset, int yOffset) {
+		ItemStack alert = createFiller();
+		NBT.modify(alert, nbt -> {
+			ReadWriteNBT guiNBT = ItemStatUtils.getOrCreateMonumenta(nbt).getOrCreateCompound(GUI_KEY);
+			guiNBT.setString("OffsetX", String.valueOf(xOffset));
+			guiNBT.setString("OffsetY", String.valueOf(yOffset));
+		});
+		return alert;
+	}
+
 	public static ItemStack createConfirm(@Nullable List<Component> lore) {
 		ItemStack confirm = new ItemStack(Material.GREEN_STAINED_GLASS_PANE);
 		ItemMeta meta = confirm.getItemMeta();
@@ -288,7 +298,7 @@ public class GUIUtils {
 		ItemStack item = ItemUtils.clone(base);
 		item.setAmount(amount);
 		ItemMeta meta = item.getItemMeta();
-		meta.displayName(name);
+		meta.displayName(Component.empty().decoration(TextDecoration.ITALIC, false).append(name));
 		meta.lore(desc.stream().map(GUIUtils::fixLoreFormatting).toList());
 		meta.addItemFlags(ItemFlag.values());
 		item.setItemMeta(meta);

@@ -27,6 +27,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.WHITE;
@@ -228,8 +229,8 @@ public class PhlegmaticResolve extends Ability {
 			.addLine("Gain resistance and knockback resistance")
 			.addLine("for each ability you have on cooldown.")
 			.addLine()
-			.addStat("Effect: +%p1 Resistance per ability")
-				.statValues(stat(a -> a.mPercentDamageResist, PERCENT_DAMAGE_RESIST_1), stat(a -> a.mAbilityCap, ABILITY_CAP))
+			.addStat("Effect: +%p Resistance per ability")
+				.statValues(stat(a -> a.mPercentDamageResist, PERCENT_DAMAGE_RESIST_1, UPGRADED_BY_L2), stat(a -> a.mAbilityCap, ABILITY_CAP))
 			.addStat("Effect: +%p Knockback Resistance per ability")
 				.statValues(stat(a -> a.mKBR, PERCENT_KNOCKBACK_RESIST))
 			.addStat("Max Abilities: %d")
@@ -242,7 +243,7 @@ public class PhlegmaticResolve extends Ability {
 			.addDashedLine()
 			.addLine("Increase *Phlegmatic Resolve*'s resistance.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Effect: +%p1 -> +%p2 Resistance")
+			.addStatComparison("Effect: +%p -> +%p Resistance per ability")
 				.statValues(stat(PERCENT_DAMAGE_RESIST_1), stat(a -> a.mPercentDamageResist, PERCENT_DAMAGE_RESIST_2))
 			.addLine()
 			.addLine("Nearby players gain %p of your buffs")

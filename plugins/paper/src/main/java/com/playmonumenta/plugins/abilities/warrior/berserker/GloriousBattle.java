@@ -6,7 +6,6 @@ import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.AbilityTrigger;
 import com.playmonumenta.plugins.abilities.AbilityTriggerInfo;
 import com.playmonumenta.plugins.abilities.Description;
-import com.playmonumenta.plugins.abilities.DescriptionBuilder;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
@@ -48,6 +47,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import static com.playmonumenta.plugins.Constants.TICKS_PER_SECOND;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
@@ -286,41 +287,41 @@ public class GloriousBattle extends Ability {
 			.addTrigger()
 			.addDashedLine()
 			.addLine("Spend %d stacks of *Bloodlust* to lunge horizontally,").styles(Bloodlust.BLOODLUST_COLOR)
-				.statValues(stat(a -> a.mBloodlustCost, BLOODLUST_COST))
+				.statValues(stat(a -> a.mBloodlustCost, BLOODLUST_COST, INVERT_CHARM_COLOR))
 			.addLine("gain knockback immunity, and deal damage to mobs")
 			.addLine("while airborne.")
 			.addLine()
-			.addStat("Collision Damage: %d1 (m)")
-				.statValues(stat(a -> a.mPierceDamage, PIERCE_DAMAGE_L1))
+			.addStat("Collision Damage: %d (m)")
+				.statValues(stat(a -> a.mPierceDamage, PIERCE_DAMAGE_L1, UPGRADED_BY_L2))
 			.addLine()
-			.addLine("Your next critical attack while airborne or for %t")
+			.addLine("Your next critical attack while airborne or for")
+			.addLine("%t after landing causes a large swing that deals")
 				.statValues(stat(a -> a.mDuration, DURATION))
-			.addLine("after landing causes a large swing that deals")
-			.addLine("bonus damage to nearby mobs.")
+			.addLine("bonus damage to the target and nearby mobs.")
 			.addLine()
-			.addStat("Area Damage: %p1 (m) (of the attack's damage)")
-				.statValues(stat(a -> a.mAoeDamage, AOE_DAMAGE_1))
+			.addStat("Area Damage: %p (m) (of the attack's damage)")
+				.statValues(stat(a -> a.mAoeDamage, AOE_DAMAGE_1, UPGRADED_BY_L2))
 			.addStat("Area Radius: %r")
 				.statValues(stat(a -> a.mRadius, RADIUS))
 			.addDashedLine();
 	}
 
-	private static DescriptionBuilder<GloriousBattle> getDescription2() {
+	private static Description<GloriousBattle> getDescription2() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 2)
 			.addDashedLine()
 			.addLine("Increase *Glorious Battle*'s damage, and").styles(UNDERLINED)
 			.addLine("you can now lunge in any direction.")
 			.addLine()
-			.addStatComparison("Collision Damage: %d1 -> %d2 (m)")
+			.addStatComparison("Collision Damage: %d -> %d (m)")
 				.statValues(stat(PIERCE_DAMAGE_L1), stat(a -> a.mPierceDamage, PIERCE_DAMAGE_L2))
-			.addStatComparison("Area Damage: %p1 -> %p2 (m) ")
+			.addStatComparison("Area Damage: %p -> %p (m) ")
 				.statValues(stat(AOE_DAMAGE_1), stat(a -> a.mAoeDamage, AOE_DAMAGE_2))
 			.addLine()
-			.addLine("*Glorious Battle* deals bonus damage").styles(UNDERLINED)
-			.addLine("to the target mob.")
+			.addLine("*Glorious Battle*'s swing deals increased").styles(UNDERLINED)
+			.addLine("damage to the target mob.")
 			.addLine()
-			.addStat("Direct Damage: %p (m) (of the attack's damage)")
-				.statValues(stat(a -> a.mCriticalDamage + a.mCriticalMultiplier, CRITICAL_DAMAGE))
+			.addStatComparison("Direct Damage: %p -> %p (m)")
+				.statValues(stat(AOE_DAMAGE_2), stat(a -> a.mCriticalDamage + a.mCriticalMultiplier, CRITICAL_DAMAGE))
 			.addDashedLine();
 	}
 

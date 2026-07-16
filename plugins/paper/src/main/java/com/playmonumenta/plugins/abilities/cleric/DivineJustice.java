@@ -36,9 +36,11 @@ import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.DARK_GREY;
+import static com.playmonumenta.plugins.utils.DescriptionUtils.INDENT;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.WHITE;
 
@@ -70,6 +72,7 @@ public class DivineJustice extends Ability implements AbilityWithChargesOrStacks
 			.scoreboardId("DivineJustice")
 			.shorthandName("DJ")
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Deal extra damage on critical melee or projectile attacks against Heretics, and heal yourself and nearby players when killing them.")
 			.displayItem(Material.IRON_SWORD);
 
@@ -224,11 +227,11 @@ public class DivineJustice extends Ability implements AbilityWithChargesOrStacks
 			.addLine("Critical attacks and projectiles deal")
 			.addLine("bonus magic damage (s) to *Heretics*.").styles(DescriptionUtils.CLERIC_HERETIC)
 			.addLine()
-			.addStat("Bonus Damage: +%d1 + %p1R (s)")
+			.addStat("Bonus Damage: +%d + %p (s)")
 				.statValues(
-					stat(a -> a.mDamage, DAMAGE_1),
-					perRegion(a -> a.mPercentDamage, DAMAGE_MULTIPLIER_1[0], DAMAGE_MULTIPLIER_1[1], DAMAGE_MULTIPLIER_1[2]))
-			.tab().addLine("(of the attack's damage)")
+					stat(a -> a.mDamage, DAMAGE_1, UPGRADED_BY_L2),
+					perRegion(a -> a.mPercentDamage, DAMAGE_MULTIPLIER_1, UPGRADED_BY_L2))
+			.addLine(INDENT + "(of the attack's damage)")
 			.addDashedLine();
 	}
 
@@ -237,26 +240,22 @@ public class DivineJustice extends Ability implements AbilityWithChargesOrStacks
 			.addDashedLine()
 			.addLine("Increase *Divine Justice*'s damage.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Bonus Damage: +%d1 + %p1 -> +%d2 + %p2R (s)")
+			.addStatComparison("Bonus Damage: +%d + %p -> +%d + %p (s)")
 				.statValues(
 					stat(DAMAGE_1),
-					perRegion(DAMAGE_MULTIPLIER_1[0], DAMAGE_MULTIPLIER_1[1], DAMAGE_MULTIPLIER_1[2]),
+					perRegion(DAMAGE_MULTIPLIER_1),
 					stat(a -> a.mDamage, DAMAGE_2),
-					perRegion(a -> a.mPercentDamage, DAMAGE_MULTIPLIER_2[0], DAMAGE_MULTIPLIER_2[1], DAMAGE_MULTIPLIER_2[2]))
+					perRegion(a -> a.mPercentDamage, DAMAGE_MULTIPLIER_2))
 			.addLine()
-			.addLine("Killing a *Heretic* heals yourself").styles(DescriptionUtils.CLERIC_HERETIC, UNDERLINED)
+			.addLine("Killing a *Heretic* heals yourself").styles(DescriptionUtils.CLERIC_HERETIC)
 			.addLine("and other nearby players over time.")
 			.addLine("(Duration stacks per kill, up to 3s)")
 			.addLine()
 			// Don't want to display redundant lines for the majority of cases!
 			.addIfElse((a, p) -> a == null || a.mSelfHeal == a.mAllyHeal,
-				desc -> desc.addStat("Healing: %p HP over 1s")
-					.statValues(stat(a -> a.mSelfHeal, HEALING_MULTIPLIER_OWN)),
-				desc -> desc.addStat("Self Healing: %p HP over 1s")
-					.statValues(stat(a -> a.mSelfHeal, HEALING_MULTIPLIER_OWN))
-					.addStat("Ally Healing: %p HP over 1s")
-					.statValues(stat(a -> a.mAllyHeal, HEALING_MULTIPLIER_OTHER)))
-
+				desc -> desc.addStat("Healing: %p HP over 1s").statValues(stat(a -> a.mSelfHeal, HEALING_MULTIPLIER_OWN)),
+				desc -> desc.addStat("Self Healing: %p HP over 1s").statValues(stat(a -> a.mSelfHeal, HEALING_MULTIPLIER_OWN))
+					.addStat("Ally Healing: %p HP over 1s").statValues(stat(a -> a.mAllyHeal, HEALING_MULTIPLIER_OTHER)))
 			.addStat("Healing Radius: %r")
 				.statValues(stat(a -> a.mRadius, RADIUS))
 			.addDashedLine();
@@ -276,6 +275,13 @@ public class DivineJustice extends Ability implements AbilityWithChargesOrStacks
 				.statValues(
 					stat(a -> a.mEnhanceDamage, ENHANCEMENT_BONUS_DAMAGE),
 					stat(a -> a.mEnhanceDuration, ENHANCEMENT_BONUS_DAMAGE_DURATION))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.REGION_SCALED_DESC)
 			.addDashedLine();
 	}
 

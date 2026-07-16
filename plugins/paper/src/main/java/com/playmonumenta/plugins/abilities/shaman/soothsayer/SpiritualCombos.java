@@ -32,6 +32,8 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.WHITE;
@@ -254,18 +256,18 @@ public class SpiritualCombos extends Ability implements AbilityWithChargesOrStac
 			.addDashedLine()
 			.addLine("Killing a mob grants you *1* stack of").styles(WHITE)
 			.addLine("*Spiritual Combos*, which begins to decay").styles(UNDERLINED)
-			.addLine("after %t1 of not gaining any.")
-				.statValues(stat(a -> a.mStackDecayTime, STACK_DECAY_TIME_1))
+			.addLine("after %t of not gaining any.")
+				.statValues(stat(a -> a.mStackDecayTime, STACK_DECAY_TIME_1, UPGRADED_BY_L2))
 			.addLine()
 			.addLine("Upon reaching %d stacks, begin to fire")
-				.statValues(stat(a -> a.mCrystalStackThreshold, CRYSTAL_STACK_THRESHOLD))
-			.addLine("crystals at random nearby mobs over")
-			.addLine("time, and reset your stacks to *0*.").styles(WHITE)
+				.statValues(stat(a -> a.mCrystalStackThreshold, CRYSTAL_STACK_THRESHOLD, INVERT_CHARM_COLOR))
+			.addLine("crystals at random nearby mobs and")
+			.addLine("reset your stacks to *0*.").styles(WHITE)
 			.addLine()
-			.addStat("Damage: %d1 (s) every %t")
-				.statValues(stat(a -> a.mCrystalDamage, CRYSTAL_DAMAGE_1), stat(a -> a.mShotDelay, SHOT_DELAY))
-			.addStat("Crystals Fired: %d1")
-				.statValues(stat(a -> a.mTotalShots, SHOT_COUNT_1))
+			.addStat("Damage: %d (s) every %t")
+				.statValues(stat(a -> a.mCrystalDamage, CRYSTAL_DAMAGE_1, UPGRADED_BY_L2), stat(a -> a.mShotDelay, SHOT_DELAY, INVERT_CHARM_COLOR))
+			.addStat("Crystals Fired: %d")
+				.statValues(stat(a -> a.mTotalShots, SHOT_COUNT_1, UPGRADED_BY_L2))
 			.addStat("Range: %r")
 				.statValues(stat(a -> a.mCrystalRange, CRYSTAL_RANGE))
 			.addLine()
@@ -284,11 +286,11 @@ public class SpiritualCombos extends Ability implements AbilityWithChargesOrStac
 			.addLine("number of crystals fired, and reduce")
 			.addLine("the stack decay rate.")
 			.addLine()
-			.addStatComparison("Damage: %d1 -> %d2 (s)")
+			.addStatComparison("Damage: %d -> %d (s)")
 				.statValues(stat(CRYSTAL_DAMAGE_1), stat(a -> a.mCrystalDamage, CRYSTAL_DAMAGE_2))
-			.addStatComparison("Crystals Fired: %d1 -> %d2")
+			.addStatComparison("Crystals Fired: %d -> %d")
 				.statValues(stat(SHOT_COUNT_1), stat(a -> a.mTotalShots, SHOT_COUNT_2))
-			.addStatComparison("Stack Decay Time: %t1 -> %t2")
+			.addStatComparison("Stack Decay Time: %t -> %t")
 				.statValues(stat(STACK_DECAY_TIME_1), stat(a -> a.mStackDecayTime, STACK_DECAY_TIME_2))
 			.addDashedLine();
 	}

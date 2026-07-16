@@ -29,6 +29,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
@@ -67,6 +68,7 @@ public class ChoirBells extends Ability implements AbilityWithDuration {
 			.shorthandName("CB")
 			.hotbarName("\uD83D\uDD14")
 			.descriptions(getDescription1(), getDescription2())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Taunt, slow, and apply vulnerability to nearby mobs.")
 			.cooldown(COOLDOWN, CHARM_COOLDOWN)
 			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", ChoirBells::cast, new AbilityTrigger(AbilityTrigger.Key.SWAP).sneaking(true)))
@@ -199,8 +201,8 @@ public class ChoirBells extends Ability implements AbilityWithDuration {
 			.addLine("*Heretics* are also taunted, take damage, and").styles(DescriptionUtils.CLERIC_HERETIC)
 			.addLine("are inflicted with weakness and vulnerability.")
 			.addLine()
-			.addStat("Damage: %d0R (s)")
-				.statValues(perRegion(a -> a.mDamage, DAMAGE[0], DAMAGE[1]))
+			.addStat("Damage: %d (s)")
+				.statValues(perRegion(a -> a.mDamage, DAMAGE))
 			.addStat("Effect: %p Weakness for %t")
 				.statValues(
 					stat(a -> a.mWeakenEffect, WEAKEN_EFFECT),
@@ -220,13 +222,13 @@ public class ChoirBells extends Ability implements AbilityWithDuration {
 			.addLine("*Choir Bells* now tolls %d more times, every %t.").styles(UNDERLINED)
 				.statValues(
 					stat(a -> a.mExtraTolls, EXTRA_TOLLS),
-					stat(a -> a.mTollDelay, TOLL_DELAY))
+					stat(a -> a.mTollDelay, TOLL_DELAY, INVERT_CHARM_COLOR))
 			.addLine()
 			.addLine("The extra tolls deal less damage, taunt mobs,")
 			.addLine("and inflict weaker debuffs for a shorter time.")
 			.addLine()
-			.addStat("Damage: %d0R (s) (to Heretics)")
-				.statValues(perRegion(a -> a.mTollDamage, DAMAGE_2[0], DAMAGE_2[1]))
+			.addStat("Damage: %d (s) (to Heretics)")
+				.statValues(perRegion(a -> a.mTollDamage, DAMAGE_2))
 			.addStat("Effect: %p Slowness for %t")
 				.statValues(
 					stat(a -> a.mSlownessAmount2, SLOWNESS_AMPLIFIER_2),
@@ -235,6 +237,13 @@ public class ChoirBells extends Ability implements AbilityWithDuration {
 				.statValues(
 					stat(a -> a.mVulnerabilityEffect2, VULNERABILITY_EFFECT_2),
 					stat(a -> a.mTollDelay, TOLL_DELAY))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.REGION_SCALED_DESC)
 			.addDashedLine();
 	}
 

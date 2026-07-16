@@ -3,6 +3,7 @@ package com.playmonumenta.plugins.abilities.scout.ranger;
 import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Constants;
 import com.playmonumenta.plugins.Plugin;
+import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.AbilityTrigger;
 import com.playmonumenta.plugins.abilities.AbilityTriggerInfo;
@@ -16,6 +17,7 @@ import com.playmonumenta.plugins.cosmetics.skills.scout.ranger.TacticalManeuverC
 import com.playmonumenta.plugins.effects.ZeroArgumentEffect;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.utils.BlockUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.PlayerUtils;
 import com.playmonumenta.plugins.utils.ZoneUtils;
@@ -67,6 +69,7 @@ public class TacticalManeuver extends MultipleChargeAbility {
 			.scoreboardId("TacticalManeuver")
 			.shorthandName("TM")
 			.descriptions(getDescription1(), getDescription2())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Dash forward and stagger nearby mobs.")
 			.cooldown(COOLDOWN, CHARM_COOLDOWN)
 			.addTrigger(new AbilityTriggerInfo<>("castForward", "dash forwards", TacticalManeuver::cast, new AbilityTrigger(AbilityTrigger.Key.SWAP).sneaking(false)))
@@ -216,13 +219,13 @@ public class TacticalManeuver extends MultipleChargeAbility {
 			.addLine("Dash forward and stagger nearby mobs.")
 			.addLine()
 			.addStat("Effect: Stagger for %t")
-			.statValues(stat(a -> a.mDuration, STAGGER_DURATION))
+				.statValues(stat(a -> a.mDuration, STAGGER_DURATION))
 			.addStat("Radius: %r")
-			.statValues(stat(a -> a.mRadius, RADIUS))
+				.statValues(stat(a -> a.mRadius, RADIUS))
 			.addStat("Charges: %d")
-			.statValues(stat(a -> a.mMaxCharges, MAX_CHARGES))
+				.statValues(stat(a -> a.mMaxCharges, MAX_CHARGES))
 			.addStat("Cooldown: %t (per charge)")
-			.statValues(cooldown(COOLDOWN))
+				.statValues(cooldown(COOLDOWN))
 			.addDashedLine();
 	}
 
@@ -231,16 +234,23 @@ public class TacticalManeuver extends MultipleChargeAbility {
 			.addDashedLine()
 			.addLine("Killing mobs staggered by *Tactical Maneuver*").styles(UNDERLINED)
 			.addLine("within %t refunds a portion of its cooldown.")
-			.statValues(stat(a -> a.mMarkDuration, REDUCTION_DURATION))
-			.addLine("(Once per cast)")
+				.statValues(stat(a -> a.mMarkDuration, REDUCTION_DURATION))
+			.addLine("(Max once per cast)")
 			.addLine()
 			.addStat("Cooldown Reduction: %p")
-			.statValues(stat(a -> a.mCooldownReduction, COOLDOWN_REDUCTION))
+				.statValues(stat(a -> a.mCooldownReduction, COOLDOWN_REDUCTION))
 			.addLine()
-			.addLine("*Tactical Maneuver* applies weakness.").styles(UNDERLINED)
+			.addLine("*Tactical Maneuver* now applies weakness.").styles(UNDERLINED)
 			.addLine()
 			.addStat("Effect: %p Weakness for %t")
-			.statValues(stat(a -> a.mWeaknessAmplifier, WEAKNESS), stat(a -> a.mWeaknessDuration, WEAKNESS_DURATION))
+				.statValues(stat(a -> a.mWeaknessAmplifier, WEAKNESS), stat(a -> a.mWeaknessDuration, WEAKNESS_DURATION))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.STAGGER_DESC)
 			.addDashedLine();
 	}
 }

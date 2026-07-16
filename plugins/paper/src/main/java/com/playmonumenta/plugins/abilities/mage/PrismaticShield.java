@@ -28,6 +28,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -213,8 +214,8 @@ public class PrismaticShield extends Ability {
 				.statValues(stat(OVERKILL_PROTECTION_MULTIPLIER))
 			.addLine("saved you from death, it will do so.")
 			.addLine()
-			.addStat("Effect: +%d1 Absorption for %t")
-				.statValues(stat(a -> a.mAbsorptionHealth, ABSORPTION_HEALTH_1), stat(a -> a.mAbsorptionDuration, DURATION))
+			.addStat("Effect: +%d Absorption for %t")
+				.statValues(stat(a -> a.mAbsorptionHealth, ABSORPTION_HEALTH_1, UPGRADED_BY_L2), stat(a -> a.mAbsorptionDuration, DURATION))
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mRadius, RADIUS))
 			.addStat("Cooldown: %t")
@@ -230,7 +231,7 @@ public class PrismaticShield extends Ability {
 			.addLine("*Prismatic Shield* now additionally").styles(UNDERLINED)
 			.addLine("stuns nearby mobs when triggered.")
 			.addLine()
-			.addStatComparison("Effect: +%d1 -> +%d2 Absorption")
+			.addStatComparison("Effect: +%d -> +%d Absorption")
 				.statValues(stat(ABSORPTION_HEALTH_1), stat(a -> a.mAbsorptionHealth, ABSORPTION_HEALTH_2))
 			.addStat("Effect: Stun for %t")
 				.statValues(stat(a -> a.mStunDuration, STUN_DURATION))

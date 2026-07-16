@@ -20,6 +20,7 @@ import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.managers.GlowingManager;
 import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
+import com.playmonumenta.plugins.utils.PlayerUtils;
 import java.util.List;
 import java.util.Objects;
 import net.kyori.adventure.text.format.TextColor;
@@ -32,6 +33,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -81,6 +83,7 @@ public class TouchOfRadiance extends Ability {
 			.shorthandName("ToR")
 			.actionBarColor(TextColor.color(255, 160, 30))
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Link with a player or a Heretic to speed up your cooldown recharge rate and weaken enemies.")
 			.cooldown(COOLDOWN, CHARM_COOLDOWN)
 			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", TouchOfRadiance::cast,
@@ -239,21 +242,21 @@ public class TouchOfRadiance extends Ability {
 			.addTrigger()
 			.addDashedLine()
 			.addLine("Target a player or *Heretic* to gain faster").styles(DescriptionUtils.CLERIC_HERETIC)
-			.addLine("cooldown recharge rate for a short time.")
+			.addLine("cooldown recharge for a short time.")
 			.addLine("(Doesn't reduce this ability's cooldown)")
 			.addLine()
-			.addStat("Self Effect: +%p1 Cooldown Recharge Rate for %t1")
+			.addStat("Self Effect: +%p Cooldown Recharge for %t")
 				.statValues(
-					stat(a -> a.mCDR, CDR_1),
-					stat(a -> a.mBuffDuration, DURATION_1))
+					stat(a -> a.mCDR, CDR_1, UPGRADED_BY_L2),
+					stat(a -> a.mBuffDuration, DURATION_1, UPGRADED_BY_L2))
 			.addLine()
 			.addLine("If you targeted a player, they also gain")
-			.addLine("faster cooldown recharge rate.")
+			.addLine("faster cooldown recharge.")
 			.addLine()
-			.addStat("Ally Effect: +%p1 Cooldown Recharge Rate for %t1")
+			.addStat("Ally Effect: +%p Cooldown Recharge for %t")
 				.statValues(
-					stat(a -> a.mCDRAlly, CDR_1_ALLY),
-					stat(a -> a.mBuffDuration, DURATION_1))
+					stat(a -> a.mCDRAlly, CDR_1_ALLY, UPGRADED_BY_L2),
+					stat(a -> a.mBuffDuration, DURATION_1, UPGRADED_BY_L2))
 			.addLine()
 			.addLine("If you targeted a *Heretic*, they get stunned.").styles(DescriptionUtils.CLERIC_HERETIC)
 			.addStat("Heretic Effect: Stun for %t")
@@ -270,17 +273,17 @@ public class TouchOfRadiance extends Ability {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 2)
 			.addDashedLine()
 			.addLine("Increase *Touch of Radiance*'s cooldown").styles(UNDERLINED)
-			.addLine("recharge rate and duration.")
+			.addLine("recharge and duration.")
 			.addLine()
-			.addStatComparison("Self Effect: +%p1 -> +%p2 Cooldown Recharge Rate")
+			.addStatComparison("Self Effect: +%p -> +%p Cooldown Recharge")
 				.statValues(
 					stat(CDR_1),
 					stat(a -> a.mCDR, CDR_2))
-			.addStatComparison("Ally Effect: +%p1 -> +%p2 Cooldown Recharge Rate")
+			.addStatComparison("Ally Effect: +%p -> +%p Cooldown Recharge")
 				.statValues(
 					stat(CDR_1_ALLY),
 					stat(a -> a.mCDRAlly, CDR_2_ALLY))
-			.addStatComparison("Duration: %t1 -> %t2")
+			.addStatComparison("Duration: %t -> %t")
 				.statValues(
 					stat(DURATION_1),
 					stat(a -> a.mBuffDuration, DURATION_2))
@@ -312,5 +315,14 @@ public class TouchOfRadiance extends Ability {
 			.addStat("Effect: Fire for %t")
 				.statValues(stat(a -> a.mEnhanceFireDuration, ENHANCE_FIRE_DURATION))
 			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addIfElse((a, p) -> p != null && PlayerUtils.hasUnlockedRing(p),
+				desc -> desc.addDashedLine()
+					.add(DescriptionUtils.BLIND_DESC)
+					.addDashedLine(),
+				desc -> desc.add(DescriptionUtils.NO_EXTRA_DESCRIPTION));
 	}
 }

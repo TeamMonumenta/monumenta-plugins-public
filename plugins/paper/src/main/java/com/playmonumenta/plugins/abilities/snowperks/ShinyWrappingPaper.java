@@ -27,6 +27,7 @@ import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.DASHED_LINE;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 
 public class ShinyWrappingPaper extends Ability {
@@ -125,7 +126,7 @@ public class ShinyWrappingPaper extends Ability {
 	}
 
 	public static Description<ShinyWrappingPaper> getDescription() {
-		return new FormattedDescriptionBuilder<>(() -> INFO).arrowColor(SnowPerkGui.SNOW_ARROW_COLOR)
+		return new FormattedDescriptionBuilder<>(() -> INFO).dashedLineType(DASHED_LINE).arrowColor(SnowPerkGui.SNOW_ARROW_COLOR)
 			.addDashedLine()
 			.addLine("Passively reveal the location and tier")
 			.addLine("of all unopened chests within %d blocks.").statValues(stat(RANGE))

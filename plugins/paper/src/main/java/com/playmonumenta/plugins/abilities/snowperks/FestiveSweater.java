@@ -13,6 +13,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.DASHED_LINE;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 
 public class FestiveSweater extends Ability {
@@ -42,7 +43,7 @@ public class FestiveSweater extends Ability {
 	}
 
 	public static Description<FestiveSweater> getDescription() {
-		return new FormattedDescriptionBuilder<>(() -> INFO).arrowColor(SnowPerkGui.SNOW_ARROW_COLOR)
+		return new FormattedDescriptionBuilder<>(() -> INFO).dashedLineType(DASHED_LINE).arrowColor(SnowPerkGui.SNOW_ARROW_COLOR)
 			.addDashedLine()
 			.addLine("Deal +%p more damage for each *Festive*").styles(DescriptionUtils.WHITE).statValues(stat(DAMAGE_BOOST))
 			.addLine("item you're wearing or holding. (max %d)").statValues(stat(MAX_FESTIVE))

@@ -13,6 +13,7 @@ import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.DASHED_LINE;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.OBFUSCATED;
 
@@ -35,7 +36,7 @@ public class StringLightHook extends Ability {
 	}
 
 	public static Description<StringLightHook> getDescription() {
-		return new FormattedDescriptionBuilder<>(() -> INFO).arrowColor(SnowPerkGui.ACHIEVEMENT_ARROW_COLOR)
+		return new FormattedDescriptionBuilder<>(() -> INFO).dashedLineType(DASHED_LINE).arrowColor(SnowPerkGui.ACHIEVEMENT_ARROW_COLOR)
 			.addLine("*Unlock:* *Reach 10000 lifetime Coal collected.*").styles(DescriptionUtils.REQUIREMENT_LABEL, DescriptionUtils.REQUIREMENT_TEXT)
 			.addDashedLine()
 			.addIfElse((a, p) -> !AdvancementUtils.checkAdvancement(p, ADVANCEMENT_REQ),

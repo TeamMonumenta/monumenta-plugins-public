@@ -28,6 +28,7 @@ import org.bukkit.World;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -125,8 +126,8 @@ public class DefensiveLine extends Ability {
 			.addLine("a temporary resistance boost and knock")
 			.addLine("mobs away from them.")
 			.addLine()
-			.addStat("Effect: +%p1 Resistance for %t")
-				.statValues(stat(a -> a.mPercentDamageReceived, PERCENT_DAMAGE_RECEIVED_EFFECT_1), stat(a -> a.mDuration, DURATION))
+			.addStat("Effect: +%p Resistance for %t")
+				.statValues(stat(a -> a.mPercentDamageReceived, PERCENT_DAMAGE_RECEIVED_EFFECT_1, UPGRADED_BY_L2), stat(a -> a.mDuration, DURATION))
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mRange, RANGE))
 			.addStat("Knockback Radius: %r")
@@ -141,7 +142,7 @@ public class DefensiveLine extends Ability {
 			.addDashedLine()
 			.addLine("Increase *Defensive Line*'s resistance.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Effect: +%p1 -> +%p2 Resistance")
+			.addStatComparison("Effect: +%p -> +%p Resistance")
 				.statValues(stat(PERCENT_DAMAGE_RECEIVED_EFFECT_1), stat(a -> a.mPercentDamageReceived, PERCENT_DAMAGE_RECEIVED_EFFECT_2))
 			.addDashedLine();
 	}

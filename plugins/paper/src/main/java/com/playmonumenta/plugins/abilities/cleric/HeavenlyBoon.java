@@ -42,6 +42,11 @@ import org.bukkit.event.entity.PotionSplashEvent;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_BOTH;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_ENHANCE;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perLevel;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -94,6 +99,7 @@ public final class HeavenlyBoon extends Ability implements KillTriggeredAbility 
 			.scoreboardId("HeavenlyBoon")
 			.shorthandName("HB")
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Share all positive splash potion effects with nearby players and occasionally generate splash potions when killing Heretics.")
 			.displayItem(Material.SPLASH_POTION);
 
@@ -260,17 +266,17 @@ public final class HeavenlyBoon extends Ability implements KillTriggeredAbility 
 			.addLine()
 			.addLine("When a *Heretic* you've damaged in the last %t dies,").styles(DescriptionUtils.CLERIC_HERETIC)
 				.statValues(stat(MOB_EFFECT_DURATION))
-			.addLine("or when you deal %d0R damage to Bosses, you")
+			.addLine("or when you deal %d damage to Bosses, you")
 				.statValues(perRegion(BOSS_DAMAGE_THRESHOLD_R1, BOSS_DAMAGE_THRESHOLD_R2, BOSS_DAMAGE_THRESHOLD_R3))
 			.addLine("have a chance to be splashed by a healing")
 			.addLine("potion with a random bonus effect. The chance")
 			.addLine("increases over time and resets on splash.")
 			.addLine()
-			.addStat("Potion Chance: %p1 + %p every %t (max %p1)")
-				.statValues(stat(a -> a.mChance, HEAVENLY_BOON_1_CHANCE),
+			.addStat("Potion Chance: %p + %p every %t (max %p)")
+				.statValues(stat(a -> a.mChance, HEAVENLY_BOON_1_CHANCE, UPGRADED_BY_L2),
 					stat(a -> a.mChanceIncrease, HEAVENLY_BOON_CHANCE_INCREASE_INCREMENT),
-					stat(a -> a.mChanceIncreaseInterval, HEAVENLY_BOON_CHANCE_INCREASE_INTERVAL),
-					stat(a -> a.mChance + a.mMaxChanceIncrease, HEAVENLY_BOON_1_CHANCE + HEAVENLY_BOON_CHANCE_INCREASE_MAX))
+					stat(a -> a.mChanceIncreaseInterval, HEAVENLY_BOON_CHANCE_INCREASE_INTERVAL, INVERT_CHARM_COLOR),
+					stat(a -> a.mChance + a.mMaxChanceIncrease, HEAVENLY_BOON_1_CHANCE + HEAVENLY_BOON_CHANCE_INCREASE_MAX, UPGRADED_BY_L2))
 			.addStat("Healing: %p HP over %t")
 				.statValues(stat(a -> a.mHealth, HEAVENLY_BOON_HEAL), stat(HEAVENLY_BOON_HEAL_DURATION))
 			.addStat("Bonus Effect: (can't be the same twice in 3 boons)")
@@ -279,8 +285,8 @@ public final class HeavenlyBoon extends Ability implements KillTriggeredAbility 
 				.addListItem("+%p Resistance").statValues(stat(a -> a.mResistance, HEAVENLY_BOON_RESISTANCE))
 				.addListItem("+%p Speed").statValues(stat(a -> a.mSpeed, HEAVENLY_BOON_SPEED))
 				.addListItem("+%p Absorption").statValues(stat(a -> a.mAbsorption, HEAVENLY_BOON_ABSORPTION))
-			.addStat("Bonus Effect Duration: %t1")
-				.statValues(stat(a -> a.mEffectDuration, HEAVENLY_BOON_EFFECT_DURATION_1))
+			.addStat("Bonus Effect Duration: %t")
+				.statValues(stat(a -> a.mEffectDuration, HEAVENLY_BOON_EFFECT_DURATION_1, UPGRADED_BY_BOTH))
 			.addDashedLine();
 	}
 
@@ -290,16 +296,16 @@ public final class HeavenlyBoon extends Ability implements KillTriggeredAbility 
 			.addLine("Increase *Heavenly Boon*'s potion chance and").styles(UNDERLINED)
 			.addLine("effect duration.")
 			.addLine()
-			.addStatComparison("Chance: %p1 -> %p2 + %p every %t (max %p2)")
+			.addStatComparison("Chance: %p -> %p + %p every %t (max %p)")
 			.statValues(stat(HEAVENLY_BOON_1_CHANCE),
 				stat(a -> a.mChance, HEAVENLY_BOON_2_CHANCE),
 				stat(a -> a.mChanceIncrease, HEAVENLY_BOON_CHANCE_INCREASE_INCREMENT),
 				stat(a -> a.mChanceIncreaseInterval, HEAVENLY_BOON_CHANCE_INCREASE_INTERVAL),
 				stat(a -> a.mChance + a.mMaxChanceIncrease, HEAVENLY_BOON_2_CHANCE + HEAVENLY_BOON_CHANCE_INCREASE_MAX))
-			.addStatComparison("Bonus Effect Duration: %t1 -> %t2")
-			.statValues(
-				stat(HEAVENLY_BOON_EFFECT_DURATION_1),
-				stat(a -> a.mEffectDuration, HEAVENLY_BOON_EFFECT_DURATION_2))
+			.addStatComparison("Bonus Effect Duration: %t -> %t")
+				.statValues(
+					stat(HEAVENLY_BOON_EFFECT_DURATION_1),
+					stat(a -> a.mEffectDuration, HEAVENLY_BOON_EFFECT_DURATION_2, UPGRADED_BY_ENHANCE))
 			.addDashedLine();
 	}
 
@@ -311,9 +317,20 @@ public final class HeavenlyBoon extends Ability implements KillTriggeredAbility 
 			.addLine("by +%t.")
 				.statValues(stat(HEAVENLY_BOON_EFFECT_DURATION_ENHANCEMENT_BONUS))
 			.addLine()
+			.addStatComparison("Bonus Effect Duration: %t -> %t")
+			.statValues(
+				perLevel(HEAVENLY_BOON_EFFECT_DURATION_1, HEAVENLY_BOON_EFFECT_DURATION_2),
+				perLevel(a -> a.mEffectDuration, HEAVENLY_BOON_EFFECT_DURATION_1 + HEAVENLY_BOON_EFFECT_DURATION_ENHANCEMENT_BONUS, HEAVENLY_BOON_EFFECT_DURATION_2 + HEAVENLY_BOON_EFFECT_DURATION_ENHANCEMENT_BONUS))
 			.addStat("New Bonus Effect:")
-				.addListItem("+%p Cooldown Recharge Rate")
+				.addListItem("+%p Cooldown Recharge")
 					.statValues(stat(a -> a.mCooldownRechargeRate, HEAVENLY_BOON_COOLDOWN_RECHARGE_RATE))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.REGION_SCALED_DESC)
 			.addDashedLine();
 	}
 }

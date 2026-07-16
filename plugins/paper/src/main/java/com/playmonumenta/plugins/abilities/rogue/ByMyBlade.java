@@ -25,6 +25,8 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import static com.playmonumenta.plugins.Constants.TICKS_PER_SECOND;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_BOTH;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_ENHANCE;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perLevel;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
@@ -130,8 +132,8 @@ public final class ByMyBlade extends Ability {
 			.addLine("Critically attacking a mob deals bonus")
 			.addLine("damage and grants you haste.")
 			.addLine()
-			.addStat("Bonus Damage: +%d1e (m)")
-				.statValues(stat(a -> a.mDamageBonusBase, DAMAGE_1))
+			.addStat("Bonus Damage: +%d (m)")
+				.statValues(stat(a -> a.mDamageBonusBase, DAMAGE_1, UPGRADED_BY_BOTH))
 			.addStat("Effect: Haste %d for %t")
 				.statValues(stat(a -> a.mHasteAmplifier + 1, HASTE_POTENCY + 1), stat(a -> a.mAttackSpeedDuration, ATTACK_SPEED_DURATION))
 			.addStat("Cooldown: %t")
@@ -146,8 +148,8 @@ public final class ByMyBlade extends Ability {
 			.addLine()
 			.addLine("*By My Blade* grants additional attack speed.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Bonus Damage: +%d1e -> +%d2e (m)")
-				.statValues(stat(DAMAGE_1), stat(a -> a.mDamageBonusBase, DAMAGE_2))
+			.addStatComparison("Bonus Damage: +%d -> +%d (m)")
+				.statValues(stat(DAMAGE_1), stat(a -> a.mDamageBonusBase, DAMAGE_2, UPGRADED_BY_ENHANCE))
 			.addStat("Effect: +%p Attack Speed for %t")
 				.statValues(stat(a -> a.mAttackSpeedAmplifier, ATTACK_SPEED_2), stat(a -> a.mAttackSpeedDuration, ATTACK_SPEED_DURATION))
 			.addDashedLine();
@@ -160,12 +162,13 @@ public final class ByMyBlade extends Ability {
 			.addLine("additional +%p.")
 				.statValues(stat(ENHANCEMENT_DAMAGE_MULT))
 			.addLine()
+			.addStatComparison("Bonus Damage: +%d -> +%d (m)")
+				.statValues(perLevel(DAMAGE_1, DAMAGE_2), perLevel(a -> a.mDamageBonus, DAMAGE_1 * (1 + ENHANCEMENT_DAMAGE_MULT), DAMAGE_2 * (1 + ENHANCEMENT_DAMAGE_MULT)))
+			.addLine()
 			.addLine("Killing a mob with *By My Blade* heals you.").styles(UNDERLINED)
 			.addLine("Killing an Elite or Boss heals you for")
 			.addLine("a greater amount.")
 			.addLine()
-			.addStatComparison("Bonus Damage: +%d1e -> +%d3 (m)")
-				.statValues(perLevel(DAMAGE_1, DAMAGE_2), perLevel(a -> a.mDamageBonus, DAMAGE_1 * (1 + ENHANCEMENT_DAMAGE_MULT), DAMAGE_2 * (1 + ENHANCEMENT_DAMAGE_MULT)))
 			.addStat("Normal Healing: %p HP")
 				.statValues(stat(a -> a.mEnhancementHeal, ENHANCEMENT_HEAL_PERCENT))
 			.addStat("Elite/Boss Healing: %p HP")

@@ -31,6 +31,8 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -287,22 +289,23 @@ public class Taboo extends Ability {
 			.addLine("gain knockback resistance, and recharge potions")
 			.addLine("faster.")
 			.addLine()
-			.addStat("Effect: +%p1 Magic Damage")
-				.statValues(stat(a -> a.mMagicDamageIncrease, MAGIC_DAMAGE_INCREASE_1))
+			.addStat("Effect: +%p Magic Damage")
+				.statValues(stat(a -> a.mMagicDamageIncrease, MAGIC_DAMAGE_INCREASE_1, UPGRADED_BY_L2))
 			.addStat("Effect: +%p Knockback Resistance")
 				.statValues(stat(a -> a.mKBR, PERCENT_KNOCKBACK_RESIST))
 			.addStat("Effect: +%p Potion Recharge Rate")
 				.statValues(stat(a -> a.mRechargeRateBonus, BASE_RECHARGE_RATE_BONUS))
 			.addLine()
 			.addLine("However, you lose %p HP every *1s*, and the").styles(WHITE)
-				.statValues(stat(a -> a.mSelfDamagePercentPerSecond, PERCENT_HEALTH_DAMAGE_PER_SECOND))
+				.statValues(stat(a -> a.mSelfDamagePercentPerSecond, PERCENT_HEALTH_DAMAGE_PER_SECOND, INVERT_CHARM_COLOR))
 			.addLine("health loss increases by +%p HP every *1s*.").styles(WHITE)
-				.statValues(stat(a -> a.mPercentDamagePercentRampingPerSecond, PERCENT_HEALTH_DAMAGE_RAMPING_PER_SECOND))
+				.statValues(stat(a -> a.mPercentDamagePercentRampingPerSecond, PERCENT_HEALTH_DAMAGE_RAMPING_PER_SECOND, INVERT_CHARM_COLOR))
+			.addLine("(Health loss cannot kill you)")
+			.addLine()
 			.addLine("If the health loss reaches %p HP, you also start")
 				.statValues(stat(ABSORPTION_LOSS_THRESHOLD))
-			.addLine("losing %p of your max HP in absorption every *1s*.").styles(WHITE)
-				.statValues(stat(PERCENT_ABSORPTION_LOSS_PER_SECOND))
-			.addLine("(Health loss cannot kill you)")
+			.addLine("losing %p HP in absorption every *1s*.").styles(WHITE)
+				.statValues(stat(PERCENT_ABSORPTION_LOSS_PER_SECOND, INVERT_CHARM_COLOR))
 			.addLine()
 			.addStat("Cooldown: %t (begins when effect ends)")
 				.statValues(cooldown(COOLDOWN))
@@ -314,15 +317,14 @@ public class Taboo extends Ability {
 			.addDashedLine()
 			.addLine("Increase *Taboo*'s damage boost.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Effect: +%p1 -> +%p2 Magic Damage")
+			.addStatComparison("Effect: +%p -> +%p Magic Damage")
 				.statValues(stat(MAGIC_DAMAGE_INCREASE_1), stat(a -> a.mMagicDamageIncrease, MAGIC_DAMAGE_INCREASE_2))
 			.addLine()
-			.addLine("Deactivating *Taboo* now grants you +%d").styles(UNDERLINED)
+			.addLine("Deactivating *Taboo* now grants you +%d absorption").styles(UNDERLINED)
 				.statValues(stat(a -> a.mAbsorptionOnDeactivationAmount, ABSORPTION_ON_DEACTIVATION_AMOUNT))
-			.addLine("absorption for every %p HP you're missing,")
-				.statValues(stat(a -> a.mMissingHealthFractionPerAbsorption, MISSING_HEALTH_FRACTION_PER_ABSORPTION))
-			.addLine("for %t. (max +%d)")
-				.statValues(stat(a -> a.mAbsorptionOnDeactivationDuration, ABSORPTION_ON_DEACTIVATION_DURATION),
+			.addLine("for every %p HP you're missing, for %t. (max +%d)")
+				.statValues(stat(a -> a.mMissingHealthFractionPerAbsorption, MISSING_HEALTH_FRACTION_PER_ABSORPTION),
+					stat(a -> a.mAbsorptionOnDeactivationDuration, ABSORPTION_ON_DEACTIVATION_DURATION),
 					stat(a -> a.mAbsorptionOnDeactivationMax, ABSORPTION_ON_DEACTIVATION_MAX))
 			.addDashedLine();
 	}

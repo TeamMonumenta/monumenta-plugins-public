@@ -30,6 +30,8 @@ import org.jetbrains.annotations.Nullable;
 
 import static com.playmonumenta.plugins.Constants.HALF_TICKS_PER_SECOND;
 import static com.playmonumenta.plugins.Constants.TICKS_PER_SECOND;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
@@ -150,8 +152,8 @@ public final class BruteForce extends Ability {
 			.addLine("the target and other nearby mobs,")
 			.addLine("knocking them away.")
 			.addLine()
-			.addStat("Bonus Damage: +%d1 (m)")
-				.statValues(stat(a -> a.mFlatDamage, BRUTE_FORCE_DAMAGE))
+			.addStat("Bonus Damage: +%d (m)")
+				.statValues(stat(a -> a.mFlatDamage, BRUTE_FORCE_DAMAGE, UPGRADED_BY_L2))
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mWaveRadius, BRUTE_FORCE_RADIUS))
 			.addDashedLine();
@@ -162,7 +164,7 @@ public final class BruteForce extends Ability {
 			.addDashedLine()
 			.addLine("Increase *Brute Force*'s damage.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Bonus Damage: %d1 -> +%d2 + %p2 (m)")
+			.addStatComparison("Bonus Damage: %d -> +%d + %p (m)")
 				.statValues(stat(BRUTE_FORCE_DAMAGE),
 					stat(a -> a.mFlatDamage, BRUTE_FORCE_DAMAGE), stat(a -> a.mMultiplier, BRUTE_FORCE_2_MODIFIER))
 			.addDashedLine();
@@ -173,7 +175,7 @@ public final class BruteForce extends Ability {
 			.addDashedLine()
 			.addLine("*Brute Force* creates a second wave").styles(UNDERLINED)
 			.addLine("that hits the target mob after %t")
-				.statValues(stat(a -> a.mEnhanceWaveDelay, ENHANCEMENT_DELAY))
+				.statValues(stat(a -> a.mEnhanceWaveDelay, ENHANCEMENT_DELAY, INVERT_CHARM_COLOR))
 			.addLine("and deals reduced damage.")
 			.addLine()
 			.addIf((a, p) -> a != null && a.mEnhanceWaves != 1,

@@ -17,7 +17,7 @@ import org.bukkit.entity.LivingEntity;
 
 public class Paralyze extends ZeroArgumentEffect {
 	public static final String effectID = "Paralyze";
-	private static final double CHANCE = 0.25;
+	public static final double CHANCE = 0.25;
 
 	private static final Particle.DustOptions COLOR_YELLOW
 		= new Particle.DustOptions(Color.fromRGB(251, 231, 30), 1f);

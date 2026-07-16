@@ -18,6 +18,7 @@ import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.network.ClientModHandler;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.LocationUtils;
@@ -34,6 +35,8 @@ import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
 import static com.playmonumenta.plugins.Constants.TICKS_PER_SECOND;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
@@ -80,6 +83,7 @@ public class Illuminate extends Ability {
 			.scoreboardId("Illuminate")
 			.shorthandName("IL")
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Fire an explosive projectile forwards while leaving behind a trail that buffs allies.")
 			.cooldown(COOLDOWN_1, COOLDOWN_2, CHARM_COOLDOWN)
 			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", Illuminate::cast, new AbilityTrigger(AbilityTrigger.Key.DROP)))
@@ -314,18 +318,18 @@ public class Illuminate extends Ability {
 			.addLine("a block, it explodes and deals damage")
 			.addLine("to nearby mobs, knocking them back.")
 			.addLine()
-			.addStat("Damage: %d1R (s)")
-				.statValues(perRegion(a -> a.mDamage, ILLUMINATE_DAMAGE_1[0], ILLUMINATE_DAMAGE_1[1], ILLUMINATE_DAMAGE_1[2]))
+			.addStat("Damage: %d (s)")
+				.statValues(perRegion(a -> a.mDamage, ILLUMINATE_DAMAGE_1, UPGRADED_BY_L2))
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mRadius, ILLUMINATE_RADIUS))
 			.addStat("Effect: +%p Speed for %t")
 				.statValues(
 					stat(a -> a.mSpeedBuff, ILLUMINATE_SPEED_BUFF),
 					stat(ILLUMINATE_BUFF_DURATION))
-			.addStat("Duration: %t1")
-			.statValues(stat(a -> a.mTrailDuration, ILLUMINATE_TRAIL_DURATION_1))
-			.addStat("Cooldown: %t1")
-				.statValues(cooldown(COOLDOWN_1))
+			.addStat("Duration: %t")
+			.statValues(stat(a -> a.mTrailDuration, ILLUMINATE_TRAIL_DURATION_1, UPGRADED_BY_L2))
+			.addStat("Cooldown: %t")
+				.statValues(cooldown(COOLDOWN_1, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -335,11 +339,11 @@ public class Illuminate extends Ability {
 			.addLine("Increase *Illuminate*'s damage, trail").styles(UNDERLINED)
 			.addLine("duration, and reduce its cooldown.")
 			.addLine()
-			.addStatComparison("Damage: %d1 -> %d2R (s)")
-				.statValues(perRegion(ILLUMINATE_DAMAGE_1[0], ILLUMINATE_DAMAGE_1[1], ILLUMINATE_DAMAGE_1[2]), perRegion(a -> a.mDamage, ILLUMINATE_DAMAGE_2[0], ILLUMINATE_DAMAGE_2[1], ILLUMINATE_DAMAGE_2[2]))
-			.addStatComparison("Duration: %t1 -> %t2")
+			.addStatComparison("Damage: %d -> %d (s)")
+				.statValues(perRegion(ILLUMINATE_DAMAGE_1), perRegion(a -> a.mDamage, ILLUMINATE_DAMAGE_2))
+			.addStatComparison("Duration: %t -> %t")
 				.statValues(stat(ILLUMINATE_TRAIL_DURATION_1), stat(a -> a.mTrailDuration, ILLUMINATE_TRAIL_DURATION_2))
-			.addStatComparison("Cooldown: %t1 -> %t2")
+			.addStatComparison("Cooldown: %t -> %t")
 				.statValues(cooldown(COOLDOWN_1), cooldown(COOLDOWN_2))
 			.addLine()
 			.addLine("*Illuminate*'s trail additionally").styles(UNDERLINED)
@@ -361,9 +365,16 @@ public class Illuminate extends Ability {
 			.addStat("Trail Damage: %d (s) every %t")
 				.statValues(
 					stat(a -> a.mEnhanceDamage, ILLUMINATE_ENHANCE_DAMAGE),
-					stat(a -> a.mEnhanceTickCooldown, ILLUMINATE_ENHANCE_COOLDOWN))
+					stat(a -> a.mEnhanceTickCooldown, ILLUMINATE_ENHANCE_COOLDOWN, INVERT_CHARM_COLOR))
 			.addStat("Area Radius: %r")
 				.statValues(stat(a -> a.mEnhanceRadius, ILLUMINATE_ENHANCE_RADIUS))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.REGION_SCALED_DESC)
 			.addDashedLine();
 	}
 }

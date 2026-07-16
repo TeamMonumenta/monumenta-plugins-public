@@ -18,6 +18,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
+import static com.playmonumenta.plugins.utils.DescriptionUtils.WHITE;
 
 public class Elusive extends Ability {
 	private static final double DAMAGE_REDUCTION = 0.025;
@@ -82,10 +83,9 @@ public class Elusive extends Ability {
 
 	public static Description<Elusive> getDescription() {
 		return new FormattedDescriptionBuilder<>(() -> INFO)
-			.addLine("Gain +%p resistance against the next")
+			.addLine("Gain +%p *Resistance* against the next").styles(WHITE)
 			.statValues(stat(a -> a.mDR, DAMAGE_REDUCTION))
-			.addLine("hit taken per ability used.")
-			.addLine("(up to %d stacks)")
-			.statValues(stat(a -> a.mMaxStacks, MAX_STACKS));
+			.addLine("hit taken per ability used, up to %d stacks.")
+				.statValues(stat(a -> a.mMaxStacks, MAX_STACKS));
 	}
 }

@@ -1120,7 +1120,6 @@ public class CharmManager {
 			ShrapnelBomb.CHARM_SHRAPNEL_DISTANCE,
 			ShrapnelBomb.CHARM_SHRAPNEL_SPREAD,
 			ShrapnelBomb.CHARM_STAGGER_DURATION,
-			ShrapnelBomb.CHARM_RANGE,
 			ShrapnelBomb.CHARM_DAMAGE_BOOST,
 			ShrapnelBomb.CHARM_DAMAGE_BOOST_DURATION,
 			ShrapnelBomb.CHARM_DAMAGE_BOOST_HITS,

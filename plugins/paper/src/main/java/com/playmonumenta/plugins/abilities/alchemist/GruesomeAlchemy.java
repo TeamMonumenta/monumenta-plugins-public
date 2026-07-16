@@ -12,6 +12,7 @@ import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.MMLog;
+import com.playmonumenta.plugins.utils.PlayerUtils;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Bukkit;
@@ -21,6 +22,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
@@ -54,6 +56,7 @@ public class GruesomeAlchemy extends Ability implements PotionAbility {
 			.shorthandName("GA")
 			.canUse(player -> PlayerClass.getPlayerClass(player) == PlayerClass.ALCHEMIST)
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Throw potions that deal less damage, but apply slowness, weakness, and vulnerability to enemies.")
 			.displayItem(Material.SKELETON_SKULL);
 
@@ -210,12 +213,12 @@ public class GruesomeAlchemy extends Ability implements PotionAbility {
 			.addLine("Increase the slowness, vulnerability, and").styles(UNDERLINED)
 			.addLine("weakness applied by *Gruesome* potions.").styles(DescriptionUtils.ALCHEMIST_GRUESOME)
 			.addLine()
-			.addStatComparison("Effect: %p0 -> %p1 Slowness")
-				.statValues(stat(GRUESOME_ALCHEMY_0_SLOWNESS_AMPLIFIER), stat(a -> a.getSlownessAmplifier(1), GRUESOME_ALCHEMY_1_SLOWNESS_AMPLIFIER))
-			.addStatComparison("Effect: %p0 -> %p1 Vulnerability")
-				.statValues(stat(GRUESOME_ALCHEMY_0_VULNERABILITY_AMPLIFIER), stat(a -> a.getVulnerabilityAmplifier(1), GRUESOME_ALCHEMY_1_VULNERABILITY_AMPLIFIER))
-			.addStatComparison("Effect: %p0 -> %p1 Weakness")
-				.statValues(stat(GRUESOME_ALCHEMY_0_WEAKEN_AMPLIFIER), stat(a -> a.getWeaknessAmplifier(1), GRUESOME_ALCHEMY_1_WEAKEN_AMPLIFIER))
+			.addStatComparison("Effect: %p -> %p Slowness")
+				.statValues(stat(GRUESOME_ALCHEMY_0_SLOWNESS_AMPLIFIER), stat(a -> a.getSlownessAmplifier(1), GRUESOME_ALCHEMY_1_SLOWNESS_AMPLIFIER, UPGRADED_BY_L2))
+			.addStatComparison("Effect: %p -> %p Vulnerability")
+				.statValues(stat(GRUESOME_ALCHEMY_0_VULNERABILITY_AMPLIFIER), stat(a -> a.getVulnerabilityAmplifier(1), GRUESOME_ALCHEMY_1_VULNERABILITY_AMPLIFIER, UPGRADED_BY_L2))
+			.addStatComparison("Effect: %p -> %p Weakness")
+				.statValues(stat(GRUESOME_ALCHEMY_0_WEAKEN_AMPLIFIER), stat(a -> a.getWeaknessAmplifier(1), GRUESOME_ALCHEMY_1_WEAKEN_AMPLIFIER, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -225,18 +228,18 @@ public class GruesomeAlchemy extends Ability implements PotionAbility {
 			.addLine("Increase the slowness and vulnerability").styles(UNDERLINED)
 			.addLine("applied by *Gruesome* potions even further.").styles(DescriptionUtils.ALCHEMIST_GRUESOME)
 			.addLine()
-			.addStatComparison("Effect: %p1 -> %p2 Slowness")
+			.addStatComparison("Effect: %p -> %p Slowness")
 				.statValues(stat(GRUESOME_ALCHEMY_1_SLOWNESS_AMPLIFIER), stat(a -> a.getSlownessAmplifier(2), GRUESOME_ALCHEMY_2_SLOWNESS_AMPLIFIER))
-			.addStatComparison("Effect: %p1 -> %p2 Vulnerability")
+			.addStatComparison("Effect: %p -> %p Vulnerability")
 				.statValues(stat(GRUESOME_ALCHEMY_1_VULNERABILITY_AMPLIFIER), stat(a -> a.getVulnerabilityAmplifier(2), GRUESOME_ALCHEMY_2_VULNERABILITY_AMPLIFIER))
 			.addLine()
 			.addLine("When boosted by *Volatile Reaction* to Level 3:").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Effect: %p2 -> %p3 Slowness")
+			.addStatComparison("Effect: %p -> %p Slowness")
 				.statValues(stat(GRUESOME_ALCHEMY_2_SLOWNESS_AMPLIFIER), stat(a -> a.getSlownessAmplifier(3), GRUESOME_ALCHEMY_3_SLOWNESS_AMPLIFIER))
-			.addStatComparison("Effect: %p2 -> %p3 Vulnerability")
+			.addStatComparison("Effect: %p -> %p Vulnerability")
 				.statValues(stat(GRUESOME_ALCHEMY_2_VULNERABILITY_AMPLIFIER), stat(a -> a.getVulnerabilityAmplifier(3), GRUESOME_ALCHEMY_3_VULNERABILITY_AMPLIFIER))
-			.addStatComparison("Effect: %p2 -> %p3 Weakness")
+			.addStatComparison("Effect: %p -> %p Weakness")
 				.statValues(stat(GRUESOME_ALCHEMY_1_WEAKEN_AMPLIFIER), stat(a -> a.getWeaknessAmplifier(3), GRUESOME_ALCHEMY_3_WEAKEN_AMPLIFIER))
 			.addDashedLine();
 	}
@@ -259,5 +262,14 @@ public class GruesomeAlchemy extends Ability implements PotionAbility {
 			.addStat("Effect: Stun/Stagger for %t")
 			.statValues(stat(a -> a.mStunDuration, GRUESOME_ALCHEMY_ENHANCEMENT_STUN_DURATION))
 			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addIfElse((a, p) -> p != null && PlayerUtils.hasUnlockedRing(p),
+				desc -> desc.addDashedLine()
+					.add(DescriptionUtils.STAGGER_DESC)
+					.addDashedLine(),
+				desc -> desc.add(DescriptionUtils.NO_EXTRA_DESCRIPTION));
 	}
 }

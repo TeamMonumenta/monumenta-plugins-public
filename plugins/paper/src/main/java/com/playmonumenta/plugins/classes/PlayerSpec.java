@@ -77,6 +77,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.CENTER_ALIGN;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.ALCHEMIST_LORE;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.CLERIC_LORE;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.MAGE_LORE;
@@ -116,7 +117,7 @@ public enum PlayerSpec {
 		}
 
 		@Override
-		public Component getDescription(Player player) {
+		public List<Component> getDescription(Player player) {
 			throw new UnsupportedOperationException("can't call PlayerSpec#getDescription() on PlayerSpec.NONE");
 		}
 	},
@@ -129,16 +130,16 @@ public enum PlayerSpec {
 		1
 	) {
 		@Override
-		public Component getDescription(Player player) {
+		public List<Component> getDescription(Player player) {
 			return new FormattedDescriptionBuilder<>()
 				.addDashedLine()
-				.addLine("*Arcanists utilize arcane magic to*").styles(MAGE_LORE)
-				.addLine("*accelerate their spell combos, dealing*").styles(MAGE_LORE)
-				.addLine("*devastating area damage to anything*").styles(MAGE_LORE)
-				.addLine("*that gets in their way.*").styles(MAGE_LORE)
-				.addLine("(Burst Damage, Cooldown Reduction)")
+				.addLine("*Arcanists utilize arcane magic to*").styles(MAGE_LORE).flags(CENTER_ALIGN)
+				.addLine("*accelerate their spell combos, dealing*").styles(MAGE_LORE).flags(CENTER_ALIGN)
+				.addLine("*devastating area damage to anything*").styles(MAGE_LORE).flags(CENTER_ALIGN)
+				.addLine("*that gets in their way.*").styles(MAGE_LORE).flags(CENTER_ALIGN)
+				.addLine("(Burst Damage, Cooldown Reduction)").flags(CENTER_ALIGN)
 				.addDashedLine()
-				.get();
+				.getLines();
 		}
 	},
 	ELEMENTALIST(
@@ -150,15 +151,15 @@ public enum PlayerSpec {
 		2
 	) {
 		@Override
-		public Component getDescription(Player player) {
+		public List<Component> getDescription(Player player) {
 			return new FormattedDescriptionBuilder<>()
 				.addDashedLine()
-				.addLine("*Elementalists wield the power of the*").styles(MAGE_LORE)
-				.addLine("*elements, controlling large zones and*").styles(MAGE_LORE)
-				.addLine("*dealing huge bursts of area damage.*").styles(MAGE_LORE)
-				.addLine("(Area Damage, Crowd Control)")
+				.addLine("*Elementalists wield the power of the*").styles(MAGE_LORE).flags(CENTER_ALIGN)
+				.addLine("*elements, controlling large zones and*").styles(MAGE_LORE).flags(CENTER_ALIGN)
+				.addLine("*dealing huge bursts of area damage.*").styles(MAGE_LORE).flags(CENTER_ALIGN)
+				.addLine("(Area Damage, Crowd Control)").flags(CENTER_ALIGN)
 				.addDashedLine()
-				.get();
+				.getLines();
 		}
 	},
 	BERSERKER(
@@ -171,18 +172,18 @@ public enum PlayerSpec {
 		3
 	) {
 		@Override
-		public Component getDescription(Player player) {
+		public List<Component> getDescription(Player player) {
 			return new FormattedDescriptionBuilder<>(() -> Bloodlust.INFO)
 				.addDashedLine()
-				.addLine("*Berserkers are relentless fighters, capable*").styles(WARRIOR_LORE)
-				.addLine("*of closing the distance and getting up close*").styles(WARRIOR_LORE)
-				.addLine("*and personal with overwhelming attacks.*").styles(WARRIOR_LORE)
-				.addLine("(Bruiser, Mobility, Self Healing)")
+				.addLine("*Berserkers are relentless fighters, capable*").styles(WARRIOR_LORE).flags(CENTER_ALIGN)
+				.addLine("*of closing the distance and getting up close*").styles(WARRIOR_LORE).flags(CENTER_ALIGN)
+				.addLine("*and personal with overwhelming attacks.*").styles(WARRIOR_LORE).flags(CENTER_ALIGN)
+				.addLine("(Bruiser, Mobility, Self Healing)").flags(CENTER_ALIGN)
 				.addLine()
 				.addLine("*Bloodlust (Spec. Passive):*").styles(Style.style(PlayerClass.WARRIOR.color()))
 				.add(Bloodlust.getDescription())
 				.addDashedLine()
-				.get(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, Bloodlust.class), player);
+				.getLines(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, Bloodlust.class), player);
 		}
 	},
 	GUARDIAN(
@@ -194,18 +195,18 @@ public enum PlayerSpec {
 		4
 	) {
 		@Override
-		public Component getDescription(Player player) {
+		public List<Component> getDescription(Player player) {
 			return new FormattedDescriptionBuilder<>(() -> Endurance.INFO)
 				.addDashedLine()
-				.addLine("*Guardians are known for their resilience,*").styles(WARRIOR_LORE)
-				.addLine("*acting as a shield for allies and a*").styles(WARRIOR_LORE)
-				.addLine("*fortress that will withstand any foe.*").styles(WARRIOR_LORE)
-				.addLine("(Tank, Absorption)")
+				.addLine("*Guardians are known for their resilience,*").styles(WARRIOR_LORE).flags(CENTER_ALIGN)
+				.addLine("*acting as a shield for allies and a*").styles(WARRIOR_LORE).flags(CENTER_ALIGN)
+				.addLine("*fortress that will withstand any foe.*").styles(WARRIOR_LORE).flags(CENTER_ALIGN)
+				.addLine("(Tank, Absorption)").flags(CENTER_ALIGN)
 				.addLine()
 				.addLine("*" + Endurance.NAME + " (Spec. Passive):*").styles(Style.style(PlayerClass.WARRIOR.color()))
 				.add(Endurance.getDescription())
 				.addDashedLine()
-				.get(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, Endurance.class), player);
+				.getLines(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, Endurance.class), player);
 		}
 	},
 	PALADIN(
@@ -218,18 +219,18 @@ public enum PlayerSpec {
 		5
 	) {
 		@Override
-		public Component getDescription(Player player) {
+		public List<Component> getDescription(Player player) {
 			return new FormattedDescriptionBuilder<>(() -> Unwavering.INFO)
 				.addDashedLine()
-				.addLine("*Paladins are forefront fighters, charging*").styles(CLERIC_LORE)
-				.addLine("*into battle and vanquishing Heretics with*").styles(CLERIC_LORE)
-				.addLine("*heavy attacks in quick succession.*").styles(CLERIC_LORE)
-				.addLine("(DPS, Crowd Control, Bruiser)")
+				.addLine("*Paladins are forefront fighters, charging*").styles(CLERIC_LORE).flags(CENTER_ALIGN)
+				.addLine("*into battle and vanquishing Heretics with*").styles(CLERIC_LORE).flags(CENTER_ALIGN)
+				.addLine("*heavy attacks in quick succession.*").styles(CLERIC_LORE).flags(CENTER_ALIGN)
+				.addLine("(DPS, Crowd Control, Bruiser)").flags(CENTER_ALIGN)
 				.addLine()
 				.addLine("*Unwavering (Spec. Passive):*").styles(Style.style(PlayerClass.CLERIC.color()))
 				.add(Unwavering.getDescription())
 				.addDashedLine()
-				.get(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, Unwavering.class), player);
+				.getLines(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, Unwavering.class), player);
 		}
 	},
 	SERAPH(
@@ -242,18 +243,18 @@ public enum PlayerSpec {
 		6
 	) {
 		@Override
-		public Component getDescription(Player player) {
+		public List<Component> getDescription(Player player) {
 			return new FormattedDescriptionBuilder<>(() -> Rejuvenation.INFO)
 				.addDashedLine()
-				.addLine("*Seraphim are devout casters,*").styles(CLERIC_LORE)
-				.addLine("*aiding allies and smiting enemies*").styles(CLERIC_LORE)
-				.addLine("*with divinity from above.*").styles(CLERIC_LORE)
-				.addLine("(Long Range, Support, Healing)")
+				.addLine("*Seraphim are devout casters,*").styles(CLERIC_LORE).flags(CENTER_ALIGN)
+				.addLine("*aiding allies and smiting enemies*").styles(CLERIC_LORE).flags(CENTER_ALIGN)
+				.addLine("*with divinity from above.*").styles(CLERIC_LORE).flags(CENTER_ALIGN)
+				.addLine("(Long Range, Support, Healing)").flags(CENTER_ALIGN)
 				.addLine()
 				.addLine("*Rejuvenation (Spec. Passive):*").styles(Style.style(PlayerClass.CLERIC.color()))
 				.add(Rejuvenation.getDescription())
 				.addDashedLine()
-				.get(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, Rejuvenation.class), player);
+				.getLines(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, Rejuvenation.class), player);
 		}
 	},
 	SWORDSAGE(
@@ -265,16 +266,16 @@ public enum PlayerSpec {
 		7
 	) {
 		@Override
-		public Component getDescription(Player player) {
+		public List<Component> getDescription(Player player) {
 			return new FormattedDescriptionBuilder<>()
 				.addDashedLine()
-				.addLine("*Swordsages dance gracefully in the*").styles(ROGUE_LORE)
-				.addLine("*heart of battle, using dextrous movement*").styles(ROGUE_LORE)
-				.addLine("*and slashing strikes to duel large*").styles(ROGUE_LORE)
-				.addLine("*crowds of enemies at once.*").styles(ROGUE_LORE)
-				.addLine("(Area Damage, Crowd Control, Mobility)")
+				.addLine("*Swordsages dance gracefully in the*").styles(ROGUE_LORE).flags(CENTER_ALIGN)
+				.addLine("*heart of battle, using dextrous movement*").styles(ROGUE_LORE).flags(CENTER_ALIGN)
+				.addLine("*and slashing strikes to duel large*").styles(ROGUE_LORE).flags(CENTER_ALIGN)
+				.addLine("*crowds of enemies at once.*").styles(ROGUE_LORE).flags(CENTER_ALIGN)
+				.addLine("(Area Damage, Crowd Control, Mobility)").flags(CENTER_ALIGN)
 				.addDashedLine()
-				.get();
+				.getLines();
 		}
 	},
 	ASSASSIN(
@@ -286,15 +287,15 @@ public enum PlayerSpec {
 		8
 	) {
 		@Override
-		public Component getDescription(Player player) {
+		public List<Component> getDescription(Player player) {
 			return new FormattedDescriptionBuilder<>()
 				.addDashedLine()
-				.addLine("*Assassins stay hidden in the shadows,*").styles(ROGUE_LORE)
-				.addLine("*evading enemies and dealing fatal burst*").styles(ROGUE_LORE)
-				.addLine("*damage with their precise strikes.*").styles(ROGUE_LORE)
-				.addLine("(Burst Damage, Stealth)")
+				.addLine("*Assassins stay hidden in the shadows,*").styles(ROGUE_LORE).flags(CENTER_ALIGN)
+				.addLine("*evading enemies and dealing fatal burst*").styles(ROGUE_LORE).flags(CENTER_ALIGN)
+				.addLine("*damage with their precise strikes.*").styles(ROGUE_LORE).flags(CENTER_ALIGN)
+				.addLine("(Burst Damage, Stealth)").flags(CENTER_ALIGN)
 				.addDashedLine()
-				.get();
+				.getLines();
 		}
 	},
 	HARBINGER(
@@ -306,16 +307,16 @@ public enum PlayerSpec {
 		9
 	) {
 		@Override
-		public Component getDescription(Player player) {
+		public List<Component> getDescription(Player player) {
 			return new FormattedDescriptionBuilder<>()
 				.addDashedLine()
-				.addLine("*Harbingers administer vile concoctions*").styles(ALCHEMIST_LORE)
-				.addLine("*on both enemies and themselves,*").styles(ALCHEMIST_LORE)
-				.addLine("*debilitating and destroying their*").styles(ALCHEMIST_LORE)
-				.addLine("*foes by any means necessary.*").styles(ALCHEMIST_LORE)
-				.addLine("(AoE, High Damage, Health Drain)")
+				.addLine("*Harbingers administer vile concoctions*").styles(ALCHEMIST_LORE).flags(CENTER_ALIGN)
+				.addLine("*on both enemies and themselves,*").styles(ALCHEMIST_LORE).flags(CENTER_ALIGN)
+				.addLine("*debilitating and destroying their*").styles(ALCHEMIST_LORE).flags(CENTER_ALIGN)
+				.addLine("*foes by any means necessary.*").styles(ALCHEMIST_LORE).flags(CENTER_ALIGN)
+				.addLine("(AoE, High Damage, Health Drain)").flags(CENTER_ALIGN)
 				.addDashedLine()
-				.get();
+				.getLines();
 		}
 	},
 	APOTHECARY(
@@ -327,15 +328,15 @@ public enum PlayerSpec {
 		10
 	) {
 		@Override
-		public Component getDescription(Player player) {
+		public List<Component> getDescription(Player player) {
 			return new FormattedDescriptionBuilder<>()
 				.addDashedLine()
-				.addLine("*Apothecaries are forefront casters,*").styles(ALCHEMIST_LORE)
-				.addLine("*supporting allies and crippling foes*").styles(ALCHEMIST_LORE)
-				.addLine("*with their many ailments and cures.*").styles(ALCHEMIST_LORE)
-				.addLine("(Support, Absorption)")
+				.addLine("*Apothecaries are forefront casters,*").styles(ALCHEMIST_LORE).flags(CENTER_ALIGN)
+				.addLine("*supporting allies and crippling foes*").styles(ALCHEMIST_LORE).flags(CENTER_ALIGN)
+				.addLine("*with their many ailments and cures.*").styles(ALCHEMIST_LORE).flags(CENTER_ALIGN)
+				.addLine("(Support, Absorption)").flags(CENTER_ALIGN)
 				.addDashedLine()
-				.get();
+				.getLines();
 		}
 	},
 	RANGER(
@@ -348,18 +349,18 @@ public enum PlayerSpec {
 		11
 	) {
 		@Override
-		public Component getDescription(Player player) {
+		public List<Component> getDescription(Player player) {
 			return new FormattedDescriptionBuilder<>(() -> Elusive.INFO)
 				.addDashedLine()
-				.addLine("*Rangers are swift on their feet,*").styles(SCOUT_LORE)
-				.addLine("*using swift strikes and ranged tactics*").styles(SCOUT_LORE)
-				.addLine("*in order to outspeed any foe.*").styles(SCOUT_LORE)
-				.addLine("(DPS, Mobility)")
+				.addLine("*Rangers are swift on their feet,*").styles(SCOUT_LORE).flags(CENTER_ALIGN)
+				.addLine("*using swift strikes and ranged tactics*").styles(SCOUT_LORE).flags(CENTER_ALIGN)
+				.addLine("*in order to outspeed any foe.*").styles(SCOUT_LORE).flags(CENTER_ALIGN)
+				.addLine("(DPS, Mobility)").flags(CENTER_ALIGN)
 				.addLine()
 				.addLine("*Elusive (Spec. Passive):*").styles(Style.style(PlayerClass.SCOUT.color()))
 				.add(Elusive.getDescription())
 				.addDashedLine()
-				.get(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, Elusive.class), player);
+				.getLines(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, Elusive.class), player);
 		}
 	},
 	HUNTER(
@@ -372,19 +373,18 @@ public enum PlayerSpec {
 		12
 	) {
 		@Override
-		public Component getDescription(Player player) {
+		public List<Component> getDescription(Player player) {
 			return new FormattedDescriptionBuilder<>(() -> Deadeye.INFO)
 				.addDashedLine()
-				.addLine("*Hunters prefer to stay at range,*").styles(SCOUT_LORE)
-				.addLine("*using precise shots to deal with*").styles(SCOUT_LORE)
-				.addLine("*enemies before they get within*").styles(SCOUT_LORE)
-				.addLine("*arm's reach.*").styles(SCOUT_LORE)
-				.addLine("(Long-Range, Burst Damage)")
+				.addLine("*Hunters stay at range, armed with an*").styles(SCOUT_LORE).flags(CENTER_ALIGN)
+				.addLine("*arsenal of tools to handle enemies*").styles(SCOUT_LORE).flags(CENTER_ALIGN)
+				.addLine("*before they get within arm's reach.*").styles(SCOUT_LORE).flags(CENTER_ALIGN)
+				.addLine("(Long-Range, Burst Damage)").flags(CENTER_ALIGN)
 				.addLine()
 				.addLine("*Deadeye (Spec. Passive):*").styles(Style.style(PlayerClass.SCOUT.color()))
 				.add(Deadeye.getDescription())
 				.addDashedLine()
-				.get(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, Deadeye.class), player);
+				.getLines(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, Deadeye.class), player);
 		}
 	},
 	REAPER(
@@ -396,15 +396,15 @@ public enum PlayerSpec {
 		13
 	) {
 		@Override
-		public Component getDescription(Player player) {
+		public List<Component> getDescription(Player player) {
 			return new FormattedDescriptionBuilder<>()
 				.addDashedLine()
-				.addLine("*Reapers are no strangers to dark magic,*").styles(WARLOCK_LORE)
-				.addLine("*cursing both themselves and their enemies*").styles(WARLOCK_LORE)
-				.addLine("*to control and destroy any foe.*").styles(WARLOCK_LORE)
-				.addLine("(DPS, Bruiser, Self Debuff)")
+				.addLine("*Reapers are no strangers to dark magic,*").styles(WARLOCK_LORE).flags(CENTER_ALIGN)
+				.addLine("*cursing both themselves and their enemies*").styles(WARLOCK_LORE).flags(CENTER_ALIGN)
+				.addLine("*to control and destroy any foe.*").styles(WARLOCK_LORE).flags(CENTER_ALIGN)
+				.addLine("(DPS, Bruiser, Self Debuff)").flags(CENTER_ALIGN)
 				.addDashedLine()
-				.get();
+				.getLines();
 		}
 	},
 	TENEBRIST(
@@ -416,15 +416,15 @@ public enum PlayerSpec {
 		14
 	) {
 		@Override
-		public Component getDescription(Player player) {
+		public List<Component> getDescription(Player player) {
 			return new FormattedDescriptionBuilder<>()
 				.addDashedLine()
-				.addLine("*Tenebrists wield umbral magic, calling*").styles(WARLOCK_LORE)
-				.addLine("*forth shades and souls to curse and*").styles(WARLOCK_LORE)
-				.addLine("*ail hordes of enemies.*").styles(WARLOCK_LORE)
-				.addLine("(Area Damage, Crowd Control, Debuffs)")
+				.addLine("*Tenebrists wield umbral magic, calling*").styles(WARLOCK_LORE).flags(CENTER_ALIGN)
+				.addLine("*forth shades and souls to curse and*").styles(WARLOCK_LORE).flags(CENTER_ALIGN)
+				.addLine("*ail hordes of enemies.*").styles(WARLOCK_LORE).flags(CENTER_ALIGN)
+				.addLine("(Area Damage, Crowd Control, Debuffs)").flags(CENTER_ALIGN)
 				.addDashedLine()
-				.get();
+				.getLines();
 		}
 	},
 	SOOTHSAYER(
@@ -436,15 +436,15 @@ public enum PlayerSpec {
 		15
 	) {
 		@Override
-		public Component getDescription(Player player) {
+		public List<Component> getDescription(Player player) {
 			return new FormattedDescriptionBuilder<>()
 				.addDashedLine()
-				.addLine("*Soothsayers channel the spiritual forces,*").styles(SHAMAN_LORE)
-				.addLine("*empowering allies and keeping hordes of*").styles(SHAMAN_LORE)
-				.addLine("*enemies at bay.*").styles(SHAMAN_LORE)
-				.addLine("(Support, Cooldown Reduction)")
+				.addLine("*Soothsayers channel the spiritual forces,*").styles(SHAMAN_LORE).flags(CENTER_ALIGN)
+				.addLine("*empowering allies and keeping hordes of*").styles(SHAMAN_LORE).flags(CENTER_ALIGN)
+				.addLine("*enemies at bay.*").styles(SHAMAN_LORE).flags(CENTER_ALIGN)
+				.addLine("(Support, Cooldown Reduction)").flags(CENTER_ALIGN)
 				.addDashedLine()
-				.get();
+				.getLines();
 		}
 	},
 	HEXBREAKER(
@@ -456,15 +456,15 @@ public enum PlayerSpec {
 		16
 	) {
 		@Override
-		public Component getDescription(Player player) {
+		public List<Component> getDescription(Player player) {
 			return new FormattedDescriptionBuilder<>()
 				.addDashedLine()
-				.addLine("*Hexbreakers deal in omens and rituals,*").styles(SHAMAN_LORE)
-				.addLine("*sacrificing their totems to deal potent*").styles(SHAMAN_LORE)
-				.addLine("*area damage to those who oppose them.*").styles(SHAMAN_LORE)
-				.addLine("(Burst Damage, Crowd Control)")
+				.addLine("*Hexbreakers deal in omens and rituals,*").styles(SHAMAN_LORE).flags(CENTER_ALIGN)
+				.addLine("*sacrificing their totems to deal potent*").styles(SHAMAN_LORE).flags(CENTER_ALIGN)
+				.addLine("*area damage to those who oppose them.*").styles(SHAMAN_LORE).flags(CENTER_ALIGN)
+				.addLine("(Burst Damage, Crowd Control)").flags(CENTER_ALIGN)
 				.addDashedLine()
-				.get();
+				.getLines();
 		}
 	};
 
@@ -656,5 +656,5 @@ public enum PlayerSpec {
 		return ScoreboardUtils.getScoreboardValue(player, mQuestScoreName) >= 100;
 	}
 
-	public abstract Component getDescription(Player player);
+	public abstract List<Component> getDescription(Player player);
 }

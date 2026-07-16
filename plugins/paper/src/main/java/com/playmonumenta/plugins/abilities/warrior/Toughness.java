@@ -21,6 +21,9 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_BOTH;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_ENHANCE;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perLevel;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.GREY;
@@ -94,10 +97,10 @@ public class Toughness extends Ability {
 			.addLine("take less damage from drowning,")
 			.addLine("poison, and wither.")
 			.addLine()
-			.addStat("Effect: +%p1e Max Health")
-				.statValues(stat(a -> a.mBaseHealthBoost, PERCENT_HEALTH_1))
-			.addStat("Effect: +%p1 Ailment Resistance")
-				.statValues(stat(a -> a.mDoTDamageReduction, DOT_DAMAGE_REDUCTION_1))
+			.addStat("Effect: +%p Max Health")
+				.statValues(stat(a -> a.mBaseHealthBoost, PERCENT_HEALTH_1, UPGRADED_BY_BOTH))
+			.addStat("Effect: +%p Ailment Resistance")
+				.statValues(stat(a -> a.mDoTDamageReduction, DOT_DAMAGE_REDUCTION_1, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -107,9 +110,9 @@ public class Toughness extends Ability {
 			.addLine("Increase *Toughness*'s health boost and").styles(UNDERLINED)
 			.addLine("ailment resistance.")
 			.addLine()
-			.addStatComparison("Effect: +%p1e -> +%p2e Max Health")
-				.statValues(stat(PERCENT_HEALTH_1), stat(a -> a.mBaseHealthBoost, PERCENT_HEALTH_2))
-			.addStatComparison("Effect: +%p1 -> +%p2 Ailment Resistance")
+			.addStatComparison("Effect: +%p -> +%p Max Health")
+				.statValues(stat(PERCENT_HEALTH_1), stat(a -> a.mBaseHealthBoost, PERCENT_HEALTH_2, UPGRADED_BY_ENHANCE))
+			.addStatComparison("Effect: +%p -> +%p Ailment Resistance")
 				.statValues(stat(DOT_DAMAGE_REDUCTION_1), stat(a -> a.mDoTDamageReduction, DOT_DAMAGE_REDUCTION_2))
 			.addDashedLine();
 	}
@@ -122,7 +125,7 @@ public class Toughness extends Ability {
 			.addLine()
 			.addLine("Gain increased healing while at low HP.")
 			.addLine()
-			.addStatComparison("Effect: +%p1e -> +%p3 Max Health")
+			.addStatComparison("Effect: +%p -> +%p Max Health")
 				.statValues(perLevel(PERCENT_HEALTH_1, PERCENT_HEALTH_2), perLevel(a -> a.mHealthBoost, PERCENT_HEALTH_1 + PERCENT_HEALTH_ENHANCEMENT, PERCENT_HEALTH_2 + PERCENT_HEALTH_ENHANCEMENT))
 			.addStat("Effect: +%p Healing *while below* %p HP").styles(GREY)
 				.statValues(stat(a -> a.mHealing, HEALING_INCREASE), stat(a -> a.mHealthThreshold, HEALTH_THRESHHOLD))

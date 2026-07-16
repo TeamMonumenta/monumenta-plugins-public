@@ -28,6 +28,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -205,10 +206,10 @@ public class DaggerThrow extends Ability {
 				.statValues(stat(a -> a.mDaggers, DAGGER_THROW_DAGGERS))
 			.addLine("dealing damage and inflicting vulnerability.")
 			.addLine()
-			.addStat("Damage: %d1 (m)")
-				.statValues(stat(a -> a.mDamage, DAGGER_THROW_1_DAMAGE))
-			.addStat("Effect: %p1 Vulnerability for %t")
-				.statValues(stat(a -> a.mVulnBase, DAGGER_THROW_1_VULN), stat(a -> a.mVulnDuration, DAGGER_THROW_DURATION))
+			.addStat("Damage: %d (m)")
+				.statValues(stat(a -> a.mDamage, DAGGER_THROW_1_DAMAGE, UPGRADED_BY_L2))
+			.addStat("Effect: %p Vulnerability for %t")
+				.statValues(stat(a -> a.mVulnBase, DAGGER_THROW_1_VULN, UPGRADED_BY_L2), stat(a -> a.mVulnDuration, DAGGER_THROW_DURATION))
 			.addStat("Range: %r (Cone-Shaped)")
 				.statValues(stat(a -> a.mRange, DAGGER_THROW_RANGE))
 			.addStat("Cooldown: %t")
@@ -222,9 +223,9 @@ public class DaggerThrow extends Ability {
 			.addLine("Increase *Dagger Throw*'s damage").styles(UNDERLINED)
 			.addLine("and vulnerability.")
 			.addLine()
-			.addStatComparison("Damage: %d1 -> %d2 (m)")
+			.addStatComparison("Damage: %d -> %d (m)")
 				.statValues(stat(DAGGER_THROW_1_DAMAGE), stat(a -> a.mDamage, DAGGER_THROW_2_DAMAGE))
-			.addStatComparison("Effect: %p1 -> %p2 Vulnerability")
+			.addStatComparison("Effect: %p -> %p Vulnerability")
 				.statValues(stat(DAGGER_THROW_1_VULN), stat(a -> a.mVulnBase, DAGGER_THROW_2_VULN))
 			.addDashedLine();
 	}

@@ -19,6 +19,7 @@ import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.network.ClientModHandler;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.LocationUtils;
@@ -44,6 +45,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_ENHANCE;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perLevel;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
@@ -112,6 +116,7 @@ public class SteelTrap extends Ability implements AbilityWithChargesOrStacks {
 			.scoreboardId("SteelTrap")
 			.shorthandName("ST")
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Throw a trap to stagger mobs.")
 			.cooldown(TRAP_COOLDOWN, CHARM_COOLDOWN)
 			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", SteelTrap::cast, new AbilityTrigger(AbilityTrigger.Key.DROP),
@@ -463,26 +468,24 @@ public class SteelTrap extends Ability implements AbilityWithChargesOrStacks {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addTrigger()
 			.addDashedLine()
-			.addLine("Throw a *Trap* that primes after %t1u.").styles(LIGHT_GREY)
-			.statValues(stat(a -> a.mPrimingDuration, PRIMING_DURATION_L1))
+			.addLine("Throw a *Trap* that primes after %t and lasts for %t.").styles(LIGHT_GREY)
+				.statValues(stat(a -> a.mPrimingDuration, PRIMING_DURATION_L1, UPGRADED_BY_ENHANCE, INVERT_CHARM_COLOR), stat(a -> a.mTrapDuration, DURATION))
 			.addLine("(Underwater nets prime instantly)")
 			.addLine()
 			.addLine("When a mob gets within %d blocks of the *Trap*,").styles(LIGHT_GREY)
-			.statValues(stat(a -> a.mTriggerRadius, TRIGGER_RADIUS))
+				.statValues(stat(a -> a.mTriggerRadius, TRIGGER_RADIUS))
 			.addLine("it damages and staggers nearby mobs.")
 			.addLine()
-			.addStat("Damage: %dR (p)")
-			.statValues(perRegion(a -> a.mDamage, DAMAGE[0], DAMAGE[1], DAMAGE[2]))
+			.addStat("Damage: %d (p)")
+				.statValues(perRegion(a -> a.mDamage, DAMAGE))
 			.addStat("Effect: Stagger for %t")
-			.statValues(stat(a -> a.mStaggerDuration, STAGGER_DURATION))
-			.addStat("Radius: %r1")
-			.statValues(stat(a -> a.mRadius, RADIUS_L1))
-			.addStat("Duration: %t")
-			.statValues(stat(a -> a.mTrapDuration, DURATION))
+				.statValues(stat(a -> a.mStaggerDuration, STAGGER_DURATION))
+			.addStat("Radius: %r")
+				.statValues(stat(a -> a.mRadius, RADIUS_L1, UPGRADED_BY_L2))
 			.addStat("Charges: %d")
-			.statValues(stat(a -> a.mMaxCharges, MAX_CHARGES))
+				.statValues(stat(a -> a.mMaxCharges, MAX_CHARGES))
 			.addStat("Cooldown: %t (refreshes all charges at once)")
-			.statValues(cooldown(TRAP_COOLDOWN))
+				.statValues(cooldown(TRAP_COOLDOWN))
 			.addDashedLine();
 	}
 
@@ -490,30 +493,40 @@ public class SteelTrap extends Ability implements AbilityWithChargesOrStacks {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 2)
 			.addDashedLine()
 			.addLine("Increase *Steel Trap*'s radius.").styles(UNDERLINED)
-			.addLine("*Steel Trap* applies vulnerability.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Radius: %r1 -> %r2")
-			.statValues(stat(RADIUS_L1), stat(a -> a.mRadius, RADIUS_L2))
+			.addLine("*Steel Trap* now applies vulnerability.").styles(UNDERLINED)
+			.addLine()
+			.addStatComparison("Radius: %r -> %r")
+				.statValues(stat(RADIUS_L1), stat(a -> a.mRadius, RADIUS_L2))
 			.addStat("Effect: %p Vulnerability for %t")
-			.statValues(stat(a -> a.mVulnerability, VULN), stat(a -> a.mVulnerabilityDuration, VULN_DURATION))
+				.statValues(stat(a -> a.mVulnerability, VULN), stat(a -> a.mVulnerabilityDuration, VULN_DURATION, UPGRADED_BY_ENHANCE))
 			.addDashedLine();
 	}
 
 	private static Description<SteelTrap> getDescriptionEnhancement() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 3)
 			.addDashedLine()
-			.addLine("*Steel Trap* no longer explodes automatically.").styles(UNDERLINED)
-			.addLine("Casting when %d *Traps* are primed detonates them").styles(LIGHT_GREY)
-			.statValues(stat(a -> a.mMaxCharges, MAX_CHARGES))
-			.addLine("while also launching you.")
+			.addLine("*Steel Trap* no longer detonates automatically.").styles(UNDERLINED)
+			.addLine("Recasting when %d *Traps* are primed detonates").styles(LIGHT_GREY)
+				.statValues(stat(a -> a.mMaxCharges, MAX_CHARGES))
+			.addLine("them while also launching you.")
 			.addLine()
 			.addLine("Increase *Steel Trap*'s vulnerability and").styles(UNDERLINED)
 			.addLine("decrease priming duration.")
 			.addLine()
-			.addStat("Effect: %p Vulnerability for %t")
-			.statValues(perLevel(a -> a.mVulnerability, VULN_E, VULN + VULN_E), stat(VULN_DURATION))
-			.addStatComparison("Priming Duration: %t1e -> %t3")
-			.statValues(stat(PRIMING_DURATION_L1), stat(a -> a.mPrimingDuration, PRIMING_DURATION_L3))
+			.addStatComparison("Effect: %p -> %p Vulnerability")
+				.statValues(perLevel(0, VULN), perLevel(a -> a.mVulnerability, VULN_E, VULN + VULN_E))
+			.addStatComparison("Priming Duration: %t -> %t")
+				.statValues(stat(PRIMING_DURATION_L1), stat(a -> a.mPrimingDuration, PRIMING_DURATION_L3, INVERT_CHARM_COLOR))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.REGION_SCALED_DESC)
+			.addLine()
+			.add(DescriptionUtils.STAGGER_DESC)
 			.addDashedLine();
 	}
 }

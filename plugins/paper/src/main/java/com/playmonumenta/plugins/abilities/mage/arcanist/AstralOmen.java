@@ -34,6 +34,8 @@ import org.bukkit.Particle;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
@@ -212,15 +214,15 @@ public class AstralOmen extends Ability {
 			.addLine("(Arcane, Fire, Ice, and Thunder)")
 			.addLine()
 			.addLine("Once a mob reaches %d *Omens* of different").styles(OMEN_COLOR)
-				.statValues(stat(a -> a.mStackThreshold, STACK_THRESHOLD))
+				.statValues(stat(a -> a.mStackThreshold, STACK_THRESHOLD, INVERT_CHARM_COLOR))
 			.addLine("elements, it implodes, dealing damage")
 			.addLine("to itself and other nearby mobs.")
 			.addLine()
 			.addLine("*Omens* cannot be applied or triggered").styles(OMEN_COLOR)
 			.addLine("by *Elemental Arrows*.").styles(UNDERLINED)
 			.addLine()
-			.addStat("Damage: %d1 (s)")
-				.statValues(stat(a -> a.mDamage, DAMAGE_1))
+			.addStat("Damage: %d (s)")
+				.statValues(stat(a -> a.mDamage, DAMAGE_1, UPGRADED_BY_L2))
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mRadius, RADIUS))
 			.addDashedLine();
@@ -235,7 +237,7 @@ public class AstralOmen extends Ability {
 			.addLine("pulled inward and take increased")
 			.addLine("damage from you for a short period.")
 			.addLine()
-			.addStatComparison("Damage: %d1 -> %d2 (s)")
+			.addStatComparison("Damage: %d -> %d (s)")
 				.statValues(stat(DAMAGE_1), stat(a -> a.mDamage, DAMAGE_2))
 			.addStat("Effect: +%p Damage for %t")
 				.statValues(stat(a -> a.mLevelBonusMultiplier, BONUS_MULTIPLIER), stat(BONUS_TICKS))

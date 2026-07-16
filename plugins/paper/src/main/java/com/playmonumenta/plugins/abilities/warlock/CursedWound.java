@@ -41,6 +41,7 @@ import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.potion.PotionEffect;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
@@ -209,8 +210,8 @@ public class CursedWound extends Ability {
 			.addLine("Deal increased melee damage for each")
 			.addLine("ability you have on cooldown.")
 			.addLine()
-			.addStat("Damage Boost: +%p1 (m) per ability")
-			.statValues(stat(a -> a.mCursedWoundDamage, CURSED_WOUND_DAMAGE_1), stat(a -> a.mAbilityCap, CURSED_WOUND_CAP))
+			.addStat("Damage Boost: +%p (m) per ability")
+				.statValues(stat(a -> a.mCursedWoundDamage, CURSED_WOUND_DAMAGE_1, UPGRADED_BY_L2), stat(a -> a.mAbilityCap, CURSED_WOUND_CAP))
 			.addStat("Max Abilities: %d")
 			.statValues(stat(a -> a.mAbilityCap, CURSED_WOUND_CAP))
 			.addLine()
@@ -218,9 +219,9 @@ public class CursedWound extends Ability {
 			.addLine("and nearby mobs with damage over time.")
 			.addLine()
 			.addStat("Damage: %d (s) every %t for %t")
-			.statValues(stat(a -> a.mDOTDamage, CURSED_WOUND_DOT_DAMAGE), stat(CURSED_WOUND_DOT_PERIOD), stat(CURSED_WOUND_DURATION))
+				.statValues(stat(a -> a.mDOTDamage, CURSED_WOUND_DOT_DAMAGE), stat(CURSED_WOUND_DOT_PERIOD), stat(CURSED_WOUND_DURATION))
 			.addStat("Radius: %r")
-			.statValues(stat(a -> a.mRadius, CURSED_WOUND_RADIUS))
+				.statValues(stat(a -> a.mRadius, CURSED_WOUND_RADIUS))
 			.addDashedLine();
 	}
 
@@ -230,7 +231,7 @@ public class CursedWound extends Ability {
 			.addLine("Increase *Cursed Wound*'s damage boost.").styles(UNDERLINED)
 			.addLine()
 			.addStatComparison("Damage Boost: +%p1 -> +%p2 (m)")
-			.statValues(stat(CURSED_WOUND_DAMAGE_1), stat(a -> a.mCursedWoundDamage, CURSED_WOUND_DAMAGE_2))
+				.statValues(stat(CURSED_WOUND_DAMAGE_1), stat(a -> a.mCursedWoundDamage, CURSED_WOUND_DAMAGE_2))
 			.addDashedLine();
 	}
 
@@ -245,11 +246,10 @@ public class CursedWound extends Ability {
 			.addLine("onto the target and nearby mobs, and deal bonus")
 			.addLine("magic damage (s) for each debuff stored.")
 			.addLine()
-			.addStat("Bonus Damage: %p (s) per debuff")
-			.statValues(stat(DAMAGE_PER_EFFECT_RATIO))
-			.tab().addLine("(of the attack's damage)")
+			.addStat("Bonus Damage: %p (s) (of the attack's damage) per debuff ")
+				.statValues(stat(DAMAGE_PER_EFFECT_RATIO))
 			.addStat("Radius: %r")
-			.statValues(stat(a -> a.mRadius, CURSED_WOUND_RADIUS))
+				.statValues(stat(a -> a.mRadius, CURSED_WOUND_RADIUS))
 			.addDashedLine();
 	}
 }

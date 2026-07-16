@@ -33,6 +33,7 @@ import java.util.Objects;
 import java.util.Set;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.Style;
 import net.kyori.adventure.text.format.TextColor;
 import org.apache.commons.math3.util.Pair;
 import org.bukkit.Bukkit;
@@ -52,7 +53,12 @@ import org.jetbrains.annotations.Nullable;
 
 import static com.playmonumenta.plugins.Constants.QUARTER_TICKS_PER_SECOND;
 import static com.playmonumenta.plugins.Constants.TICKS_PER_SECOND;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.SMALL_CAPS;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
+import static com.playmonumenta.plugins.utils.DescriptionUtils.INDENT;
+import static com.playmonumenta.plugins.utils.DescriptionUtils.SCOUT_ARROW;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.WHITE;
 
@@ -85,6 +91,7 @@ public class Sharpshooter extends Ability implements AbilityWithChargesOrStacks 
 			.scoreboardId("Sharpshooter")
 			.shorthandName("Ss")
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Gain increased projectile damage. Landing shots further increases damage.")
 			.displayItem(Material.TARGET);
 
@@ -397,17 +404,18 @@ public class Sharpshooter extends Ability implements AbilityWithChargesOrStacks 
 			.addDashedLine()
 			.addLine("Hitting a mob with a projectile grants *Sharpshooter*").styles(UNDERLINED)
 			.addLine("stacks, which decay after %t of not gaining any.").styles(UNDERLINED)
-			.statValues(stat(a -> a.mDecayTime, SHARPSHOOTER_DECAY_TIMER))
-			.addLine("Each stack grants projectile damage.")
-			.addLine("(Stack gain is based on weapon's draw speed)")
+				.statValues(stat(a -> a.mDecayTime, SHARPSHOOTER_DECAY_TIMER))
+			.addLine("(Stack gain is based on weapon type)")
 			.addLine()
 			.addLine("Missing will deduct %d stacks of *Sharpshooter*.").styles(UNDERLINED)
-			.statValues(stat(a -> a.mMissPenalty, MISS_PENALTY))
+			.statValues(stat(a -> a.mMissPenalty, MISS_PENALTY, INVERT_CHARM_COLOR))
+			.addLine()
+			.addLine("Each stack grants you increased projectile damage.")
 			.addLine()
 			.addStat("Damage Boost: +%p (p) per stack")
-			.statValues(stat(a -> a.mDamagePerStack, PERCENT_DAMAGE_PER_STACK))
-			.addStat("Max Stacks: %d1")
-			.statValues(stat(a -> a.mMaxStacks, MAX_STACKS_L1))
+				.statValues(stat(a -> a.mDamagePerStack, PERCENT_DAMAGE_PER_STACK))
+			.addStat("Max Stacks: %d")
+				.statValues(stat(a -> a.mMaxStacks, MAX_STACKS_L1, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -416,11 +424,11 @@ public class Sharpshooter extends Ability implements AbilityWithChargesOrStacks 
 			.addDashedLine()
 			.addLine("Increase *Sharpshooter*'s max stacks.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Max Stacks: %d1 -> %d2 (p)")
-			.statValues(stat(MAX_STACKS_L1), stat(a -> a.mMaxStacks, MAX_STACKS_L2))
+			.addStatComparison("Max Stacks: %d -> %d (p)")
+				.statValues(stat(MAX_STACKS_L1), stat(a -> a.mMaxStacks, MAX_STACKS_L2))
 			.addLine()
 			.addLine("Gain a %p chance to save arrows.")
-			.statValues(stat(a -> a.mArrowSaveChance, ARROW_SAVE_CHANCE))
+				.statValues(stat(a -> a.mArrowSaveChance, ARROW_SAVE_CHANCE))
 			.addDashedLine();
 	}
 
@@ -430,13 +438,28 @@ public class Sharpshooter extends Ability implements AbilityWithChargesOrStacks 
 			.addLine("*Sharpshooter* stacks grant projectile speed").styles(UNDERLINED)
 			.addLine("and throw rate.")
 			.addLine()
-			.addStat("Projectile Speed: %p per stack")
-			.statValues(stat(a -> a.mProjectileSpeed, PROJECTILE_SPEED_PER_STACK))
-			.addStat("Throw Rate: %p per stack")
-			.statValues(stat(a -> a.mThrowRate, THROW_RATE_PER_STACK))
+			.addStat("Projectile Speed: +%p per stack")
+				.statValues(stat(a -> a.mProjectileSpeed, PROJECTILE_SPEED_PER_STACK))
+			.addStat("Throw Rate: +%p per stack")
+				.statValues(stat(a -> a.mThrowRate, THROW_RATE_PER_STACK))
 			.addLine()
-			.addLine("Increase arrow pierce by *1* for every %d stacks.").styles(WHITE)
-			.statValues(stat(a -> a.mStacksPerPierce, STACKS_PER_PIERCE))
+			.addLine("For every %d stacks of *Sharpshooter*,").styles(UNDERLINED)
+				.statValues(stat(a -> a.mStacksPerPierce, STACKS_PER_PIERCE))
+			.addLine("increase your arrows' pierce by *+1*.").styles(WHITE)
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>().arrowColor(SCOUT_ARROW)
+			.addDashedLine()
+			.addLine("*Stack Gain*").styles(Style.style(TextColor.color(0xACC9E6))).flags(SMALL_CAPS)
+			.addLine("Stack gain depends on weapon type:")
+			.addLine()
+			.addStat("Snowball, Throwing Knife: 1 stack")
+			.addStat("Trident: 3 stacks")
+			.addStat("Bow: 5 stacks")
+			.addStat("Crossbow: 6 stacks")
+			.addLine(INDENT + "(-1 per level of Quick Charge)")
 			.addDashedLine();
 	}
 }

@@ -32,6 +32,7 @@ import org.bukkit.entity.ThrowableProjectile;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -218,10 +219,10 @@ public class Smokescreen extends Ability implements AbilityWithDuration {
 			.addLine()
 			.addStat("Effect: %p Slowness for %t")
 				.statValues(stat(a -> a.mSlownessEffect, SMOKESCREEN_SLOWNESS_AMPLIFIER), stat(a -> a.mEffectDuration, SMOKESCREEN_EFFECT_DURATION))
-			.addStat("Effect: %p1 Weakness for %t")
-				.statValues(stat(a -> a.mWeakenEffect, WEAKEN_EFFECT_1), stat(a -> a.mEffectDuration, SMOKESCREEN_EFFECT_DURATION))
-			.addStat("Radius: %r1")
-				.statValues(stat(a -> a.mRadius, SMOKESCREEN_RANGE))
+			.addStat("Effect: %p Weakness for %t")
+				.statValues(stat(a -> a.mWeakenEffect, WEAKEN_EFFECT_1, UPGRADED_BY_L2), stat(a -> a.mEffectDuration, SMOKESCREEN_EFFECT_DURATION))
+			.addStat("Radius: %r")
+				.statValues(stat(a -> a.mRadius, SMOKESCREEN_RANGE, UPGRADED_BY_L2))
 			.addStat("Cooldown: %t")
 				.statValues(cooldown(SMOKESCREEN_COOLDOWN))
 			.addDashedLine();
@@ -233,9 +234,9 @@ public class Smokescreen extends Ability implements AbilityWithDuration {
 			.addLine("Increase *Smokescreen*'s weakness").styles(UNDERLINED)
 			.addLine("and increase its radius.")
 			.addLine()
-			.addStatComparison("Effect: %p1 -> %p2 Weakness")
+			.addStatComparison("Effect: %p -> %p Weakness")
 				.statValues(stat(WEAKEN_EFFECT_1), stat(a -> a.mWeakenEffect, WEAKEN_EFFECT_2))
-			.addStatComparison("Radius: %r1 -> %r2")
+			.addStatComparison("Radius: %r -> %r")
 				.statValues(stat(SMOKESCREEN_RANGE), stat(a -> a.mRadius, SMOKESCREEN_RANGE_2))
 			.addDashedLine();
 	}

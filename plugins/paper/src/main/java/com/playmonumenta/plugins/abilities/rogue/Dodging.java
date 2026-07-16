@@ -32,6 +32,7 @@ import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perLevel;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
@@ -201,8 +202,8 @@ public class Dodging extends Ability {
 			.addLine("Periodically block a incoming")
 			.addLine("projectile or potion attack.")
 			.addLine()
-			.addStat("Cooldown: %t1")
-				.statValues(cooldown(DODGING_COOLDOWN_1))
+			.addStat("Cooldown: %t")
+				.statValues(cooldown(DODGING_COOLDOWN_1, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -215,7 +216,7 @@ public class Dodging extends Ability {
 			.addLine()
 			.addStat("Effect: +%p Speed for %t")
 				.statValues(stat(a -> a.mSpeed, PERCENT_SPEED), stat(a -> a.mDuration, DODGING_SPEED_EFFECT_DURATION))
-			.addStatComparison("Cooldown: %t1 -> %t2")
+			.addStatComparison("Cooldown: %t -> %t")
 				.statValues(cooldown(DODGING_COOLDOWN_1), cooldown(DODGING_COOLDOWN_2))
 			.addDashedLine();
 	}

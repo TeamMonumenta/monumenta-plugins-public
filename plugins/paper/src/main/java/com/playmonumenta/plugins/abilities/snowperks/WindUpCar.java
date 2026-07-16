@@ -22,6 +22,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.DASHED_LINE;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 
 public class WindUpCar extends Ability {
@@ -136,7 +137,7 @@ public class WindUpCar extends Ability {
 	}
 
 	public static Description<WindUpCar> getDescription() {
-		return new FormattedDescriptionBuilder<>(() -> INFO).arrowColor(SnowPerkGui.SNOW_ARROW_COLOR)
+		return new FormattedDescriptionBuilder<>(() -> INFO).dashedLineType(DASHED_LINE).arrowColor(SnowPerkGui.SNOW_ARROW_COLOR)
 			.addDashedLine()
 			.addLine("Gain +%p *Speed* for every %t").statValues(stat(SPEED_BOOST), stat(TIME_INTERVAL)).styles(DescriptionUtils.WHITE)
 			.addLine("that have elapsed from the start.")

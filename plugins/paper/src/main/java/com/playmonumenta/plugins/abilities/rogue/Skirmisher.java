@@ -24,6 +24,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
@@ -114,8 +115,8 @@ public class Skirmisher extends Ability {
 			.addLine("Deal increased melee damage to mobs that")
 			.addLine("have another mob near them.")
 			.addLine()
-			.addStat("Damage Boost: +%d1 + %p1 (m)")
-				.statValues(stat(a -> a.mGroupedFlatDamage, GROUPED_FLAT_DAMAGE_1), stat(a -> a.mGroupedPercentDamage, GROUPED_PERCENT_DAMAGE_1))
+			.addStat("Damage Boost: +%d + %p (m)")
+				.statValues(stat(a -> a.mGroupedFlatDamage, GROUPED_FLAT_DAMAGE_1, UPGRADED_BY_L2), stat(a -> a.mGroupedPercentDamage, GROUPED_PERCENT_DAMAGE_1, UPGRADED_BY_L2))
 			.addStat("Mob Range: %r")
 				.statValues(stat(a -> a.mFriendlyRadius, SKIRMISHER_FRIENDLY_RADIUS))
 			.addDashedLine();
@@ -129,7 +130,7 @@ public class Skirmisher extends Ability {
 			.addLine("*Skirmisher* can now apply to mobs that").styles(UNDERLINED)
 			.addLine("are alone and aren't targeting you.")
 			.addLine()
-			.addStatComparison("Damage Boost: +%d1 + %p1 -> +%d2 + %p2 (m)")
+			.addStatComparison("Damage Boost: +%d + %p -> +%d + %p (m)")
 				.statValues(stat(GROUPED_FLAT_DAMAGE_1), stat(GROUPED_PERCENT_DAMAGE_1), stat(a -> a.mGroupedFlatDamage, GROUPED_FLAT_DAMAGE_2), stat(a -> a.mGroupedPercentDamage, GROUPED_PERCENT_DAMAGE_2))
 			.addDashedLine();
 

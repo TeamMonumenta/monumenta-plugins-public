@@ -34,7 +34,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.util.Vector;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.DASHED_LINE;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
+import static com.playmonumenta.plugins.utils.DescriptionUtils.INDENT;
 
 public class IcicleBurst extends Ability {
 	private static final String SCOREBOARD = "IcicleBurst";
@@ -112,7 +114,7 @@ public class IcicleBurst extends Ability {
 	}
 
 	public static Description<IcicleBurst> getDescription() {
-		return new FormattedDescriptionBuilder<>(() -> INFO).arrowColor(SnowPerkGui.SNOW_ARROW_COLOR)
+		return new FormattedDescriptionBuilder<>(() -> INFO).dashedLineType(DASHED_LINE).arrowColor(SnowPerkGui.SNOW_ARROW_COLOR)
 			.addDashedLine()
 			.addLine("Killing a mob has a chance to create an")
 			.addLine("icy explosion that deals %d damage and").statValues(stat(DAMAGE))
@@ -126,7 +128,7 @@ public class IcicleBurst extends Ability {
 			.addLine("guaranteed on Elite kills.")
 			.addLine()
 			.addStat("Explosion Chance: %p *if killed by* (m/p),").styles(DescriptionUtils.GREY).statValues(stat(DIRECT_ATTACK_CHANCE))
-			.tab().addLine("%p otherwise, %p on Elites").statValues(stat(INDIRECT_CHANCE), stat(ELITE_CHANCE))
+			.addLine(INDENT + "%p otherwise, %p on Elites").statValues(stat(INDIRECT_CHANCE), stat(ELITE_CHANCE))
 			.addStat("Cost: %d Snow Points").statValues(stat(POINT_COST))
 			.addDashedLine();
 	}

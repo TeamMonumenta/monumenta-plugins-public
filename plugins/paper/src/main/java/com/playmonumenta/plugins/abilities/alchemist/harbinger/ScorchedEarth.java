@@ -41,6 +41,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -477,10 +478,10 @@ public class ScorchedEarth extends Ability implements PotionAbility, AbilityWith
 			.addLine("mobs entering it are *Scorched* for +%t.").styles(SCORCH_COLOR)
 				.statValues(stat(a -> a.mScorchOnEnterDuration, ON_ENTER_SCORCH))
 			.addLine()
-			.addStat("Effect: %p1 Slowness")
-				.statValues(stat(a -> a.mSlownessAmp, SLOWNESS_AMP_1))
-			.addStat("Effect: %p1 Weakness")
-				.statValues(stat(a -> a.mWeaknessAmp, WEAKNESS_AMP_1))
+			.addStat("Effect: %p Slowness")
+				.statValues(stat(a -> a.mSlownessAmp, SLOWNESS_AMP_1, UPGRADED_BY_L2))
+			.addStat("Effect: %p Weakness")
+				.statValues(stat(a -> a.mWeaknessAmp, WEAKNESS_AMP_1, UPGRADED_BY_L2))
 			.addLine()
 			.addLine("Potions that splash inside the area break into %d")
 				.statValues(stat(a -> a.mShrapnelCount, SHRAPNEL_COUNT))
@@ -492,8 +493,8 @@ public class ScorchedEarth extends Ability implements PotionAbility, AbilityWith
 				.statValues(stat(a -> a.mScorchedMaxDuration, MAX_SCORCHED_DURATION))
 			.addLine("which is consumed over time.")
 			.addLine()
-			.addStat("Scorch Damage: %p1 (s) over 1s (of potion damage)")
-				.statValues(stat(a -> a.mScorchedDamage, SCORCHED_DAMAGE_PER_SECOND_1))
+			.addStat("Scorch Damage: %p (s) over 1s (of potion damage)")
+				.statValues(stat(a -> a.mScorchedDamage, SCORCHED_DAMAGE_PER_SECOND_1, UPGRADED_BY_L2))
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mRadius, RADIUS))
 			.addStat("Charges: %d")
@@ -509,11 +510,11 @@ public class ScorchedEarth extends Ability implements PotionAbility, AbilityWith
 			.addLine("Increase *Scorched Earth*'s slowness,").styles(UNDERLINED)
 			.addLine("weakness, and the damage of *Scorch*.").styles(SCORCH_COLOR)
 			.addLine()
-			.addStatComparison("Effect: %p1 -> %p2 Slowness")
+			.addStatComparison("Effect: %p -> %p Slowness")
 				.statValues(stat(SLOWNESS_AMP_1), stat(a -> a.mSlownessAmp, SLOWNESS_AMP_2))
-			.addStatComparison("Effect: %p1 -> %p2 Weakness")
+			.addStatComparison("Effect: %p -> %p Weakness")
 				.statValues(stat(WEAKNESS_AMP_1), stat(a -> a.mWeaknessAmp, WEAKNESS_AMP_2))
-			.addStatComparison("Scorch Damage: %p1 -> %p2 (s)")
+			.addStatComparison("Scorch Damage: %p -> %p (s)")
 				.statValues(stat(SCORCHED_DAMAGE_PER_SECOND_1), stat(a -> a.mScorchedDamage, SCORCHED_DAMAGE_PER_SECOND_2))
 			.addDashedLine();
 	}

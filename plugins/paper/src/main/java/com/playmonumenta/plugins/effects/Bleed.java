@@ -27,19 +27,19 @@ public class Bleed extends Effect {
 	public static final String effectID = "BleedingStacks";
 	public static final String BLEED_EFFECT_NAME = "BleedEffect";
 	public static final Style BLEED_COLOR = Style.style(TextColor.color(0xD22C2C));
-	private static final double STACK_WEAKEN = 0.03;
+	public static final double STACK_WEAKEN = 0.03;
 	private static final double BOSS_STACK_WEAKEN = 0.01;
 	public static final int HEMORRHAGE_STACKS = 8;
 	private static final int BOSS_HEMORRHAGE_STACKS = 20;
-	private static final float HEMORRHAGE_DAMAGE_PERCENT = 0.25f;
+	public static final float HEMORRHAGE_DAMAGE_PERCENT = 0.25f;
 	private static final float HEMORRHAGE_DAMAGE_CAP_PER_REGION = 35f;
 	private static final float HEMORRHAGE_DAMAGE_BOSS_PER_REGION = 100f;
-	private static final double HEMORRHAGE_WEAKEN = 0.3;
+	public static final double HEMORRHAGE_WEAKEN = 0.3;
 	// bleed duration is the duration of the debuff as a whole that enables stack gain/loss
 	private static final int BLEED_DURATION = 50 * Constants.TICKS_PER_SECOND;
 	// stack duration is the duration of the weaken as well as the interval stacks decrement at
 	private static final int STACK_DURATION = 5 * Constants.TICKS_PER_SECOND;
-	private static final int HEMORRHAGE_DURATION = 5 * Constants.TICKS_PER_SECOND;
+	public static final int HEMORRHAGE_DURATION = 5 * Constants.TICKS_PER_SECOND;
 
 	private static final ItemStack REDSTONE_ITEM_STACK = new ItemStack(Material.REDSTONE_BLOCK);
 	private static final Particle.DustOptions COLOR = new Particle.DustOptions(Color.fromRGB(210, 44, 44), 1.0f);

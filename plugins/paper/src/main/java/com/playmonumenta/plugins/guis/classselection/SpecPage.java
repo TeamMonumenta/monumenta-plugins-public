@@ -6,12 +6,15 @@ import com.playmonumenta.plugins.classes.PlayerClass;
 import com.playmonumenta.plugins.classes.PlayerSpec;
 import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.GUIUtils;
+import java.util.List;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.inventory.ItemStack;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.DOTTED_LINE;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.ACTION_SELECT;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.LIGHT_GREY;
 
@@ -37,22 +40,27 @@ public class SpecPage extends Page {
 			mGui.setLevelIcon(row, column + 1, mClass, mSpec, ability, 1);
 			mGui.setLevelIcon(row, column + 2, mClass, mSpec, ability, 2);
 
+			if (ability.hasAltDescription(mGui.mPlayerToView) && mGui.mViewAltDescriptions) {
+				mGui.addAltDescriptionAlert(skillIndex, false);
+			}
+
 			skillIndex++;
 		}
 
 		// Summary
-		Component description = mSpec.getDescription(mGui.mPlayerToView);
-		Component name = DescriptionUtils.centeredComponent(description, mSpec.specName(), mClass.color(), true);
+		List<Component> description = mSpec.getDescription(mGui.mPlayerToView);
 
-		setHeaderIcon(GUIUtils.createBasicItem(mSpec.displayItem(), 1, name, description, 99, true));
+		Component name = DescriptionUtils.centeredComponent(description, Component.text(mSpec.specName(), mClass.color(), TextDecoration.BOLD));
+
+		setHeaderIcon(GUIUtils.createBasicItem(mSpec.displayItem(), 1, name, description, true));
 
 		// Back button
-		Component backDescription = new FormattedDescriptionBuilder<>()
+		List<Component> backDescription = new FormattedDescriptionBuilder<>().dashedLineType(DOTTED_LINE)
 			.addDashedLine()
 			.addAction("Click to go back.", ACTION_SELECT)
-			.get();
-		Component backName = DescriptionUtils.centeredComponent(backDescription, "Return", LIGHT_GREY, true);
-		ItemStack backButton = GUIUtils.createBasicItem(Material.ARROW, 1, backName, backDescription, 99, true);
+			.getLines();
+		Component backName = DescriptionUtils.centeredComponent(backDescription, Component.text("Return", LIGHT_GREY.decorate(TextDecoration.BOLD)));
+		ItemStack backButton = GUIUtils.createBasicItem(Material.ARROW, 1, backName, backDescription, true);
 		GUIUtils.setGuiNbtTag(backButton, "texture", "spec_select_back", mGui.mGuiTextures);
 		setBackIcon(backButton).onClick(event -> {
 			if (event.isShiftClick()) {

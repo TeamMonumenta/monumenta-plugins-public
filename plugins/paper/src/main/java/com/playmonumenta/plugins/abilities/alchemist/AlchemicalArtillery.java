@@ -41,6 +41,7 @@ import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.WHITE;
@@ -79,6 +80,7 @@ public class AlchemicalArtillery extends Ability {
 			.shorthandName("AA")
 			.actionBarColor(TextColor.color(255, 0, 0))
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Launch a bomb in the direction you're looking, which damages mobs on impact and applies your Brutal potion's effects.")
 			.quest216Message("-------o-------b-------")
 			.cooldown(COOLDOWN, CHARM_COOLDOWN)
@@ -416,9 +418,9 @@ public class AlchemicalArtillery extends Ability {
 				.addStat("Velocity: %p")
 					.statValues(stat(a -> a.mBaseVelocityMult, VELOCITY_MULTIPLIER)))
 			.addStat("Damage: %d1 + %p1 (s) (of potion damage)")
-				.statValues(stat(a -> a.mDamageRaw, DAMAGE_RAW_1), stat(a -> a.mDamageMult, DAMAGE_MULTIPLIER_1))
+				.statValues(stat(a -> a.mDamageRaw, DAMAGE_RAW_1, UPGRADED_BY_L2), stat(a -> a.mDamageMult, DAMAGE_MULTIPLIER_1, UPGRADED_BY_L2))
 			.addStat("Radius: %p1 (of potion radius)")
-				.statValues(stat(a -> a.mRadiusMult, RADIUS_MULTIPLIER_1))
+				.statValues(stat(a -> a.mRadiusMult, RADIUS_MULTIPLIER_1, UPGRADED_BY_L2))
 			.addStat("Cooldown: %t")
 				.statValues(StatValue.cooldown(COOLDOWN))
 			.addDashedLine();
@@ -431,9 +433,9 @@ public class AlchemicalArtillery extends Ability {
 			.addLine("and radius, and it now applies *2* stacks").styles(WHITE)
 			.addLine("of *Brutal*.").styles(DescriptionUtils.ALCHEMIST_BRUTAL)
 			.addLine()
-			.addStatComparison("Damage: %d1 + %p1 -> %d2 + %p2 (s)")
+			.addStatComparison("Damage: %d + %p -> %d + %p (s)")
 				.statValues(stat(DAMAGE_RAW_1), stat(DAMAGE_MULTIPLIER_1), stat(a -> a.mDamageRaw, DAMAGE_RAW_2), stat(a -> a.mDamageMult, DAMAGE_MULTIPLIER_2))
-			.addStatComparison("Radius: %p1 -> %p2")
+			.addStatComparison("Radius: %p -> %p")
 				.statValues(stat(RADIUS_MULTIPLIER_1), stat(a -> a.mRadiusMult, RADIUS_MULTIPLIER_2))
 			.addDashedLine();
 	}
@@ -451,6 +453,13 @@ public class AlchemicalArtillery extends Ability {
 			.addLine()
 			.addStat("Bonus Damage: +%d + %p (s) on first bounce")
 				.statValues(stat(a -> a.mBounceDamageRawIncrease, ENHANCEMENT_ADDED_DAMAGE_RAW_PER_BOUNCE), stat(a -> a.mBounceDamageMultiplierIncrease, ENHANCEMENT_ADDED_DAMAGE_MULTIPLIER_PER_BOUNCE))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.APPLIES_ASPECTS_DESC)
 			.addDashedLine();
 	}
 }

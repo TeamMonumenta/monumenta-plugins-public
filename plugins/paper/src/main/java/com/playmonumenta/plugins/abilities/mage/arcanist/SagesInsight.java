@@ -27,6 +27,8 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.WHITE;
@@ -186,9 +188,9 @@ public class SagesInsight extends Ability implements AbilityWithChargesOrStacks 
 				.statValues(stat(a -> a.mDecayTimer, DECAY_TIMER))
 			.addLine()
 			.addLine("Reaching %d *Insights* resets the cooldowns").styles(INSIGHT_COLOR)
-				.statValues(stat(a -> a.mMaxStacks, MAX_STACKS))
-			.addLine("of the last %d1 abilities you've casted")
-				.statValues(stat(a -> a.mResetSize, ABILITIES_COUNT_1))
+				.statValues(stat(a -> a.mMaxStacks, MAX_STACKS, INVERT_CHARM_COLOR))
+			.addLine("of the last %d abilities you've casted")
+				.statValues(stat(a -> a.mResetSize, ABILITIES_COUNT_1, UPGRADED_BY_L2))
 			.addLine("and resets your *Insights* to 0.").styles(INSIGHT_COLOR)
 			.addDashedLine();
 	}
@@ -197,7 +199,7 @@ public class SagesInsight extends Ability implements AbilityWithChargesOrStacks 
 		return new FormattedDescriptionBuilder<>(() -> INFO, 2)
 			.addDashedLine()
 			.addLine("*Sage's Insight* now resets the cooldowns").styles(UNDERLINED)
-			.addLine("of the last %d2 abilities you've casted.")
+			.addLine("of the last %d abilities you've casted.")
 				.statValues(stat(a -> a.mResetSize, ABILITIES_COUNT_2))
 			.addDashedLine();
 	}

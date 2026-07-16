@@ -52,6 +52,7 @@ import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -97,6 +98,7 @@ public class UnstableAmalgam extends Ability implements AbilityWithDuration {
 			.scoreboardId("UnstableAmalgam")
 			.shorthandName("UA")
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Summon a ticking bomb that launches mobs (and players, if enabled) in the air, refunding you potions.")
 			.cooldown(UNSTABLE_AMALGAM_1_COOLDOWN, UNSTABLE_AMALGAM_2_COOLDOWN, CHARM_COOLDOWN)
 			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", UnstableAmalgam::cast, new AbilityTrigger(AbilityTrigger.Key.LEFT_CLICK).sneaking(true),
@@ -445,12 +447,12 @@ public class UnstableAmalgam extends Ability implements AbilityWithDuration {
 			.addLine()
 			.addLine("Gain *1* potion for each mob hit.").styles(WHITE)
 			.addLine()
-			.addStat("Damage: %d1 + %p1 (s) (of potion damage)")
-				.statValues(stat(a -> a.mFlatDamage, UNSTABLE_AMALGAM_1_DAMAGE), stat(a -> a.mPercentDamage, 1))
+			.addStat("Damage: %d + %p (s) (of potion damage)")
+				.statValues(stat(a -> a.mFlatDamage, UNSTABLE_AMALGAM_1_DAMAGE, UPGRADED_BY_L2), stat(a -> a.mPercentDamage, 1, UPGRADED_BY_L2))
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mRadius, UNSTABLE_AMALGAM_RADIUS))
-			.addStat("Cooldown: %t1")
-				.statValues(cooldown(UNSTABLE_AMALGAM_1_COOLDOWN))
+			.addStat("Cooldown: %t")
+				.statValues(cooldown(UNSTABLE_AMALGAM_1_COOLDOWN, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -460,9 +462,9 @@ public class UnstableAmalgam extends Ability implements AbilityWithDuration {
 			.addLine("Increase *Unstable Amalgam*'s damage").styles(UNDERLINED)
 			.addLine("and reduce its cooldown.")
 			.addLine()
-			.addStatComparison("Damage: %d1 + %p1 -> %d2 + %p2 (s)")
+			.addStatComparison("Damage: %d + %p -> %d + %p (s)")
 				.statValues(stat(UNSTABLE_AMALGAM_1_DAMAGE), stat(1), stat(a -> a.mFlatDamage, UNSTABLE_AMALGAM_2_DAMAGE), stat(a -> a.mPercentDamage, 1))
-			.addStatComparison("Cooldown: %t1 -> %t2")
+			.addStatComparison("Cooldown: %t -> %t")
 				.statValues(cooldown(UNSTABLE_AMALGAM_1_COOLDOWN), cooldown(UNSTABLE_AMALGAM_2_COOLDOWN))
 			.addDashedLine();
 	}
@@ -480,6 +482,16 @@ public class UnstableAmalgam extends Ability implements AbilityWithDuration {
 			.addLine()
 			.addStat("Unstable Damage: %p (s) (of potion damage)")
 				.statValues(stat(a -> a.mPotionDamageMult, UNSTABLE_AMALGAM_ENHANCEMENT_UNSTABLE_DAMAGE))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.APPLIES_ASPECTS_DESC)
+			.addLine()
+			.add(DescriptionUtils.EXTRA_TRIGGERS_DESC)
+			.addLine("(Toggle rocket jump)")
 			.addDashedLine();
 	}
 }

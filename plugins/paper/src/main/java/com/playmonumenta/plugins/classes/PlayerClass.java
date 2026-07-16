@@ -141,6 +141,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.CENTER_ALIGN;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.ALCHEMIST_LORE;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.CLERIC_LORE;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.MAGE_LORE;
@@ -185,7 +186,7 @@ public enum PlayerClass {
 		}
 
 		@Override
-		public Component getDescription(Player player) {
+		public List<Component> getDescription(Player player) {
 			throw new UnsupportedOperationException("can't call PlayerClass#getDescription() on PlayerClass.NONE");
 		}
 	},
@@ -220,16 +221,16 @@ public enum PlayerClass {
 		1
 	) {
 		@Override
-		public Component getDescription(Player player) {
+		public List<Component> getDescription(Player player) {
 			return new FormattedDescriptionBuilder<>(() -> Channeling.INFO)
 				.addDashedLine()
-				.addLine("*Mages are masters of area damage*").styles(MAGE_LORE)
-				.addLine("*and use wands to assail their foes.*").styles(MAGE_LORE)
+				.addLine("*Mages are masters of area damage*").styles(MAGE_LORE).flags(CENTER_ALIGN)
+				.addLine("*and use wands to assail their foes.*").styles(MAGE_LORE).flags(CENTER_ALIGN)
 				.addLine()
 				.addLine("*Channeling (Class Passive):*").styles(Style.style(mClassColor))
 				.add(Channeling.getDescription())
 				.addDashedLine()
-				.get(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, Channeling.class), player);
+				.getLines(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, Channeling.class), player);
 		}
 	},
 	WARRIOR(
@@ -265,16 +266,16 @@ public enum PlayerClass {
 		2
 	) {
 		@Override
-		public Component getDescription(Player player) {
+		public List<Component> getDescription(Player player) {
 			return new FormattedDescriptionBuilder<>(() -> Formidable.INFO)
 				.addDashedLine()
-				.addLine("*Warriors favor melee combat and*").styles(WARRIOR_LORE)
-				.addLine("*can deal and tank heavy damage.*").styles(WARRIOR_LORE)
+				.addLine("*Warriors favor melee combat and*").styles(WARRIOR_LORE).flags(CENTER_ALIGN)
+				.addLine("*can deal and tank heavy damage.*").styles(WARRIOR_LORE).flags(CENTER_ALIGN)
 				.addLine()
 				.addLine("*Formidable (Class Passive):*").styles(Style.style(mClassColor))
 				.add(Formidable.getDescription())
 				.addDashedLine()
-				.get(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, Formidable.class), player);
+				.getLines(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, Formidable.class), player);
 		}
 	},
 	CLERIC(
@@ -313,17 +314,17 @@ public enum PlayerClass {
 		3
 	) {
 		@Override
-		public Component getDescription(Player player) {
+		public List<Component> getDescription(Player player) {
 			return new FormattedDescriptionBuilder<>(() -> Crusade.INFO)
 				.addDashedLine()
-				.addLine("*Clerics support their allies and specialize*").styles(CLERIC_LORE)
-				.addLine("*in fighting Heretics.*").styles(CLERIC_LORE)
-				.addLine("(Heretics are Undead and Humanoid mobs)")
+				.addLine("*Clerics support their allies and*").styles(CLERIC_LORE).flags(CENTER_ALIGN)
+				.addLine("*specialize in fighting Heretics.*").styles(CLERIC_LORE).flags(CENTER_ALIGN)
+				.addLine("(Heretics are Undead and Humanoid mobs)").flags(CENTER_ALIGN)
 				.addLine()
 				.addLine("*Crusade (Class Passive):*").styles(Style.style(mClassColor))
 				.add(Crusade.getDescription())
 				.addDashedLine()
-				.get(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, Crusade.class), player);
+				.getLines(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, Crusade.class), player);
 		}
 	},
 	ROGUE(
@@ -359,16 +360,16 @@ public enum PlayerClass {
 		4
 	) {
 		@Override
-		public Component getDescription(Player player) {
+		public List<Component> getDescription(Player player) {
 			return new FormattedDescriptionBuilder<>(() -> Dethroner.INFO)
 				.addDashedLine()
-				.addLine("*Rogues excel in one-on-one battles*").styles(ROGUE_LORE)
-				.addLine("*and can easily bring down Elites.*").styles(ROGUE_LORE)
+				.addLine("*Rogues excel in one-on-one battles*").styles(ROGUE_LORE).flags(CENTER_ALIGN)
+				.addLine("*and can easily bring down Elites.*").styles(ROGUE_LORE).flags(CENTER_ALIGN)
 				.addLine()
 				.addLine("*Dethroner (Class Passive):*").styles(Style.style(mClassColor))
 				.add(Dethroner.getDescription())
 				.addDashedLine()
-				.get(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, Dethroner.class), player);
+				.getLines(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, Dethroner.class), player);
 		}
 	},
 	ALCHEMIST(
@@ -406,17 +407,16 @@ public enum PlayerClass {
 		5
 	) {
 		@Override
-		public Component getDescription(Player player) {
+		public List<Component> getDescription(Player player) {
 			return new FormattedDescriptionBuilder<>(() -> AlchemistPotions.INFO)
 				.addDashedLine()
-				.addLine("*Alchemists employ magic potions to*").styles(ALCHEMIST_LORE)
-				.addLine("*weaken and destroy their enemies.*").styles(ALCHEMIST_LORE)
+				.addLine("*Alchemists employ magic potions to*").styles(ALCHEMIST_LORE).flags(CENTER_ALIGN)
+				.addLine("*weaken and destroy their enemies.*").styles(ALCHEMIST_LORE).flags(CENTER_ALIGN)
 				.addLine()
 				.addLine("*Alchemist Potions (Class Passive):*").styles(Style.style(mClassColor))
 				.add(AlchemistPotions.getDescription())
 				.addDashedLine()
-				.get(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, AlchemistPotions.class),
-					player);
+				.getLines(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, AlchemistPotions.class), player);
 		}
 	},
 	SCOUT(
@@ -453,16 +453,16 @@ public enum PlayerClass {
 		6
 	) {
 		@Override
-		public Component getDescription(Player player) {
+		public List<Component> getDescription(Player player) {
 			return new FormattedDescriptionBuilder<>(() -> Fleetfooted.INFO)
 				.addDashedLine()
-				.addLine("*Scouts are agile masters of archery*").styles(SCOUT_LORE)
-				.addLine("*and exploration.*").styles(SCOUT_LORE)
+				.addLine("*Scouts are agile masters of*").styles(SCOUT_LORE).flags(CENTER_ALIGN)
+				.addLine("*archery and exploration.*").styles(SCOUT_LORE).flags(CENTER_ALIGN)
 				.addLine()
 				.addLine("*Fleetfooted (Class Passive):*").styles(Style.style(mClassColor))
 				.add(Fleetfooted.getDescription())
 				.addDashedLine()
-				.get(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, Fleetfooted.class), player);
+				.getLines(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, Fleetfooted.class), player);
 		}
 	},
 	WARLOCK(
@@ -508,16 +508,16 @@ public enum PlayerClass {
 		}
 
 		@Override
-		public Component getDescription(Player player) {
+		public List<Component> getDescription(Player player) {
 			return new FormattedDescriptionBuilder<>(() -> Culling.INFO)
 				.addDashedLine()
-				.addLine("*Warlocks wield scythes and dark magic*").styles(WARLOCK_LORE)
-				.addLine("*to bring suffering to their enemies.*").styles(WARLOCK_LORE)
+				.addLine("*Warlocks wield scythes and dark magic*").styles(WARLOCK_LORE).flags(CENTER_ALIGN)
+				.addLine("*to bring suffering to their enemies.*").styles(WARLOCK_LORE).flags(CENTER_ALIGN)
 				.addLine()
 				.addLine("*Culling (Class Passive):*").styles(Style.style(mClassColor))
 				.add(Culling.getDescription())
 				.addDashedLine()
-				.get(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, Culling.class), player);
+				.getLines(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, Culling.class), player);
 		}
 	},
 	SHAMAN(
@@ -559,16 +559,16 @@ public enum PlayerClass {
 		8
 	) {
 		@Override
-		public Component getDescription(Player player) {
+		public List<Component> getDescription(Player player) {
 			return new FormattedDescriptionBuilder<>(() -> TotemicProjection.INFO)
 				.addDashedLine()
-				.addLine("*Shamans use their totems to control and*").styles(SHAMAN_LORE)
-				.addLine("*defend strategic locations.*").styles(SHAMAN_LORE)
+				.addLine("*Shamans use their totems to control*").styles(SHAMAN_LORE).flags(CENTER_ALIGN)
+				.addLine("*and defend strategic locations.*").styles(SHAMAN_LORE).flags(CENTER_ALIGN)
 				.addLine()
 				.addLine("*Totemic Projection (Class Passive):*").styles(Style.style(mClassColor))
 				.add(TotemicProjection.getDescription())
 				.addDashedLine()
-				.get(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, TotemicProjection.class),
+				.getLines(AbilityManager.getManager().getPlayerAbilityIgnoringSilence(player, TotemicProjection.class),
 					player);
 		}
 	};
@@ -841,5 +841,5 @@ public enum PlayerClass {
 		return new Gson().toJsonTree(Map.of("classes", CLASS_DISPLAY_ORDER.stream().map(PlayerClass::toJson).toList()));
 	}
 
-	public abstract Component getDescription(Player player);
+	public abstract List<Component> getDescription(Player player);
 }

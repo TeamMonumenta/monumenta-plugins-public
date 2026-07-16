@@ -39,8 +39,10 @@ import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
+import static com.playmonumenta.plugins.utils.DescriptionUtils.INDENT;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
 public class Bodyguard extends Ability {
@@ -244,24 +246,24 @@ public class Bodyguard extends Ability {
 	private static Description<Bodyguard> getDescription1() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 1)
 			.addTrigger(1)
-			.tab().addLine("to teleport to another player")
+			.addLine(INDENT + "to teleport to another player")
 			.addTrigger(0)
-			.tab().addLine("to cast on yourself")
+			.addLine(INDENT + "to cast on yourself")
 			.addDashedLine()
 			.addLine("Teleport to a target player to grant absorption")
 			.addLine("to both of you and knock nearby mobs away.")
 			.addLine()
-			.addStat("Effect: +%d1 Absorption for %t")
-			.statValues(stat(a -> a.mAbsorptionHealth, ABSORPTION_HEALTH_1), stat(a -> a.mAbsorptionDuration, BUFF_DURATION))
+			.addStat("Effect: +%d Absorption for %t")
+			.statValues(stat(a -> a.mAbsorptionHealth, ABSORPTION_HEALTH_1, UPGRADED_BY_L2), stat(a -> a.mAbsorptionDuration, BUFF_DURATION))
 			.addStat("Knockback Radius: %r")
 			.statValues(stat(a -> a.mKnockbackRadius, RADIUS))
 			.addStat("Max Range: %r")
 			.statValues(stat(a -> a.mRange, RANGE))
-			.addStat("Cooldown: %t1")
-			.statValues(cooldown(COOLDOWN_L1))
+			.addStat("Cooldown: %t")
+			.statValues(cooldown(COOLDOWN_L1, UPGRADED_BY_L2))
 			.addLine()
-			.addLine("The targeted player will transfer a portion of their")
-			.addLine("incoming damage to you if within radius.")
+			.addLine("The targeted player will transfer a portion of")
+			.addLine("their incoming damage to you while nearby.")
 			.addLine()
 			.addStat("Effect: %p Damage Transfer for %t")
 			.statValues(stat(a -> a.mDamageTransferPercentage, TRANSFER_PERCENTAGE),
@@ -275,17 +277,18 @@ public class Bodyguard extends Ability {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 2)
 			.addDashedLine()
 			.addLine("Increase *Bodyguard*'s absorption and").styles(UNDERLINED)
-			.addLine("reduce its cooldown. Transferred").styles(UNDERLINED)
-			.addLine("damage is reduced by %p.")
-			.statValues(stat(a -> a.mDamageTransferReduction, TRANSFER_REDUCTION))
+			.addLine("reduce its cooldown. ").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Effect: +%d1 -> +%d2 Absorption")
+			.addLine("Transferred damage is reduced by %p.")
+				.statValues(stat(a -> a.mDamageTransferReduction, TRANSFER_REDUCTION))
+			.addLine()
+			.addStatComparison("Effect: +%d -> +%d Absorption")
 			.statValues(stat(ABSORPTION_HEALTH_1), stat(a -> a.mAbsorptionHealth, ABSORPTION_HEALTH_2))
-			.addStatComparison("Cooldown: %t1 -> %t2")
+			.addStatComparison("Cooldown: %t -> %t")
 			.statValues(cooldown(COOLDOWN_L1), cooldown(COOLDOWN_L2))
 			.addLine()
-			.addLine("*Bodyguard* provides knockback").styles(UNDERLINED)
-			.addLine("resistance to you and the targeted player.")
+			.addLine("*Bodyguard* provides knockback resistance").styles(UNDERLINED)
+			.addLine("to you and the targeted player.")
 			.addLine()
 			.addStat("Effect: +%p Knockback Resistance for %t")
 			.statValues(stat(a -> a.mKnockbackResistance, KNOCKBACK_RESISTANCE),

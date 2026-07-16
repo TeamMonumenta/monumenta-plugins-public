@@ -20,6 +20,7 @@ import com.playmonumenta.plugins.integrations.LibraryOfSoulsIntegration;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.LocationUtils;
 import com.playmonumenta.plugins.utils.MMLog;
@@ -53,6 +54,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -87,6 +89,7 @@ public class HuntingCompanion extends Ability {
 			.scoreboardId("HuntingCompanion")
 			.shorthandName("HC")
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Staggering enemies will have your fox to follow up.")
 			.addTrigger(new AbilityTriggerInfo<>("recall", "recall companion", null,
 				HuntingCompanion::recallCompanion, new AbilityTrigger(AbilityTrigger.Key.DROP).sneaking(true)
@@ -454,22 +457,22 @@ public class HuntingCompanion extends Ability {
 			.addDashedLine()
 			.addLine("A *Fox* will follow you around, attacking").styles(FOX_COLOR)
 			.addLine("nearby mobs within a %d block radius.")
-			.statValues(stat(a -> a.mRange, MELEE_RANGE))
+				.statValues(stat(a -> a.mRange, MELEE_RANGE))
 			.addLine()
-			.addStat("Damage: %dR (p) every 1s")
-			.statValues(perRegion(a -> a.mBiteDamage, DAMAGE[0], DAMAGE[1], DAMAGE[2]))
+			.addStat("Damage: %d (p) every 1s")
+				.statValues(perRegion(a -> a.mBiteDamage, DAMAGE))
 			.addLine()
 			.addLine("The *Fox* will pounce when a mob is").styles(FOX_COLOR)
 			.addLine("staggered, dealing area damage on impact.")
 			.addIf((a, p) -> a != null && a.mFoxCount > 1, desc -> desc
-				.addLine("(Multiple companions have their own separate cooldown)"))
+				.addLine("(Each has their own pounce cooldown)"))
 			.addLine()
-			.addStat("Damage: %d1R (p)")
-			.statValues(perRegion(a -> a.mPounceDamage, POUNCE_DAMAGE_L1[0], POUNCE_DAMAGE_L1[1], POUNCE_DAMAGE_L1[2]))
+			.addStat("Pounce Damage: %d (p)")
+				.statValues(perRegion(a -> a.mPounceDamage, POUNCE_DAMAGE_L1, UPGRADED_BY_L2))
 			.addStat("Radius: %r")
-			.statValues(stat(a -> a.mPounceRadius, POUNCE_RADIUS))
+				.statValues(stat(a -> a.mPounceRadius, POUNCE_RADIUS))
 			.addStat("Cooldown: %t")
-			.statValues(stat(a -> a.mPounceCooldown, POUNCE_COOLDOWN))
+				.statValues(stat(a -> a.mPounceCooldown, POUNCE_COOLDOWN))
 			.addDashedLine();
 	}
 
@@ -478,15 +481,14 @@ public class HuntingCompanion extends Ability {
 			.addDashedLine()
 			.addLine("Increase *Hunting Companion*'s pounce damage.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Damage: %d1 -> %d2R (p)")
-			.statValues(perRegion(POUNCE_DAMAGE_L1[0], POUNCE_DAMAGE_L1[1], POUNCE_DAMAGE_L1[2]),
-				perRegion(a -> a.mPounceDamage, POUNCE_DAMAGE_L2[0], POUNCE_DAMAGE_L2[1], POUNCE_DAMAGE_L2[2]))
+			.addStatComparison("Pounce Damage: %d -> %d (p)")
+				.statValues(perRegion(POUNCE_DAMAGE_L1), perRegion(a -> a.mPounceDamage, POUNCE_DAMAGE_L2))
 			.addLine()
 			.addLine("Heal yourself over time when a *Fox* pounces.").styles(FOX_COLOR)
 			.addLine("(Duration stacks per pounce, up to 3s)")
 			.addLine()
 			.addStat("Healing: %p HP over 1s")
-			.statValues(stat(a -> a.mHealingPercent, HEALING_PERCENT))
+				.statValues(stat(a -> a.mHealingPercent, HEALING_PERCENT))
 			.addDashedLine();
 	}
 
@@ -494,7 +496,17 @@ public class HuntingCompanion extends Ability {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 3)
 			.addDashedLine()
 			.addLine("Gain an additional *Hunting Companion*.").styles(UNDERLINED)
-			.addLine("(Multiple companions have their own separate cooldown)")
+			.addLine("(Each has their own pounce cooldown)")
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.REGION_SCALED_DESC)
+			.addLine()
+			.add(DescriptionUtils.EXTRA_TRIGGERS_DESC)
+			.addLine("(Toggle and recall companion)")
 			.addDashedLine();
 	}
 }

@@ -31,6 +31,8 @@ import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.INVERT_CHARM_COLOR;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -179,24 +181,24 @@ public class DecayedTotem extends TotemAbility {
 				.statValues(stat(a -> a.mTargetCount, TARGETS))
 			.addLine("dealing damage to them and slowing them.")
 			.addLine()
-			.addStat("Damage: %d (s) every %t1")
-				.statValues(stat(a -> a.mDamage, DAMAGE), stat(a -> a.mInterval, INTERVAL_1))
+			.addStat("Damage: %d (s) every %t")
+				.statValues(stat(a -> a.mDamage, DAMAGE), stat(a -> a.mInterval, INTERVAL_1, UPGRADED_BY_L2, INVERT_CHARM_COLOR))
 			.addStat("Effect: %p Slowness")
 				.statValues(stat(a -> a.mSlowness, SLOWNESS_PERCENT))
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mRadius, AOE_RANGE))
-			.addStat("Duration: %t1")
-				.statValues(stat(a -> a.mDuration, DURATION_1))
+			.addStat("Duration: %t")
+				.statValues(stat(a -> a.mDuration, DURATION_1, UPGRADED_BY_L2))
 			.addStat("Cooldown: %t")
 				.statValues(cooldown(COOLDOWN))
 			.addLine()
 			.addLine("*Flame* and *Lightning Totems* summoned while").styles(UNDERLINED, UNDERLINED)
 			.addLine("*Decayed Totem* is active deal increased damage.").styles(UNDERLINED)
 			.addLine()
-			.addStat("Flame Totem Boost: +%d1 (s)")
-				.statValues(stat(a -> a.mFlameTotemBuff, FLAME_TOTEM_DAMAGE_BUFF_1))
-			.addStat("Lightning Totem Boost: +%d1 (s)")
-				.statValues(stat(a -> a.mLightningTotemBuff, LIGHTNING_TOTEM_DAMAGE_BUFF_1))
+			.addStat("Flame Totem Boost: +%d (s)")
+				.statValues(stat(a -> a.mFlameTotemBuff, FLAME_TOTEM_DAMAGE_BUFF_1, UPGRADED_BY_L2))
+			.addStat("Lightning Totem Boost: +%d (s)")
+				.statValues(stat(a -> a.mLightningTotemBuff, LIGHTNING_TOTEM_DAMAGE_BUFF_1, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -209,13 +211,13 @@ public class DecayedTotem extends TotemAbility {
 			.addLine("Increase the damage boost given to *Flame*").styles(UNDERLINED)
 			.addLine("and *Lightning Totems*.").styles(UNDERLINED)
 			.addLine()
-			.addStatComparison("Interval: %t1 -> %t2")
-				.statValues(stat(INTERVAL_1), stat(a -> a.mInterval, INTERVAL_2))
-			.addStatComparison("Duration: %t1 -> %t2")
+			.addStatComparison("Interval: %t -> %t")
+				.statValues(stat(INTERVAL_1), stat(a -> a.mInterval, INTERVAL_2, INVERT_CHARM_COLOR))
+			.addStatComparison("Duration: %t -> %t")
 				.statValues(stat(DURATION_1), stat(a -> a.mDuration, DURATION_2))
-			.addStatComparison("Flame Totem Boost: +%d1 -> +%d2 (s)")
+			.addStatComparison("Flame Totem Boost: +%d -> +%d (s)")
 				.statValues(stat(FLAME_TOTEM_DAMAGE_BUFF_1), stat(a -> a.mFlameTotemBuff, FLAME_TOTEM_DAMAGE_BUFF_2))
-			.addStatComparison("Lightning Totem Boost: +%d1 -> +%d2 (s)")
+			.addStatComparison("Lightning Totem Boost: +%d -> +%d (s)")
 				.statValues(stat(LIGHTNING_TOTEM_DAMAGE_BUFF_1), stat(a -> a.mLightningTotemBuff, LIGHTNING_TOTEM_DAMAGE_BUFF_2))
 			.addDashedLine();
 	}

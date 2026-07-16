@@ -19,6 +19,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
@@ -143,16 +144,16 @@ public class Spiritualism extends Ability {
 			.addLine("inside a *Totem's* area gain increased").styles(DescriptionUtils.SHAMAN_TOTEM)
 			.addLine("healing as well.")
 			.addLine()
-			.addStat("Self Effect: +%p1 Healing")
-				.statValues(stat(a -> a.mHealing, BASE_HEALING_L1))
+			.addStat("Self Effect: +%p Healing")
+				.statValues(stat(a -> a.mHealing, BASE_HEALING_L1, UPGRADED_BY_L2))
 			.addStat("Ally Effect: +%p Healing")
 				.statValues(stat(a -> a.mBonusHealing, TOTEM_HEALING))
 			.addLine()
 			.addLine("*Totems* deal increased damage while").styles(DescriptionUtils.SHAMAN_TOTEM)
 			.addLine("a player is within their area.")
 			.addLine()
-			.addStat("Damage Boost: +%p1 (s)")
-				.statValues(stat(a -> a.mTotemDamageBoost, TOTEM_DMG_BOOST_L1))
+			.addStat("Totem Damage Boost: +%p (s)")
+				.statValues(stat(a -> a.mTotemDamageBoost, TOTEM_DMG_BOOST_L1, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -162,9 +163,9 @@ public class Spiritualism extends Ability {
 			.addLine("Increase *Spiritualism*'s healing boost").styles(UNDERLINED)
 			.addLine("and *Totem* damage boost.").styles(DescriptionUtils.SHAMAN_TOTEM)
 			.addLine()
-			.addStatComparison("Self Effect: +%p1 -> +%p2 Healing")
+			.addStatComparison("Self Effect: +%p -> +%p Healing")
 				.statValues(stat(BASE_HEALING_L1), stat(a -> a.mHealing, BASE_HEALING_L2))
-			.addStatComparison("Damage Boost: +%p1 -> +%p2 (s)")
+			.addStatComparison("Totem Damage Boost: +%p -> +%p (s)")
 				.statValues(stat(TOTEM_DMG_BOOST_L1), stat(a -> a.mTotemDamageBoost, TOTEM_DMG_BOOST_L2))
 			.addDashedLine();
 	}

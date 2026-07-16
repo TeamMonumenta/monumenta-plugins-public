@@ -19,6 +19,7 @@ import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.network.ClientModHandler;
 import com.playmonumenta.plugins.utils.AbilityUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.MovementUtils;
@@ -41,6 +42,7 @@ import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -84,6 +86,7 @@ public class SanguineHarvest extends Ability implements AbilityWithDuration {
 			.shorthandName("SH")
 			.actionBarColor(TextColor.color(179, 0, 0))
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Passively apply Bleed with your abilities. Activate to mark mobs, healing whoever kills them.")
 			.quest216Message("-------s-------m-------")
 			.cooldown(COOLDOWN, CHARM_COOLDOWN)
@@ -296,8 +299,8 @@ public class SanguineHarvest extends Ability implements AbilityWithDuration {
 			.addLine()
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mRadius, RADIUS))
-			.addStat("Healing: %p1 HP per *Mark*").styles(MARK_COLOR)
-				.statValues(stat(a -> a.mHealPercent, HEAL_PERCENT_1))
+			.addStat("Healing: %p HP per *Mark*").styles(MARK_COLOR)
+				.statValues(stat(a -> a.mHealPercent, HEAL_PERCENT_1, UPGRADED_BY_L2))
 			.addStat("Cooldown: %t")
 				.statValues(cooldown(COOLDOWN))
 			.addDashedLine();
@@ -312,7 +315,7 @@ public class SanguineHarvest extends Ability implements AbilityWithDuration {
 			.addLine("increased damage, heal the player,")
 			.addLine("and remove the *Mark*.").styles(MARK_COLOR)
 			.addLine()
-			.addStatComparison("Healing: %p1 -> %p2 HP per *Mark*").styles(MARK_COLOR)
+			.addStatComparison("Healing: %p -> %p HP per *Mark*").styles(MARK_COLOR)
 				.statValues(stat(HEAL_PERCENT_1), stat(a -> a.mHealPercent, HEAL_PERCENT_2))
 			.addStat("Damage Boost: +%p (m)")
 				.statValues(stat(a -> a.mDamageBoost, DAMAGE_BOOST))
@@ -333,6 +336,13 @@ public class SanguineHarvest extends Ability implements AbilityWithDuration {
 				.statValues(stat(a -> a.mBlightVulnPerDebuff, ENHANCEMENT_DMG_INCREASE))
 			.addStat("Radius: %r (Cone-Shaped)")
 				.statValues(stat(a -> a.mRange, RANGE))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.BLEED_DESC)
 			.addDashedLine();
 	}
 }

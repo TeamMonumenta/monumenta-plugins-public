@@ -509,7 +509,6 @@ public class AbilityUtils {
 		ClassAbility.UNSTABLE_AMALGAM,
 		ClassAbility.ETHEREAL_ASCENSION,
 		ClassAbility.HALLOWED_BEAM,
-		ClassAbility.TACTICAL_MANEUVER,
 		ClassAbility.QUIVER_STORM,
 		ClassAbility.PINCUSHION
 	);

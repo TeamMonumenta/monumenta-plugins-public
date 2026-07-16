@@ -24,6 +24,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_BOTH;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_ENHANCE;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perLevel;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
@@ -139,8 +141,8 @@ public class WeaponMastery extends Ability {
 			.addLine("While holding an axe, your attacks deal")
 			.addLine("increased damage.")
 			.addLine()
-			.addStat("Axe Damage Boost: +%d1e + %p1e (m)")
-				.statValues(stat(a -> a.mDamageBonusAxeFlat, AXE_1_DAMAGE_FLAT), stat(a -> a.mDamageBonusAxe, AXE_1_DAMAGE))
+			.addStat("Axe Damage Boost: +%d + %p (m)")
+				.statValues(stat(a -> a.mDamageBonusAxeFlat, AXE_1_DAMAGE_FLAT, UPGRADED_BY_BOTH), stat(a -> a.mDamageBonusAxe, AXE_1_DAMAGE, UPGRADED_BY_BOTH))
 			.addDashedLine();
 	}
 
@@ -150,15 +152,15 @@ public class WeaponMastery extends Ability {
 			.addLine("While holding a sword, your attacks now")
 			.addLine("deal increased damage as well.")
 			.addLine()
-			.addStat("Sword Damage Boost: +%d2e + %p2e (m)")
-				.statValues(stat(a -> a.mDamageBonusSwordFlat, SWORD_2_DAMAGE_FLAT), stat(a -> a.mDamageBonusSword, SWORD_2_DAMAGE))
+			.addStat("Sword Damage Boost: +%d + %p (m)")
+				.statValues(stat(a -> a.mDamageBonusSwordFlat, SWORD_2_DAMAGE_FLAT, UPGRADED_BY_ENHANCE), stat(a -> a.mDamageBonusSword, SWORD_2_DAMAGE, UPGRADED_BY_ENHANCE))
 			.addLine()
 			.addLine("While holding an axe, your attacks deal")
 			.addLine("even more damage.")
 			.addLine()
-			.addStatComparison("Axe Damage Boost: +%d1e + %p1e -> +%d2e + %p2e (m)")
+			.addStatComparison("Axe Damage Boost: +%d + %p -> +%d + %p (m)")
 				.statValues(stat(AXE_1_DAMAGE_FLAT), stat(AXE_1_DAMAGE),
-					stat(a -> a.mDamageBonusAxeFlat, AXE_2_DAMAGE_FLAT), stat(a -> a.mDamageBonusAxe, AXE_2_DAMAGE))
+					stat(a -> a.mDamageBonusAxeFlat, AXE_2_DAMAGE_FLAT, UPGRADED_BY_ENHANCE), stat(a -> a.mDamageBonusAxe, AXE_2_DAMAGE, UPGRADED_BY_ENHANCE))
 			.addDashedLine();
 	}
 
@@ -169,10 +171,10 @@ public class WeaponMastery extends Ability {
 			.addLine("for both weapons by an additional %p.")
 				.statValues(stat(ENHANCED_DAMAGE))
 			.addLine()
-			.addStatComparison("Sword Damage Boost: %d + %p -> +%d3 + %p3 (m)")
+			.addStatComparison("Sword Damage Boost: %d + %p -> +%d + %p (m)")
 			.statValues(perLevel(0, SWORD_2_DAMAGE_FLAT), perLevel(0, SWORD_2_DAMAGE),
 				perLevel(a -> a.mDamageBonusSwordFlat, 0, SWORD_2_DAMAGE_FLAT), perLevel(a -> a.mDamageBonusSword, ENHANCED_DAMAGE, SWORD_2_DAMAGE + ENHANCED_DAMAGE))
-			.addStatComparison("Axe Damage Boost: %d + %p -> +%d3 + %p3 (m)")
+			.addStatComparison("Axe Damage Boost: %d + %p -> +%d + %p (m)")
 			.statValues(perLevel(AXE_1_DAMAGE_FLAT, AXE_2_DAMAGE_FLAT), perLevel(AXE_1_DAMAGE, AXE_2_DAMAGE),
 				perLevel(a -> a.mDamageBonusAxeFlat, AXE_1_DAMAGE_FLAT, AXE_2_DAMAGE_FLAT), perLevel(a -> a.mDamageBonusAxe, AXE_1_DAMAGE + ENHANCED_DAMAGE, AXE_2_DAMAGE + ENHANCED_DAMAGE))
 			.addLine()

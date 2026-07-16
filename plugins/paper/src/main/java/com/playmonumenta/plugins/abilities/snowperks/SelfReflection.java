@@ -45,6 +45,7 @@ import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.LineFlag.DASHED_LINE;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 
 public class SelfReflection extends Ability {
@@ -225,7 +226,7 @@ public class SelfReflection extends Ability {
 	}
 
 	public static Description<SelfReflection> getDescription() {
-		return new FormattedDescriptionBuilder<>(() -> INFO).arrowColor(SnowPerkGui.ACHIEVEMENT_ARROW_COLOR)
+		return new FormattedDescriptionBuilder<>(() -> INFO).dashedLineType(DASHED_LINE).arrowColor(SnowPerkGui.ACHIEVEMENT_ARROW_COLOR)
 			.addLine("*Unlock:* *Win 15 runs of Coalrupted Sierhaven.*").styles(DescriptionUtils.REQUIREMENT_LABEL, DescriptionUtils.REQUIREMENT_TEXT)
 			.addDashedLine()
 			.addIfElse((a, p) -> ScoreboardUtils.getScoreboardValue(p, SnowPerkGui.COMPLETIONS).orElse(0) >= 15,

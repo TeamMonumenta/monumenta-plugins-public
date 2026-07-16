@@ -30,6 +30,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 
@@ -38,7 +39,7 @@ public class VoodooBonds extends MultipleChargeAbility {
 	private static final int COOLDOWN = 10 * 20;
 	private static final int MAX_CHARGES = 2;
 	private static final double PIN_DAMAGE = 3;
-	private static final double PIN_ADDITIONAL_DAMAGE = 9;
+	private static final double PIN_CURSED_DAMAGE = 15;
 	private static final double RANGE = 10;
 	private static final double CURSE_DAMAGE_1 = 0.15;
 	private static final double CURSE_DAMAGE_2 = 0.2;
@@ -82,7 +83,7 @@ public class VoodooBonds extends MultipleChargeAbility {
 
 	private final double mRange;
 	private final double mPinDamage;
-	private final double mPinAdditionalDamage;
+	private final double mPinCursedDamage;
 	private final double mCurseDamage;
 	private final double mCurseRadius;
 	private final int mCurseSpreadCount;
@@ -101,7 +102,7 @@ public class VoodooBonds extends MultipleChargeAbility {
 
 		mRange = CharmManager.calculateFlatAndPercentValue(player, CHARM_PIN_RANGE, RANGE);
 		mPinDamage = CharmManager.calculateFlatAndPercentValue(player, CHARM_PIN_DAMAGE, CharmManager.calculateFlatAndPercentValue(player, CHARM_DAMAGE, PIN_DAMAGE));
-		mPinAdditionalDamage = CharmManager.calculateFlatAndPercentValue(player, CHARM_PIN_DAMAGE, CharmManager.calculateFlatAndPercentValue(player, CHARM_DAMAGE, PIN_ADDITIONAL_DAMAGE));
+		mPinCursedDamage = CharmManager.calculateFlatAndPercentValue(player, CHARM_PIN_DAMAGE, CharmManager.calculateFlatAndPercentValue(player, CHARM_DAMAGE, PIN_CURSED_DAMAGE));
 		mCurseDamage = CharmManager.calculateFlatAndPercentValue(player, CHARM_CURSE_DAMAGE, CharmManager.calculateFlatAndPercentValue(player, CHARM_DAMAGE, isLevelOne() ? CURSE_DAMAGE_1 : CURSE_DAMAGE_2));
 		mCurseRadius = CharmManager.getRadius(player, CHARM_CURSE_RADIUS, CURSE_RADIUS);
 		mCurseSpreadCount = (isLevelOne() ? CURSE_SPREAD_COUNT_1 : CURSE_SPREAD_COUNT_2) + (int) CharmManager.getLevel(player, CHARM_CURSE_SPREAD_COUNT);
@@ -134,11 +135,15 @@ public class VoodooBonds extends MultipleChargeAbility {
 		hitMobs.addAll(Hitbox.approximateCone(mPlayer.getEyeLocation(), 5, Math.toRadians(45)).getHitMobs());
 		for (LivingEntity mob : hitMobs) {
 			mCosmetic.hitMob(mPlayer, mob);
-			DamageUtils.damage(mPlayer, mob, DamageEvent.DamageType.MELEE_SKILL, mPinDamage, ClassAbility.VOODOO_BONDS_PIN, true, true);
 
+			double damage;
 			if (isLevelTwo() && mPlugin.mEffectManager.hasEffect(mob, CURSE_EFFECT)) {
-				DamageUtils.damage(mPlayer, mob, DamageEvent.DamageType.MELEE_SKILL, mPinAdditionalDamage, ClassAbility.VOODOO_BONDS, true, false);
+				damage = mPinCursedDamage;
+			} else {
+				damage = mPinDamage;
 			}
+			DamageUtils.damage(mPlayer, mob, DamageEvent.DamageType.MELEE_SKILL, damage, ClassAbility.VOODOO_BONDS_PIN, true, true);
+
 
 			// add on the next server tick to prevent it from affecting later iterations of this loop
 			Bukkit.getScheduler().runTask(mPlugin, () -> mPlugin.mEffectManager.addEffect(mob, CURSE_EFFECT, new VoodooBondsCurse(mPlayer, mCurseDuration, mCurseDamage, mCurseRadius, mCurseSpreadCount, mCurseSpreadRadius, mCosmetic)));
@@ -161,6 +166,10 @@ public class VoodooBonds extends MultipleChargeAbility {
 			.addLine("and *Protects* players it hits for %t.").styles(PROTECTION_COLOR)
 				.statValues(stat(a -> a.mCurseDuration, CURSE_DURATION))
 			.addLine()
+			.addStat("Pin Damage: %d (m)")
+				.statValues(stat(a -> a.mPinDamage, PIN_DAMAGE))
+			.addStat("Pin Range: %r")
+				.statValues(stat(a -> a.mRange, RANGE))
 			.addStat("Charges: %d")
 				.statValues(stat(a -> a.mMaxCharges, MAX_CHARGES))
 			.addStat("Cooldown: %t (per charge)")
@@ -168,18 +177,17 @@ public class VoodooBonds extends MultipleChargeAbility {
 			.addLine()
 			.addLine("*Cursed* mobs share the damage they take").styles(CURSE_COLOR)
 			.addLine("with other nearby *Cursed* mobs.").styles(CURSE_COLOR)
-			.addLine("Fully charged attacks on a *Cursed* mob will").styles(CURSE_COLOR)
-			.addLine("spread the curse to %d1 other nearby mob.")
-				.statValues(stat(a -> a.mCurseSpreadCount, CURSE_SPREAD_COUNT_1))
 			.addLine()
-			.addStat("Shared Damage: %p1 of original")
-				.statValues(stat(a -> a.mCurseDamage, CURSE_DAMAGE_1))
-			.addStat("Share Radius: %r")
+			.addLine("Attacking a *Cursed* mob will spread the").styles(CURSE_COLOR)
+			.addLine("curse to %d1 other mob within %d blocks.")
+				.statValues(stat(a -> a.mCurseSpreadCount, CURSE_SPREAD_COUNT_1, UPGRADED_BY_L2), stat(a -> a.mCurseSpreadRadius, CURSE_SPREAD_RADIUS))
+			.addLine()
+			.addStat("Curse Damage: %p of original")
+				.statValues(stat(a -> a.mCurseDamage, CURSE_DAMAGE_1, UPGRADED_BY_L2))
+			.addStat("Curse Radius: %r")
 				.statValues(stat(a -> a.mCurseRadius, CURSE_RADIUS))
-			.addStat("Curse Spread Radius: %r")
-				.statValues(stat(a -> a.mCurseSpreadRadius, CURSE_SPREAD_RADIUS))
 			.addLine()
-			.addLine("*Protected* players will nullify the next attack").styles(PROTECTION_COLOR)
+			.addLine("*Protected* players will nullify the next damage").styles(PROTECTION_COLOR)
 			.addLine("they take and redirect the damage to you.")
 			.addLine("(Damage from this cannot kill you)")
 			.addDashedLine();
@@ -188,12 +196,17 @@ public class VoodooBonds extends MultipleChargeAbility {
 	private static Description<VoodooBonds> getDescription2() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 2)
 			.addDashedLine()
+			.addLine("Increase the pin's damage on already-*Cursed* mobs.").styles(CURSE_COLOR)
+			.addLine()
+			.addStatComparison("Pin Damage: %d -> %d (m)").styles(CURSE_COLOR)
+				.statValues(stat(PIN_DAMAGE), stat(a -> a.mPinCursedDamage, PIN_CURSED_DAMAGE))
+			.addLine()
 			.addLine("Increase the *Curse*'s damage sharing and").styles(CURSE_COLOR)
 			.addLine("the number of mobs the curse spreads to.")
 			.addLine()
 			.addStatComparison("Shared Damage: %p1 -> %p2 of original")
 				.statValues(stat(CURSE_DAMAGE_1), stat(a -> a.mCurseDamage, CURSE_DAMAGE_2))
-			.addStatComparison("Spread Count: %d -> %d mobs")
+			.addStatComparison("Spread Count: %d -> %d")
 				.statValues(stat(CURSE_SPREAD_COUNT_1), stat(a -> a.mCurseSpreadCount, CURSE_SPREAD_COUNT_2))
 			.addLine()
 			.addLine("Take %p less damage when redirecting")

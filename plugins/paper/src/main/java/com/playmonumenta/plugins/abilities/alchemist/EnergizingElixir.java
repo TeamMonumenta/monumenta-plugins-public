@@ -74,6 +74,7 @@ public class EnergizingElixir extends Ability implements PotionAbility, AbilityW
 			.scoreboardId("EnergizingElixir")
 			.shorthandName("EE")
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Splash potions on yourself and allies to grant buffs.")
 			.addTrigger(new AbilityTriggerInfo<>("toggleJumpBoost", "toggle jump boost",
 				EnergizingElixir::toggleJumpBoost, new AbilityTrigger(AbilityTrigger.Key.LEFT_CLICK).sneaking(true).enabled(false).lookDirections(AbilityTrigger.LookDirection.UP).enabled(false), HOLDING_ALCHEMIST_BAG_RESTRICTION))
@@ -290,6 +291,14 @@ public class EnergizingElixir extends Ability implements PotionAbility, AbilityW
 			.addLine()
 			.addStat("Effect: -%t Debuff Duration")
 				.statValues(stat(a -> a.mDebuffReduction, ENHANCEMENT_DEBUFF_REDUCTION))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.EXTRA_TRIGGERS_DESC)
+			.addLine("(Toggle jump boost)")
 			.addDashedLine();
 	}
 }

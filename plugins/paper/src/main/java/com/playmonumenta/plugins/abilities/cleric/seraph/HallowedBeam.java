@@ -1,6 +1,7 @@
 package com.playmonumenta.plugins.abilities.cleric.seraph;
 
 import com.playmonumenta.plugins.Plugin;
+import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.AbilityTrigger;
 import com.playmonumenta.plugins.abilities.AbilityTriggerInfo;
@@ -30,6 +31,7 @@ import com.playmonumenta.plugins.network.ClientModHandler;
 import com.playmonumenta.plugins.server.properties.ServerProperties;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.MovementUtils;
@@ -54,9 +56,11 @@ import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
+import static com.playmonumenta.plugins.utils.DescriptionUtils.INDENT;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
 public class HallowedBeam extends MultipleChargeAbility {
@@ -99,6 +103,7 @@ public class HallowedBeam extends MultipleChargeAbility {
 			.scoreboardId("HallowedBeam")
 			.shorthandName("HB")
 			.descriptions(getDescription1(), getDescription2())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Heal a targeted player, damage a targeted Heretic, or stun a targeted non-Heretic from a distance.")
 			.cooldown(HALLOWED_COOLDOWN, HALLOWED_COOLDOWN_2, CHARM_COOLDOWN)
 			.addTrigger(new AbilityTriggerInfo<>("swapMode", "swap mode", HallowedBeam::swapMode, new AbilityTrigger(AbilityTrigger.Key.SWAP).sneaking(false).enabled(false).keyOptions(AbilityTrigger.KeyOptions.REQUIRE_PROJECTILE_WEAPON))).displayItem(Material.BOW);
@@ -286,28 +291,29 @@ public class HallowedBeam extends MultipleChargeAbility {
 			.addLine()
 			.addStat("Range: %r")
 				.statValues(stat(a -> a.mRange, CAST_RANGE))
-			.addStat("Radius: %r + %d per block travelled")
+			.addStat("Radius: %r + %d per block traveled")
 				.statValues(stat(a -> a.mBaseRadius, HALLOWED_RADIUS),
 					stat(a -> a.mAddRadius, HALLOWED_RADIUS_SCALING))
-			.tab().addLine("(capped at %d blocks travelled)")
+			.addLine(INDENT + "(capped at %d blocks traveled)")
 				.statValues(stat(a -> a.mScalingDistance, HALLOWED_SCALING_DISTANCE))
 			.addStat("Charges: %d")
 				.statValues(stat(a -> a.mMaxCharges, HALLOWED_MAX_CHARGES))
-			.addStat("Cooldown: %t1 (per charge)")
-				.statValues(cooldown(HALLOWED_COOLDOWN))
+			.addStat("Cooldown: %t (per charge)")
+				.statValues(cooldown(HALLOWED_COOLDOWN, UPGRADED_BY_L2))
 			.addLine()
 			.addLine("Heal all allies in the radius.")
 			.addLine()
 			.addStat("Healing: %p HP")
 				.statValues(stat(a -> a.mHeal, HALLOWED_HEAL_PERCENT_ALLY))
 			.addLine()
-			.addLine("Damage, stun, and set fire to all mobs in the radius.").styles(KeeperVirtue.VIRTUE_COLOR)
-			.addLine("Deal more damage to mobs the beam hits directly.")
+			.addLine("Damage, stun, and ignite all mobs in the radius.").styles(KeeperVirtue.VIRTUE_COLOR)
+			.addLine("Deal more damage to the mob on a direct hit.")
 			.addLine()
-			.addStat("Damage: %d1R (s)")
-				.statValues(perRegion(a -> a.mDamageFlat, HALLOWED_DAMAGE_FLAT_1_R2, HALLOWED_DAMAGE_FLAT_1_R3))
-			.addStat("Bonus Damage: +%p (s) (of the projectile's damage)")
-				.statValues(stat(a -> a.mDamagePct, HALLOWED_DAMAGE_PCT))
+			.addStat("Direct Hit Damage: %d + %p (s)")
+				.statValues(perRegion(a -> a.mDamageFlat, HALLOWED_DAMAGE_FLAT_1_R2, HALLOWED_DAMAGE_FLAT_1_R3, UPGRADED_BY_L2), stat(a -> a.mDamagePct, HALLOWED_DAMAGE_PCT))
+			.addLine(INDENT + "(of the projectile's damage)")
+			.addStat("Area Damage: %d (s)")
+				.statValues(perRegion(a -> a.mDamageFlat, HALLOWED_DAMAGE_FLAT_1_R2, HALLOWED_DAMAGE_FLAT_1_R3, UPGRADED_BY_L2))
 			.addStat("Effect: Stun for %t")
 				.statValues(stat(a -> a.mStunDuration, HALLOWED_STUN))
 			.addStat("Effect: Fire for %t")
@@ -321,14 +327,26 @@ public class HallowedBeam extends MultipleChargeAbility {
 			.addLine("Reduce *Hallowed Beam*'s cooldown, increase its").styles(UNDERLINED)
 			.addLine("damage, and grant resistance to all players healed.")
 			.addLine()
-			.addStatComparison("Cooldown: %t1 -> %t2 (per charge)")
+			.addStatComparison("Cooldown: %t -> %t (per charge)")
 				.statValues(cooldown(HALLOWED_COOLDOWN), cooldown(HALLOWED_COOLDOWN_2))
-			.addStatComparison("Damage: %d1 -> %d2R (s)")
+			.addStatComparison("Area Damage: %d -> %d (s)")
 				.statValues(perRegion(HALLOWED_DAMAGE_FLAT_1_R2, HALLOWED_DAMAGE_FLAT_1_R3),
 					perRegion(a -> a.mDamageFlat, HALLOWED_DAMAGE_FLAT_2_R2, HALLOWED_DAMAGE_FLAT_2_R3))
 			.addStat("Effect: %p Resistance for %t")
 				.statValues(stat(a -> a.mResistance, HALLOWED_DAMAGE_REDUCTION_PERCENT_ALLY),
 					stat(a -> a.mResistanceDuration, HALLOWED_DAMAGE_REDUCTION_DURATION))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.REGION_SCALED_DESC)
+			.addLine()
+			.add(DescriptionUtils.APPLIES_ASPECTS_DESC)
+			.addLine()
+			.add(DescriptionUtils.EXTRA_TRIGGERS_DESC)
+			.addLine("(Swap between healing/damage modes)")
 			.addDashedLine();
 	}
 }

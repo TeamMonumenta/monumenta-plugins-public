@@ -34,6 +34,7 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.Nullable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
@@ -76,6 +77,7 @@ public class HandOfLight extends Ability {
 			.scoreboardId("Healing")
 			.shorthandName("HoL")
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Heal all players in front of the Cleric, and damage all mobs based on the number of Heretics in the area.")
 			.cooldown(HEALING_1_COOLDOWN, HEALING_2_COOLDOWN, CHARM_COOLDOWN)
 			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", HandOfLight::cast, new AbilityTrigger(AbilityTrigger.Key.RIGHT_CLICK).sneaking(true)
@@ -191,10 +193,10 @@ public class HandOfLight extends Ability {
 			.addLine("Heal other players in front of you")
 			.addLine("and give them regeneration.")
 			.addLine()
-			.addStat("Healing: %d1 + %p1 HP")
+			.addStat("Healing: %d + %p HP")
 				.statValues(
-					stat(a -> a.mFlat, FLAT_1),
-					stat(a -> a.mPercent, PERCENT_1))
+					stat(a -> a.mFlat, FLAT_1, UPGRADED_BY_L2),
+					stat(a -> a.mPercent, PERCENT_1, UPGRADED_BY_L2))
 			.addStat("Effect: Regeneration %d for %t")
 				.statValues(
 					stat(a -> a.mRegenerationLevel + 1, REGEN_LEVEL + 1),
@@ -204,11 +206,11 @@ public class HandOfLight extends Ability {
 			.addLine("area, deal damage to all mobs there, plus")
 			.addLine("bonus damage for each *Heretic* in the area.").styles(DescriptionUtils.CLERIC_HERETIC)
 			.addLine()
-			.addStat("Damage: %d1R (s), +%d1R per *Heretic* (max %d1)").styles(DescriptionUtils.CLERIC_HERETIC)
+			.addStat("Damage: %d (s), +%d per *Heretic* (max %d)").styles(DescriptionUtils.CLERIC_HERETIC)
 				.statValues(
-					perRegion(a -> a.mDamage, DAMAGE_1[0], DAMAGE_1[1], DAMAGE_1[2]),
-					perRegion(a -> a.mDamagePer, DAMAGE_PER_1[0], DAMAGE_PER_1[1], DAMAGE_PER_1[2]),
-					stat(a -> a.mMaxMobs, MAX_MOBS_1))
+					perRegion(a -> a.mDamage, DAMAGE_1, UPGRADED_BY_L2),
+					perRegion(a -> a.mDamagePer, DAMAGE_PER_1, UPGRADED_BY_L2),
+					stat(a -> a.mMaxMobs, MAX_MOBS_1, UPGRADED_BY_L2))
 			.addStat("Radius: %r (Cone-Shaped)")
 				.statValues(stat(a -> a.mRange, RANGE))
 			.addStat("Cooldown: %t1")
@@ -222,20 +224,20 @@ public class HandOfLight extends Ability {
 			.addLine("Increase *Hand of Light*'s healing and damage,").styles(UNDERLINED)
 			.addLine("and reduce its cooldown.")
 			.addLine()
-			.addStatComparison("Healing: %d1 + %p1 -> %d2 + %p2 HP")
+			.addStatComparison("Healing: %d + %p -> %d + %p HP")
 				.statValues(
 					stat(FLAT_1),
 					stat(PERCENT_1),
 					stat(a -> a.mFlat, FLAT_2),
 					stat(a -> a.mPercent, PERCENT_2))
-			.addStatComparison("Damage: %d1, +%d1 -> %d2R (s), +%d2R per *Heretic* (max %d2)").styles(DescriptionUtils.CLERIC_HERETIC)
+			.addStatComparison("Damage: %d, +%d -> %d (s), +%d per *Heretic* (max %d)").styles(DescriptionUtils.CLERIC_HERETIC)
 				.statValues(
-					perRegion(DAMAGE_1[0], DAMAGE_1[1], DAMAGE_1[2]),
-					perRegion(DAMAGE_PER_1[0], DAMAGE_PER_1[1], DAMAGE_PER_1[2]),
-					perRegion(a -> a.mDamage, DAMAGE_2[0], DAMAGE_2[1], DAMAGE_2[2]),
-					perRegion(a -> a.mDamagePer, DAMAGE_PER_2[0], DAMAGE_PER_2[1], DAMAGE_PER_2[2]),
+					perRegion(DAMAGE_1),
+					perRegion(DAMAGE_PER_1),
+					perRegion(a -> a.mDamage, DAMAGE_2),
+					perRegion(a -> a.mDamagePer, DAMAGE_PER_2),
 					stat(a -> a.mMaxMobs, MAX_MOBS_2))
-			.addStatComparison("Cooldown: %t1 -> %t2")
+			.addStatComparison("Cooldown: %t -> %t")
 				.statValues(
 					cooldown(HEALING_1_COOLDOWN),
 					cooldown(HEALING_2_COOLDOWN))
@@ -259,6 +261,13 @@ public class HandOfLight extends Ability {
 				.statValues(stat(a -> a.mRange, RANGE))
 			.addStat("Effect: Stun for %t")
 				.statValues(stat(ENHANCEMENT_HERETIC_STUN_DURATION))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.REGION_SCALED_DESC)
 			.addDashedLine();
 	}
 }

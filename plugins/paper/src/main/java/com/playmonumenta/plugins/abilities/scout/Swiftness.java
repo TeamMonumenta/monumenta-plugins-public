@@ -18,6 +18,7 @@ import com.playmonumenta.plugins.managers.DoubleJumpManager;
 import com.playmonumenta.plugins.network.ClientModHandler;
 import com.playmonumenta.plugins.potion.PotionManager.PotionID;
 import com.playmonumenta.plugins.utils.AbilityUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.MessagingUtils;
@@ -71,6 +72,7 @@ public class Swiftness extends Ability {
 			.shorthandName("Swf")
 			.cooldown(COOLDOWN, CHARM_COOLDOWN)
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Gain jump height, double jump, and increased movement.")
 			.addTrigger(new AbilityTriggerInfo<>("toggle", "toggle jump boost", null,
 				Swiftness::toggleJumpBoost, new AbilityTrigger(AbilityTrigger.Key.SWAP).enabled(false).sneaking(false)
@@ -303,9 +305,9 @@ public class Swiftness extends Ability {
 			.addLine("(Max three jumps while midair)")
 			.addLine()
 			.addStat("Effect: Jump Boost %d")
-			.statValues(stat(a -> a.mJumpBoostLevel + 1, JUMP_BOOST_POTENCY + 1))
+				.statValues(stat(a -> a.mJumpBoostLevel + 1, JUMP_BOOST_POTENCY + 1))
 			.addStat("Cooldown: %t")
-			.statValues(cooldown(COOLDOWN))
+				.statValues(cooldown(COOLDOWN))
 			.addDashedLine();
 	}
 
@@ -317,7 +319,7 @@ public class Swiftness extends Ability {
 			.statValues(stat(a -> a.mDashStrength, DOUBLE_JUMP_STRENGTH_MULTIPLIER))
 			.addLine()
 			.addStatComparison("Effect: +%p1 -> +%p2 Speed")
-			.statValues(stat(0.1), stat(a -> a.mSpeed + 0.1, SPEED_BONUS + 0.1))
+				.statValues(stat(0.1), stat(a -> a.mSpeed + 0.1, SPEED_BONUS + 0.1))
 			.addDashedLine();
 
 	}
@@ -332,6 +334,14 @@ public class Swiftness extends Ability {
 			.addLine()
 			.addStat("Effect: %p Vulnerability for %t")
 			.statValues(stat(a -> a.mVulnerabilityMultiplier, DASH_VULNERABILITY_MULTIPLIER), stat(a -> a.mVulnerabilityDuration, DASH_VULNERABILITY_DURATION))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.EXTRA_TRIGGERS_DESC)
+			.addLine("(Toggle jump boost)")
 			.addDashedLine();
 	}
 }

@@ -15,6 +15,7 @@ import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.itemstats.ItemStatManager;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.utils.AbilityUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import com.playmonumenta.plugins.utils.LocationUtils;
@@ -23,6 +24,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
@@ -54,6 +56,7 @@ public class WitheringGaze extends Ability {
 			.scoreboardId("WitheringGaze")
 			.shorthandName("WG")
 			.descriptions(getDescription1(), getDescription2())
+			.extraDescription(getExtraDescription())
 			.simpleDescription("Stun and deal damage over time to all mobs in front of you.")
 			.cooldown(WITHERING_GAZE_1_COOLDOWN, WITHERING_GAZE_2_COOLDOWN, CHARM_COOLDOWN)
 			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", WitheringGaze::cast, new AbilityTrigger(AbilityTrigger.Key.DROP).sneaking(false),
@@ -125,12 +128,12 @@ public class WitheringGaze extends Ability {
 			.addLine()
 			.addStat("Effect: Stun for %t")
 				.statValues(stat(a -> a.mStunDuration, WITHERING_GAZE_STUN_DURATION))
-			.addStat("Damage: %dR (s) every %t for %t1")
-				.statValues(perRegion(a -> a.mDOTDamage, WITHERING_GAZE_DOT_DAMAGE[0], WITHERING_GAZE_DOT_DAMAGE[1]), stat(WITHERING_GAZE_DOT_PERIOD), stat(a -> a.mDOTDuration, WITHERING_GAZE_DOT_DURATION_1))
+			.addStat("Damage: %d (s) every %t for %t")
+				.statValues(perRegion(a -> a.mDOTDamage, WITHERING_GAZE_DOT_DAMAGE), stat(WITHERING_GAZE_DOT_PERIOD), stat(a -> a.mDOTDuration, WITHERING_GAZE_DOT_DURATION_1, UPGRADED_BY_L2))
 			.addStat("Radius: %r (Cone-Shaped)")
 				.statValues(stat(a -> a.mRange, WITHERING_GAZE_RANGE))
-			.addStat("Cooldown: %t1")
-				.statValues(cooldown(WITHERING_GAZE_1_COOLDOWN))
+			.addStat("Cooldown: %t")
+				.statValues(cooldown(WITHERING_GAZE_1_COOLDOWN, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
@@ -140,11 +143,17 @@ public class WitheringGaze extends Ability {
 			.addLine("Increase *Withering Gaze*'s damage").styles(UNDERLINED)
 			.addLine("duration and reduce its cooldown.")
 			.addLine()
-			.addStatComparison("Damage Duration: %t1 -> %t2")
+			.addStatComparison("Damage Duration: %t -> %t")
 				.statValues(stat(WITHERING_GAZE_DOT_DURATION_1), stat(a -> a.mDOTDuration, WITHERING_GAZE_DOT_DURATION_2))
-			.addStatComparison("Cooldown: %t1 -> %t2")
+			.addStatComparison("Cooldown: %t -> %t")
 				.statValues(cooldown(WITHERING_GAZE_1_COOLDOWN), cooldown(WITHERING_GAZE_2_COOLDOWN))
 			.addDashedLine();
 	}
 
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.REGION_SCALED_DESC)
+			.addDashedLine();
+	}
 }
