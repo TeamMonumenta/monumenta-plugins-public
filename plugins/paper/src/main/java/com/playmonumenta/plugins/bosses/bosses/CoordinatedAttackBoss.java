@@ -8,6 +8,8 @@ import com.playmonumenta.plugins.managers.GlowingManager;
 import com.playmonumenta.plugins.particle.PartialParticle;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
+import com.playmonumenta.plugins.utils.LocationUtils;
+import com.playmonumenta.plugins.utils.NmsUtils;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
@@ -22,7 +24,6 @@ import org.bukkit.entity.Creeper;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
 public class CoordinatedAttackBoss extends BossAbilityGroup {
@@ -44,16 +45,12 @@ public class CoordinatedAttackBoss extends BossAbilityGroup {
 		public String COLOR = "gold";
 		@BossParam(help = "delay before the selected mobs jump")
 		public int WINDUP = 20;
-		@BossParam(help = "scalar affecting the distance the jumping mobs will go")
-		public double DISTANCE_SCALAR = 1;
-		@BossParam(help = "scalar affecting the height the jumping mobs will reach")
-		public double HEIGHT_SCALAR = 1;
 		@BossParam(help = "maximum number of mobs that can be launched")
 		public int AFFECTED_MOB_CAP = 4;
 	}
 
-	public final String IGNORE_TAG = "boss_coordinatedattack_ignore";
-	public final int COOLDOWN_PER_MOB = 6 * 20;
+	public static final String IGNORE_TAG = "boss_coordinatedattack_ignore";
+	public static final int COOLDOWN_PER_MOB = 6 * 20;
 
 	public CoordinatedAttackBoss(Plugin plugin, LivingEntity boss) {
 		super(plugin, identityTag, boss);
@@ -86,51 +83,8 @@ public class CoordinatedAttackBoss extends BossAbilityGroup {
 					mobs.removeIf(mob -> mob.getScoreboardTags().contains(IGNORE_TAG));
 					Collections.shuffle(mobs);
 
-					int i = 0;
-					for (LivingEntity le : mobs) {
-						if (le instanceof Mob mob && mob.hasLineOfSight(playerTarget) && !AbilityUtils.isStealthed(playerTarget) && !mob.isInsideVehicle()) {
-							Set<String> tags = mob.getScoreboardTags();
-							if (!tags.contains(identityTag) && !tags.contains(DelvesManager.AVOID_MODIFIERS) && !tags.contains(AbilityUtils.IGNORE_TAG) && !EntityUtils.isBoss(mob)) {
-								GlowingManager.startGlowing(mob, NamedTextColor.NAMES.valueOr(p.COLOR, NamedTextColor.RED), p.WINDUP, GlowingManager.BOSS_SPELL_PRIORITY - 1);
-
-								// make mob immune to other coordinated attacks for a short time
-								mob.addScoreboardTag(IGNORE_TAG);
-								Bukkit.getScheduler().runTaskLater(mPlugin, () -> mob.removeScoreboardTag(IGNORE_TAG), COOLDOWN_PER_MOB);
-
-								new BukkitRunnable() {
-									@Override
-									public void run() {
-										Location locTarget = playerTarget.getLocation();
-
-										if (!AbilityUtils.isStealthed(playerTarget)) {
-											mob.setTarget(playerTarget);
-										}
-										Location loc = mob.getLocation();
-										if (!loc.getWorld().equals(locTarget.getWorld())) {
-											return;
-										}
-										double distance = loc.distance(locTarget);
-										Vector velocity = locTarget.clone().subtract(loc).toVector().multiply(0.19 * p.DISTANCE_SCALAR);
-										velocity.setY(velocity.getY() * 0.5 + distance * 0.08 * p.HEIGHT_SCALAR);
-
-										if (mob instanceof Creeper) {
-											velocity.multiply(0.66);
-										}
-
-										mob.setVelocity(velocity);
-
-										new PartialParticle(Particle.CLOUD, loc, 10, 0.1, 0.1, 0.1, 0.1).spawnAsEntityActive(mBoss);
-										new PartialParticle(Particle.VILLAGER_ANGRY, mob.getEyeLocation(), 8, 0.3, 0.3, 0.3, 0).spawnAsEntityActive(mBoss);
-									}
-								}.runTaskLater(mPlugin, p.WINDUP);
-
-								i++;
-								if (i >= p.AFFECTED_MOB_CAP) {
-									break;
-								}
-							}
-						}
-					}
+					NamedTextColor color = NamedTextColor.NAMES.valueOr(p.COLOR, NamedTextColor.RED);
+					coordinateAttack(plugin, boss, playerTarget, mobs, color, p.WINDUP, p.AFFECTED_MOB_CAP);
 				}
 			}
 
@@ -145,11 +99,57 @@ public class CoordinatedAttackBoss extends BossAbilityGroup {
 				List<LivingEntity> mobs = EntityUtils.getNearbyMobs(mBoss.getLocation(), p.TARGET_RADIUS);
 				mobs.removeIf(mob -> mob.getScoreboardTags().contains(IGNORE_TAG));
 
-				return target != null && target.hasLineOfSight(mBoss) && !mobs.isEmpty();
+				return target != null && mBoss.hasLineOfSight(target) && !mobs.isEmpty();
 			}
 
 		};
 
 		super.constructBoss(spell, p.DETECTION, null, p.DELAY);
+	}
+
+	public static int coordinateAttack(Plugin plugin, LivingEntity boss, Player playerTarget, List<LivingEntity> mobs, NamedTextColor color, int windup, int affectedMobCap) {
+		int i = 0;
+		for (LivingEntity le : mobs) {
+			if (le instanceof Mob mob && mob.hasLineOfSight(playerTarget) && !AbilityUtils.isStealthed(playerTarget) && !mob.isInsideVehicle()) {
+				Set<String> tags = mob.getScoreboardTags();
+				if (!tags.contains(identityTag) && !tags.contains(DelvesManager.AVOID_MODIFIERS) && !tags.contains(AbilityUtils.IGNORE_TAG) && !EntityUtils.isBoss(mob)) {
+					GlowingManager.startGlowing(mob, color, windup, GlowingManager.BOSS_SPELL_PRIORITY - 1);
+
+					// make mob immune to other coordinated attacks for a short time
+					mob.addScoreboardTag(IGNORE_TAG);
+					Bukkit.getScheduler().runTaskLater(plugin, () -> mob.removeScoreboardTag(IGNORE_TAG), COOLDOWN_PER_MOB);
+
+					Bukkit.getScheduler().runTaskLater(plugin, () -> {
+						Location locTarget = LocationUtils.randomLocationInCircle(playerTarget.getLocation(), 2).add(0, 1, 0);
+
+						if (!AbilityUtils.isStealthed(playerTarget)) {
+							mob.setTarget(playerTarget);
+						}
+						Location loc = mob.getLocation();
+						if (!loc.getWorld().equals(locTarget.getWorld())) {
+							return;
+						}
+						int ticks = (int) Math.min(loc.distance(locTarget) + 10, 40);
+						Vector velocity = EntityUtils.getRawLaunchVelocity(mob, locTarget, ticks);
+						if (mob instanceof Creeper) {
+							velocity.multiply(0.66);
+						}
+
+						NmsUtils.getVersionAdapter().setNotOnGround(mob);
+						mob.getPathfinder().stopPathfinding();
+						mob.setVelocity(velocity);
+
+						new PartialParticle(Particle.CLOUD, loc, 10, 0.1, 0.1, 0.1, 0.1).spawnAsEntityActive(boss);
+						new PartialParticle(Particle.VILLAGER_ANGRY, mob.getEyeLocation(), 8, 0.3, 0.5, 0.3, 0).spawnAsEntityActive(boss);
+					}, windup);
+
+					i++;
+					if (i >= affectedMobCap) {
+						break;
+					}
+				}
+			}
+		}
+		return i;
 	}
 }

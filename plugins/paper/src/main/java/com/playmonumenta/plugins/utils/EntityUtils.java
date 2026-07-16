@@ -1828,6 +1828,119 @@ public class EntityUtils {
 		return 0;
 	}
 
+
+	// From minecraft.wiki
+	public enum Aerodynamics {
+		DEFAULT(0.08, 0.98, 0.91),
+		BOATS(0.04, 1.0, 0.9),
+		SLOW_FALLING(0.01, 0.98, 0.91),
+		FISHING_BOB(0.03, 0.92, 0.92),
+		MINECART(0.04, 0.95, 0.95),
+		NO_GRAVITY_PROJECTILES(0.0, 0.95, 0.95),
+		DANGEROUS_WITHER_SKULL(0.0, 0.73, 0.73),
+		WIND_CHARGES(0.0, 1.0, 1.0),
+		ITEMS_AND_FALLING_BLOCKS(0.04, 0.98, 0.98),
+		EXPERIENCE_ORB(0.03, 0.98, 0.98),
+		BALLS(0.03, 0.99, 0.99),
+		PROJECTILES(0.05, 0.99, 0.99),
+		SPLASH_POTION(0.05, 0.99, 0.99),
+		BOTTLE_OF_ENCHANTING(0.07, 0.99, 0.99),
+		LLAMA_SPIT(0.06, 0.99, 0.99),
+		;
+
+		private final double mGravity;
+		private final double mVerticalDrag;
+		private final double mHorizontalDrag;
+
+		Aerodynamics(double gravity, double vDrag, double hDrag) {
+			mGravity = gravity;
+			mVerticalDrag = vDrag;
+			mHorizontalDrag = hDrag;
+		}
+
+		public double getGravity() {
+			return mGravity;
+		}
+
+		public double getVerticalDrag() {
+			return mVerticalDrag;
+		}
+
+		public double getHorizontalDrag() {
+			return mHorizontalDrag;
+		}
+	}
+
+	public static Aerodynamics getEntityAerodynamics(Entity entity) {
+		if (entity instanceof LivingEntity livingEntity && livingEntity.hasPotionEffect(PotionEffectType.SLOW_FALLING)) {
+			return Aerodynamics.SLOW_FALLING;
+		}
+
+		EntityType entityType = entity.getType();
+
+		return switch (entityType) {
+			case BOAT,
+				 CHEST_BOAT -> Aerodynamics.BOATS;
+			case FISHING_HOOK -> Aerodynamics.FISHING_BOB;
+			case MINECART,
+			     MINECART_CHEST,
+			     MINECART_COMMAND,
+			     MINECART_FURNACE,
+			     MINECART_HOPPER,
+			     MINECART_MOB_SPAWNER,
+			     MINECART_TNT -> Aerodynamics.MINECART;
+			case FIREBALL,
+				 DRAGON_FIREBALL,
+				 FIREWORK -> Aerodynamics.NO_GRAVITY_PROJECTILES;
+			case WITHER_SKULL -> {
+				// special little guy
+				if (entity instanceof WitherSkull skull && skull.isCharged()) {
+					yield Aerodynamics.DANGEROUS_WITHER_SKULL;
+				}
+				yield Aerodynamics.NO_GRAVITY_PROJECTILES;
+			}
+			case EGG,
+				 SNOWBALL,
+				 ENDER_PEARL -> Aerodynamics.BALLS;
+			case SPLASH_POTION -> Aerodynamics.SPLASH_POTION;
+			case THROWN_EXP_BOTTLE -> Aerodynamics.BOTTLE_OF_ENCHANTING;
+			case LLAMA_SPIT -> Aerodynamics.LLAMA_SPIT;
+			case ARROW,
+				 SPECTRAL_ARROW,
+				 TRIDENT -> Aerodynamics.PROJECTILES;
+			case WIND_CHARGE -> Aerodynamics.WIND_CHARGES;
+			default -> Aerodynamics.DEFAULT;
+		};
+	}
+
+	// Gets the launch velocity of the mob as if it's NOT on the ground!!!
+	// Use version adapter to et onGround to false!
+	public static Vector getRawLaunchVelocity(Entity entity, Location targetLocation, int ticks) {
+		Location displacement = targetLocation.clone().subtract(entity.getLocation());
+		Aerodynamics aerodynamics = getEntityAerodynamics(entity);
+
+		double x = calcHorizontal(displacement.x(), aerodynamics.getHorizontalDrag(), ticks);
+		double y = calcVertical(displacement.y(), aerodynamics.getVerticalDrag(), aerodynamics.getGravity(), ticks);
+		double z = calcHorizontal(displacement.z(), aerodynamics.getHorizontalDrag(), ticks);
+
+		return new Vector(x, y, z);
+	}
+
+	private static double calcHorizontal(double hDisplacement, double hDrag, double ticks) {
+		if (ticks <= 0) {
+			return hDisplacement;
+		}
+		return hDisplacement * (1 - hDrag) / (1 - Math.pow(hDrag, ticks - 1));
+	}
+
+	private static double calcVertical(double vDisplacement, double vDrag, double gravity, double ticks) {
+		if (ticks <= 0) {
+			return vDisplacement;
+		}
+		double n = ticks - 1;
+		return ((1 - vDrag) * vDisplacement + vDrag * n * gravity) / (1 - Math.pow(vDrag, n)) - gravity * vDrag / (1 - vDrag);
+	}
+
 	// returns change in mob's health
 	public static double healMobPercent(LivingEntity mob, double healPercentage) {
 		// note that healPercentage is a percentage - 100 is a full heal, 50 is a half heal, etc.
