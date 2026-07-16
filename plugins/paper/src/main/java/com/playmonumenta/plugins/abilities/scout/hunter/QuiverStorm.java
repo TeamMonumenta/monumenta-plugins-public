@@ -60,6 +60,7 @@ public class QuiverStorm extends Ability implements AbilityWithChargesOrStacks {
 	}
 
 	public static final String ARROW_METADATA = "QuiverStormArrow_HasConvertedDamage"; // false if the arrow is a QStorm arrow that has not hit its enemy, true if it has already hit its enemy. Used in Explosive.
+	public static final String EXTRA_ARROWS = "QuiverStormExtraArrows"; // used to get around tridents messing with mCosmetic.arrowEffect()
 	public static final double ENCHANT_RATIO = 0.35;
 	private static final String LOCKDOWN_HIT = "LockdownHitThisTick";
 	private static final String PREDATOR_HIT = "PredatorStrikeHitThisTick";
@@ -143,6 +144,9 @@ public class QuiverStorm extends Ability implements AbilityWithChargesOrStacks {
 
 	@Override
 	public boolean playerShotProjectileEvent(Projectile projectile) {
+		if (projectile.hasMetadata(EXTRA_ARROWS)) {
+			mCosmetic.arrowEffect(mPlugin, projectile, mPlayer, MetadataUtils.getMetadata(projectile, EXTRA_ARROWS, 0));
+		}
 		if (!EntityUtils.isAbilityTriggeringProjectile(projectile, true)
 			|| projectile.hasMetadata(ARROW_METADATA)
 			|| Grappling.playerHoldingHook(mPlayer)
@@ -177,7 +181,8 @@ public class QuiverStorm extends Ability implements AbilityWithChargesOrStacks {
 			}
 		}
 
-		final int arrows = mPassive + consumeAllCharges();
+		final int extraArrows = consumeAllCharges();
+		final int arrows = mPassive + extraArrows;
 		final Vector projVelocity = projectile.getVelocity();
 		double gearProjSpeed = 0;
 		if (map != null) {
@@ -203,7 +208,7 @@ public class QuiverStorm extends Ability implements AbilityWithChargesOrStacks {
 
 		// Quiver Storm now queues arrows instead of firing instantly (up to 10 in a queue)
 		// Track arrows shot within the tick (ie multishot)
-		mArrowList.add(() -> shootProjectile(projType, projVelocity, playerDirection, projItem, stats));
+		mArrowList.add(() -> shootProjectile(projType, projVelocity, playerDirection, projItem, stats, extraArrows));
 
 		if (MetadataUtils.checkOnceThisTick(mPlugin, mPlayer, QSTORM_SHOT_INSTANCE)) {
 			Bukkit.getScheduler().runTaskLater(mPlugin, () -> {
@@ -245,7 +250,7 @@ public class QuiverStorm extends Ability implements AbilityWithChargesOrStacks {
 		return true;
 	}
 
-	private void shootProjectile(final EntityType projectileType, Vector initVelocity, Vector initPlayerDirection, ItemStack weapon, ItemStatManager.PlayerItemStats stats) {
+	private void shootProjectile(final EntityType projectileType, Vector initVelocity, Vector initPlayerDirection, ItemStack weapon, ItemStatManager.PlayerItemStats stats, int extraArrows) {
 		// Quiver Storm's velocity calculation is off by 0.4%. I cannot identify the source of the bug, but players won't be able to notice it for now.
 		final var projectileClass = Preconditions.checkNotNull(projectileType.getEntityClass());
 		Location loc = mPlayer.getEyeLocation();
@@ -273,6 +278,7 @@ public class QuiverStorm extends Ability implements AbilityWithChargesOrStacks {
 
 		Projectile quiverProj = (Projectile) mPlayer.getWorld().spawn(loc, projectileClass);
 		quiverProj.setMetadata(ARROW_METADATA, new FixedMetadataValue(mPlugin, false));
+		quiverProj.setMetadata(EXTRA_ARROWS, new FixedMetadataValue(mPlugin, extraArrows));
 		quiverProj.setVelocity(quiverVelocity);
 		quiverProj.setShooter(mPlayer);
 
@@ -294,10 +300,6 @@ public class QuiverStorm extends Ability implements AbilityWithChargesOrStacks {
 		ProjectileLaunchEvent event = new ProjectileLaunchEvent(quiverProj);
 		Bukkit.getPluginManager().callEvent(event); // ProjectileSpeed modifies the velocity here
 
-
-		if (!event.isCancelled()) {
-			mCosmetic.arrowEffect(mPlugin, quiverProj);
-		}
 		if (quiverProj instanceof AbstractArrow arrow) {
 			arrow.setCritical(true);
 			arrow.setPickupStatus(AbstractArrow.PickupStatus.CREATIVE_ONLY);

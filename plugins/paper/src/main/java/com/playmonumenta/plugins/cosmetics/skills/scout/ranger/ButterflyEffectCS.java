@@ -236,7 +236,7 @@ public class ButterflyEffectCS extends TacticalManeuverCS {
 	}
 
 	@Override
-	public void maneuverRefresh(World world, Player player, Location loc) {
+	public void maneuverRefresh(World world, Player player, LivingEntity entity, Location loc) {
 		player.playSound(loc, Sound.ENTITY_BREEZE_IDLE_GROUND, SoundCategory.PLAYERS, 1f, 2f);
 		player.playSound(loc, Sound.ENTITY_ENDER_DRAGON_FLAP, SoundCategory.PLAYERS, 1f, 0.7f);
 		player.playSound(loc, Sound.ENTITY_ALLAY_AMBIENT_WITHOUT_ITEM, SoundCategory.PLAYERS, 1f, 1f);

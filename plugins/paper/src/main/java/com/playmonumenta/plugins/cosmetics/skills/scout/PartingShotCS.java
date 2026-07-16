@@ -6,6 +6,7 @@ import com.playmonumenta.plugins.particle.PartialParticle;
 import com.playmonumenta.plugins.utils.FastUtils;
 import com.playmonumenta.plugins.utils.LocationUtils;
 import com.playmonumenta.plugins.utils.ParticleUtils;
+import java.util.List;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -26,10 +27,10 @@ public class PartingShotCS implements CosmeticSkill {
 
 	@Override
 	public Material getDisplayItem() {
-		return Material.ENDER_EYE;
+		return Material.TRIPWIRE_HOOK;
 	}
 
-	public void dodge(World world, Player player, Location loc) {
+	public void dodge(World world, Player player, Location loc, double radius) {
 		world.playSound(loc, Sound.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 2f, 0.4f);
 		world.playSound(loc, Sound.ENTITY_BREEZE_IDLE_AIR, SoundCategory.PLAYERS, 2f, 0.4f);
 		world.playSound(loc, "minecraft:item.armor.unequip_wolf", SoundCategory.PLAYERS, 2f, 0.4f);
@@ -122,7 +123,7 @@ public class PartingShotCS implements CosmeticSkill {
 		return "Dummy";
 	}
 
-	public void revealStart(World world, Player player, Location loc, double radius) {
+	public void revealStart(World world, Player player, Location loc, double radius, List<LivingEntity> mobs) {
 		new PartialParticle(Particle.FLASH, loc)
 			.count(1)
 			.minimumCount(1)

@@ -160,6 +160,7 @@ public class SinkholeFinisher implements EliteFinisher {
 		ItemDisplay display = loc.getWorld().spawn(loc.clone().add(0, 0.25, 0), ItemDisplay.class);
 		display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.GROUND);
 		display.setItemStack(new ItemStack(material));
+		display.setTeleportDuration(1);
 		EntityUtils.setRemoveEntityOnUnload(display);
 		Bukkit.getScheduler().runTaskLater(Plugin.getInstance(), display::remove, DURATION);
 		display.setBrightness(new Display.Brightness(12, 12));
@@ -180,6 +181,7 @@ public class SinkholeFinisher implements EliteFinisher {
 			default -> {
 			}
 		}
+		display.setTeleportDuration(1);
 		EntityUtils.setRemoveEntityOnUnload(display);
 		Bukkit.getScheduler().runTaskLater(Plugin.getInstance(), display::remove, DURATION);
 		display.setBrightness(new Display.Brightness(12, 12));

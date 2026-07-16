@@ -143,6 +143,7 @@ public class WindBombCS implements CosmeticSkill {
 			new Vector3f(size, size, size),
 			new AxisAngle4f()));
 		bomb.addPassenger(bombHead);
+		bombHead.setTeleportDuration(1);
 		EntityUtils.setRemoveEntityOnUnload(bombHead);
 		new BukkitRunnable() {
 			private float mYaw = 0f;

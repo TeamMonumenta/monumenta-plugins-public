@@ -211,6 +211,12 @@ public class CosmeticsGUI extends CustomInventory {
 							return;
 						}
 					}
+					if (slot == CosmeticSkillGUIConfig.SPEC_PASSIVE_LOC && mCurrentSpec.passive() != null) {
+						mCurrentAbility = mCurrentSpec.passive();
+						playBookSound(player);
+						setUpCosmetics(player);
+						return;
+					}
 
 					// Return to class page
 					if (slot == BACK_LOC) {
@@ -527,6 +533,10 @@ public class CosmeticsGUI extends CustomInventory {
 		for (int i = 0; i < CosmeticSkillGUIConfig.SPEC_SKILL_LOCS.length; i++) {
 			ItemStack abilityItem = createSkillItem(mCurrentSpec.abilities().get(i));
 			mInventory.setItem(CosmeticSkillGUIConfig.SPEC_SKILL_LOCS[i], abilityItem);
+		}
+		if (mCurrentSpec.passive() != null) {
+			ItemStack passiveItem = createSkillItem(mCurrentSpec.passive());
+			mInventory.setItem(CosmeticSkillGUIConfig.SPEC_PASSIVE_LOC, passiveItem);
 		}
 
 		// Display go back button

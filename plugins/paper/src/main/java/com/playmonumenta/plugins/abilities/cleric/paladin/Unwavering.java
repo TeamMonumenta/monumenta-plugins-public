@@ -6,6 +6,7 @@ import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.abilities.cleric.Crusade;
+import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.classes.PlayerSpec;
 import com.playmonumenta.plugins.effects.PercentKnockbackResist;
 import com.playmonumenta.plugins.utils.AbilityUtils;
@@ -13,6 +14,7 @@ import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.ScoreboardUtils;
 import java.util.List;
+import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
@@ -27,7 +29,9 @@ public class Unwavering extends Ability {
 
 	public static final AbilityInfo<Unwavering> INFO =
 		new AbilityInfo<>(Unwavering.class, "Unwavering", Unwavering::new)
+			.linkedSpell(ClassAbility.UNWAVERING)
 			.description(getDescription())
+			.displayItem(Material.GOLDEN_CHESTPLATE)
 			.canUse(player -> PlayerSpec.getPlayerSpec(player) == PlayerSpec.PALADIN);
 
 	private final double mKBRIncrement;

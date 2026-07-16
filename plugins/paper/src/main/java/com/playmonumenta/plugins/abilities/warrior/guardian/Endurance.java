@@ -26,6 +26,7 @@ public class Endurance extends Ability {
 		new AbilityInfo<>(Endurance.class, NAME, Endurance::new)
 			.linkedSpell(ClassAbility.ENDURANCE)
 			.description(getDescription())
+			.displayItem(Material.SHIELD)
 			.canUse(player -> PlayerSpec.getPlayerSpec(player) == PlayerSpec.GUARDIAN);
 
 	private final double mShieldStunReduction;

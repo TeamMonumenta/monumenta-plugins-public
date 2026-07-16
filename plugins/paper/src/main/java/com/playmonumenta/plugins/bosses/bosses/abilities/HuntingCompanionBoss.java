@@ -78,7 +78,7 @@ public class HuntingCompanionBoss extends BossAbilityGroup {
 				NmsUtils.getVersionAdapter().setHuntingCompanion((Creature) mFox, target -> {
 					DamageUtils.damage(mPlayer, target, DamageEvent.DamageType.PROJECTILE_SKILL, mDamage, ClassAbility.HUNTING_COMPANION, true);
 
-					mCosmetic.onAttack(mFox.getWorld(), mFox.getLocation(), mPlayer, mFox);
+					mCosmetic.onAttack(mFox.getWorld(), mFox.getLocation(), mPlayer, mFox, target);
 				}, 3);
 			} catch (Exception e) {
 				MMLog.severe("Catch an exception while creating " + mFox.getName(), e);
@@ -270,7 +270,6 @@ public class HuntingCompanionBoss extends BossAbilityGroup {
 		World world = mFox.getWorld();
 		Location loc = LocationUtils.getHalfHeightLocation(mFox);
 
-		mCosmetic.onAttack(world, loc, mPlayer, mFox);
 		mCosmetic.onPounce(world, loc, mPlayer, mFox, 3);
 
 		List<LivingEntity> mobs = new Hitbox.SphereHitbox(loc, mPounceRadius).getHitMobs();

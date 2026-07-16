@@ -142,7 +142,7 @@ public class HuntingCompanionCS implements CosmeticSkill {
 
 	// On Attack
 
-	public void onAttack(World world, Location loc, Player player, LivingEntity summon) {
+	public void onAttack(World world, Location loc, Player player, LivingEntity summon, LivingEntity target) {
 		switch (summon.getType()) {
 			case FOX -> foxOnAttack(world, loc);
 			case AXOLOTL -> axolotlOnAttack(world, loc);
@@ -263,6 +263,11 @@ public class HuntingCompanionCS implements CosmeticSkill {
 		world.playSound(loc, Sound.ENTITY_BREEZE_LAND, 1f, 1f);
 		world.playSound(loc, Sound.ENTITY_PLAYER_BIG_FALL, 1.2f, 0.5f);
 		world.playSound(loc, Sound.ITEM_TRIDENT_RIPTIDE_1, 0.6f, 1.5f);
+		switch (summon.getType()) {
+			case FOX -> foxOnAttack(world, loc);
+			case AXOLOTL -> axolotlOnAttack(world, loc);
+			default -> striderOnAttack(world, loc);
+		}
 
 		new PPCircle(Particle.CLOUD, startLoc, radius - 0.25)
 			.ringMode(true)

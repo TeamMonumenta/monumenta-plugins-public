@@ -92,14 +92,30 @@ import com.playmonumenta.plugins.cosmetics.skills.rogue.swordsage.PrestigiousRon
 import com.playmonumenta.plugins.cosmetics.skills.rogue.swordsage.StarfireSpinCS;
 import com.playmonumenta.plugins.cosmetics.skills.rogue.swordsage.StellarDanceCS;
 import com.playmonumenta.plugins.cosmetics.skills.rogue.swordsage.TwistedRitualCS;
+import com.playmonumenta.plugins.cosmetics.skills.scout.BiotechnologicalMalwareInstallerCS;
+import com.playmonumenta.plugins.cosmetics.skills.scout.ChargeEngineCS;
 import com.playmonumenta.plugins.cosmetics.skills.scout.EverseeingEyeCS;
+import com.playmonumenta.plugins.cosmetics.skills.scout.FirewallCS;
+import com.playmonumenta.plugins.cosmetics.skills.scout.FissionGrenadeCS;
+import com.playmonumenta.plugins.cosmetics.skills.scout.GravitationalDestabilizer3000CS;
+import com.playmonumenta.plugins.cosmetics.skills.scout.HeatseekerMarkVICS;
 import com.playmonumenta.plugins.cosmetics.skills.scout.MandibleOfTheBeastCS;
+import com.playmonumenta.plugins.cosmetics.skills.scout.MountedArtilleryCS;
+import com.playmonumenta.plugins.cosmetics.skills.scout.RocketRainCS;
 import com.playmonumenta.plugins.cosmetics.skills.scout.TwistedCompanionCS;
+import com.playmonumenta.plugins.cosmetics.skills.scout.hunter.AetherCannonCS;
 import com.playmonumenta.plugins.cosmetics.skills.scout.hunter.FireworkStrikeCS;
+import com.playmonumenta.plugins.cosmetics.skills.scout.hunter.HunterExoskeletonCS;
+import com.playmonumenta.plugins.cosmetics.skills.scout.hunter.HyperchargedRailgunCS;
 import com.playmonumenta.plugins.cosmetics.skills.scout.hunter.PanBombCS;
 import com.playmonumenta.plugins.cosmetics.skills.scout.hunter.PrestigiousLockdownCS;
+import com.playmonumenta.plugins.cosmetics.skills.scout.hunter.SemiAutomaticMissileLauncherCS;
 import com.playmonumenta.plugins.cosmetics.skills.scout.ranger.ButterflyEffectCS;
+import com.playmonumenta.plugins.cosmetics.skills.scout.ranger.CopperGeargrinderCS;
 import com.playmonumenta.plugins.cosmetics.skills.scout.ranger.PrestigiousManeuverCS;
+import com.playmonumenta.plugins.cosmetics.skills.scout.ranger.RangerExoskeletonCS;
+import com.playmonumenta.plugins.cosmetics.skills.scout.ranger.TheDisintegratinatorCS;
+import com.playmonumenta.plugins.cosmetics.skills.scout.ranger.TurboJetpackCS;
 import com.playmonumenta.plugins.cosmetics.skills.scout.ranger.VerdantRazorCS;
 import com.playmonumenta.plugins.cosmetics.skills.shaman.AbyssalEffigyCS;
 import com.playmonumenta.plugins.cosmetics.skills.shaman.ChromaCascadeCS;
@@ -263,6 +279,24 @@ public class CosmeticSkills {
 		PanBombCS::new,
 		VerdantRazorCS::new,
 		MandibleOfTheBeastCS::new,
+
+		//Mechanized Scout
+		RocketRainCS::new,
+		HeatseekerMarkVICS::new,
+		BiotechnologicalMalwareInstallerCS::new,
+		GravitationalDestabilizer3000CS::new,
+		MountedArtilleryCS::new,
+		FissionGrenadeCS::new,
+		ChargeEngineCS::new,
+		FirewallCS::new,
+		HunterExoskeletonCS::new,
+		AetherCannonCS::new,
+		SemiAutomaticMissileLauncherCS::new,
+		HyperchargedRailgunCS::new,
+		RangerExoskeletonCS::new,
+		TheDisintegratinatorCS::new,
+		CopperGeargrinderCS::new,
+		TurboJetpackCS::new,
 
 		//Shaman
 		ChromaCascadeCS::new,

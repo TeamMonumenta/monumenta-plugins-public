@@ -30,7 +30,6 @@ import java.util.Map;
 import java.util.Set;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.AbstractArrow.PickupStatus;
 import org.bukkit.entity.Arrow;
@@ -165,7 +164,6 @@ public class Volley extends MultipleChargeAbility {
 		int fireticks = (projectile instanceof Arrow regularArrow) ? regularArrow.getFireTicks() : 0;
 		MetadataUtils.markThisTick(mPlugin, mPlayer, VOLLEY_METADATA);
 		mVolleyTime = tick;
-		mCosmetic.volleyEffect(mPlayer);
 
 		if (isEnhanced()) {
 			Effect firstMultishot = new MultishotEffect(getModifiedCooldown(), mMultishotLevel, true).deleteOnAbilityUpdate(true);
@@ -176,6 +174,7 @@ public class Volley extends MultipleChargeAbility {
 
 		List<Projectile> projectiles
 			= EntityUtils.spawnVolley(mPlayer, mArrows, arrowSpeed, 8, projectile.getType());
+		mCosmetic.volleyEffect(mPlayer, projectiles);
 
 		int piercing = (projectile instanceof AbstractArrow) ? ((AbstractArrow) projectile).getPierceLevel() + (int) CharmManager.getLevel(mPlayer, CHARM_PIERCING) : 0;
 
@@ -201,7 +200,7 @@ public class Volley extends MultipleChargeAbility {
 			ProjectileLaunchEvent event = new ProjectileLaunchEvent(proj);
 			Bukkit.getPluginManager().callEvent(event);
 
-			mPlugin.mProjectileEffectTimers.addEntity(proj, Particle.SMOKE_NORMAL);
+			mPlugin.mProjectileEffectTimers.addEntity(proj, mCosmetic.trailParticle());
 		}
 
 		// We can't just use arrow.remove() because that cancels the event and refunds the arrow

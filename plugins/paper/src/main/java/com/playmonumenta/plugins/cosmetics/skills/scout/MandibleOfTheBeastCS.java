@@ -53,7 +53,7 @@ public class MandibleOfTheBeastCS extends SteelTrapCS implements IntruderCS {
 	}
 
 	@Override
-	public SteelTrap.Trap.Displays getBlockDisplayTrap(World world, Location loc) {
+	public SteelTrap.Trap.Displays getBlockDisplayTrap(World world, Location loc, boolean isEnhanced) {
 		BlockDisplay tnt = world.spawn(loc, BlockDisplay.class, itemDisplay -> {
 			itemDisplay.setBlock(Material.RED_CANDLE.createBlockData());
 			itemDisplay.setTransformation(new Transformation(
@@ -80,8 +80,8 @@ public class MandibleOfTheBeastCS extends SteelTrapCS implements IntruderCS {
 	}
 
 	@Override
-	public SteelTrap.Trap.Displays getUnderwaterBlockDisplayTrap(World world, Location loc) {
-		return getBlockDisplayTrap(world, loc);
+	public SteelTrap.Trap.Displays getUnderwaterBlockDisplayTrap(World world, Location loc, boolean isEnhanced) {
+		return getBlockDisplayTrap(world, loc, isEnhanced);
 	}
 
 	@Override
@@ -147,7 +147,7 @@ public class MandibleOfTheBeastCS extends SteelTrapCS implements IntruderCS {
 	}
 
 	@Override
-	public void trapPrimed(World world, Player player, Location loc, double triggerRadius, double explosionRadius) {
+	public void trapPrimed(World world, Player player, Location loc, SteelTrap.Trap.Displays trap, double triggerRadius, double explosionRadius) {
 		world.playSound(loc, Sound.ENTITY_WARDEN_ATTACK_IMPACT, SoundCategory.PLAYERS, 1.2f, 1.0f);
 		world.playSound(loc, Sound.ENTITY_WARDEN_ATTACK_IMPACT, SoundCategory.PLAYERS, 1.5f, 0.5f);
 		world.playSound(loc, Sound.ENTITY_WOLF_GROWL, SoundCategory.PLAYERS, 0.8f, 0.8f, 180);
@@ -178,7 +178,7 @@ public class MandibleOfTheBeastCS extends SteelTrapCS implements IntruderCS {
 	}
 
 	@Override
-	public void trapExplode(World world, Player player, Location loc, double triggerRadius, double explosionRadius) {
+	public void trapExplode(World world, Player player, Location loc, SteelTrap.Trap.Displays trap, double triggerRadius, double explosionRadius) {
 		world.playSound(loc, Sound.ENTITY_EVOKER_FANGS_ATTACK, SoundCategory.PLAYERS, 1.3f, 0.8f);
 		world.playSound(loc, Sound.ENTITY_EVOKER_FANGS_ATTACK, SoundCategory.PLAYERS, 1.3f, 1.0f);
 		world.playSound(loc, Sound.ENTITY_WARDEN_ATTACK_IMPACT, SoundCategory.PLAYERS, 1.5f, 0.9f);
@@ -209,7 +209,7 @@ public class MandibleOfTheBeastCS extends SteelTrapCS implements IntruderCS {
 	}
 
 	@Override
-	public void trapDespawn(World world, Player player, Location loc) {
+	public void trapDespawn(World world, Player player, Location loc, SteelTrap.Trap.Displays trap) {
 		world.playSound(loc, Sound.ENTITY_PLAYER_BURP, 1.5f, 0.8f);
 		world.playSound(loc, Sound.BLOCK_HONEY_BLOCK_BREAK, 1.0f, 0.6f);
 		new PartialParticle(Particle.EXPLOSION_NORMAL, loc)

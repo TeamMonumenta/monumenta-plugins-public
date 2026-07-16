@@ -129,6 +129,7 @@ public class TelekinesisCS extends EtherealAscensionCS {
 		Location loc = player.getLocation().add(0, 2.5, 0);
 		ItemDisplay display = loc.getWorld().spawn(loc, ItemDisplay.class);
 		display.setItemStack(DisplayEntityUtils.generateRPItem(Material.TUFF, "Telekinesis Boulder"));
+		display.setTeleportDuration(1);
 		EntityUtils.setRemoveEntityOnUnload(display);
 		player.addPassenger(display);
 		GlowingManager.startGlowing(display, Color.fromRGB(0, 180, 180), -1, 0, p -> p == player);

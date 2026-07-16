@@ -298,13 +298,13 @@ public class GaleShot extends Ability implements AbilityWithChargesOrStacks, Abi
 					}
 				}, 1);
 			}
-			return false;
+			return true;
 		}
 
 		if (ability == null
 			|| ability.equals(ClassAbility.GALE_SHOT)
 			|| ability.equals(ClassAbility.SWIFTNESS)) {
-			return false;
+			return true;
 		}
 
 		if (++mAbilityCount >= mAbilityRequirement) {
@@ -316,7 +316,7 @@ public class GaleShot extends Ability implements AbilityWithChargesOrStacks, Abi
 		}
 		updateAbility();
 
-		return false;
+		return true;
 	}
 
 

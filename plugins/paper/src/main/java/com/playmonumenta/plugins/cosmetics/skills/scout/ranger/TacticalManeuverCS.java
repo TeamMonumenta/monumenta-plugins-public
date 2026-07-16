@@ -33,6 +33,10 @@ public class TacticalManeuverCS implements CosmeticSkill {
 		new PartialParticle(Particle.CLOUD, loc, 20, 0.25, 0.1, 0.25, 0.125).spawnAsPlayerActive(mPlayer);
 	}
 
+	public void maneuverLandEffect(World world, Player player) {
+
+	}
+
 	public void maneuverTickEffect(Player mPlayer) {
 		new PartialParticle(Particle.SMOKE_NORMAL, mPlayer.getLocation(), 5, 0.25, 0.1, 0.25, 0.1).spawnAsPlayerActive(mPlayer);
 	}
@@ -49,7 +53,7 @@ public class TacticalManeuverCS implements CosmeticSkill {
 			.spawnAsPlayerActive(player);
 	}
 
-	public void maneuverRefresh(World world, Player player, Location loc) {
+	public void maneuverRefresh(World world, Player player, LivingEntity entity, Location loc) {
 		player.playSound(loc, Sound.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 2f, 2f);
 		player.playSound(loc, Sound.ENTITY_BAT_TAKEOFF, SoundCategory.PLAYERS, 1f, 1f);
 

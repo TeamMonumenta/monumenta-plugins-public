@@ -21,6 +21,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.Style;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
@@ -61,6 +62,7 @@ public class Bloodlust extends Ability implements AbilityWithChargesOrStacks {
 			.hotbarName("Bl")
 			.linkedSpell(ClassAbility.BLOODLUST)
 			.description(getDescription())
+			.displayItem(Material.REDSTONE)
 			.canUse(player -> PlayerSpec.getPlayerSpec(player) == PlayerSpec.BERSERKER);
 
 	public Bloodlust(Plugin plugin, Player player) {

@@ -36,7 +36,7 @@ public class SteelTrapCS implements CosmeticSkill {
 		return Material.TNT;
 	}
 
-	public SteelTrap.Trap.Displays getBlockDisplayTrap(World world, Location loc) {
+	public SteelTrap.Trap.Displays getBlockDisplayTrap(World world, Location loc, boolean isEnhanced) {
 		BlockDisplay center = world.spawn(loc, BlockDisplay.class);
 		center.setBlock(Material.IRON_TRAPDOOR.createBlockData());
 		center.setBrightness(new Display.Brightness(15, 15));
@@ -65,7 +65,7 @@ public class SteelTrapCS implements CosmeticSkill {
 		return SteelTrap.Trap.Displays.of(center, tnt);
 	}
 
-	public SteelTrap.Trap.Displays getUnderwaterBlockDisplayTrap(World world, Location loc) {
+	public SteelTrap.Trap.Displays getUnderwaterBlockDisplayTrap(World world, Location loc, boolean isEnhanced) {
 		BlockDisplay center = world.spawn(loc, BlockDisplay.class);
 		center.setBlock(Material.COBWEB.createBlockData());
 		center.setBrightness(new Display.Brightness(15, 15));
@@ -142,7 +142,7 @@ public class SteelTrapCS implements CosmeticSkill {
 
 	}
 
-	public void trapPrimed(World world, Player player, Location loc, double triggerRadius, double explosionRadius) {
+	public void trapPrimed(World world, Player player, Location loc, SteelTrap.Trap.Displays trap, double triggerRadius, double explosionRadius) {
 		new PPCircle(Particle.SMOKE_NORMAL, loc, 0.5)
 			.rotateDelta(true)
 			.directionalMode(true)
@@ -177,7 +177,7 @@ public class SteelTrapCS implements CosmeticSkill {
 		}
 	}
 
-	public void trapExplode(World world, Player player, Location loc, double triggerRadius, double explosionRadius) {
+	public void trapExplode(World world, Player player, Location loc, SteelTrap.Trap.Displays trap, double triggerRadius, double explosionRadius) {
 		new PartialParticle(Particle.EXPLOSION_LARGE, loc, 3, 0.15, 0.15, 0.15).spawnAsPlayerActive(player);
 		new PartialParticle(Particle.SMOKE_LARGE, loc, 35, 0.15, 0.15, 0.15, 0.3).spawnAsPlayerActive(player);
 
@@ -203,7 +203,7 @@ public class SteelTrapCS implements CosmeticSkill {
 			.spawnAsPlayerActive(player);
 	}
 
-	public void trapDespawn(World world, Player player, Location loc) {
+	public void trapDespawn(World world, Player player, Location loc, SteelTrap.Trap.Displays trap) {
 		world.playSound(loc, Sound.ENTITY_HORSE_SADDLE, 1.5f, 0.65f);
 
 		new PPCircle(Particle.CLOUD, loc, 2.5)

@@ -188,6 +188,7 @@ public class Lockdown extends Ability implements AbilityWithChargesOrStacks, Abi
 			showChargesMessage();
 			ClientModHandler.updateAbility(mPlayer, ClassAbility.LOCKDOWN);
 			createLockdownRunnable();
+			mCosmetic.lockdownInitiate(mPlayer, mInitialChargeTime);
 		}
 
 		mPlugin.mEffectManager.addEffect(mPlayer, LOADING_NAME, new Aesthetics(chargeTime,
@@ -225,7 +226,6 @@ public class Lockdown extends Ability implements AbilityWithChargesOrStacks, Abi
 		Vector dir = NmsUtils.getVersionAdapter().getActualDirection(mPlayer);
 
 		World world = loc.getWorld();
-		mCosmetic.lockdownShoot(mPlugin, mPlayer, loc);
 
 		List<LivingEntity> struckMobs = new ArrayList<>();
 
@@ -252,6 +252,7 @@ public class Lockdown extends Ability implements AbilityWithChargesOrStacks, Abi
 		Location endLoc = result == null ?
 			loc.clone().add(dir.multiply(mDistance)) :
 			result.getHitPosition().toLocation(world);
+		mCosmetic.lockdownShoot(mPlugin, mPlayer, loc, endLoc);
 
 		hitStruckMobs(struckMobs);
 

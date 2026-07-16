@@ -38,7 +38,7 @@ public class LockdownCS implements CosmeticSkill {
 		return Material.BLAZE_POWDER;
 	}
 
-	public void lockdownShoot(Plugin plugin, Player player, Location loc) {
+	public void lockdownShoot(Plugin plugin, Player player, Location loc, Location endLoc) {
 		World world = player.getWorld();
 		new PartialParticle(Particle.CRIT, loc.clone().add(player.getLocation().getDirection()), 15, 0, 0, 0, 0.6f).spawnAsPlayerActive(player);
 		new PartialParticle(Particle.CRIT_MAGIC, loc.clone().add(player.getLocation().getDirection()), 15, 0, 0, 0, 0.6f).spawnAsPlayerActive(player);
@@ -177,6 +177,10 @@ public class LockdownCS implements CosmeticSkill {
 			.distanceFalloff(16)
 			.extra(99999999)
 			.spawnAsPlayerPassive(player);
+	}
+
+	public void lockdownInitiate(Player player, int initialChargeTime) {
+
 	}
 
 	public void lockdownCharging(Player player, double progress) {

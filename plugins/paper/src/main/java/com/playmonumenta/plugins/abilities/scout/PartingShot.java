@@ -31,6 +31,7 @@ import com.playmonumenta.plugins.utils.PlayerUtils;
 import com.playmonumenta.plugins.utils.ScoreboardUtils;
 import com.playmonumenta.plugins.utils.ZoneUtils;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Objects;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.Style;
@@ -240,7 +241,7 @@ public class PartingShot extends Ability implements AbilityWithDuration {
 		event.setCancelled(true);
 		updateAbility();
 		doPartingAbility();
-		mCosmetic.dodge(world, mPlayer, loc);
+		mCosmetic.dodge(world, mPlayer, loc, mPartingRadius);
 		putOnCooldown();
 	}
 
@@ -371,10 +372,9 @@ public class PartingShot extends Ability implements AbilityWithDuration {
 			MovementUtils.knockAway(loc, e, 0.5f, 0.3f);
 		}
 
-		mCosmetic.revealStart(loc.getWorld(), mPlayer, loc, mRevealRadius);
-		new Hitbox.SphereHitbox(loc, mRevealRadius)
-			.getHitMobs()
-			.forEach(this::enhancementMark);
+		List<LivingEntity> mobs = new Hitbox.SphereHitbox(loc, mRevealRadius).getHitMobs();
+		mCosmetic.revealStart(loc.getWorld(), mPlayer, loc, mRevealRadius, mobs);
+		mobs.forEach(this::enhancementMark);
 	}
 
 	private void enhancementMark(LivingEntity mob) {

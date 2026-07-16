@@ -46,7 +46,7 @@ public class PrestigiousLockdownCS extends LockdownCS implements PrestigeCS {
 	}
 
 	@Override
-	public void lockdownShoot(Plugin plugin, Player player, Location loc) {
+	public void lockdownShoot(Plugin plugin, Player player, Location loc, Location endLoc) {
 		World world = player.getWorld();
 
 		new PartialParticle(Particle.END_ROD, loc.clone().add(player.getLocation().getDirection()), 15, 0, 0, 0, 0.6f).spawnAsPlayerActive(player);

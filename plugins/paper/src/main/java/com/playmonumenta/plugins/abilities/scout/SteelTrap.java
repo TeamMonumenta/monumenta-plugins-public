@@ -263,7 +263,7 @@ public class SteelTrap extends Ability implements AbilityWithChargesOrStacks {
 
 					if (!mPrimed && mLandingTime != NOT_LANDED) {
 						if (currTick - mLandingTime >= mPrimingDuration) {
-							mCosmetic.trapPrimed(mWorld, mPlayer, mCenter, mTriggerRadius, mRadius);
+							mCosmetic.trapPrimed(mWorld, mPlayer, mCenter, mTrapDisplays, mTriggerRadius, mRadius);
 							mPrimed = true;
 							addToMap();
 						} else {
@@ -314,7 +314,7 @@ public class SteelTrap extends Ability implements AbilityWithChargesOrStacks {
 									}
 								}
 							}
-							mCosmetic.trapExplode(mWorld, mPlayer, mCenter, mTriggerRadius, mRadius);
+							mCosmetic.trapExplode(mWorld, mPlayer, mCenter, mTrapDisplays, mTriggerRadius, mRadius);
 							this.cancel();
 							return;
 						}
@@ -327,7 +327,7 @@ public class SteelTrap extends Ability implements AbilityWithChargesOrStacks {
 					boolean hasLanded = mLandingTime != NOT_LANDED && mTicks > mTrapDuration;
 					if (hasLanded || hasNotLanded) {
 						if (hasLanded) {
-							mCosmetic.trapDespawn(mWorld, mPlayer, mCenter);
+							mCosmetic.trapDespawn(mWorld, mPlayer, mCenter, mTrapDisplays);
 						}
 						this.cancel();
 						return;
@@ -392,10 +392,10 @@ public class SteelTrap extends Ability implements AbilityWithChargesOrStacks {
 		boolean isUnderwater = mPlayer.isUnderWater();
 
 		if (isUnderwater) {
-			trapDisplays = mCosmetic.getUnderwaterBlockDisplayTrap(mPlayer.getWorld(), unrotatedLoc);
+			trapDisplays = mCosmetic.getUnderwaterBlockDisplayTrap(mPlayer.getWorld(), unrotatedLoc, isEnhanced());
 			physicsItem.setGravity(false);
 		} else {
-			trapDisplays = mCosmetic.getBlockDisplayTrap(mPlayer.getWorld(), unrotatedLoc);
+			trapDisplays = mCosmetic.getBlockDisplayTrap(mPlayer.getWorld(), unrotatedLoc, isEnhanced());
 		}
 
 		for (Display display : trapDisplays.getDisplays()) {

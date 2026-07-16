@@ -5,6 +5,7 @@ import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkill;
 import com.playmonumenta.plugins.particle.PartialParticle;
 import com.playmonumenta.plugins.utils.FastUtils;
 import com.playmonumenta.plugins.utils.LocationUtils;
+import java.util.List;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -13,6 +14,7 @@ import org.bukkit.SoundCategory;
 import org.bukkit.World;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.util.Vector;
 
 public class VolleyCS implements CosmeticSkill {
@@ -27,7 +29,7 @@ public class VolleyCS implements CosmeticSkill {
 		return Material.ARROW;
 	}
 
-	public void volleyEffect(Player player) {
+	public void volleyEffect(Player player, List<Projectile> projectiles) {
 		World world = player.getWorld();
 		world.playSound(player.getLocation(), Sound.ENTITY_ARROW_SHOOT, SoundCategory.PLAYERS, 1, 0.75f);
 		world.playSound(player.getLocation(), Sound.ENTITY_ARROW_SHOOT, SoundCategory.PLAYERS, 1, 1f);
@@ -55,6 +57,10 @@ public class VolleyCS implements CosmeticSkill {
 					.spawnAsPlayerActive(player);
 			}
 		}
+	}
+
+	public Particle trailParticle() {
+		return Particle.SMOKE_NORMAL;
 	}
 
 	public void volleyHit(Player player, LivingEntity enemy) {

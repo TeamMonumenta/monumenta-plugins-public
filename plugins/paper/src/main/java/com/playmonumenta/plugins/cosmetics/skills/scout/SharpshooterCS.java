@@ -7,6 +7,7 @@ import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 
 public class SharpshooterCS implements CosmeticSkill {
 
@@ -20,11 +21,14 @@ public class SharpshooterCS implements CosmeticSkill {
 		return Material.TARGET;
 	}
 
+	public void onShoot(Projectile proj, Player player) {
+
+	}
+
 	public void hitEffect(Player player, LivingEntity enemy) {
 		player.playSound(enemy.getLocation(), Sound.ENTITY_ARROW_HIT, SoundCategory.PLAYERS, 0.6f, 1.4f);
 		player.playSound(enemy.getLocation(), Sound.ITEM_TRIDENT_HIT, SoundCategory.PLAYERS, 0.6f, 0.8f);
 		player.playSound(enemy.getLocation(), Sound.ENTITY_BLAZE_HURT, SoundCategory.PLAYERS, 0.6f, 2f);
-
 	}
 
 	public void arrowSave(Player player) {
@@ -32,6 +36,10 @@ public class SharpshooterCS implements CosmeticSkill {
 	}
 
 	public void stackCount(Player player, int stacks) {
+
+	}
+
+	public void invalidate() {
 
 	}
 }

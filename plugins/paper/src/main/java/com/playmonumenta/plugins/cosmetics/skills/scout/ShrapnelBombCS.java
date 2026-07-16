@@ -42,8 +42,7 @@ public class ShrapnelBombCS implements CosmeticSkill {
 		return Material.STONE_SWORD;
 	}
 
-	@Override
-	public String getName() {
+	public String getBombName() {
 		return "Shrapnel Bomb";
 	}
 
@@ -55,7 +54,8 @@ public class ShrapnelBombCS implements CosmeticSkill {
 		world.playSound(loc, Sound.ITEM_SPYGLASS_USE, SoundCategory.PLAYERS, 1f, 1f);
 	}
 
-	public void bombTick(World world, Player player, Projectile bomb) {
+	public void bombTick(World world, Player player, Projectile bomb, int tick) {
+
 	}
 
 	public Particle getParticle() {

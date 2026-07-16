@@ -32,6 +32,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
+import org.jetbrains.annotations.Nullable;
 
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
@@ -82,6 +83,8 @@ public class TacticalManeuver extends MultipleChargeAbility {
 	private int mLastCastTicks = 0;
 	private final TacticalManeuverCS mCosmetic;
 
+	private @Nullable BukkitRunnable mManeuverRunnable = null;
+
 	public TacticalManeuver(Plugin plugin, Player player) {
 		super(plugin, player, INFO);
 		mMaxCharges = MAX_CHARGES + (int) CharmManager.getLevel(mPlayer, CHARM_CHARGES);
@@ -116,17 +119,24 @@ public class TacticalManeuver extends MultipleChargeAbility {
 		mCosmetic.maneuverStartEffect(world, mPlayer, dir);
 		mPlayer.setVelocity(dir.setY(dir.getY() * 0.5 + 0.4));
 
-		cancelOnDeath(new BukkitRunnable() {
+		if (mManeuverRunnable != null) {
+			mManeuverRunnable.cancel();
+		}
+		mManeuverRunnable = new BukkitRunnable() {
 			int mTicks = 0;
 
 			@Override
 			public void run() {
-				// Needs the 5 tick delay since being close to the ground will cancel the runnable
-				if ((mTicks > 5 && PlayerUtils.isOnGroundOrMountIsOnGround(mPlayer))
-					|| mPlayer.isDead()
+				if (mPlayer.isDead()
 					|| !mPlayer.isOnline()
 					|| !LocUtil.isLoaded(mPlayer.getLocation())
 					|| mTicks > 30 * Constants.TICKS_PER_SECOND) {
+					this.cancel();
+					return;
+				}
+				// Needs the 5 tick delay since being close to the ground will cancel the runnable
+				if (mTicks > 5 && PlayerUtils.isOnGroundOrMountIsOnGround(mPlayer)) {
+					mCosmetic.maneuverLandEffect(world, mPlayer);
 					this.cancel();
 					return;
 				}
@@ -169,7 +179,8 @@ public class TacticalManeuver extends MultipleChargeAbility {
 
 				mTicks++;
 			}
-		}.runTaskTimer(mPlugin, 0, 1));
+		};
+		cancelOnDeath(mManeuverRunnable.runTaskTimer(mPlugin, 0, 1));
 		return true;
 	}
 
@@ -185,7 +196,7 @@ public class TacticalManeuver extends MultipleChargeAbility {
 				if (mStruckMobs.contains(event.getEntity())) {
 					mStruckMobs.clear();
 					mPlugin.mTimers.updateCooldownPercent(mPlayer, ClassAbility.TACTICAL_MANEUVER, mCooldownReduction);
-					mCosmetic.maneuverRefresh(mPlayer.getWorld(), mPlayer, mPlayer.getLocation());
+					mCosmetic.maneuverRefresh(mPlayer.getWorld(), mPlayer, event.getEntity(), mPlayer.getLocation());
 				}
 			}
 

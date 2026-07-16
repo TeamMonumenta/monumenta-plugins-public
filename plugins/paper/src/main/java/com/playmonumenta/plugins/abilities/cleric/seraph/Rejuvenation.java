@@ -5,10 +5,12 @@ import com.playmonumenta.plugins.abilities.Ability;
 import com.playmonumenta.plugins.abilities.AbilityInfo;
 import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
+import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.classes.PlayerSpec;
 import com.playmonumenta.plugins.effects.RejuvenationHealing;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.utils.PlayerUtils;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
 import static com.playmonumenta.plugins.Constants.TICKS_PER_SECOND;
@@ -28,7 +30,9 @@ public class Rejuvenation extends Ability {
 
 	public static final AbilityInfo<Rejuvenation> INFO =
 		new AbilityInfo<>(Rejuvenation.class, "Rejuvenation", Rejuvenation::new)
+			.linkedSpell(ClassAbility.REJUVENATION)
 			.description(getDescription())
+			.displayItem(Material.GOLDEN_APPLE)
 			.canUse(x -> PlayerSpec.getPlayerSpec(x) == PlayerSpec.SERAPH);
 
 	private final double mRadius;

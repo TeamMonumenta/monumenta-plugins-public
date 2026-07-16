@@ -79,6 +79,7 @@ public enum ClassAbility {
 	CRUSADE("Crusade"),
 
 	// Seraph
+	REJUVENATION("Rejuvenation"),
 	ETHEREAL_ASCENSION("Ethereal Ascension"),
 	HALLOWED_BEAM("Hallowed Beam"),
 	KEEPER_VIRTUE("Keeper Virtue"),
@@ -86,6 +87,7 @@ public enum ClassAbility {
 	KEEPER_VIRTUE_SHIELDING("Keeper Virtue Shielding Flare"),
 
 	// Paladin
+	UNWAVERING("Unwavering"),
 	CHOIR_BELLS("Choir Bells"),
 	HOLY_JAVELIN("Holy Javelin"),
 	LUMINOUS_INFUSION("Luminous Infusion"),
@@ -101,11 +103,13 @@ public enum ClassAbility {
 	STEEL_TRAP("Steel Trap"),
 
 	// Hunter
+	DEADEYE("Deadeye"),
 	PREDATOR_STRIKE("Predator Strike"),
 	QUIVER_STORM("Quiver Storm"),
 	LOCKDOWN("Lockdown"),
 
 	// Ranger
+	ELUSIVE("Elusive"),
 	TACTICAL_MANEUVER("Tactical Maneuver"),
 	GALE_SHOT("Gale Shot"),
 	RENDING_RAZOR("Rending Razor"),

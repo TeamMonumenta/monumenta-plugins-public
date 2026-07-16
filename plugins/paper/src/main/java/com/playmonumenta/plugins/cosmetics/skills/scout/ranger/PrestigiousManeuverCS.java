@@ -133,7 +133,7 @@ public class PrestigiousManeuverCS extends TacticalManeuverCS implements Prestig
 	}
 
 	@Override
-	public void maneuverRefresh(World world, Player player, Location loc) {
+	public void maneuverRefresh(World world, Player player, LivingEntity entity, Location loc) {
 		player.playSound(loc, Sound.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 2f, 2f);
 		player.playSound(loc, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, SoundCategory.PLAYERS, 1f, 2f);
 

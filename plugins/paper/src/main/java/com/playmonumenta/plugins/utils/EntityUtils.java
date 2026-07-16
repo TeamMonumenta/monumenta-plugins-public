@@ -600,7 +600,6 @@ public class EntityUtils {
 		return projectile;
 	}
 
-
 	public static List<Projectile> spawnVolley(LivingEntity player, int numProjectiles, float speed, double spacing, EntityType projectileType) {
 		List<Projectile> projectiles = new ArrayList<>();
 

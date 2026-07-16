@@ -19,6 +19,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.FallingBlock;
 import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.Projectile;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -551,4 +552,43 @@ public class DisplayEntityUtils {
 		textDisplay.setBackgroundColor(backgroundColor);
 	}
 
+	@FunctionalInterface
+	public interface DisguisedProjectileEffect {
+		void run(Location loc, int tick);
+	}
+
+	public static void disguiseProjectile(Projectile proj, ItemStack item, Vector3f scale, Vector3f translation, Quaternionf rotation, DisguisedProjectileEffect effect) {
+		proj.setVisibleByDefault(false);
+
+		ItemDisplay display = proj.getWorld().spawn(proj.getLocation(), ItemDisplay.class);
+		display.setItemStack(item);
+		EntityUtils.setRemoveEntityOnUnload(display);
+		Transformation transform = display.getTransformation();
+		transform.getScale().set(scale);
+		transform.getTranslation().set(translation);
+		transform.getLeftRotation().set(rotation);
+		display.setTransformation(transform);
+		display.setTeleportDuration(1);
+		new BukkitRunnable() {
+			int mTicks = 0;
+
+			@Override
+			public void run() {
+				if (!proj.isValid() || !LocationUtils.isLoaded(proj.getLocation())) {
+					display.remove();
+					cancel();
+				} else {
+					Location l = proj.getLocation();
+					if (proj.getVelocity().length() > 0 && !proj.isOnGround()) {
+						l.setDirection(proj.getVelocity());
+						effect.run(l, mTicks);
+					} else {
+						l.setDirection(display.getLocation().getDirection());
+					}
+					display.teleport(l);
+				}
+				mTicks++;
+			}
+		}.runTaskTimer(Plugin.getInstance(), 0, 1);
+	}
 }

@@ -21,6 +21,7 @@ import com.playmonumenta.plugins.itemstats.enums.AttributeType;
 import com.playmonumenta.plugins.itemstats.enums.EnchantmentType;
 import com.playmonumenta.plugins.listeners.DamageListener;
 import com.playmonumenta.plugins.network.ClientModHandler;
+import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.FastUtils;
 import com.playmonumenta.plugins.utils.ItemStatUtils;
@@ -80,6 +81,7 @@ public class Sharpshooter extends Ability implements AbilityWithChargesOrStacks 
 
 	public static final AbilityInfo<Sharpshooter> INFO =
 		new AbilityInfo<>(Sharpshooter.class, "Sharpshooter", Sharpshooter::new)
+			.linkedSpell(ClassAbility.SHARPSHOOTER)
 			.scoreboardId("Sharpshooter")
 			.shorthandName("Ss")
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
@@ -133,6 +135,9 @@ public class Sharpshooter extends Ability implements AbilityWithChargesOrStacks 
 	@Override
 	public boolean playerShotProjectileEvent(Projectile projectile) {
 		trackArrow(projectile);
+		if (!projectile.hasMetadata(GaleShot.GALE_SHOT_PROJECTILE_METAKEY) && !AbilityUtils.isVolley(mPlayer, projectile) && !projectile.hasMetadata(QuiverStorm.ARROW_METADATA)) {
+			mCosmetic.onShoot(projectile, mPlayer);
+		}
 		return true;
 	}
 
@@ -244,6 +249,7 @@ public class Sharpshooter extends Ability implements AbilityWithChargesOrStacks 
 			if (mTicksToStackDecay <= 0) {
 				mTicksToStackDecay = mDecayTime;
 				mStacks--;
+				mCosmetic.stackCount(mPlayer, mStacks);
 				showChargesMessage();
 				ClientModHandler.updateAbility(mPlayer, this);
 			}
@@ -287,15 +293,22 @@ public class Sharpshooter extends Ability implements AbilityWithChargesOrStacks 
 		return true;
 	}
 
+	@Override
+	public void invalidate() {
+		mCosmetic.invalidate();
+	}
+
 	public void addStacks(int stackGain) {
 		mTicksToStackDecay = mDecayTime;
 		mStacks = Math.min(mStacks + stackGain + (int) CharmManager.getLevel(mPlayer, CHARM_HIT), mMaxStacks);
+		mCosmetic.stackCount(mPlayer, mStacks);
 		showChargesMessage();
 		ClientModHandler.updateAbility(mPlayer, this);
 	}
 
 	public void miss() {
 		mStacks = Math.max(mStacks - mMissPenalty, 0);
+		mCosmetic.stackCount(mPlayer, mStacks);
 		showChargesMessage();
 		ClientModHandler.updateAbility(mPlayer, this);
 	}

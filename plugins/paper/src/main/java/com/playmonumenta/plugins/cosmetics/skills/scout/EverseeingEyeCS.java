@@ -62,7 +62,7 @@ public class EverseeingEyeCS extends PartingShotCS implements SanguineCS {
 	}
 
 	@Override
-	public void dodge(World world, Player player, Location loc) {
+	public void dodge(World world, Player player, Location loc, double radius) {
 		world.playSound(loc, Sound.ENTITY_ALLAY_DEATH, SoundCategory.PLAYERS, 0.6f, 0.8f);
 		world.playSound(loc, Sound.AMBIENT_CRIMSON_FOREST_MOOD, SoundCategory.PLAYERS, 4f, 2f);
 		world.playSound(loc, Sound.BLOCK_RESPAWN_ANCHOR_SET_SPAWN, SoundCategory.PLAYERS, 1.4f, 0.8f);
@@ -217,7 +217,7 @@ public class EverseeingEyeCS extends PartingShotCS implements SanguineCS {
 	}
 
 	@Override
-	public void revealStart(World world, Player player, Location loc, double radius) {
+	public void revealStart(World world, Player player, Location loc, double radius, List<LivingEntity> mobs) {
 		world.playSound(loc, Sound.AMBIENT_WARPED_FOREST_ADDITIONS, SoundCategory.HOSTILE, 1.5f, 2f);
 		world.playSound(loc, Sound.ENTITY_ENDER_DRAGON_FLAP, SoundCategory.PLAYERS, 1.6f, 0.6f);
 		world.playSound(loc, Sound.ENTITY_ZOMBIE_HORSE_DEATH, SoundCategory.PLAYERS, 1.0f, 1.2f);

@@ -37,14 +37,7 @@ public class QuiverStormCS implements CosmeticSkill {
 		}
 	}
 
-	public void arrowLevel2Hit(Player player) {
-		player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_CRIT, 0.5f, 1.5f);
-		player.playSound(player.getLocation(), Sound.ITEM_TRIDENT_HIT, 0.6f, 1.2f);
-		player.playSound(player.getLocation(), Sound.ENTITY_ARROW_HIT_PLAYER, 0.2f, 1.3f);
-
-	}
-
-	public void arrowEffect(Plugin plugin, Projectile proj) {
+	public void arrowEffect(Plugin plugin, Projectile proj, Player player, int extraArrows) {
 		plugin.mProjectileEffectTimers.addEntity(proj, Particle.WAX_OFF);
 	}
 }

@@ -159,13 +159,25 @@ public class ShrapnelBomb extends Ability {
 
 		final ItemStatManager.PlayerItemStats playerItemStats = Plugin.getInstance().mItemStatManager.getPlayerItemStatsCopy(mPlayer);
 
-		Projectile bomb = AbilityUtils.spawnAbilitySnowball(mPlugin, mPlayer, mPlayer.getWorld(), mVelocity, mCosmetic.getName(), mCosmetic.getParticle());
+		Projectile bomb = AbilityUtils.spawnAbilitySnowball(mPlugin, mPlayer, mPlayer.getWorld(), mVelocity, mCosmetic.getBombName(), mCosmetic.getParticle());
 
 		PROJECTILE_MAP.put(bomb, playerItemStats);
 
 		mCosmetic.modify(bomb, mPlayer, mPlugin);
 		mCosmetic.bombShoot(mPlayer.getWorld(), mPlayer);
-		mCosmetic.bombTick(mPlayer.getWorld(), mPlayer, bomb);
+		new BukkitRunnable() {
+			int mTicks = 0;
+
+			@Override
+			public void run() {
+				if (bomb.isValid()) {
+					mCosmetic.bombTick(mPlayer.getWorld(), mPlayer, bomb, mTicks);
+					mTicks++;
+				} else {
+					cancel();
+				}
+			}
+		}.runTaskTimer(mPlugin, 0, 1);
 
 		putOnCooldown();
 

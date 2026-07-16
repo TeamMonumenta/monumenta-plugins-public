@@ -7,7 +7,10 @@ import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.classes.PlayerSpec;
+import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
+import com.playmonumenta.plugins.cosmetics.skills.scout.hunter.DeadeyeCS;
 import com.playmonumenta.plugins.events.DamageEvent;
+import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
@@ -20,16 +23,20 @@ public class Deadeye extends Ability {
 
 	public static final AbilityInfo<Deadeye> INFO =
 		new AbilityInfo<>(Deadeye.class, "Deadeye", Deadeye::new)
+			.linkedSpell(ClassAbility.DEADEYE)
 			.description(getDescription())
+			.displayItem(Material.FERMENTED_SPIDER_EYE)
 			.canUse(player -> PlayerSpec.getPlayerSpec(player) == PlayerSpec.HUNTER);
 
 	private final double mDamageBonusPerBlock;
 	private final int mMaxDistance;
+	private final DeadeyeCS mCosmetic;
 
 	public Deadeye(Plugin plugin, Player player) {
 		super(plugin, player, INFO);
 		mDamageBonusPerBlock = DAMAGE_BONUS;
 		mMaxDistance = MAX_DISTANCE;
+		mCosmetic = CosmeticSkills.getPlayerCosmeticSkill(mPlayer, new DeadeyeCS());
 	}
 
 	@Override
@@ -46,6 +53,16 @@ public class Deadeye extends Ability {
 		event.updateDamageWithMultiplier(dmgBoost, DamageEvent.DamageType.getAllProjectileTypes());
 
 		return false;
+	}
+
+	@Override
+	public void periodicTrigger(boolean twoHertz, boolean oneSecond, int ticks) {
+		mCosmetic.periodicTrigger(mPlayer);
+	}
+
+	@Override
+	public void invalidate() {
+		mCosmetic.invalidate();
 	}
 
 	public static Description<Deadeye> getDescription() {
