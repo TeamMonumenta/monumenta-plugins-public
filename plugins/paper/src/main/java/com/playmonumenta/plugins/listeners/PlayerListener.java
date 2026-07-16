@@ -1945,17 +1945,20 @@ public class PlayerListener implements Listener {
 			String matStr = mat.getKey().toString();
 
 			ItemMeta meta = item.getItemMeta();
-			if (meta != null && meta.hasLore()) {
+			boolean hasLore = meta != null && meta.hasLore();
+			boolean isMaterial = ItemStatUtils.getEnchantmentLevel(item, EnchantmentType.MATERIAL) != 0;
+
+			if (hasLore) {
 				if (
 					(Material.FILLED_MAP.equals(mat) || Material.WRITTEN_BOOK.equals(mat)) &&
 					ItemStatUtils.hasNonCopyableInfusion(item)
 				) {
 					gotNonCopyableItem = true;
 				}
+			}
 
-				if (ItemStatUtils.getEnchantmentLevel(item, EnchantmentType.MATERIAL) == 0) {
-					cancel = true;
-				}
+			if (hasLore && !isMaterial) {
+				cancel = true;
 			} else {
 				gotCopyMaterial |= Material.MAP.equals(item.getType()) || Material.WRITABLE_BOOK.equals(item.getType());
 				if (matStr.endsWith("_dye")) {
