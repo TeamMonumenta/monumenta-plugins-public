@@ -32,6 +32,7 @@ public class Constants {
 	public static final int THIRTY_MINUTES = TICKS_PER_MINUTE * 30;
 	public static final int ONE_HOUR = TICKS_PER_MINUTE * 60;
 	public static final int THREE_HOURS = TICKS_PER_MINUTE * 180;
+	public static final int ONE_DAY = ONE_HOUR * 24;
 
 	public static final String ANTI_SPEED_MODIFIER = "AntiSpeedModifier";
 

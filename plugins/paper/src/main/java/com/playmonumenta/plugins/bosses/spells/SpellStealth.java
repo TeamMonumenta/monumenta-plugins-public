@@ -109,8 +109,6 @@ public class SpellStealth extends Spell {
 					}
 				}
 			}.runTaskTimer(mPlugin, 0, 1));
-			// This method might not be performant. MUST CHECK the lag on a server when running full delves with it.
-			// If needed, we might have to make them unstealth after some number of ticks.
 		}
 	}
 

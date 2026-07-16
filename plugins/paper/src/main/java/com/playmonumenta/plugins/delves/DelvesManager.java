@@ -427,11 +427,12 @@ public class DelvesManager implements Listener {
 		}
 	}
 
+	@EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
 	public void onEntityRegainHealthEvent(EntityRegainHealthEvent event) {
-		if (!DelvesUtils.isInDelvableWorld(event.getEntity().getWorld()) || !Plugin.IS_PLAY_SERVER) {
+		if (!DelvesUtils.isInDelvableWorld(event.getEntity().getWorld())) {
 			return;
 		}
-		HealCut.applyHealcut(event, DelvesUtils.getModifierLevel(event.getEntity().getLocation(), DelvesModifier.HEALCUT));
+		HealCut.onHeal(event, DelvesUtils.getModifierLevel(event.getEntity().getLocation(), DelvesModifier.HEALCUT));
 	}
 
 	@EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
@@ -450,6 +451,7 @@ public class DelvesManager implements Listener {
 		if (getRank(player, DelvesModifier.HAUNTED) > 0 && !player.isDead() && !ZoneUtils.hasZoneProperty(player, ZoneUtils.ZoneProperty.NO_DELVES)) {
 			Haunted.applyModifiers(player);
 		}
+		HealCut.onJoin(player, ZoneUtils.hasZoneProperty(player, ZoneUtils.ZoneProperty.NO_DELVES) ? 0 : getRank(player, DelvesModifier.HEALCUT));
 	}
 
 	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -520,6 +522,7 @@ public class DelvesManager implements Listener {
 
 	@EventHandler(ignoreCancelled = true)
 	public void playerQuitEvent(PlayerQuitEvent event) {
+		HealCut.onLeave(event.getPlayer());
 		new BukkitRunnable() {
 
 			@Override

@@ -74,7 +74,7 @@ public class DelvesUtils {
 		MODIFIER_RANK_CAPS.put(DelvesModifier.HAUNTED, 1);
 		MODIFIER_RANK_CAPS.put(DelvesModifier.CHANCECUBES, 1);
 		MODIFIER_RANK_CAPS.put(DelvesModifier.BERSERK, 1);
-		MODIFIER_RANK_CAPS.put(DelvesModifier.HEALCUT, 2);
+		MODIFIER_RANK_CAPS.put(DelvesModifier.HEALCUT, 4);
 		MODIFIER_RANK_CAPS.put(DelvesModifier.GRAVITY, 1);
 		MODIFIER_RANK_CAPS.put(DelvesModifier.IDOLATRY, 1);
 		MODIFIER_RANK_CAPS.put(DelvesModifier.REGENERATING, 3);
@@ -145,6 +145,9 @@ public class DelvesUtils {
 			case 2918, 2919, 2920 -> List.of(experimentalMods.get(0), experimentalMods.get(1), experimentalMods.get(5), experimentalMods.get(8));
 			// week starting Friday, June 5, 2026
 			case 2945, 2946, 2947 -> List.of(DelvesModifier.HEALCUT, DelvesModifier.REGENERATING);
+			// week starting Friday, July 10, 2026
+			case 2950, 2951 -> List.of(DelvesModifier.CHANCECUBES, DelvesModifier.HEALCUT, DelvesModifier.GRAVITY,
+				DelvesModifier.REGENERATING, DelvesModifier.BLOODLUST, DelvesModifier.CLOAKED);
 			default -> Collections.emptyList();
 		};
 	}

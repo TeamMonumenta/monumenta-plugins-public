@@ -45,7 +45,7 @@ public class Berserk {
 	}
 
 	public static void applyModifiers(Player p, LivingEntity mob) {
-		if (mob.getScoreboardTags().contains("GrayTess") || DelvesUtils.getModifierLevel(p, DelvesModifier.BERSERK) == 0) {
+		if (DelvesUtils.getModifierLevel(p, DelvesModifier.BERSERK) == 0 || mob.getScoreboardTags().contains("GrayTess")) {
 			return;
 		}
 		for (Player p2 : p.getLocation().getNearbyPlayers(15)) {
