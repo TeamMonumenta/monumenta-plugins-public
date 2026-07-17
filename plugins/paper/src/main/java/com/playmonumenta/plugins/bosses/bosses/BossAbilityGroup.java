@@ -57,14 +57,14 @@ public abstract class BossAbilityGroup {
 		DEATH(true),
 		ABILITY_REMOVE(true),
 		;
-		private final boolean mEnityValid;
+		private final boolean mEntityValid;
 
-		UnloadReason(boolean enityValid) {
-			mEnityValid = enityValid;
+		UnloadReason(boolean entityValid) {
+			mEntityValid = entityValid;
 		}
 
 		public boolean entityStillValid() {
-			return mEnityValid;
+			return mEntityValid;
 		}
 	}
 
@@ -265,7 +265,7 @@ public abstract class BossAbilityGroup {
 					return;
 				}
 
-				/* Some spells might have been run - so when this next deactivates they need to be cancelled */
+				/* Some spells might have been run - so when this next deactivates they need to be canceled */
 				mDisabled = false;
 
 				if (!EntityUtils.isSilenced(mBoss)) {
@@ -287,7 +287,7 @@ public abstract class BossAbilityGroup {
 		MMLog.warning("Boss " + mIdentityTag + " is missing" + (mBoss.isValid() ? " (but valid)" : "") +
 			" but still registered as an active boss. It has been removed and untracked via the fallback system.");
 		BossManager.getInstance().unload(mBoss, true, UnloadReason.ENTITY_UNLOAD);
-		// usb: this is triggering when it shouldn't, don't remove bosses if they might be persistant
+		// usb: this is triggering when it shouldn't, don't remove bosses if they might be persistent
 		// mBoss.remove();
 	}
 

@@ -74,13 +74,13 @@ public class Haunted {
 	public static final double RANGE_SOUND = 16;
 	public static final double RANGE_PARANOID = 3;
 	public static final double RANGE_HIT = 1;
-	public static final double VERTICAL_SPEED_DEBUFF = 3; // This makes Looming Consequence move slower vertically
 	public static final double PLAYER_VERTICAL_CHANGE_DEBUFF = 2; // This makes the player's vertical movement factor less into Looming Consequence movement
 
-	private static void followPlayer(Player p, ArmorStand armorStand, int level) {
+	private static void followPlayer(Player player, ArmorStand armorStand, int level) {
+		UUID playerId = player.getUniqueId();
 		Vector playerYDivider = new Vector(1, PLAYER_VERTICAL_CHANGE_DEBUFF, 1);
 		new BukkitRunnable() {
-			Location mPLoc = p.getLocation();
+			Location mPLoc = player.getLocation();
 			double mRadian = 0;
 			double mSpeed = MAX_SPEED;
 
@@ -89,6 +89,11 @@ public class Haunted {
 
 			@Override
 			public void run() {
+				Player p = Bukkit.getPlayer(playerId);
+				if (p == null) {
+					this.cancel();
+					return;
+				}
 				if (!p.isOnline()) {
 					this.cancel();
 					armorStand.getEquipment().clear();
@@ -221,9 +226,10 @@ public class Haunted {
 				return;
 			}
 		}
+		UUID playerId = player.getUniqueId();
 		ArmorStand armorStand = Objects.requireNonNull((ArmorStand) LibraryOfSoulsIntegration.summon(loc, "LoomingConsequence"));
 		armorStand.addScoreboardTag(phantomName + player.getUniqueId());
-		GlowingManager.startGlowing(armorStand, NamedTextColor.DARK_GRAY, -1, 0, p -> p == player, null);
+		GlowingManager.startGlowing(armorStand, NamedTextColor.DARK_GRAY, -1, 0, p -> p.getUniqueId().equals(playerId), null);
 		followPlayer(player, armorStand, getRank(player, DelvesModifier.HAUNTED));
 	}
 
@@ -259,9 +265,7 @@ public class Haunted {
 		}
 		if (armorStand == null) {
 			BukkitScheduler scheduler = Bukkit.getScheduler();
-			scheduler.runTaskLater(Plugin.getInstance(), () -> {
-				summonBeast(p, loc);
-			}, 100L);
+			scheduler.runTaskLater(Plugin.getInstance(), () -> summonBeast(p, loc), 100L);
 		} else {
 			followPlayer(p, armorStand, getRank(p, DelvesModifier.HAUNTED));
 		}
@@ -293,13 +297,15 @@ public class Haunted {
 	}
 
 
-	private static void getParanoid(Player player, ArmorStand armorStand) {
+	private static void getParanoid(Player p, ArmorStand armorStand) {
+		UUID playerId = p.getUniqueId();
+
 		// put player in spooked mode
 		String newPhantomName = "spooked";
 		armorStand.remove();
-		player.teleport(LocationUtils.fallToGround(player.getLocation(), player.getLocation().getY() - 4));
-		player.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 320, 10));
-		Plugin.getInstance().mEffectManager.addEffect(player, "stasis", new Stasis(320));
+		p.teleport(LocationUtils.fallToGround(p.getLocation(), p.getLocation().getY() - 4));
+		p.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 320, 10));
+		Plugin.getInstance().mEffectManager.addEffect(p, "stasis", new Stasis(320));
 		SkullMeta meta = (SkullMeta) Bukkit.getItemFactory().getItemMeta(Material.PLAYER_HEAD);
 		PlayerProfile headProfile = Bukkit.createProfile(UUID.randomUUID());
 		headProfile.setProperty(new ProfileProperty("textures", "e3RleHR1cmVzOntTS0lOOnt1cmw6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjM2NDAxYjgxZWY5NTdhZjJkNzc2NjQ5MDNiMmQ1ZDBhZWQ0MTEzZGExNmU2YzYyOGNmZjE5Njc5M2Q1NjcyMSJ9fX0="));
@@ -307,14 +313,22 @@ public class Haunted {
 
 		new BukkitRunnable() {
 			int mTicks = 0;
-			final List<Entity> mHiddenEntities = new ArrayList<>();
+			final List<UUID> mHiddenEntities = new ArrayList<>();
 
 			@Override
 			public void run() {
+				Player player = Bukkit.getPlayer(playerId);
+				if (player == null) {
+					this.cancel();
+					return;
+				}
+
 				if (mTicks == 1) {
 					for (Entity entity : player.getNearbyEntities(35, 35, 35)) {
-						player.hideEntity(Plugin.getInstance(), entity);
-						mHiddenEntities.add(entity);
+						if (player.canSee(entity)) {
+							player.hideEntity(Plugin.getInstance(), entity);
+							mHiddenEntities.add(entity.getUniqueId());
+						}
 					}
 				}
 				// play the ghost sequence
@@ -346,7 +360,7 @@ public class Haunted {
 							spookArmorStand.teleport(spookArmorStand.getLocation().setDirection(player.getLocation().toVector().subtract(spookArmorStand.getLocation().toVector())));
 							player.getWorld().playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, SoundCategory.PLAYERS, 0.55f, 1f);
 							player.getWorld().playSound(player.getLocation(), Sound.ENTITY_WITCH_CELEBRATE, SoundCategory.PLAYERS, 1.5f, 1f);
-							GlowingManager.startGlowing(spookArmorStand, NamedTextColor.BLACK, -1, 0, p -> p == player, null);
+							GlowingManager.startGlowing(spookArmorStand, NamedTextColor.BLACK, -1, 0, p -> p.getUniqueId().equals(playerId), null);
 						}
 						player.getWorld().playSound(player.getLocation(), Sound.ENTITY_WITCH_AMBIENT, SoundCategory.HOSTILE, 1f, 0.5f);
 						break;
@@ -381,13 +395,23 @@ public class Haunted {
 			@Override
 			public synchronized void cancel() {
 				super.cancel();
-				for (Entity entity : mHiddenEntities) {
-					player.showEntity(Plugin.getInstance(), entity);
+				Player player = Bukkit.getPlayer(playerId);
+				if (player != null) {
+					for (UUID entityId : mHiddenEntities) {
+						Entity entity = Bukkit.getEntity(entityId);
+						if (entity != null) {
+							player.showEntity(Plugin.getInstance(), entity);
+						}
+					}
 				}
 				Bukkit.getScheduler().runTaskLater(Plugin.getInstance(), () -> {
-					Location sumBeast = player.getLocation().add(player.getLocation().getDirection().multiply(20));
-					sumBeast.setY(player.getLocation().getY() + 1);
-					summonBeast(player, sumBeast);
+					Player playerDelayed = Bukkit.getPlayer(playerId);
+					if (playerDelayed == null) {
+						return;
+					}
+					Location sumBeast = playerDelayed.getLocation().add(playerDelayed.getLocation().getDirection().multiply(20));
+					sumBeast.setY(playerDelayed.getLocation().getY() + 1);
+					summonBeast(playerDelayed, sumBeast);
 				}, 120L);
 			}
 		}.runTaskTimer(Plugin.getInstance(), 0, 1);

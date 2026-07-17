@@ -15,6 +15,7 @@ public class InvisibleBoss extends BossAbilityGroup {
 
 	@Override
 	public void unload(UnloadReason reason) {
+		super.unload(reason);
 		if (reason == BossAbilityGroup.UnloadReason.ABILITY_REMOVE) {
 			mBoss.setInvisible(false);
 		}

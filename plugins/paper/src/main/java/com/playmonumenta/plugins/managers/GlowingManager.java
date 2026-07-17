@@ -36,14 +36,14 @@ public class GlowingManager {
 	}
 
 	private static class GlowingEntityData {
-		final Entity mEntity;
+		final UUID mEntityId;
 		final @Nullable Color mOriginalColor;
 		final boolean mOriginallyGlowing;
 		final List<GlowingInstance> mInstances = new ArrayList<>();
 		final Map<UUID, Pair<String, NamedTextColor>> mSentPlayerData = new HashMap<>();
 
 		public GlowingEntityData(Entity entity) {
-			mEntity = entity;
+			mEntityId = entity.getUniqueId();
 			mOriginalColor = entity instanceof Display display ? display.getGlowColorOverride() : null;
 			mOriginallyGlowing = entity.isGlowing(); // does not care about the potion effect, as that one is not modified by this manager
 		}
@@ -96,7 +96,7 @@ public class GlowingManager {
 	}
 
 	/**
-	 * Same as the other startGlowing, but for displays. Note that currently all players will see the same colour unlike for other entities.
+	 * Same as the other startGlowing, but for displays. Note that currently all players will see the same color unlike for other entities.
 	 * The duration and visibility check will still apply.
 	 */
 	public static @Nullable ActiveGlowingEffect startGlowing(Display display, Color color, int duration, int priority, @Nullable Predicate<Player> visibleToPlayers) {
@@ -192,7 +192,7 @@ public class GlowingManager {
 			boolean sentGlowing = sentColor != null;
 			if ((sentColor == null || activeInstance == null || !activeGlowing || !sentColor.second().equals(activeInstance.mTeamColor))
 				&& (sentGlowing || activeGlowing)) {
-				// glowing state or colour has changed, send update packets
+				// glowing state or color has changed, send update packets
 				if (activeInstance == null || !activeGlowing) {
 					data.mSentPlayerData.remove(player.getUniqueId());
 				} else {
@@ -232,7 +232,11 @@ public class GlowingManager {
 
 				for (Iterator<GlowingEntityData> iterator = mData.values().iterator(); iterator.hasNext(); ) {
 					GlowingEntityData data = iterator.next();
-					Entity entity = data.mEntity;
+					Entity entity = Bukkit.getEntity(data.mEntityId);
+					if (entity == null) {
+						iterator.remove();
+						continue;
+					}
 
 					data.mInstances.removeIf(d -> d.mUntilTick < currentTick);
 					if (data.mInstances.isEmpty() || !entity.isValid()) {
