@@ -36,6 +36,7 @@ import com.playmonumenta.plugins.utils.PlayerUtils;
 import com.playmonumenta.plugins.utils.ScoreboardUtils;
 import com.playmonumenta.plugins.utils.VectorUtils;
 import com.playmonumenta.scriptedquests.growables.GrowableAPI;
+import com.playmonumenta.scriptedquests.managers.SongManager;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -859,6 +860,7 @@ public class Aurora extends SerializedLocationBossAbilityGroup {
 		for (Player player : players) {
 			ScoreboardUtils.setScoreboardValue(player, CHARGES_SCORE, 0);
 		}
+
 		EntityUtils.setRemoveEntityOnUnload(mBoss);
 		bossRageBuff(mBoss, BASE_MAX_HEALTH, mRage, players.size());
 	}
@@ -1045,6 +1047,7 @@ public class Aurora extends SerializedLocationBossAbilityGroup {
 				));
 				player.playSound(mSpawnLoc, Sound.ENTITY_WITHER_SPAWN, 2.5f, 0.1f);
 			});
+			SongManager.playBossSong(players, new SongManager.Song("epic:music.aurora", SoundCategory.RECORDS, 308.5, true, 1, 1), true, mBoss, true, 0, 20);
 			mCelestialPillars.run();
 			if (mRage >= 120) {
 				mCollapsingConnection.run();

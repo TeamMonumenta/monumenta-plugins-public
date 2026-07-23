@@ -135,6 +135,7 @@ public class Constants {
 		public static final String DARKEST_DEPTHS = "Depths";
 		public static final String HEXFALL = "Hexfall";
 		public static final String TWISTED_INTRUDER = "TwistedXWins";
+		public static final String AURORA = "Aurora";
 	}
 
 	public static class Tags {
