@@ -307,7 +307,7 @@ public class ItemStatUtils {
 		});
 	}
 
-	public static boolean hasNegativeEffect(ItemStack item, boolean allowClucking) {
+	public static boolean hasNegativeEffect(ItemStack item, boolean includeClucking) {
 		if (item == null || item.getType() == Material.AIR) {
 			return false;
 		}
@@ -323,7 +323,7 @@ public class ItemStatUtils {
 				String type = effect.getString(EFFECT_TYPE_KEY);
 
 				EffectType effectType = EffectType.fromType(type);
-				if (effectType != null && !effectType.isPositive() && (effectType != EffectType.CLUCKING || !allowClucking)) {
+				if (effectType != null && !effectType.isPositive() && (effectType != EffectType.CLUCKING || !includeClucking)) {
 					return true;
 				}
 			}

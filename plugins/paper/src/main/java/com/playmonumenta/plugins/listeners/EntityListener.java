@@ -11,6 +11,7 @@ import com.playmonumenta.plugins.depths.abilities.steelsage.SteelStallion;
 import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.events.PotionEffectApplyEvent;
 import com.playmonumenta.plugins.integrations.luckperms.GuildPlotUtils;
+import com.playmonumenta.plugins.itemstats.enchantments.Clucking;
 import com.playmonumenta.plugins.itemstats.enchantments.Inferno;
 import com.playmonumenta.plugins.itemstats.enums.AttributeType;
 import com.playmonumenta.plugins.itemstats.enums.EnchantmentType;
@@ -702,7 +703,7 @@ public class EntityListener implements Listener {
 		boolean allowEffectsOnFriendlyMobs = ServerProperties.getShardName().contains("plot");
 
 		/* If a potion has negative effects, don't apply them to any players except the thrower (if applicable) */
-		if (source instanceof Player && (PotionUtils.hasNegativeEffects(potion.getItem()) || ItemStatUtils.hasNegativeEffect(potion.getItem(), true))) {
+		if (source instanceof Player player && (PotionUtils.hasNegativeEffects(potion.getItem()) || ItemStatUtils.hasNegativeEffect(potion.getItem(), !Clucking.isCluckImmune(player)))) {
 			affectedEntities.removeIf(entity -> ((entity instanceof Player && entity != source) || (allowEffectsOnFriendlyMobs && !EntityUtils.isHostileMob(entity))));
 		}
 
@@ -842,7 +843,12 @@ public class EntityListener implements Listener {
 					// Lingering potions don't apply sickness
 					ItemStatUtils.applyCustomEffects(mPlugin, player, potion, false);
 				}
-			} else if (potion != null && allowEffectsOnFriendlyMobs && !EntityUtils.isHostileMob(entity) && !PotionUtils.hasNegativeEffects(potion) && !ItemStatUtils.hasNegativeEffect(potion, true)) {
+			} else if (potion != null
+				&& allowEffectsOnFriendlyMobs
+				&& !EntityUtils.isHostileMob(entity)
+				&& !PotionUtils.hasNegativeEffects(potion)
+				&& !ItemStatUtils.hasNegativeEffect(potion, cloud.getSource() instanceof Player p && !Clucking.isCluckImmune(p))
+			) {
 				// only affect friendly mobs on plots, and only with beneficial potions
 				ItemStatUtils.applyCustomEffects(mPlugin, entity, potion);
 			}

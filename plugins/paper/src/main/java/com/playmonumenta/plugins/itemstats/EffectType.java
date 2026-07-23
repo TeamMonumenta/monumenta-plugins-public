@@ -12,6 +12,7 @@ import com.playmonumenta.plugins.effects.hexfall.LifeVulnerability;
 import com.playmonumenta.plugins.effects.hexfall.Reincarnation;
 import com.playmonumenta.plugins.effects.hexfall.VoodooBindings;
 import com.playmonumenta.plugins.events.DamageEvent;
+import com.playmonumenta.plugins.itemstats.enchantments.Clucking;
 import com.playmonumenta.plugins.itemstats.enchantments.Starvation;
 import com.playmonumenta.plugins.itemstats.enums.EnchantmentType;
 import com.playmonumenta.plugins.itemupdater.ItemUpdateHelper;
@@ -394,7 +395,7 @@ public enum EffectType {
 	CLUCKING("Clucking", "Clucking", false, true, true,
 		(effectType, entity, duration, strength, source, applySickness, enchant) -> {
 			Plugin plugin = Plugin.getInstance();
-			if (entity instanceof Player player) {
+			if (!Clucking.isCluckImmune(entity) && entity instanceof Player player) {
 				if (plugin.mItemStatManager.getPlayerItemStats(player).getItemStats().get(EnchantmentType.CLUCKING) > 0) {
 					return;
 				}

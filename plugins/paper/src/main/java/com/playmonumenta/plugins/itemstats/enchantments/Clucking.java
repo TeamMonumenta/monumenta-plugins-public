@@ -9,6 +9,7 @@ import com.playmonumenta.plugins.utils.FastUtils;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Item;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
@@ -16,6 +17,10 @@ public class Clucking implements Enchantment {
 
 	private static final int DROPPED_TICK_PERIOD = 60;
 	private boolean mRun = false;
+
+	public static boolean isCluckImmune(LivingEntity entity) {
+		return entity.getScoreboardTags().contains("CluckImmune");
+	}
 
 	@Override
 	public String getName() {
