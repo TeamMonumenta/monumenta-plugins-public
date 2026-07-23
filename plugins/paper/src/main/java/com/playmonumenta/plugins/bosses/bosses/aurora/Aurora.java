@@ -399,36 +399,52 @@ public class Aurora extends SerializedLocationBossAbilityGroup {
 							Dialogue.delfia("ʏᴏᴜ, ᴡᴏʀᴍ. ꜱᴛᴏᴘ ʏᴏᴜʀ ᴡʀɪɢɢʟɪɴɢ.")
 						));
 						clearVeilTear(raisedCenter);
-
-						mSupernova.run(() -> {
-							mBoss.setGravity(true);
-							Location skyLoc = boss.getLocation();
-							int delay = 2 * 20;
-
-							new PPLine(Particle.SOUL_FIRE_FLAME, skyLoc, spawnLoc)
-								.countPerMeter(6)
-								.delta(0.1)
-								.extraRange(0, 0.1)
-								.delay(delay)
-								.spawnAsBoss();
-
-							new PPLine(Particle.END_ROD, skyLoc, spawnLoc)
-								.countPerMeter(6)
-								.delta(0.5)
-								.delay(delay)
-								.spawnAsBoss();
-
-							mActiveTasks.add(Bukkit.getScheduler().runTaskLater(plugin, () -> {
-								changePhase(new SpellManager(phase3Actives), phase3Passives, null, 3 * 20);
-								mPulsarRadiation.run();
-								mCelestialPillars.run();
-								voidSpell.setSupernova(false);
-							}, delay));
-						});
+						mBoss.teleport(raisedCenter.clone().subtract(0, 2, 0));
+						mBoss.setVelocity(new Vector());
 						// This is janky and is kind of ad-hoc for aurora but it's fine I think, bosses changing skins is cool :3
 						CursedListener.updateFakePlayer(mBoss, PlayerSkinManager.textureMap.get("aurora2"));
 						// Show players after tp to not show the tp animation
 						players.forEach(player -> player.showEntity(mPlugin, mBoss));
+
+						World world = mBoss.getWorld();
+						int delay = GROWABLE_MAX_ID * 10;
+
+						mActiveTasks.add(new BukkitRunnable() {
+							int mTicks = 0;
+
+							@Override
+							public void run() {
+								if (mTicks >= delay) {
+									mSupernova.run(() -> {
+										changePhase(new SpellManager(phase3Actives), phase3Passives, null, 3 * 20);
+										mPulsarRadiation.run();
+										mCelestialPillars.run();
+										voidSpell.setSupernova(false);
+									});
+
+									this.cancel();
+									return;
+								}
+								float progress = (float) mTicks / delay;
+								// rising energy ball
+								for (int i = 0; i < 5; i++) {
+									progress += i / 5.0f / delay;
+									Location particleLoc = mSpawnLoc.clone().add(0, progress * 52, 0);
+									double cos = FastUtils.cos(progress * 10);
+									double sin = FastUtils.sin(progress * 10);
+									PartialParticle particle = new PartialParticle(Particle.CRIT_MAGIC, particleLoc)
+										.directionalMode(true)
+										.extra(0.1);
+									particle.delta(cos, 1, sin).spawnAsBoss();
+									particle.delta(-cos, 1, -sin).spawnAsBoss();
+
+									new PartialParticle(Particle.END_ROD, particleLoc).spawnAsBoss();
+								}
+
+								world.playSound(mSpawnLoc, Sound.ENTITY_EVOKER_PREPARE_SUMMON, SoundCategory.HOSTILE, 1.5f, 0.5f + progress);
+								mTicks++;
+							}
+						}.runTaskTimer(plugin, 0, 1));
 					});
 				}, dialogueDelay);
 			}), 20);
@@ -471,7 +487,7 @@ public class Aurora extends SerializedLocationBossAbilityGroup {
 	private void clearVeilTear(Location raisedCenter) {
 		new BukkitRunnable() {
 			private final World mWorld = mBoss.getWorld();
-			private int mGrowableSuffix = GROWABLE_MAX_ID;
+			private int mGrowableSuffix = GROWABLE_MAX_ID - 1;
 
 			@Override
 			public void run() {
@@ -489,7 +505,7 @@ public class Aurora extends SerializedLocationBossAbilityGroup {
 				mWorld.playSound(raisedCenter, Sound.BLOCK_ENDER_CHEST_OPEN, SoundCategory.HOSTILE, 5.0f, 2.0f * mGrowableSuffix / GROWABLE_MAX_ID);
 				mGrowableSuffix--;
 			}
-		}.runTaskTimer(mPlugin, 0, 20);
+		}.runTaskTimer(mPlugin, 0, 10);
 	}
 
 	private void spawnBlackHole(Location skyLoc, List<Spell> actives, List<Spell> passives) {
@@ -1128,8 +1144,8 @@ public class Aurora extends SerializedLocationBossAbilityGroup {
 	}
 
 	public void repairBlocks(Collection<Block> blocks) {
-		TemporaryBlockChangeManager.INSTANCE.revertChangedBlocks(blocks, Material.AIR);
-		mAdvancements.addDestroyedBlocks(-blocks.stream().filter(Block::isSolid).count());
+		int reverted = TemporaryBlockChangeManager.INSTANCE.revertChangedBlocks(blocks, Material.AIR);
+		mAdvancements.addDestroyedBlocks(-reverted);
 	}
 
 	public void destroyBlocksHarsh(Collection<Block> blocks) {
@@ -1150,11 +1166,11 @@ public class Aurora extends SerializedLocationBossAbilityGroup {
 			Location bLoc = block.getLocation().add(0.5, 0.5, 0.5);
 			BlockData blockData = block.getBlockData();
 			Material type = blockData.getMaterial();
-			boolean withinProtectedRadius = bLoc.distanceSquared(mCenterBlock) > PROTECTED_RADIUS * PROTECTED_RADIUS;
+			boolean outsideProtectedRadius = bLoc.distanceSquared(mCenterBlock) > PROTECTED_RADIUS * PROTECTED_RADIUS;
 
 			mCelestialPillars.checkAndDestroyPillars(bLoc);
 
-			if (isBreakableMaterial(type) && (mLastPhase || withinProtectedRadius)) {
+			if (isBreakableMaterial(type) && (mLastPhase || outsideProtectedRadius)) {
 				int warnDuration = FastUtils.randomIntInRange(minTime, maxTime);
 				Runnable breakBlock = () -> {
 					new PartialParticle(Particle.BLOCK_CRACK, bLoc)

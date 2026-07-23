@@ -236,10 +236,14 @@ public class TemporaryBlockChangeManager implements Listener {
 		return false;
 	}
 
-	public void revertChangedBlocks(Collection<Block> blocks, Material expectedType) {
+	public int revertChangedBlocks(Collection<Block> blocks, Material expectedType) {
+		int count = 0;
 		for (Block block : blocks) {
-			revertChangedBlock(block, expectedType);
+			if (revertChangedBlock(block, expectedType)) {
+				count++;
+			}
 		}
+		return count;
 	}
 
 	@EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)

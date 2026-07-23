@@ -232,7 +232,7 @@ public class SpellFocusedMoonbeams extends Spell {
 		mAngles[indexFront] = -1;
 		mAngles[indexBack] = -1;
 
-		return a.subtract(b);
+		return a.subtract(b).normalize();
 	}
 
 	private int getAnglesIndex(int from) {

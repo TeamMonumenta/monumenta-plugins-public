@@ -48,12 +48,12 @@ public class SpellCelestialPillars extends Spell {
 	private final Consumer<Player> mPlayerPickupAction;
 	private final Aurora.BlockRepairer mBlockRepairer;
 
-	private enum Pillar {
+	public enum Pillar {
 		RED(new Vector(13, 1, 13), "AuroraStarPillarRed", NamedTextColor.RED),
 		BLUE(new Vector(13, 1, -13), "AuroraStarPillarBlue", NamedTextColor.BLUE),
 		GREEN(new Vector(-13, 1, -13), "AuroraStarPillarGreen", NamedTextColor.GREEN),
 		YELLOW(new Vector(-13, 1, 13), "AuroraStarPillarYellow", NamedTextColor.YELLOW),
-				;
+		;
 
 		private final Vector mOffset;
 		private final String mGrowable;
