@@ -3,8 +3,8 @@ package com.playmonumenta.plugins.managers;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.events.EntityGlowEvent;
 import com.playmonumenta.plugins.protocollib.GlowingReplacer;
+import com.playmonumenta.plugins.protocollib.VirtualTeamManager;
 import com.playmonumenta.plugins.utils.ScoreboardUtils;
-import it.unimi.dsi.fastutil.Pair;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -27,6 +27,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class GlowingManager {
 
+	private static final VirtualTeamManager.TeamPriority VTM_PRIORITY = VirtualTeamManager.TeamPriority.GLOWING_MANAGER;
 	public static int PLAYER_ABILITY_PRIORITY = 100;
 	public static int BOSS_SPELL_PRIORITY = 1000;
 
@@ -40,7 +41,7 @@ public class GlowingManager {
 		final @Nullable Color mOriginalColor;
 		final boolean mOriginallyGlowing;
 		final List<GlowingInstance> mInstances = new ArrayList<>();
-		final Map<UUID, Pair<String, NamedTextColor>> mSentPlayerData = new HashMap<>();
+		final Map<UUID, NamedTextColor> mSentPlayerData = new HashMap<>();
 
 		public GlowingEntityData(Entity entity) {
 			mEntityId = entity.getUniqueId();
@@ -188,16 +189,15 @@ public class GlowingManager {
 		for (Player player : entity.getTrackedBy()) {
 			GlowingInstance activeInstance = data.getActiveInstance(player);
 			boolean activeGlowing = activeInstance != null && activeInstance.mGlowing;
-			Pair<String, NamedTextColor> sentColor = data.mSentPlayerData.get(player.getUniqueId());
+			NamedTextColor sentColor = data.mSentPlayerData.get(player.getUniqueId());
 			boolean sentGlowing = sentColor != null;
-			if ((sentColor == null || activeInstance == null || !activeGlowing || !sentColor.second().equals(activeInstance.mTeamColor))
+			if ((sentColor == null || activeInstance == null || !activeGlowing || !sentColor.equals(activeInstance.mTeamColor))
 				&& (sentGlowing || activeGlowing)) {
 				// glowing state or color has changed, send update packets
 				if (activeInstance == null || !activeGlowing) {
 					data.mSentPlayerData.remove(player.getUniqueId());
 				} else {
-					String teamName = GlowingReplacer.getColoredGlowingTeamName(activeInstance.mTeamColor, player, entity);
-					data.mSentPlayerData.put(player.getUniqueId(), Pair.of(teamName, activeInstance.mTeamColor));
+					data.mSentPlayerData.put(player.getUniqueId(), activeInstance.mTeamColor);
 				}
 				if (entity instanceof Display display) {
 					// TODO handle color of display entities if different between players once this is something we need
@@ -205,9 +205,14 @@ public class GlowingManager {
 						display.setGlowColorOverride(activeInstance.mDisplayColor);
 					}
 				} else {
-					GlowingReplacer.sendTeamUpdate(entity, player,
-						sentColor != null ? sentColor.first() : null,
-						activeInstance != null && activeGlowing ? activeInstance.mTeamColor : null);
+					if (activeInstance == null) {
+						VirtualTeamManager.leaveVirtualTeam(player, entity, VTM_PRIORITY);
+					} else {
+						VirtualTeamManager.updateVirtualTeam(player, entity, VTM_PRIORITY, teamInfo -> teamInfo
+							.withColor(activeInstance.mTeamColor)
+							.withNametagHidden(teamInfo.hideNametag() || entity instanceof Player)
+						);
+					}
 				}
 
 				// if glowing also has changed (previous != current), send a glowing update
@@ -247,9 +252,9 @@ public class GlowingManager {
 							display.setGlowColorOverride(data.mOriginalColor);
 						}
 						for (Player player : entity.getTrackedBy()) {
-							Pair<String, NamedTextColor> sentColor = data.mSentPlayerData.get(player.getUniqueId());
+							NamedTextColor sentColor = data.mSentPlayerData.get(player.getUniqueId());
 							if (sentColor != null) {
-								GlowingReplacer.sendTeamUpdate(entity, player, sentColor.first(), null);
+								VirtualTeamManager.leaveVirtualTeam(player, entity, VTM_PRIORITY);
 							}
 						}
 						iterator.remove();

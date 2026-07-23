@@ -2,7 +2,9 @@ package com.playmonumenta.plugins.utils;
 
 import com.playmonumenta.plugins.bosses.bosses.FakePlayerBoss;
 import com.playmonumenta.plugins.tracking.TrackingManager;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -19,7 +21,8 @@ import org.bukkit.scoreboard.Team;
 import org.jetbrains.annotations.Nullable;
 
 public class ScoreboardUtils {
-	public static final Set<NamedTextColor> NAMED_TEXT_COLORS = new HashSet<>(16);
+	private static final Set<NamedTextColor> NAMED_TEXT_COLORS = new HashSet<>(16);
+	public static final Map<String, NamedTextColor> NAMED_TEXT_COLOR_MAP = new HashMap<>(16);
 	public static final Set<String> NON_PLAYER_TEAMS = new HashSet<>(32);
 
 	public static final String PLAYER_PREFIX = "player_";
@@ -45,6 +48,7 @@ public class ScoreboardUtils {
 
 		for (NamedTextColor color : NAMED_TEXT_COLORS) {
 			String name = color.toString();
+			NAMED_TEXT_COLOR_MAP.put(name, color);
 			NON_PLAYER_TEAMS.add(name);
 			NON_PLAYER_TEAMS.add(UNPUSHABLE_PREFIX + name);
 		}

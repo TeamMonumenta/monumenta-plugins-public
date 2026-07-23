@@ -8,14 +8,14 @@ import com.playmonumenta.plugins.managers.PlayerSkinManager;
 import com.playmonumenta.plugins.utils.NmsUtils;
 import com.playmonumenta.plugins.utils.ScoreboardUtils;
 import java.util.List;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.scoreboard.Team;
 
 // Fake players are forced to count for Duelist ("humanlike")
 public class FakePlayerBoss extends BossAbilityGroup {
 	public static final String identityTag = "boss_player";
-	public static final String DEFAULT_TEAM = "_fake_player_default";
+	private static final String DEFAULT_TEAM = ScoreboardUtils.PLAYER_PREFIX + NamedTextColor.WHITE;
 
 	public static class Parameters extends BossParameters {
 		@BossParam(help = "friendly name of the skin to apply like 'villager174'")
@@ -30,9 +30,8 @@ public class FakePlayerBoss extends BossAbilityGroup {
 		super(plugin, identityTag, boss);
 
 		if (ScoreboardUtils.getEntityTeam(boss) == null) {
-			Team team = ScoreboardUtils.getExistingTeamOrCreate(DEFAULT_TEAM);
-			team.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.NEVER);
-			team.addEntity(boss);
+			// backed by ScoreboardUtils#createGlobalTeams()
+			ScoreboardUtils.addEntityToTeam(boss, DEFAULT_TEAM);
 		}
 
 		super.constructBoss(SpellManager.EMPTY, List.of(new SpellRunAction(() -> {

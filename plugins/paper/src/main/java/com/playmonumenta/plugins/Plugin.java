@@ -643,7 +643,7 @@ public class Plugin extends JavaPlugin {
 		manager.registerEvents(new FloweyGuiListener(), this);
 		manager.registerEvents(mHuntsManager, this);
 		PlayerTitleManager.getInstance().onEnable(this, manager);
-		manager.registerEvents(mPlayerSkinManager, this);
+		manager.registerEvents(new PlayerSkinManager(this), this);
 		manager.registerEvents(mDoubleJumpManager, this);
 		manager.registerEvents(new DaylightManager(this), this);
 		manager.registerEvents(new LecternListener(), this);

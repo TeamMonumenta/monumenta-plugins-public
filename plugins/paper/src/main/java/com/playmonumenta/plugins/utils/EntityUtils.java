@@ -1978,4 +1978,13 @@ public class EntityUtils {
 		entity.setInvisible(false);
 		CursedListener.showNametag(entity);
 	}
+
+	public static void makeVisibleOnlyTo(Entity entity, Player player) {
+		NmsUtils.getVersionAdapter().setVisibleByDefaultRaw(entity, false);
+		for (Player p : entity.getTrackedBy()) {
+			if (!player.equals(p)) {
+				p.hideEntity(Plugin.getInstance(), entity);
+			}
+		}
+	}
 }

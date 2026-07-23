@@ -1,6 +1,5 @@
 package com.playmonumenta.plugins.protocollib;
 
-import com.bergerkiller.bukkit.common.wrappers.ChatText;
 import com.bergerkiller.bukkit.common.wrappers.DataWatcher;
 import com.bergerkiller.generated.net.minecraft.network.protocol.game.PacketPlayOutEntityMetadataHandle;
 import com.bergerkiller.generated.net.minecraft.network.protocol.game.PacketPlayOutScoreboardTeamHandle;
@@ -20,24 +19,11 @@ import com.playmonumenta.plugins.managers.GlowingManager;
 import com.playmonumenta.plugins.utils.MMLog;
 import com.playmonumenta.plugins.utils.ScoreboardUtils;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.scoreboard.Team;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Packet listener for selectively disabling the glowing effect
@@ -45,8 +31,6 @@ import org.jetbrains.annotations.Nullable;
 public class GlowingReplacer extends PacketAdapter implements Listener {
 
 	private static final byte GLOWING_BIT = 0b01000000;
-
-	private static final Map<UUID, Set<String>> SENT_TEAMS = new HashMap<>();
 
 	public GlowingReplacer(Plugin plugin) {
 		super(plugin, ListenerPriority.NORMAL,
@@ -71,9 +55,9 @@ public class GlowingReplacer extends PacketAdapter implements Listener {
 			DataWatcher.PackedItem<Object> firstPackedItem = handle.getMetadataItems().getFirst();
 			if (
 				firstPackedItem == null ||
-			    !firstPackedItem.isForKey(EntityHandle.DATA_FLAGS) ||
-			    !(firstPackedItem.value() instanceof Byte data) ||
-			    (data & GLOWING_BIT) == 0
+					!firstPackedItem.isForKey(EntityHandle.DATA_FLAGS) ||
+					!(firstPackedItem.value() instanceof Byte data) ||
+					(data & GLOWING_BIT) == 0
 			) {
 				// No glowing bit is set, so there's nothing to do
 				return;
@@ -110,9 +94,6 @@ public class GlowingReplacer extends PacketAdapter implements Listener {
 
 			// On vanilla team updates, remove any entities with virtual glowing colors from the packet
 			PacketPlayOutScoreboardTeamHandle handle = PacketPlayOutScoreboardTeamHandle.createHandle(packet.getHandle());
-			if (handle.getName().startsWith("_glowing_color")) {
-				return;
-			}
 			List<String> toRemove = new ArrayList<>();
 			for (String entry : handle.getPlayers()) {
 				if (GlowingManager.getTeamForPlayer(entry, player) != null) {
@@ -129,63 +110,6 @@ public class GlowingReplacer extends PacketAdapter implements Listener {
 				}
 			}
 
-		}
-	}
-
-	public static void sendTeamUpdate(Entity entity, Player player, @Nullable String oldTeam, @Nullable NamedTextColor newTeam) {
-		@Nullable
-		Team realTeam = ScoreboardUtils.getEntityTeam(entity);
-		String oldTeamName = null;
-		boolean showsVirtualNametag = CursedListener.showsVirtualNametag(player, entity);
-		if (oldTeam != null) {
-			oldTeamName = oldTeam;
-		} else if (realTeam != null) {
-			oldTeamName = realTeam.getName();
-			if (showsVirtualNametag && ScoreboardUtils.teamHasPlayerVersion(oldTeamName)) {
-				oldTeamName = ScoreboardUtils.toPlayerTeam(oldTeamName);
-			}
-		}
-		if (oldTeamName != null) {
-			// remove from old team first
-			PacketPlayOutScoreboardTeamHandle handle = PacketPlayOutScoreboardTeamHandle.createNew();
-			handle.setName(oldTeamName);
-			handle.setMethod(PacketPlayOutScoreboardTeamHandle.METHOD_LEAVE);
-			handle.setPlayers(List.of(ScoreboardUtils.getPacketScoreHolderName(entity)));
-			ProtocolLibrary.getProtocolManager().sendServerPacket(player, PacketContainer.fromPacket(handle.getRaw()), false);
-		}
-
-		String newTeamName = null;
-		if (newTeam != null) {
-			newTeamName = getColoredGlowingTeamName(newTeam, showsVirtualNametag, isUnpushable(entity));
-		} else if (realTeam != null) {
-			newTeamName = realTeam.getName();
-			if (showsVirtualNametag && ScoreboardUtils.teamHasPlayerVersion(newTeamName)) {
-				newTeamName = ScoreboardUtils.toPlayerTeam(newTeamName);
-			}
-		}
-		if (newTeamName != null) {
-			if (newTeam != null && SENT_TEAMS.computeIfAbsent(player.getUniqueId(), k -> new HashSet<>()).add(newTeamName)) {
-				// new team not yet sent to player, so send the creation packet
-				PacketPlayOutScoreboardTeamHandle handle = PacketPlayOutScoreboardTeamHandle.createNew();
-				handle.setName(newTeamName);
-				handle.setMethod(PacketPlayOutScoreboardTeamHandle.METHOD_ADD);
-				handle.setVisibility(showsVirtualNametag ? "never" : "always");
-				handle.setCollisionRule(isUnpushable(entity) ? "never" : "always");
-				handle.setColor(namedTextColorToChatColor(newTeam));
-				handle.setDisplayName(ChatText.fromMessage(newTeam.toString()));
-				handle.setPrefix(ChatText.empty());
-				handle.setSuffix(ChatText.empty());
-				handle.setPlayers(List.of(ScoreboardUtils.getPacketScoreHolderName(entity)));
-
-				ProtocolLibrary.getProtocolManager().sendServerPacket(player, PacketContainer.fromPacket(handle.getRaw()), false);
-			} else {
-				// going back to real team or new team already sent to client, only send an update packet
-				PacketPlayOutScoreboardTeamHandle handle = PacketPlayOutScoreboardTeamHandle.createNew();
-				handle.setName(newTeamName);
-				handle.setMethod(PacketPlayOutScoreboardTeamHandle.METHOD_JOIN);
-				handle.setPlayers(List.of(ScoreboardUtils.getPacketScoreHolderName(entity)));
-				ProtocolLibrary.getProtocolManager().sendServerPacket(player, PacketContainer.fromPacket(handle.getRaw()), false);
-			}
 		}
 	}
 
@@ -208,29 +132,4 @@ public class GlowingReplacer extends PacketAdapter implements Listener {
 		packet.getDataValueCollectionModifier().write(0, List.of(new WrappedDataValue(0, byteSerializer, firstWatchedObject.getValue())));
 		ProtocolLibrary.getProtocolManager().sendServerPacket(player, packet, true);
 	}
-
-	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-	public void onPlayerQuit(PlayerQuitEvent e) {
-		SENT_TEAMS.remove(e.getPlayer().getUniqueId());
-	}
-
-	public static boolean isUnpushable(Entity entity) {
-		Team team = ScoreboardUtils.getEntityTeam(entity);
-		return team != null && team.getOption(Team.Option.COLLISION_RULE) == Team.OptionStatus.NEVER;
-	}
-
-	public static String getColoredGlowingTeamName(NamedTextColor color, Player viewer, Entity entity) {
-		return getColoredGlowingTeamName(color, CursedListener.showsVirtualNametag(viewer, entity), isUnpushable(entity));
-	}
-
-	public static String getColoredGlowingTeamName(NamedTextColor color, boolean forPlayers, boolean unpushable) {
-		return "_glowing_color_" + color + (forPlayers ? "_players" : "") + (unpushable ? "_unpushable" : "");
-	}
-
-	// BKCommonLib insists on using ChatColor
-	@SuppressWarnings("deprecation")
-	private static ChatColor namedTextColorToChatColor(NamedTextColor color) {
-		return ChatColor.valueOf(color.toString().toUpperCase(Locale.ROOT));
-	}
-
 }

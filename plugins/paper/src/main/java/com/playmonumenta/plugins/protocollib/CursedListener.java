@@ -13,7 +13,6 @@ import com.bergerkiller.generated.net.minecraft.network.protocol.game.Clientboun
 import com.bergerkiller.generated.net.minecraft.network.protocol.game.PacketPlayOutEntityDestroyHandle;
 import com.bergerkiller.generated.net.minecraft.network.protocol.game.PacketPlayOutEntityMetadataHandle;
 import com.bergerkiller.generated.net.minecraft.network.protocol.game.PacketPlayOutMountHandle;
-import com.bergerkiller.generated.net.minecraft.network.protocol.game.PacketPlayOutScoreboardTeamHandle;
 import com.bergerkiller.generated.net.minecraft.network.protocol.game.PacketPlayOutSpawnEntityHandle;
 import com.bergerkiller.generated.net.minecraft.network.protocol.game.PacketPlayOutSpawnEntityLivingHandle;
 import com.bergerkiller.generated.net.minecraft.world.entity.DisplayHandle;
@@ -40,6 +39,7 @@ import com.playmonumenta.plugins.managers.PlayerSkinManager;
 import com.playmonumenta.plugins.managers.PlayerSkinManager.SkinData;
 import com.playmonumenta.plugins.utils.DamageDisplayUtils;
 import com.playmonumenta.plugins.utils.DamageDisplayUtils.MobHealthMode;
+import com.playmonumenta.plugins.utils.DamageUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.ItemUtils;
 import com.playmonumenta.plugins.utils.MMLog;
@@ -50,7 +50,6 @@ import com.playmonumenta.plugins.utils.ScoreboardUtils;
 import dev.jorel.commandapi.CommandAPICommand;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -68,6 +67,7 @@ import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.entity.Creeper;
 import org.bukkit.entity.Display.Billboard;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
@@ -80,7 +80,6 @@ import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffectType;
-import org.bukkit.scoreboard.Team;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
@@ -93,15 +92,19 @@ import static com.bergerkiller.generated.net.minecraft.world.entity.DisplayHandl
  * - U5B_
  */
 public class CursedListener extends PacketAdapter {
+	private static final VirtualTeamManager.TeamPriority VTM_PRIORITY = VirtualTeamManager.TeamPriority.CURSED_ADAPTER;
+
+	private final Plugin mPlugin;
+
 	public CursedListener(Plugin plugin) {
 		super(plugin, ListenerPriority.LOW,
 			Server.SPAWN_ENTITY,
 			Server.ENTITY_DESTROY,
 			Server.ENTITY_METADATA,
 			Server.ENTITY_EQUIPMENT,
-			Server.SCOREBOARD_TEAM,
 			Server.MOUNT
 		);
+		mPlugin = plugin;
 	}
 
 	// TODO: remove when we are SURE the memory leak is gone
@@ -206,11 +209,12 @@ public class CursedListener extends PacketAdapter {
 	                           int textId, UUID textUUID, DataWatcher textDataWatcher,
 	                           int interactionId, UUID interactionUUID,
 	                           PacketPlayOutEntityMetadataHandle interactionMetaPacket,
-	                           Set<UUID> visibleToPlayers, VisibilityState visibilityState,
+	                           Set<UUID> visibleToPlayers, State state,
 							   ModifiedNameCache nameCache
 							   ) {
 		// I may be killed for this
-		private static class VisibilityState {
+		private static class State {
+			public boolean mInvulnerable = false;
 			public boolean mDamaged = false;
 			public boolean mHidden = false;
 		}
@@ -227,6 +231,10 @@ public class CursedListener extends PacketAdapter {
 				}
 
 				return mText.computeIfAbsent(mode, k -> nameSupplier.get());
+			}
+
+			public void clear() {
+				mText.clear();
 			}
 		}
 
@@ -245,7 +253,7 @@ public class CursedListener extends PacketAdapter {
 					InteractionHandle.fromBukkit(interaction).getDataWatcher()
 				),
 				new HashSet<>(),
-				new VisibilityState(),
+				new State(),
 				new ModifiedNameCache()
 			);
 		}
@@ -333,17 +341,12 @@ public class CursedListener extends PacketAdapter {
 		}
 
 
-		public static void updateNametag(LivingEntity entity, boolean damaged) {
-			@Nullable
-			NametagData data = getNametagData(entity.getUniqueId());
-			if (data == null) {
-				return;
-			}
-			data.visibilityState.mDamaged |= damaged;
+		public static void updateNametag(LivingEntity entity, NametagData data, boolean damaged) {
+			data.state.mDamaged |= damaged;
 
-			if (data.visibilityState.mHidden) {
+			if (data.state.mHidden) {
 				data.textDataWatcher.set(DATA_VIEW_RANGE, 0.0f);
-			} else if (data.visibilityState.mDamaged) {
+			} else if (data.state.mDamaged) {
 				data.textDataWatcher.set(DATA_VIEW_RANGE, 1.0f);
 			} else {
 				data.textDataWatcher.set(DATA_VIEW_RANGE, NON_DAMAGED_VIEW_RANGE);
@@ -359,7 +362,7 @@ public class CursedListener extends PacketAdapter {
 				DataWatcher dataWatcher = data.textDataWatcher.clone();
 				MobHealthMode mode = DamageDisplayUtils.mobHealthMode(player);
 				dataWatcher.set(DATA_TEXT, data.nameCache.getName(entity.getHealth(), mode, () ->
-					DamageDisplayUtils.getModifiedName(entity, mode)
+					DamageDisplayUtils.getModifiedName(entity, mode, data.state.mInvulnerable)
 				));
 				PacketPlayOutEntityMetadataHandle packet = PacketPlayOutEntityMetadataHandle.createForChanges(data.textId, dataWatcher);
 
@@ -383,6 +386,9 @@ public class CursedListener extends PacketAdapter {
 				return true;
 			}
 			if (GlowingManager.isGlowingForPlayer(le, player)) {
+				return true;
+			}
+			if (le instanceof Creeper creeper && creeper.isPowered()) {
 				return true;
 			}
 			// if no entity equipment, dont show
@@ -527,8 +533,6 @@ public class CursedListener extends PacketAdapter {
 			rewriteFakePlayerMetadata(event, packet, player);
 		} else if (packetType.equals(Server.ENTITY_EQUIPMENT)) {
 			handleEntityEquipmentPacket(event, packet, player);
-		} else if (packetType.equals(Server.SCOREBOARD_TEAM)) {
-			handleTeamPacket(event, packet, player);
 		} else if (packetType.equals(Server.MOUNT)) {
 			handlePassengerPacket(event, packet, player);
 		}
@@ -543,30 +547,28 @@ public class CursedListener extends PacketAdapter {
 		if (FakePlayers.playerCanSee(player)) {
 			@Nullable EntityData entityData = FakePlayers.getOrCreateEntityData(le);
 			if (entityData != null) {
-				fakePlayer = true;
 				entityData.visibleToPlayers.add(player.getUniqueId());
 				// this must be sent before the fake player spawns in
 				event.setPacket(PacketContainer.fromPacket(getSpawnPlayerPacket(entity).getRaw()));
 				sendPlayerInfoPacket(player, entity, entityData);
-				if (!GlowingManager.isCustomGlowingForPlayer(entity, player)) {
-					sendTeamPacket(player, entity, entityData.fakeName);
-				}
+				fakePlayer = true;
 			}
 		}
 		if (VirtualNametags.playerCanSee(player)
 			&& VirtualNametags.shouldSpawnNametag(player, entity)
-			&& (DamageDisplayUtils.mobHealthMode(player) != MobHealthMode.HIDDEN || fakePlayer)
+			&& (fakePlayer || DamageDisplayUtils.mobHealthMode(player) != MobHealthMode.HIDDEN)
 		) {
 			// TODO: when moving away from protocollib or when they fix this, change to bundle packet
 			NametagData nametagData = VirtualNametags.getOrCreateData(le);
 			nametagData.visibleToPlayers.add(player.getUniqueId());
-			Bukkit.getScheduler().runTask(Plugin.getInstance(), () -> {
+			if (DamageUtils.isImmuneToDamage(le, null)) {
+				nametagData.state.mInvulnerable = true;
+			}
+			Bukkit.getScheduler().runTask(mPlugin, () -> {
 				sendSpawnNametagPacket(player, le, nametagData);
 				sendPassengerPacket(player, entity, nametagData);
 			});
-			if (!fakePlayer && !GlowingManager.isCustomGlowingForPlayer(entity, player)) {
-				sendTeamPacket(player, entity, entity.getUniqueId().toString());
-			}
+			VirtualTeamManager.onSpawnUpdateVirtualTeam(player, entity, team -> team.withNametagHidden(true));
 		}
 	}
 
@@ -663,7 +665,7 @@ public class CursedListener extends PacketAdapter {
 
 		MobHealthMode mode = DamageDisplayUtils.mobHealthMode(player);
 		dataWatcher.set(DATA_TEXT, data.nameCache.getName(entity.getHealth(), mode, () ->
-			DamageDisplayUtils.getModifiedName(entity, mode)
+			DamageDisplayUtils.getModifiedName(entity, mode, data.state.mInvulnerable)
 		));
 		PacketPlayOutEntityMetadataHandle textMetaHandle = PacketPlayOutEntityMetadataHandle.createForSpawn(data.textId, dataWatcher);
 
@@ -762,6 +764,8 @@ public class CursedListener extends PacketAdapter {
 		PacketUtils.sendPacket(recievingPlayer, playerInfoPacket);
 	}
 
+	// pmd doesn't understand that the variable can keep track of nulls
+	@SuppressWarnings("NullAway")
 	private static void handleEntityDestroyPacket(PacketEvent event, PacketContainer packet, Player player) {
 		// https://minecraft.wiki/w/Java_Edition_protocol/Packets?oldid=2773257#Remove_Entities
 		PacketPlayOutEntityDestroyHandle entityHandle = PacketPlayOutEntityDestroyHandle.createHandle(packet.getHandle());
@@ -773,6 +777,16 @@ public class CursedListener extends PacketAdapter {
 		List<Integer> newIds = new ArrayList<>(Arrays.stream(entityIds).boxed().toList());
 		for (int entityId : entityIds) {
 			@Nullable
+			Pair<UUID, EntityData> fakePlayer = FakePlayers.dataByEntityId(entityId);
+			boolean wasFakePlayer = fakePlayer != null && fakePlayer.getSecond().visibleToPlayers.contains(player.getUniqueId());
+			if (wasFakePlayer) {
+				UUID uuid = fakePlayer.getFirst();
+				fakePlayerUUIDs.add(uuid);
+
+				FakePlayers.removeEntityFromPlayer(player.getUniqueId(), uuid);
+			}
+
+			@Nullable
 			Pair<UUID, NametagData> nametag = VirtualNametags.dataByEntityId(entityId);
 			if (nametag != null) {
 				UUID uuid = nametag.getFirst();
@@ -780,20 +794,7 @@ public class CursedListener extends PacketAdapter {
 
 				newIds.add(data.textId);
 				newIds.add(data.interactionId);
-				Bukkit.getScheduler().runTaskLater(Plugin.getInstance(), () -> {
-					VirtualNametags.removeEntityFromPlayer(player.getUniqueId(), uuid);
-				}, 1);
-			}
-
-			@Nullable
-			Pair<UUID, EntityData> fakePlayer = FakePlayers.dataByEntityId(entityId);
-			if (fakePlayer != null && fakePlayer.getSecond().visibleToPlayers.contains(player.getUniqueId())) {
-				UUID uuid = fakePlayer.getFirst();
-				fakePlayerUUIDs.add(uuid);
-
-				Bukkit.getScheduler().runTaskLater(Plugin.getInstance(), () -> {
-					FakePlayers.removeEntityFromPlayer(player.getUniqueId(), uuid);
-				}, 1);
+				VirtualNametags.removeEntityFromPlayer(player.getUniqueId(), uuid);
 			}
 		}
 		if (!fakePlayerUUIDs.isEmpty()) {
@@ -815,73 +816,6 @@ public class CursedListener extends PacketAdapter {
 		PacketUtils.sendPacket(player, playerInfoPacket);
 	}
 
-	private static void handleTeamPacket(PacketEvent event, PacketContainer packet, Player player) {
-		// https://minecraft.wiki/w/Java_Edition_protocol/Packets#Update_Teams
-		var handleOriginal = PacketPlayOutScoreboardTeamHandle.createHandle(packet.getHandle());
-		int method = handleOriginal.getMethod();
-		if (method == PacketPlayOutScoreboardTeamHandle.METHOD_REMOVE || method == PacketPlayOutScoreboardTeamHandle.METHOD_CHANGE) {
-			return;
-		}
-		Collection<String> names = handleOriginal.getPlayers();
-		List<String> newNames = new ArrayList<>(names);
-		List<String> altNames = new ArrayList<>();
-		ListIterator<String> namesIterator = newNames.listIterator();
-
-		String originalName = handleOriginal.getName();
-		boolean hasPlayerVersion = ScoreboardUtils.teamHasPlayerVersion(originalName);
-		boolean changed = false;
-		while (namesIterator.hasNext()) {
-			String name = namesIterator.next();
-			if (!name.contains("-")) {
-				// It's not a uuid
-				continue;
-			}
-			// if found, change it
-			UUID uuid;
-			try {
-				uuid = UUID.fromString(name);
-			} catch (IllegalArgumentException e) {
-				MMLog.severe("Did not catch non-uuid in CursedListener teams packet handler", e);
-				continue;
-			}
-			UUID playerUUID = player.getUniqueId();
-			@Nullable
-			EntityData fakePlayer = FakePlayers.getEntityData(uuid);
-			// Shown as a fake player to this player
-			@Nullable
-			NametagData nametag = VirtualNametags.getNametagData(uuid);
-
-			boolean showsVirtualNametag = nametag != null && nametag.visibleToPlayers.contains(playerUUID);
-
-			if (fakePlayer != null && fakePlayer.visibleToPlayers.contains(playerUUID)) {
-				changed = true;
-				namesIterator.remove();
-				String newName = fakePlayer.fakeName;
-				if (showsVirtualNametag && hasPlayerVersion) {
-					altNames.add(newName);
-				} else {
-					namesIterator.add(newName);
-				}
-			} else if (showsVirtualNametag) {
-				changed = true;
-				altNames.add(name);
-				namesIterator.remove();
-			}
-		}
-		if (changed) {
-			handleOriginal.setPlayers(newNames);
-			event.setPacket(PacketContainer.fromPacket(handleOriginal.getRaw()));
-		}
-
-		if (!altNames.isEmpty() && method != PacketPlayOutScoreboardTeamHandle.METHOD_ADD && hasPlayerVersion) {
-			var handleAlt = PacketPlayOutScoreboardTeamHandle.createNew();
-			handleAlt.setMethod(handleOriginal.getMethod());
-			handleAlt.setName(ScoreboardUtils.toPlayerTeam(originalName));
-			handleAlt.setPlayers(altNames);
-			PacketUtils.sendPacketNoFilters(player, handleAlt);
-		}
-	}
-
 	private static void handlePassengerPacket(PacketEvent event, PacketContainer packet, Player player) {
 		PacketPlayOutMountHandle handle = PacketPlayOutMountHandle.createHandle(packet.getHandle());
 		@Nullable
@@ -895,31 +829,6 @@ public class CursedListener extends PacketAdapter {
 		}
 		handle.addMountedEntityId(data.interactionId);
 		event.setPacket(PacketContainer.fromPacket(handle.getRaw()));
-	}
-
-	// The join packet is sent before the spawn packet :p
-	private static void sendTeamPacket(Player player, Entity entity, String newName) {
-		Team team = ScoreboardUtils.getEntityTeam(entity);
-		if (team != null) {
-			String teamName = team.getName();
-			PacketPlayOutScoreboardTeamHandle leave = PacketPlayOutScoreboardTeamHandle.createNew();
-			leave.setName(teamName);
-			leave.setMethod(PacketPlayOutScoreboardTeamHandle.METHOD_LEAVE);
-			leave.setPlayers(List.of(entity.getUniqueId().toString()));
-
-			PacketPlayOutScoreboardTeamHandle join = PacketPlayOutScoreboardTeamHandle.createNew();
-			String newTeamName = teamName;
-			if (ScoreboardUtils.teamHasPlayerVersion(teamName)) {
-				newTeamName = ScoreboardUtils.toPlayerTeam(teamName);
-			}
-			join.setName(newTeamName);
-			join.setMethod(PacketPlayOutScoreboardTeamHandle.METHOD_JOIN);
-			join.setPlayers(List.of(newName));
-			PacketUtils.sendPacketNoFilters(player, ClientboundBundlePacketHandle.createNew(List.of(
-				leave.getRaw(),
-				join.getRaw()
-			)));
-		}
 	}
 
 
@@ -975,7 +884,29 @@ public class CursedListener extends PacketAdapter {
 	 * @param damaged whether this is due to damage being dealt
 	 */
 	public static void sendNameUpdate(LivingEntity entity, boolean damaged) {
-		VirtualNametags.updateNametag(entity, damaged);
+		NametagData data = VirtualNametags.getNametagData(entity.getUniqueId());
+		if (data == null) {
+			return;
+		}
+		VirtualNametags.updateNametag(entity, data, damaged);
+	}
+
+	/**
+	 * When an entity becomes completely invulnerable
+	 * @param entity  the fake player who owns this name
+	 * @param invulnerable whethe the mob is now invulnerable
+	 */
+	public static void invulnerabilityStatusChanged(LivingEntity entity, boolean invulnerable) {
+		NametagData data = VirtualNametags.getNametagData(entity.getUniqueId());
+		if (data == null) {
+			return;
+		}
+		if (data.state.mInvulnerable == invulnerable) {
+			return;
+		}
+		data.state.mInvulnerable = invulnerable;
+		data.nameCache.clear();
+		VirtualNametags.updateNametag(entity, data, false);
 	}
 
 	/**
@@ -1005,7 +936,7 @@ public class CursedListener extends PacketAdapter {
 		if (data == null) {
 			return;
 		}
-		data.visibilityState.mHidden = true;
+		data.state.mHidden = true;
 		sendNameUpdate(le, false);
 	}
 
@@ -1022,7 +953,7 @@ public class CursedListener extends PacketAdapter {
 		@Nullable
 		NametagData data = VirtualNametags.getNametagData(uuid);
 		if (data != null) {
-			data.visibilityState.mHidden = false;
+			data.state.mHidden = false;
 			sendNameUpdate(le, false);
 			return;
 		}
@@ -1040,7 +971,7 @@ public class CursedListener extends PacketAdapter {
 			sendSpawnNametagPacket(player, le, data);
 			sendPassengerPacket(player, entity, data);
 			if (!fakePlayer && !GlowingManager.isCustomGlowingForPlayer(entity, player)) {
-				sendTeamPacket(player, entity, uuid.toString());
+				VirtualTeamManager.updateVirtualTeam(player, entity, VTM_PRIORITY, team -> team.withNametagHidden(true));
 			}
 		}
 	}

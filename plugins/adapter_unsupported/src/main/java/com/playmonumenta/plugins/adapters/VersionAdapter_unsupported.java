@@ -295,4 +295,9 @@ public class VersionAdapter_unsupported implements VersionAdapter {
 	public Optional<ItemStack> materializeItemLikeLootTable(LootTable table) {
 		return Optional.empty();
 	}
+
+	@Override
+	public void setVisibleByDefaultRaw(Entity entity, boolean to) {
+
+	}
 }

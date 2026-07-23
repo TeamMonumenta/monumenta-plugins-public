@@ -1206,4 +1206,9 @@ public class VersionAdapter_v1_20_R3 implements VersionAdapter {
 
 		return Optional.of(nbtFunction.run(item.getDefaultInstance(), null).asBukkitCopy());
 	}
+
+	@Override
+	public void setVisibleByDefaultRaw(Entity entity, boolean to) {
+		((CraftEntity) entity).getHandle().visibleByDefault = to;
+	}
 }

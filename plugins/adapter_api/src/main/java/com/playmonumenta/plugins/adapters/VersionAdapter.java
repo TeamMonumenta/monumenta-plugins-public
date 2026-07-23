@@ -241,4 +241,6 @@ public interface VersionAdapter {
 	Stream<NamespacedKey> allLootTables();
 
 	Optional<ItemStack> materializeItemLikeLootTable(LootTable table);
+
+	void setVisibleByDefaultRaw(Entity entity, boolean to);
 }

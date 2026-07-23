@@ -38,6 +38,7 @@ public class ProtocolLibIntegration {
 		syncManager.addPacketListener(new NBTBanFix(plugin));
 		syncManager.addPacketListener(new PingListener(plugin));
 		syncManager.addPacketListener(new CursedListener(plugin));
+		syncManager.addPacketListener(new VirtualTeamManager(plugin));
 
 		/*
 		TODO: figure out why this broke

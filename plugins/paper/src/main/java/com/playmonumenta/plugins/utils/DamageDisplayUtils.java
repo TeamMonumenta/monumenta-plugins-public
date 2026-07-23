@@ -250,10 +250,16 @@ public class DamageDisplayUtils {
 	}
 
 	public static void onHeal(EntityRegainHealthEvent event) {
-		if (!(event.getEntity() instanceof LivingEntity le) || event.getEntity() instanceof Player) {
+		if (!(event.getEntity() instanceof LivingEntity le)
+			|| event.getEntity() instanceof Player
+			|| !EntityUtils.isHostileMob(le)
+		) {
 			return;
 		}
 		for (Player player : le.getTrackedBy()) {
+			if (splashMode(player) <= 0) {
+				continue;
+			}
 			double heal = event.getAmount();
 			showSplash(player, le, heal < 8, (float) Math.log1p(heal) / 3, Component.text(formatSplashNumber(heal) + " ❤", NamedTextColor.GREEN));
 		}
@@ -339,30 +345,27 @@ public class DamageDisplayUtils {
 	}
 
 	// For use in packets only!
-	public static ChatText getModifiedName(LivingEntity entity, MobHealthMode mode) {
+	public static ChatText getModifiedName(LivingEntity entity, MobHealthMode mode, boolean invulnerable) {
 		if (mode == MobHealthMode.HIDDEN || EntityUtils.isTrainingDummy(entity)) {
 			return ChatText.fromComponent(NmsUtils.getVersionAdapter().toVanillaChatComponent(entity.name()));
 		}
-		boolean showMobName = mode != MobHealthMode.NO_NAME;
-
 		double hp = Math.ceil(entity.getHealth());
 		double maxHp = Math.ceil(EntityUtils.getMaxHealth(entity));
-		TextColor color = TextColor.color(getColor(hp, maxHp).asRGB());
+		TextColor color = invulnerable ? NamedTextColor.WHITE : TextColor.color(getColor(hp, maxHp).asRGB());
 
 		Component healthInfo = Component.text("«").style(Style.style()
 				.color(NamedTextColor.GRAY)
 				.decoration(TextDecoration.BOLD, false)
 				.decoration(TextDecoration.ITALIC, false)
 				.decoration(TextDecoration.OBFUSCATED, false)
-			)
-			.append(Component.text(DAMAGE_FORMAT_HIGH.format(hp), color))
+			).append(Component.text(DAMAGE_FORMAT_HIGH.format(hp), color))
 			.append(Component.text("/"))
 			.append(Component.text(DAMAGE_FORMAT_HIGH.format(maxHp), color))
 			.append(Component.text("»"));
 
-		return showMobName ?
-			ChatText.fromComponent(NmsUtils.getVersionAdapter().appendEntityName(entity, Component.text("\n").append(healthInfo))) :
-			ChatText.fromComponent(NmsUtils.getVersionAdapter().toVanillaChatComponent(getTag(entity, healthInfo)));
+		return mode == MobHealthMode.NO_NAME ?
+			ChatText.fromComponent(NmsUtils.getVersionAdapter().toVanillaChatComponent(getTag(entity, healthInfo))) :
+			ChatText.fromComponent(NmsUtils.getVersionAdapter().appendEntityName(entity, Component.text("\n").append(healthInfo)));
 	}
 
 	private static Component getTag(LivingEntity entity, Component healthInfo) {

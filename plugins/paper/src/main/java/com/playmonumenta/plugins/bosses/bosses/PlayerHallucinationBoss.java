@@ -90,13 +90,8 @@ public class PlayerHallucinationBoss extends BossAbilityGroup {
 	}
 
 	private void makeMobHallucination(LivingEntity boss, Player player) {
-		boolean invisible = boss.getScoreboardTags().contains("boss_invisible");
-		boss.setVisibleByDefault(false);
-		if (invisible) {
-			boss.setInvisible(true);
-		}
-		player.showEntity(mPlugin, player);
 		BossManager.getInstance().manuallyRegisterBoss(boss, new CrowdControlImmunityBoss(mPlugin, boss));
+		EntityUtils.makeVisibleOnlyTo(boss, player);
 		EntityUtils.setAttributeBase(boss, Attribute.GENERIC_KNOCKBACK_RESISTANCE, 1);
 		if (boss instanceof Mob mob) {
 			mob.setTarget(player);

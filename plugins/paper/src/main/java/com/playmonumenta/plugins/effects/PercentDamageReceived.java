@@ -6,12 +6,14 @@ import com.google.gson.JsonObject;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.events.DamageEvent.DamageType;
+import com.playmonumenta.plugins.protocollib.CursedListener;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.StringUtils;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import net.kyori.adventure.text.Component;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 
@@ -21,12 +23,14 @@ public class PercentDamageReceived extends Effect {
 
 	protected final double mAmount;
 	protected final EnumSet<DamageType> mAffectedDamageTypes;
+	protected final boolean mImmuneToEverything;
 
 	protected PercentDamageReceived(final int duration, final double amount, final @Nullable EnumSet<DamageType> affectedDamageTypes,
 	                             final String effectID) {
 		super(duration, effectID);
 		mAmount = amount;
 		mAffectedDamageTypes = affectedDamageTypes == null ? DamageType.getNonTrueTypes() : affectedDamageTypes;
+		mImmuneToEverything = amount <= -1.0 && affectedDamageTypes == null;
 	}
 
 	public PercentDamageReceived(final int duration, final double amount, final @Nullable EnumSet<DamageType> affectedDamageTypes) {
@@ -54,6 +58,20 @@ public class PercentDamageReceived extends Effect {
 
 	public EnumSet<DamageType> getAffectedDamageTypes() {
 		return mAffectedDamageTypes;
+	}
+
+	@Override
+	public void entityGainEffect(Entity entity) {
+		if (mImmuneToEverything && entity instanceof LivingEntity le) {
+			CursedListener.invulnerabilityStatusChanged(le, true);
+		}
+	}
+
+	@Override
+	public void entityLoseEffect(Entity entity) {
+		if (mImmuneToEverything && entity instanceof LivingEntity le) {
+			CursedListener.invulnerabilityStatusChanged(le, false);
+		}
 	}
 
 	@Override
