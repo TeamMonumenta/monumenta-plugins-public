@@ -296,6 +296,7 @@ public class Plugin extends JavaPlugin {
 		GraveCommand.register();
 		HasBadWordCommand.register();
 		JingleBells.register();
+		KillAtCursorCommand.register();
 		Launch.register();
 		LecternListener.registerCommand();
 		LoadoutManagerCommand.register();
