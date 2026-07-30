@@ -208,7 +208,7 @@ public class GraveListener implements Listener {
 	public void entityDamage(EntityDamageEvent event) {
 		if (event.getEntity() instanceof Item entity) {
 			EntityDamageEvent.DamageCause cause = event.getCause();
-			if ((entity.getScoreboardTags().contains("ExplosionImmune")
+			if ((entity.getScoreboardTags().contains(EntityUtils.EXPLOSION_IMMUNE_TAG)
 				&& (cause == EntityDamageEvent.DamageCause.ENTITY_EXPLOSION || cause == EntityDamageEvent.DamageCause.BLOCK_EXPLOSION))) {
 				event.setCancelled(true);
 				return;

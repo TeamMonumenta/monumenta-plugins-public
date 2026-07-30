@@ -224,6 +224,7 @@ public class EntityUtils {
 	public static final String IGNORE_DEATH_TRIGGERS_TAG = "boss_no_death_triggers";
 	public static final String DONT_ENTER_BOATS_TAG = "boss_no_boat_riding";
 	public static final String HOSTILE_TAG = "Hostile";
+	public static final String EXPLOSION_IMMUNE_TAG = "ExplosionImmune";
 	public static final Set<String> VIRTUAL_ENTITY_BOSSTAGS = Set.of(
 		ImmortalPassengerBoss.identityTag,
 		ImmortalMountBoss.identityTag,

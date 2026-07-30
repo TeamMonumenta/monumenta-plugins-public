@@ -5,6 +5,7 @@ import com.playmonumenta.common.LocUtil;
 import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.integrations.MonumentaRedisSyncIntegration;
 import com.playmonumenta.plugins.server.properties.ServerProperties;
+import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.ItemUtils;
 import com.playmonumenta.plugins.utils.MMLog;
 import de.tr7zw.nbtapi.NBT;
@@ -75,12 +76,12 @@ public class ThrownItem {
 		mValid = true;
 		// Item dropping for first time, make immune to explosions for 5 seconds.
 		// This prevents shattering due to double-creepers and TNT traps.
-		mEntity.addScoreboardTag("ExplosionImmune");
+		mEntity.addScoreboardTag(EntityUtils.EXPLOSION_IMMUNE_TAG);
 		new BukkitRunnable() {
 			@Override
 			public void run() {
 				if (mEntity != null && mEntity.isValid()) {
-					mEntity.removeScoreboardTag("ExplosionImmune");
+					mEntity.removeScoreboardTag(EntityUtils.EXPLOSION_IMMUNE_TAG);
 				}
 			}
 		}.runTaskLater(Plugin.getInstance(), 5 * 20);

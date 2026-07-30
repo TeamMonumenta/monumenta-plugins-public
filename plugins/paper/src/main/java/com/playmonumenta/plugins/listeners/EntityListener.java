@@ -320,8 +320,9 @@ public class EntityListener implements Listener {
 		Entity damagee = event.getEntity();
 		DamageCause source = event.getCause();
 
-		if ((source == DamageCause.BLOCK_EXPLOSION || source == DamageCause.ENTITY_EXPLOSION) &&
-			(damagee.getScoreboardTags().contains("ExplosionImmune") || damagee instanceof ItemFrame || damagee instanceof Painting)) {
+		if ((source == DamageCause.BLOCK_EXPLOSION || source == DamageCause.ENTITY_EXPLOSION)
+			&& damagee.getScoreboardTags().contains(EntityUtils.EXPLOSION_IMMUNE_TAG)
+		) {
 			event.setCancelled(true);
 			return;
 		}
@@ -507,10 +508,8 @@ public class EntityListener implements Listener {
 					event.setCancelled(true);
 				}
 			}
-		} else if (damager instanceof Creeper creeper) {
-			if (creeper.getScoreboardTags().contains(AlchemicalAberrationBoss.identityTag)) {
-				event.setCancelled(true);
-			}
+		} else if (damager instanceof Creeper) {
+			event.setCancelled(true);
 		}
 	}
 
@@ -1211,6 +1210,10 @@ public class EntityListener implements Listener {
 	public void hangingBreakEvent(HangingBreakEvent event) {
 		Entity entity = event.getEntity();
 		if (mProtectHangingWorlds.contains(entity.getWorld().getName())) {
+			event.setCancelled(true);
+			return;
+		}
+		if (event.getCause() == HangingBreakEvent.RemoveCause.EXPLOSION) {
 			event.setCancelled(true);
 			return;
 		}
