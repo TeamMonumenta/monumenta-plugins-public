@@ -7,8 +7,6 @@ import com.playmonumenta.plugins.abilities.Description;
 import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.classes.PlayerSpec;
-import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
-import com.playmonumenta.plugins.cosmetics.skills.scout.ranger.ElusiveCS;
 import com.playmonumenta.plugins.events.AbilityCastEvent;
 import com.playmonumenta.plugins.events.DamageEvent;
 import org.bukkit.Material;
@@ -33,7 +31,6 @@ public class Elusive extends Ability {
 
 	private final double mDR;
 	private final int mMaxStacks;
-	private final ElusiveCS mCosmetic;
 
 	private int mStacks;
 
@@ -41,7 +38,6 @@ public class Elusive extends Ability {
 		super(plugin, player, INFO);
 		mDR = DAMAGE_REDUCTION;
 		mMaxStacks = MAX_STACKS;
-		mCosmetic = CosmeticSkills.getPlayerCosmeticSkill(mPlayer, new ElusiveCS());
 	}
 
 	@Override
@@ -53,7 +49,6 @@ public class Elusive extends Ability {
 		double dmgReduction = 1 - mDR * mStacks;
 
 		mStacks = 0;
-		mCosmetic.stacks(mPlayer, mStacks);
 
 		event.setBaseDamage(event.getBaseDamage() * dmgReduction);
 	}
@@ -65,20 +60,9 @@ public class Elusive extends Ability {
 		if (ability != null &&
 			!ability.equals(ClassAbility.SWIFTNESS) && !ability.equals(ClassAbility.GALE_SHOT)) {
 			mStacks = Math.min(++mStacks, mMaxStacks);
-			mCosmetic.stacks(mPlayer, mStacks);
 		}
 
 		return true;
-	}
-
-	@Override
-	public void periodicTrigger(boolean twoHertz, boolean oneSecond, int ticks) {
-		mCosmetic.periodicTrigger(mPlayer);
-	}
-
-	@Override
-	public void invalidate() {
-		mCosmetic.invalidate();
 	}
 
 	public static Description<Elusive> getDescription() {

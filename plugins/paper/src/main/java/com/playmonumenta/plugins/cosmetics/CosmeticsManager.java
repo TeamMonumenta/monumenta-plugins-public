@@ -96,6 +96,14 @@ public class CosmeticsManager implements Listener {
 		return false;
 	}
 
+	public boolean playerHasCosmeticEquipped(Player player, CosmeticType type, String name) {
+		Cosmetic c = getCosmetic(player, type, name);
+		if (c != null) {
+			return c.mEquipped;
+		}
+		return false;
+	}
+
 	public boolean addCosmetic(@Nullable Player player, CosmeticType type, String name) {
 		return addCosmetic(player, type, name, false);
 	}

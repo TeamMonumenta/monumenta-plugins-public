@@ -13,8 +13,12 @@ import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.abilities.alchemist.AlchemistPotions;
 import com.playmonumenta.plugins.bosses.bosses.aurora.Aurora;
 import com.playmonumenta.plugins.classes.PlayerClass;
+import com.playmonumenta.plugins.classes.PlayerSpec;
 import com.playmonumenta.plugins.commands.VirtualFirmament;
+import com.playmonumenta.plugins.cosmetics.CosmeticType;
 import com.playmonumenta.plugins.cosmetics.VanityManager;
+import com.playmonumenta.plugins.cosmetics.skills.scout.hunter.HunterExoskeletonCS;
+import com.playmonumenta.plugins.cosmetics.skills.scout.ranger.RangerExoskeletonCS;
 import com.playmonumenta.plugins.depths.DepthsManager;
 import com.playmonumenta.plugins.depths.DepthsUtils;
 import com.playmonumenta.plugins.depths.abilities.dawnbringer.LightningBottle;
@@ -231,8 +235,25 @@ public class VirtualItemsReplacer extends PacketAdapter {
 						default -> EquipmentSlot.OFF_HAND;
 					};
 					itemStack = VanityManager.applyVanity(itemStack, vanityData, equipmentSlot, true);
-					return itemStack;
 				}
+
+				// Scout's exoskeleton cosmetics - temporary implementation here until server upgrade.
+				// May be expanded into its own cosmetic category, but not before upgrade.
+				// Leather chestplates tint the exoskeletons
+				if (slot == 6 && itemStack.getType() != Material.LEATHER_CHESTPLATE) {
+					if (mPlugin.mCosmeticsManager.playerHasCosmeticEquipped(player, CosmeticType.COSMETIC_SKILL, HunterExoskeletonCS.NAME) && PlayerSpec.getPlayerSpec(player).specId() == PlayerSpec.HUNTER.specId()) {
+						NBT.modify(itemStack, nbt -> {
+							nbt.getOrCreateCompound(ItemStatUtils.MONUMENTA_KEY).setBoolean(HunterExoskeletonCS.EXOSKELETON_TAG, true);
+						});
+						markVirtual(itemStack);
+					} else if (mPlugin.mCosmeticsManager.playerHasCosmeticEquipped(player, CosmeticType.COSMETIC_SKILL, RangerExoskeletonCS.NAME) && PlayerSpec.getPlayerSpec(player).specId() == PlayerSpec.RANGER.specId()) {
+						NBT.modify(itemStack, nbt -> {
+							nbt.getOrCreateCompound(ItemStatUtils.MONUMENTA_KEY).setBoolean(RangerExoskeletonCS.EXOSKELETON_TAG, true);
+						});
+						markVirtual(itemStack);
+					}
+				}
+				return itemStack;
 			}
 
 			// Quivers: fake a larger stack size to not have them disappear from the inventory on the client when a bow is shot (until the next inventory update happens)
