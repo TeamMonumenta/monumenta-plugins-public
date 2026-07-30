@@ -39,7 +39,6 @@ import com.playmonumenta.plugins.managers.PlayerSkinManager;
 import com.playmonumenta.plugins.managers.PlayerSkinManager.SkinData;
 import com.playmonumenta.plugins.utils.DamageDisplayUtils;
 import com.playmonumenta.plugins.utils.DamageDisplayUtils.MobHealthMode;
-import com.playmonumenta.plugins.utils.DamageUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.ItemUtils;
 import com.playmonumenta.plugins.utils.MMLog;
@@ -79,6 +78,7 @@ import org.bukkit.entity.TextDisplay;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
@@ -561,15 +561,23 @@ public class CursedListener extends PacketAdapter {
 			// TODO: when moving away from protocollib or when they fix this, change to bundle packet
 			NametagData nametagData = VirtualNametags.getOrCreateData(le);
 			nametagData.visibleToPlayers.add(player.getUniqueId());
-			if (DamageUtils.isImmuneToDamage(le, null)) {
+			if (hasResistance5(le)) {
 				nametagData.state.mInvulnerable = true;
 			}
 			Bukkit.getScheduler().runTask(mPlugin, () -> {
+				if (!le.isValid()) {
+					return;
+				}
 				sendSpawnNametagPacket(player, le, nametagData);
 				sendPassengerPacket(player, entity, nametagData);
 			});
 			VirtualTeamManager.onSpawnUpdateVirtualTeam(player, entity, team -> team.withNametagHidden(true));
 		}
+	}
+
+	public static boolean hasResistance5(LivingEntity entity) {
+		PotionEffect resistance = entity.getPotionEffect(PotionEffectType.DAMAGE_RESISTANCE);
+		return resistance != null && resistance.getAmplifier() >= 4;
 	}
 
 	private static void sendPassengerPacket(Player player, Entity entity, NametagData data) {
