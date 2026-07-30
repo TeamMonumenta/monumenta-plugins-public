@@ -314,7 +314,9 @@ public class GraveListener implements Listener {
 		}
 
 		// Deaths in safe zones are safe deaths (can e.g. be achieved with Black Swan Song)
-		if (ZoneUtils.hasZoneProperty(player, ZoneUtils.ZoneProperty.RESIST_5)) {
+		// Deaths in races are also safe deaths
+		if (ZoneUtils.hasZoneProperty(player, ZoneUtils.ZoneProperty.RESIST_5)
+			|| player.getScoreboardTags().contains("SQRacer")) {
 			event.setKeepInventory(true);
 			event.getDrops().clear();
 			event.setKeepLevel(true);

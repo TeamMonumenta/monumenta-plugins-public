@@ -115,6 +115,24 @@ public class VehicleListener implements Listener {
 			entity.teleport(loc);
 			event.setCancelled(true);
 		}
+
+		if (!(vehicle instanceof Minecart)
+			&& !(vehicle instanceof Boat)
+			&& entity instanceof Player player
+			&& player.getScoreboardTags().contains("SQRacer")) {
+			/*
+			 * Vehicles cannot be entered if:
+			 *
+			 * The vehicle is a horse
+			 * AND
+			 * The entity entering is a player
+			 * AND
+			 * The player is in an SQ Race
+			 */
+			Location loc = entity.getLocation();
+			entity.teleport(loc);
+			event.setCancelled(true);
+		}
 	}
 
 	// prevent boats from being placed near barrier blocks
