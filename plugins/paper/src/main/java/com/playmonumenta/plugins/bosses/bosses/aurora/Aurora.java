@@ -857,7 +857,7 @@ public class Aurora extends SerializedLocationBossAbilityGroup {
 	@Override
 	public void init() {
 		GlowingManager.startGlowing(mBoss, NamedTextColor.AQUA, -1, GlowingManager.BOSS_SPELL_PRIORITY);
-		List<Player> players = playersInRange(mSpawnLoc);
+		List<Player> players = playersInRange(mSpawnLoc, true);
 
 		for (Player player : players) {
 			ScoreboardUtils.setScoreboardValue(player, CHARGES_SCORE, 0);
