@@ -983,4 +983,21 @@ public class CursedListener extends PacketAdapter {
 			}
 		}
 	}
+
+	/**
+	 * Returns fake-player name for this entity if it is a fake player to the player
+	 *
+	 * @param player the player
+	 * @param uuid   the entity's uuid
+	 * @return       the fake-player name or null
+	 */
+	@Nullable
+	public static String fakePlayerName(Player player, UUID uuid) {
+		@Nullable
+		EntityData data = FakePlayers.getEntityData(uuid);
+		if (data != null && data.visibleToPlayers.contains(player.getUniqueId())) {
+			return FakePlayerBoss.convertIdToFakeName(data.ownerId);
+		}
+		return null;
+	}
 }

@@ -32,7 +32,6 @@ import org.jetbrains.annotations.Nullable;
 import static com.bergerkiller.generated.net.minecraft.network.protocol.game.PacketPlayOutScoreboardTeamHandle.METHOD_JOIN;
 import static com.bergerkiller.generated.net.minecraft.network.protocol.game.PacketPlayOutScoreboardTeamHandle.METHOD_LEAVE;
 import static com.playmonumenta.plugins.tracking.TrackingManager.UNPUSHABLE_TEAM;
-import static com.playmonumenta.plugins.utils.ScoreboardUtils.NAMED_TEXT_COLOR_MAP;
 import static com.playmonumenta.plugins.utils.ScoreboardUtils.PLAYER_PREFIX;
 import static com.playmonumenta.plugins.utils.ScoreboardUtils.UNPUSHABLE_PREFIX;
 
@@ -69,37 +68,11 @@ public class VirtualTeamManager extends PacketAdapter {
 				return DEFAULT;
 			}
 
-			String[] s = team.getName().split("_");
-			if (s.length > 3) {
-				return DEFAULT;
-			}
 			@Nullable
-			NamedTextColor color = null;
-			boolean unpushable = false;
-			boolean hideNametag = false;
+			NamedTextColor color = team.hasColor() ? NamedTextColor.nearestTo(team.color()) : null;
+			boolean unpushable = team.getOption(Team.Option.COLLISION_RULE) == Team.OptionStatus.NEVER;
+			boolean hideNametag = team.getOption(Team.Option.NAME_TAG_VISIBILITY) == Team.OptionStatus.NEVER;
 
-			int iteration = 0;
-			for (int index = s.length - 1; index >= 0; index--) {
-				String token = s[index];
-				if (iteration == 0) {
-					if (token.equals(UNPUSHABLE_TEAM)) {
-						unpushable = true;
-					} else {
-						@Nullable
-						NamedTextColor namedTextColor = NAMED_TEXT_COLOR_MAP.get(token);
-						if (namedTextColor != null) {
-							color = namedTextColor;
-						}
-					}
-				} else if (iteration == 1) {
-					if (token.equals(UNPUSHABLE_TOKEN)) {
-						unpushable = true;
-					}
-				} else if (token.equals(PLAYER_TOKEN)) {
-					hideNametag = true;
-				}
-				iteration++;
-			}
 			return new TeamInfo(color, hideNametag, unpushable);
 		}
 
@@ -214,17 +187,32 @@ public class VirtualTeamManager extends PacketAdapter {
 			return;
 		}
 
+		String teamName = handle.getName();
+		@Nullable
+		Team existingTeam = ScoreboardUtils.getExistingTeam(teamName);
 		Collection<String> players = handle.getPlayers();
 		List<String> newPlayers = new ArrayList<>(players.size());
 		// map of team name to scoreHolderName
 		Multimap<String, String> altTeams = HashMultimap.create(3, 4);
 
 		for (String scoreHolderName : players) {
+			if (scoreHolderName.contains("-")) {
+				UUID uuid = UUID.fromString(scoreHolderName);
+				@Nullable
+				String newName = CursedListener.fakePlayerName(player, uuid);
+				if (newName != null) {
+					scoreHolderName = newName;
+				}
+			}
 			Map.Entry<TeamPriority, TeamInfo> entry = data.getEntry(scoreHolderName);
 
 			if (entry == null) {
 				newPlayers.add(scoreHolderName);
 				continue;
+			}
+			// unfortunate spaghetti code I will have to just accept
+			if (entry.getKey() == TeamPriority.CURSED_ADAPTER) {
+				entry.setValue(TeamInfo.fromTeam(existingTeam).withNametagHidden(true));
 			}
 
 			altTeams.put(entry.getValue().toString(), scoreHolderName);
@@ -304,8 +292,16 @@ public class VirtualTeamManager extends PacketAdapter {
 		if (data == null) {
 			return;
 		}
-		String scoreHolderName = ScoreboardUtils.getPacketScoreHolderName(entity);
+		String newScoreHolder = ScoreboardUtils.getPacketScoreHolderName(entity);
 		@Nullable
+		Map.Entry<TeamPriority, TeamInfo> existing = data.getEntry(newScoreHolder);
+		// don't override virtual team of higher priority
+		if (existing != null && existing.getKey().compareTo(TeamPriority.CURSED_ADAPTER) < 0) {
+			return;
+		}
+		// fake players' uuid have to be removed from team
+		String oldScoreHolder = ScoreboardUtils.getScoreHolderName(entity);
+
 		Team currentTeam = ScoreboardUtils.getEntityTeam(entity);
 		TeamInfo virtualCurrentTeam = TeamInfo.fromTeam(currentTeam);
 		TeamInfo newTeam = teamFunc.apply(virtualCurrentTeam);
@@ -313,8 +309,8 @@ public class VirtualTeamManager extends PacketAdapter {
 		var join = PacketPlayOutScoreboardTeamHandle.createNew();
 		join.setName(newTeam.toString());
 		join.setMethod(METHOD_JOIN);
-		join.setPlayers(List.of(scoreHolderName));
-		data.put(scoreHolderName, TeamPriority.CURSED_ADAPTER, newTeam);
+		join.setPlayers(List.of(newScoreHolder));
+		data.put(newScoreHolder, TeamPriority.CURSED_ADAPTER, newTeam);
 
 		if (currentTeam == null) {
 			PacketUtils.sendPacketNoFilters(player, join);
@@ -322,9 +318,9 @@ public class VirtualTeamManager extends PacketAdapter {
 		}
 
 		var leave = PacketPlayOutScoreboardTeamHandle.createNew();
-		leave.setName(virtualCurrentTeam.toString());
+		leave.setName(currentTeam.getName());
 		leave.setMethod(METHOD_LEAVE);
-		leave.setPlayers(List.of(scoreHolderName));
+		leave.setPlayers(List.of(oldScoreHolder));
 
 		PacketUtils.sendPacketNoFilters(player, ClientboundBundlePacketHandle.createNew(List.of(
 			leave.getRaw(),
