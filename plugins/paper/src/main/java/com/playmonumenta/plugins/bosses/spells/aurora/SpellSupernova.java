@@ -8,7 +8,7 @@ import com.playmonumenta.plugins.bosses.spells.aurora.SpellCelestialPillars.Pill
 import com.playmonumenta.plugins.cosmetics.skills.rogue.StarCosmeticsFunctions;
 import com.playmonumenta.plugins.effects.CustomDamageOverTime;
 import com.playmonumenta.plugins.effects.DamageImmunity;
-import com.playmonumenta.plugins.events.DamageEvent;
+import com.playmonumenta.plugins.events.DamageEvent.DamageType;
 import com.playmonumenta.plugins.integrations.LibraryOfSoulsIntegration;
 import com.playmonumenta.plugins.particle.PPCircle;
 import com.playmonumenta.plugins.particle.PPExplosion;
@@ -58,7 +58,7 @@ public class SpellSupernova extends Spell {
 	private static final int LEVITATION_TIME = 4 * 20;
 	private static final Vector NEGATIVE_CORNER = Pillar.GREEN.getOffset();
 	private static final Vector POSITIVE_CORNER = Pillar.RED.getOffset();
-	private static final int FINISH_DELAY = 3 * 20;
+	private static final int SLOW_FALL_DURATION = 3 * 20;
 
 	private final Plugin mPlugin;
 	private final LivingEntity mBoss;
@@ -101,6 +101,9 @@ public class SpellSupernova extends Spell {
 			MMLog.severe("Soul \"HitMe\" doesn't exist!");
 			return;
 		}
+		EnumSet<DamageType> allButMelee = EnumSet.allOf(DamageType.class);
+		allButMelee.remove(DamageType.MELEE);
+		mPlugin.mEffectManager.addEffect(hitMe, "MeleeDamageOnly", new DamageImmunity(99999999, allButMelee));
 
 		mBoss.setInvulnerable(true);
 		mBoss.setGravity(true);
@@ -120,7 +123,7 @@ public class SpellSupernova extends Spell {
 		List<Player> players = Aurora.playersInRange(mCenter);
 
 		for (Player player : players) {
-			mPlugin.mEffectManager.addEffect(player, "SpaceInversionImmunity", new DamageImmunity(LEVITATION_TIME, EnumSet.allOf(DamageEvent.DamageType.class)));
+			mPlugin.mEffectManager.addEffect(player, "SpaceInversionImmunity", new DamageImmunity(LEVITATION_TIME, EnumSet.allOf(DamageType.class)));
 			mPlugin.mPotionManager.addPotion(player, PotionID.BOSS, new PotionEffect(PotionEffectType.LEVITATION, LEVITATION_TIME, 4, true, false, false));
 			player.setVelocity(new Vector(0, 2, 0));
 			ScoreboardUtils.addEntityToTeam(player, TrackingManager.UNPUSHABLE_TEAM);
@@ -176,7 +179,7 @@ public class SpellSupernova extends Spell {
 						.spawnAsBoss();
 
 					for (Player player : players) {
-						mPlugin.mEffectManager.addEffect(player, "Death", new CustomDamageOverTime(200, 1, 4, null, null, DamageEvent.DamageType.AILMENT));
+						mPlugin.mEffectManager.addEffect(player, "Death", new CustomDamageOverTime(20, 1, 2, null, null, DamageType.AILMENT));
 						Bukkit.getScheduler().runTaskLater(mPlugin, () -> PlayerUtils.killPlayer(player, mBoss, ENRAGE_NAME), 20);
 					}
 					this.cancel();
@@ -200,20 +203,16 @@ public class SpellSupernova extends Spell {
 						player.setVelocity(new Vector(0, 0.25, 0));
 						player.playSound(player, Sound.ITEM_ARMOR_EQUIP_NETHERITE, SoundCategory.HOSTILE, 0.9f, 0.9f);
 					} else if (!hitMe.isValid()) {
-						for (Player otherPlayer : players) {
-							ScoreboardUtils.addEntityToTeam(otherPlayer, "players");
-							Bukkit.getScheduler().runTaskLater(mPlugin, () -> {
-								mPlugin.mPotionManager.addPotion(otherPlayer, PotionID.BOSS, new PotionEffect(PotionEffectType.SLOW_FALLING, FINISH_DELAY, 0));
-							}, 10);
-							otherPlayer.setVelocity(new Vector(0, -1.2, 0));
-						}
 						Hitbox.SphereHitbox hitbox = new Hitbox.SphereHitbox(mSupernovaCenter, 4);
 						for (Player otherPlayer : players) {
-							if (!hitbox.intersects(otherPlayer.getBoundingBox())) {
-								continue;
+							Bukkit.getScheduler().runTaskLater(mPlugin, () -> {
+								mPlugin.mPotionManager.addPotion(otherPlayer, PotionID.BOSS, new PotionEffect(PotionEffectType.SLOW_FALLING, SLOW_FALL_DURATION, 0));
+								otherPlayer.setVelocity(new Vector(0, -1.0, 0));
+							}, 12);
+							if (hitbox.intersects(otherPlayer.getBoundingBox())) {
+								DamageUtils.damage(mBoss, player, DamageType.BLAST, 10, null, false, false, SPELL_NAME);
+								MovementUtils.knockAway(mSupernovaCenter, player, 0.8f, 0, false);
 							}
-							DamageUtils.damage(mBoss, player, DamageEvent.DamageType.BLAST, 10, null, false, false, SPELL_NAME);
-							MovementUtils.knockAway(mSupernovaCenter, player, 0.8f, 0, false);
 						}
 
 						new PartialParticle(Particle.SONIC_BOOM, mSupernovaCenter).minimumCount(1).spawnAsBoss();
@@ -231,7 +230,7 @@ public class SpellSupernova extends Spell {
 						world.playSound(mSupernovaCenter, Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE, SoundCategory.HOSTILE, 4.0f, 0.1f);
 						world.playSound(mSupernovaCenter, Sound.BLOCK_BEACON_DEACTIVATE, SoundCategory.HOSTILE, 4.0f, 1.0f);
 
-						Bukkit.getScheduler().runTaskLater(mPlugin, onFinish, FINISH_DELAY);
+						onFinish.run();
 						mBoss.setAI(true);
 						mBoss.setInvulnerable(false);
 
@@ -258,6 +257,9 @@ public class SpellSupernova extends Spell {
 				super.cancel();
 
 				StructuresAPI.loadAndPasteStructure("aurora/clear", mRaisedCenter.clone().subtract(new Vector(20, 1, 20)), false, false);
+				for (Player player : players) {
+					ScoreboardUtils.addEntityToTeam(player, "players");
+				}
 				players.clear();
 				EntityUtils.cancelSelfRoot(mBoss);
 			}

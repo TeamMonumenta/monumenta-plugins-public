@@ -418,9 +418,11 @@ public class Aurora extends SerializedLocationBossAbilityGroup {
 								if (mTicks >= delay) {
 									mSupernova.run(() -> {
 										changePhase(new SpellManager(phase3Actives), phase3Passives, null, 3 * 20);
-										mPulsarRadiation.run();
 										mCelestialPillars.run();
-										voidSpell.setSupernova(false);
+										Bukkit.getScheduler().runTaskLater(mPlugin, () -> {
+											mPulsarRadiation.run();
+											voidSpell.setSupernova(false);
+										}, 70);
 									});
 
 									this.cancel();

@@ -157,7 +157,8 @@ public class PlayerTracking implements EntityTracking {
 		// This allows canceling speed gear, and is also recalculated in ItemStatManager when the player changes gear.
 		// This here mostly handles applying/removing the penalty when entering/leaving the zone.
 		if (ZoneUtils.hasZoneProperty(player, ZoneUtils.ZoneProperty.ANTI_SPEED)) {
-			if (!EntityUtils.hasAttributesContaining(player, Attribute.GENERIC_MOVEMENT_SPEED, Constants.ANTI_SPEED_MODIFIER)) {
+			if (EntityUtils.getAttributeOrDefault(player, Attribute.GENERIC_MOVEMENT_SPEED, 0.1) - 0.1 > 0.0001) {
+				EntityUtils.removeAttribute(player, Attribute.GENERIC_MOVEMENT_SPEED, Constants.ANTI_SPEED_MODIFIER);
 				PlayerUtils.cancelGearSpeed(player);
 			}
 		} else {
