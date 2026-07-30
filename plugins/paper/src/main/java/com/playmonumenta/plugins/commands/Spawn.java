@@ -34,6 +34,7 @@ public class Spawn {
 
 	public static void run(World world, Collection<Entity> targets) {
 		Location spawnLocation = world.getSpawnLocation();
+		spawnLocation.add(0.5, 0.0, 0.5);
 		for (Entity target : targets) {
 			target.teleport(spawnLocation, PlayerTeleportEvent.TeleportCause.COMMAND);
 		}
