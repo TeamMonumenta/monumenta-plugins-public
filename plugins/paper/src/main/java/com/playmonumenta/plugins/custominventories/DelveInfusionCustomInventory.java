@@ -109,7 +109,7 @@ public final class DelveInfusionCustomInventory extends CustomInventory {
 			.map(s -> GUIUtils.createBasicItem(Material.ARMOR_STAND, "Invalid Item", NamedTextColor.GRAY, true, "Your " + s + " can't be infused.", NamedTextColor.DARK_GRAY)).toList();
 
 		//Refund item
-		mRefundItem = GUIUtils.createBasicItem(Material.GRINDSTONE, "Click to refund this item's infusions.", NamedTextColor.DARK_GRAY, true, "You will receive " + (DelveInfusionUtils.FULL_REFUND ? "100" : (int) (DelveInfusionUtils.REFUND_PERCENT * 100)) + "% of the experience, and all of the materials back.", NamedTextColor.GRAY);
+		mRefundItem = GUIUtils.createBasicItem(Material.GRINDSTONE, "Click to refund this item's infusions.", NamedTextColor.DARK_GRAY, true, "You will receive all of the materials back, but the experience will be converted to Infusion Crystals.", NamedTextColor.GRAY);
 
 		//Cake for max level reached
 		mMaxLevelReachedItem = GUIUtils.createBasicItem(Material.CAKE, "Congratulations!", NamedTextColor.DARK_AQUA, true, "You've reached the max Delve Infusion level on this item.", NamedTextColor.DARK_AQUA);
@@ -283,7 +283,7 @@ public final class DelveInfusionCustomInventory extends CustomInventory {
 						//if we didn't reach max level then load item to infuse
 						DelveInfusionUtils.DelveInfusionMaterial delveInfusionMaterial = DelveInfusionUtils.getDelveInfusionMaterial(item);
 						ItemStack infuseItem = GUIUtils.createBasicItem(Material.ENCHANTED_BOOK, "Click to infuse to level " + (level + 1), NamedTextColor.DARK_AQUA, true,
-							"You will need " + DelveInfusionUtils.MAT_DEPTHS_COST_PER_INFUSION[level] + " " + delveInfusionMaterial.mItemNamePlural + ", " + DelveInfusionUtils.MAT_COST_PER_INFUSION[level] + " " + infusion.getDelveMatPlural() + ", and " + DelveInfusionUtils.getExpLvlInfuseCost(item) + " experience levels", NamedTextColor.GRAY);
+							"You will need " + DelveInfusionUtils.MAT_DEPTHS_COST_PER_INFUSION[level] + " " + delveInfusionMaterial.mItemNamePlural + ", " + DelveInfusionUtils.MAT_COST_PER_INFUSION[level] + " " + infusion.getDelveMatPlural() + ", and " + InfusionUtils.ExperienceEquivalence.getLevelCost(level + 1) + " experience levels", NamedTextColor.GRAY);
 						mInventory.setItem(slot, infuseItem);
 						mMapFunction.put(slot, (p, inventory, slotClicked) -> {
 							attemptInfusion(p, p.getEquipment().getItem(equipmentSlot), infusion, delveInfusionMaterial);
@@ -315,7 +315,7 @@ public final class DelveInfusionCustomInventory extends CustomInventory {
 						materials += "Indigo Blightdust";
 					}
 					ItemStack infuseItem = GUIUtils.createBasicItem(Material.ENCHANTED_BOOK, "Click to select a Delve Infusion.", NamedTextColor.DARK_AQUA, true,
-						"The first Delve Infusion level costs " + DelveInfusionUtils.MAT_DEPTHS_COST_PER_INFUSION[0] + " " + materials + ", " + DelveInfusionUtils.MAT_COST_PER_INFUSION[0] + " corresponding Delve Materials, and " + DelveInfusionUtils.getExpLvlInfuseCost(item) + " experience levels", NamedTextColor.GRAY);
+						"The first Delve Infusion level costs " + DelveInfusionUtils.MAT_DEPTHS_COST_PER_INFUSION[0] + " " + materials + ", " + DelveInfusionUtils.MAT_COST_PER_INFUSION[0] + " corresponding Delve Materials, and " + InfusionUtils.ExperienceEquivalence.getLevelCost(1) + " experience levels", NamedTextColor.GRAY);
 					mInventory.setItem((row * 9) + 2 + 4, infuseItem);
 					mMapFunction.put((row * 9) + 2 + 4, (p, inventory, slot) -> {
 						//check if item in the slot is the same on GUI open and on GUI click, if not, reload the GUI

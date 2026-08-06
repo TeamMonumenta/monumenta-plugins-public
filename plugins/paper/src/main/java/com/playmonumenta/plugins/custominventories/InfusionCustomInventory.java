@@ -1,7 +1,7 @@
 package com.playmonumenta.plugins.custominventories;
 
 import com.google.common.collect.ImmutableList;
-import com.playmonumenta.plugins.Plugin;
+import com.playmonumenta.plugins.itemstats.enums.InfusionType;
 import com.playmonumenta.plugins.itemstats.enums.Region;
 import com.playmonumenta.plugins.itemstats.infusions.Acumen;
 import com.playmonumenta.plugins.itemstats.infusions.Focus;
@@ -62,7 +62,7 @@ public class InfusionCustomInventory extends CustomInventory {
 			.map(s -> GUIUtils.createBasicItem(Material.ARMOR_STAND, "Invalid Item", NamedTextColor.GRAY, true, "Your " + s + " can't be infused.", NamedTextColor.DARK_GRAY)).toList();
 
 		//Refund item
-		mRefundItem = GUIUtils.createBasicItem(Material.GRINDSTONE, "Click to refund this item's infusions", NamedTextColor.DARK_GRAY, true, "You will receive " + (InfusionUtils.FULL_REFUND ? "100" : (int) (InfusionUtils.REFUND_PERCENT * 100)) + "% of the experience, and all of the materials back.", NamedTextColor.GRAY);
+		mRefundItem = GUIUtils.createBasicItem(Material.GRINDSTONE, "Click to refund this item's infusions", NamedTextColor.DARK_GRAY, true, "You will receive all of the materials back, but the experience will be converted to Infusion Crystals.", NamedTextColor.GRAY);
 
 		//Cake for max level reached
 		mMaxLevelReachedItem = GUIUtils.createBasicItem(Material.CAKE, "Congratulations!", NamedTextColor.DARK_AQUA, true, "You've reached the max Infusion level on this item.", NamedTextColor.DARK_AQUA);
@@ -125,7 +125,6 @@ public class InfusionCustomInventory extends CustomInventory {
 
 	@SuppressWarnings("EnumOrdinal")
 	private void loadRowNormalInfusionItem(Player player, EquipmentSlot equipmentSlot, int row) {
-		Plugin plugin = Plugin.getInstance();
 		ItemStack item = player.getEquipment().getItem(equipmentSlot);
 		InfusionSelection infusion = InfusionUtils.getCurrentInfusion(item);
 		int infusionLvl = InfusionUtils.getInfuseLevel(item);
@@ -154,7 +153,7 @@ public class InfusionCustomInventory extends CustomInventory {
 
 			int slot = (row * 9) + 2 + infusionLvl;
 			if (infusionLvl < 4) {
-				Component lore = Component.text("You need " + InfusionUtils.getExpLvlInfuseCost(plugin, player, item) + " experience levels", NamedTextColor.GRAY);
+				Component lore = Component.text("You need " + InfusionUtils.ExperienceEquivalence.getLevelCost(infusionLvl + 1) + " experience levels", NamedTextColor.GRAY);
 
 				int currency;
 				try {
@@ -189,7 +188,7 @@ public class InfusionCustomInventory extends CustomInventory {
 				mInventory.setItem(slot, mMaxLevelReachedItem);
 			}
 		} else {
-			ItemStack infuseItem = GUIUtils.createBasicItem(Material.ENCHANTED_BOOK, "Click to select an Infusion to infuse this item with", NamedTextColor.DARK_GRAY, true, "The first infusion costs only " + InfusionUtils.getExpLvlInfuseCost(plugin, player, item) + " experience levels", NamedTextColor.GRAY);
+			ItemStack infuseItem = GUIUtils.createBasicItem(Material.ENCHANTED_BOOK, "Click to select an Infusion to infuse this item with", NamedTextColor.DARK_GRAY, true, "The first infusion costs only " + InfusionUtils.ExperienceEquivalence.getLevelCost(1) + " experience levels", NamedTextColor.GRAY);
 			mInventory.setItem((row * 9), infuseItem);
 
 			//set the function when the item is clicked
@@ -218,7 +217,12 @@ public class InfusionCustomInventory extends CustomInventory {
 			return;
 		}
 
-		if (InfusionUtils.tryToPayInfusion(p, item)) {
+		InfusionType infusionType = infusion.getInfusionType();
+		if (infusionType == null) {
+			p.sendMessage(Component.text("Could not determine infusion type.", NamedTextColor.RED));
+			return;
+		}
+		if (InfusionUtils.tryToPayInfusion(p, item, infusionType)) {
 			EntityUtils.fireworkAnimation(p);
 			InfusionUtils.infuseItem(p, item, infusion);
 		} else {

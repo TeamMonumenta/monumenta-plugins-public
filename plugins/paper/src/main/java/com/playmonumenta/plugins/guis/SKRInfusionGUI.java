@@ -7,7 +7,6 @@ import com.playmonumenta.plugins.listeners.AuditListener;
 import com.playmonumenta.plugins.utils.DelveInfusionUtils;
 import com.playmonumenta.plugins.utils.DelveInfusionUtils.DelveInfusionMaterial;
 import com.playmonumenta.plugins.utils.DelveInfusionUtils.DelveInfusionSelection;
-import com.playmonumenta.plugins.utils.ExperienceUtils;
 import com.playmonumenta.plugins.utils.GUIUtils;
 import com.playmonumenta.plugins.utils.InfusionUtils;
 import com.playmonumenta.plugins.utils.InventoryUtils;
@@ -16,10 +15,9 @@ import com.playmonumenta.plugins.utils.ItemUtils;
 import com.playmonumenta.plugins.utils.MMLog;
 import com.playmonumenta.plugins.utils.NamespacedKeyUtils;
 import com.playmonumenta.plugins.utils.StringUtils;
-import com.playmonumenta.plugins.utils.WalletUtils;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -37,11 +35,10 @@ public class SKRInfusionGUI extends NjolGui {
 	private static final NamespacedKey MEM_KEY = NamespacedKeyUtils.fromString("epic:r3/dungeons/skr/silver_memory_fragment");
 	private static final int[] HAR_COSTS = {2, 4, 8, 16};
 	private static final int[] MEM_COSTS = {2, 4, 6, 8};
-	private static final int[] XP_COSTS = {ExperienceUtils.LEVEL_40, ExperienceUtils.LEVEL_50, ExperienceUtils.LEVEL_60, ExperienceUtils.LEVEL_70};
 
 	private static final ItemStack REFUND_ITEM = GUIUtils.createBasicItem(Material.GRINDSTONE,
 		"Click to refund this item's infusions.", NamedTextColor.DARK_GRAY, true,
-		"You will receive " + (DelveInfusionUtils.FULL_REFUND ? "100" : (int) (DelveInfusionUtils.REFUND_PERCENT * 100)) + "% of the experience, and all of the materials back.", NamedTextColor.GRAY);
+		"You will receive all of the materials back, but the experience will be converted to Infusion Crystals.", NamedTextColor.GRAY);
 	private static final ItemStack CELERITY_INFO_ITEM = GUIUtils.createBasicItem(Material.FEATHER, 1,
 		"Celerity", Location.SKR.getColor(), true,
 		Component.text("Gain " + StringUtils.multiplierToPercentageWithSign(Celerity.SPEED_BONUS) + " Speed per level if there are no hostile mobs within an 18 block radius.", NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false)
@@ -103,7 +100,7 @@ public class SKRInfusionGUI extends NjolGui {
 				// create "Click to upgrade" item
 				ItemStack infuseItem = GUIUtils.createBasicItem(Material.ENCHANTED_BOOK,
 					"Click to infuse to level " + (level + 1), NamedTextColor.DARK_AQUA, true,
-					"You will need " + MEM_COSTS[level] + " Memory Fragments, " + HAR_COSTS[level] + " Hyperchromatic Archos Rings, and " + DelveInfusionUtils.getExpLvlInfuseCost(mainhand) + " experience levels", NamedTextColor.GRAY);
+					"You will need " + MEM_COSTS[level] + " Memory Fragments, " + HAR_COSTS[level] + " Hyperchromatic Archos Rings, and " + InfusionUtils.ExperienceEquivalence.getLevelCost(level + 1) + " experience levels", NamedTextColor.GRAY);
 				setItem(1, 2 + level, infuseItem).onClick((clickEvent) -> {
 					ItemStack currentMainhand = mPlayer.getEquipment().getItemInMainHand();
 					attemptInfusion(mPlayer, currentMainhand, DelveInfusionUtils.getInfuseLevel(currentMainhand) + 1);
@@ -161,31 +158,9 @@ public class SKRInfusionGUI extends NjolGui {
 		if (DelveInfusionSelection.CELERITY.getLootTable() == null || level <= 0 || level > DelveInfusionUtils.MAX_LEVEL) {
 			return false;
 		}
-
 		List<ItemStack> mats = getCurrencyCost(level, mPlayer);
 
-		int playerXP = ExperienceUtils.getTotalExperience(mPlayer);
-		int xpCost = XP_COSTS[level - 1];
-		if (playerXP < xpCost) {
-			return false;
-		}
-
-		if (!WalletUtils.tryToPayFromInventoryAndWallet(mPlayer, mats)) {
-			return false;
-		}
-
-		ExperienceUtils.setTotalExperience(mPlayer, playerXP - xpCost);
-
-		String matStr = mats.stream().filter(it -> it != null && it.getAmount() > 0)
-			.map(it -> "'" + ItemUtils.getPlainName(it) + ":" + it.getAmount() + "'")
-			.collect(Collectors.joining(","));
-		AuditListener.logPlayer("[Delve Infusion] Item infused - player=" + mPlayer.getName() + ", item='" + ItemUtils.getPlainName(item) + "', infusion type=" + DelveInfusionSelection.CELERITY.getLabel()
-			+ "', new level=" + level + ", stack size=" + item.getAmount() + ", material cost=" + matStr + ", XP cost=" + xpCost);
-		if (!ItemStatUtils.checkOwnership(mPlayer, item)) {
-			AuditListener.logPlayer("[Ownership Tracker] Player " + mPlayer.getName() + " changed an item ('" + ItemUtils.getPlainName(item) + "') that was not Owned by them.");
-		}
-
-		return true;
+		return InfusionUtils.tryBuyInfusionWithCrystalsThenLevels(level, mats, mPlayer, item, InfusionType.CELERITY);
 	}
 
 	public static void refundCelerity(ItemStack item, Player player) {
@@ -202,17 +177,12 @@ public class SKRInfusionGUI extends NjolGui {
 
 		/* Audit */
 		String matStr = "";
-		int totalXP = 0;
 		for (int i = 0; i < level; i++) {
 			List<ItemStack> mats = getCurrencyCost(i + 1, player);
 
 			for (ItemStack mat : mats) {
 				InventoryUtils.giveItem(player, mat);
 			}
-
-			int xpRefund = (int) (XP_COSTS[i] * (DelveInfusionUtils.FULL_REFUND ? 1 : DelveInfusionUtils.REFUND_PERCENT) * item.getAmount());
-			ExperienceUtils.setTotalExperience(player, ExperienceUtils.getTotalExperience(player) + xpRefund);
-			totalXP += xpRefund;
 
 			/* Audit */
 			for (ItemStack it : mats) {
@@ -225,11 +195,17 @@ public class SKRInfusionGUI extends NjolGui {
 			}
 		}
 
+		UUID infuser = ItemStatUtils.getInfuser(item, infusionType);
+		if (infuser == null) { // should never be null be just in case
+			infuser = player.getUniqueId();
+		}
+		InfusionUtils.giveInfusionCrystalsUpTo(level, player, infuser);
+
 		ItemStatUtils.removeInfusion(item, infusionType);
 		DelveInfusionUtils.removeDelveInfusionMaterial(item);
 
 		AuditListener.logPlayer("[Delve Infusion] Refund - player=" + player.getName() + ", item='" + ItemUtils.getPlainName(item) + "', infusion type=" + infusionType
-			+ "', from level=" + level + ", stack size=" + item.getAmount() + ", refunded materials=" + matStr + ", refunded XP=" + totalXP);
+			+ "', from level=" + level + ", stack size=" + item.getAmount() + ", refunded materials=" + matStr);
 		if (!ItemStatUtils.checkOwnership(player, item)) {
 			AuditListener.logPlayer("[Ownership Tracker] Player " + player.getName() + " changed an item ('" + ItemUtils.getPlainName(item) + "') that was not Owned by them.");
 		}

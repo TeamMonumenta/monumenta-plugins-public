@@ -14,12 +14,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
+import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
-import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -31,13 +30,6 @@ public class DelveInfusionUtils {
 	public static final int MAX_LEVEL = 4;
 	public static final int[] MAT_DEPTHS_COST_PER_INFUSION = {2, 4, 8, 16};
 	public static final int[] MAT_COST_PER_INFUSION = {3, 6, 12, 24};
-	public static final int[] XP_COST_PER_LEVEL = {ExperienceUtils.LEVEL_40, ExperienceUtils.LEVEL_50, ExperienceUtils.LEVEL_60, ExperienceUtils.LEVEL_70};
-
-	/**
-	 * When set to true the refund function will return all the XP used for the infusion, when false only the 75%
-	 */
-	public static final boolean FULL_REFUND = true;
-	public static final double REFUND_PERCENT = 0.75;
 
 	public enum DelveInfusionSelection {
 		PENNATE("pennate", InfusionType.PENNATE, Location.WHITE, Material.WHITE_WOOL, "Soul Essences", NamespacedKeyUtils.fromString("epic:r1/delves/white/auxiliary/delve_material"), "White"),
@@ -249,18 +241,23 @@ public class DelveInfusionUtils {
 
 		DelveInfusionMaterial delveInfusionMaterial = getDelveInfusionMaterial(item);
 
-		int level = getInfuseLevel(item) - 1;
-		int levelXp = level;
+		int level = getInfuseLevel(item);
 
+		UUID infuser = ItemStatUtils.getInfuser(item, infusionType);
+		if (infuser == null) { // should never be null be just in case
+			infuser = player.getUniqueId();
+		}
 		ItemStatUtils.removeInfusion(item, infusionType);
 		removeDelveInfusionMaterial(item);
 
+		InfusionUtils.giveInfusionCrystalsUpTo(level, player, infuser);
+
 		/* Audit */
 		String matStr = "";
-		int auditLevel = level + 1;
+		int auditLevel = level;
 
-		while (level >= 0) {
-			List<ItemStack> mats = getCurrenciesCost(item, infusion, level, player, delveInfusionMaterial);
+		while (level >= 1) {
+			List<ItemStack> mats = getCurrenciesCost(item, infusion, level - 1, player, delveInfusionMaterial);
 			level--;
 
 			/* Audit */
@@ -276,18 +273,11 @@ public class DelveInfusionUtils {
 			giveMaterials(player, mats);
 		}
 
-		int xp = 0;
-		for (int i = 0; i <= levelXp; i++) {
-			xp += (int) (XP_COST_PER_LEVEL[i] * (FULL_REFUND ? 1 : REFUND_PERCENT) * item.getAmount());
-		}
-		ExperienceUtils.setTotalExperience(player, ExperienceUtils.getTotalExperience(player) + xp);
-
 		AuditListener.logPlayer("[Delve Infusion] Refund - player=" + player.getName() + ", item='" + ItemUtils.getPlainName(item) + "', infusion type=" + infusionType
-			+ "', from level=" + auditLevel + ", stack size=" + item.getAmount() + ", refunded materials=" + matStr + ", refunded XP=" + xp);
+			+ "', from level=" + auditLevel + ", stack size=" + item.getAmount() + ", refunded materials=" + matStr);
 		if (!ItemStatUtils.checkOwnership(player, item)) {
 			AuditListener.logPlayer("[Ownership Tracker] Player " + player.getName() + " changed an item ('" + ItemUtils.getPlainName(item) + "') that was not Owned by them.");
 		}
-
 	}
 
 	private static void giveMaterials(Player player, List<ItemStack> mats) {
@@ -308,40 +298,11 @@ public class DelveInfusionUtils {
 		int targetLevel = getInfuseLevel(item);
 		List<ItemStack> mats = getCurrenciesCost(item, selection, targetLevel, p, delveInfusionMaterial);
 
-		String matStr = mats.stream().filter(it -> it != null && it.getAmount() > 0)
-			.map(it -> "'" + ItemUtils.getPlainName(it) + ":" + it.getAmount() + "'")
-			.collect(Collectors.joining(","));
-
-		int xpCost = XP_COST_PER_LEVEL[targetLevel];
-
-		//if the player is in creative -> free infusion
-		if (selection == DelveInfusionSelection.REFUND || p.getGameMode() == GameMode.CREATIVE) {
-			AuditListener.log("[Delve Infusion] Player " + p.getName() + " infused an item while in creative mode! item='" + ItemUtils.getPlainName(item) + "', infusion type=" + selection.mInfusionType
-				+ "', new level=" + (targetLevel + 1) + ", stack size=" + item.getAmount() + ", normal material cost=" + matStr + ", normal XP cost=" + xpCost);
-			if (!ItemStatUtils.checkOwnership(p, item)) {
-				AuditListener.logPlayer("[Ownership Tracker] Player " + p.getName() + " changed an item ('" + ItemUtils.getPlainName(item) + "') that was not Owned by them.");
-			}
-			return true;
-		}
-
-		int playerXP = ExperienceUtils.getTotalExperience(p);
-		if (playerXP < xpCost) {
+		InfusionType infusionType = selection.mInfusionType;
+		if (infusionType == null) {
 			return false;
 		}
-
-		if (!WalletUtils.tryToPayFromInventoryAndWallet(p, mats)) {
-			return false;
-		}
-
-		ExperienceUtils.setTotalExperience(p, playerXP - xpCost);
-
-		AuditListener.logPlayer("[Delve Infusion] Item infused - player=" + p.getName() + ", item='" + ItemUtils.getPlainName(item) + "', infusion type=" + selection.mInfusionType
-			+ "', new level=" + (targetLevel + 1) + ", stack size=" + item.getAmount() + ", material cost=" + matStr + ", XP cost=" + xpCost);
-		if (!ItemStatUtils.checkOwnership(p, item)) {
-			AuditListener.logPlayer("[Ownership Tracker] Player " + p.getName() + " changed an item ('" + ItemUtils.getPlainName(item) + "') that was not Owned by them.");
-		}
-
-		return true;
+		return InfusionUtils.tryBuyInfusionWithCrystalsThenLevels(targetLevel + 1, mats, p, item, infusionType);
 	}
 
 	public static List<ItemStack> getCurrenciesCost(ItemStack item, DelveInfusionSelection selection, int level, Player p, DelveInfusionMaterial delveInfusionMaterial) {
@@ -371,28 +332,6 @@ public class DelveInfusionUtils {
 	public static int getInfusionLevel(ItemStack item, DelveInfusionSelection selection) {
 		return ItemStatUtils.getInfusionLevel(item, selection.getInfusionType());
 	}
-
-	public static int getExpLvlInfuseCost(ItemStack item) {
-		int exp = XP_COST_PER_LEVEL[getInfuseLevel(item)];
-
-		switch (exp) {
-			case 1395:
-				return 30;
-			case 2920:
-				return 40;
-			case 5345:
-				return 50;
-			case 8670:
-				return 60;
-			case 12895:
-				return 70;
-			case 18020:
-				return 80;
-			default:
-				return 0;
-		}
-	}
-
 
 	public static void setDelveInfusionMaterial(ItemStack item, DelveInfusionMaterial material) {
 		NBT.modify(item, nbt -> {

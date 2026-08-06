@@ -444,9 +444,9 @@ public class WalletGui extends NjolGui {
 
 		ItemStack currentItem = event.getCurrentItem();
 		if (event.getClick() == ClickType.LEFT
-			&& WalletManager.canPutIntoWallet(currentItem, mSettings)) {
+			&& WalletManager.canPutIntoWallet(currentItem, mSettings, mPlayer)) {
 			mWallet.add(mPlayer, currentItem);
-		} else if (event.getClick() == ClickType.SHIFT_LEFT && WalletManager.canPutIntoWallet(currentItem, mSettings)) {
+		} else if (event.getClick() == ClickType.SHIFT_LEFT && WalletManager.canPutIntoWallet(currentItem, mSettings, mPlayer)) {
 			ItemStack combinedItems = ItemUtils.clone(currentItem);
 			currentItem.setAmount(0);
 			for (ItemStack item : mPlayer.getInventory().getStorageContents()) {
@@ -456,7 +456,7 @@ public class WalletGui extends NjolGui {
 				}
 			}
 			mWallet.add(mPlayer, combinedItems);
-		} else if ((event.getClick() == ClickType.RIGHT || event.getClick() == ClickType.SHIFT_RIGHT) && WalletManager.canPutIntoWallet(currentItem, mSettings)) {
+		} else if ((event.getClick() == ClickType.RIGHT || event.getClick() == ClickType.SHIFT_RIGHT) && WalletManager.canPutIntoWallet(currentItem, mSettings, mPlayer)) {
 			ItemStack oneItem = ItemUtils.clone(currentItem);
 			currentItem.setAmount(currentItem.getAmount() - 1);
 			oneItem.setAmount(1);

@@ -622,6 +622,15 @@ public class InventoryUtils {
 			.sum();
 	}
 
+	public static int numInInventoryWithCondition(ItemStack[] inventory, ItemStack item, Predicate<ItemStack> itemCondition) {
+		return Arrays.stream(inventory)
+			.filter(Objects::nonNull)
+			.filter(i -> i.getType() == item.getType() && ItemStatUtils.getName(i).equals(ItemStatUtils.getName(item))) // isSimilar is too restrictive
+			.filter(itemCondition)
+			.mapToInt(ItemStack::getAmount)
+			.sum();
+	}
+
 	/**
 	 * Checks whether an inventory is full, i.e. has at least one item in every slot. Does not check if the stacks are at max size.
 	 */

@@ -1,12 +1,15 @@
 package com.playmonumenta.plugins.utils;
 
-import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.itemstats.enums.InfusionType;
 import com.playmonumenta.plugins.itemstats.enums.Region;
 import com.playmonumenta.plugins.itemupdater.ItemUpdateHelper;
 import com.playmonumenta.plugins.listeners.AuditListener;
 import dev.jorel.commandapi.CommandAPI;
 import dev.jorel.commandapi.exceptions.WrapperCommandSyntaxException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.GameMode;
@@ -16,15 +19,55 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 public class InfusionUtils {
-
-	/**
-	 * When set to true the refund function will return all the XP used for the infusion, when false only the 75%
-	 */
-	public static final boolean FULL_REFUND = true;
-	public static final double REFUND_PERCENT = 0.75;
 	public static final String PULSATING_GOLD = "epic:r1/items/currency/pulsating_gold";
 	public static final String PULSATING_EMERALD = "epic:r2/items/currency/pulsating_emerald";
 	public static final String PULSATING_DIAMOND = "epic:r3/items/currency/pulsating_diamond";
+
+	public enum ExperienceEquivalence {
+		LEVEL_1(1, 40, ExperienceUtils.LEVEL_40, "epic:items/currency/lesser_infusion_crystal"),
+		LEVEL_2(2, 50, ExperienceUtils.LEVEL_50, "epic:items/currency/intermediate_infusion_crystal"),
+		LEVEL_3(3, 60, ExperienceUtils.LEVEL_60, "epic:items/currency/greater_infusion_crystal"),
+		LEVEL_4(4, 70, ExperienceUtils.LEVEL_70, "epic:items/currency/refined_infusion_crystal");
+
+		private final int mInfusionLevel;
+		private final int mExperienceLevel;
+		private final int mExperience;
+		private final String mEquivalentCrystal;
+
+		ExperienceEquivalence(int infusionLevel, int experienceLevel, int experience, String infusionCrystalPath) {
+			mInfusionLevel = infusionLevel;
+			mExperienceLevel = experienceLevel;
+			mExperience = experience;
+			mEquivalentCrystal = infusionCrystalPath;
+		}
+
+		public static int getExpCost(int infusionLevel) {
+			for (ExperienceEquivalence expEquiv : values()) {
+				if (infusionLevel == expEquiv.mInfusionLevel) {
+					return expEquiv.mExperience;
+				}
+			}
+			return -1;
+		}
+
+		public static int getLevelCost(int infusionLevel) {
+			for (ExperienceEquivalence expEquiv : values()) {
+				if (infusionLevel == expEquiv.mInfusionLevel) {
+					return expEquiv.mExperienceLevel;
+				}
+			}
+			return -1;
+		}
+
+		public static String getCrystal(int infusionLevel) {
+			for (ExperienceEquivalence expEquiv : values()) {
+				if (infusionLevel == expEquiv.mInfusionLevel) {
+					return expEquiv.mEquivalentCrystal;
+				}
+			}
+			return "";
+		}
+	}
 
 	public enum InfusionSelection {
 		VITALITY("vitality", InfusionType.VITALITY, TextColor.fromHexString("#FF8C00"), Material.ORANGE_STAINED_GLASS_PANE),
@@ -33,8 +76,7 @@ public class InfusionUtils {
 		FOCUS("focus", InfusionType.FOCUS, TextColor.fromHexString("#FFFF00"), Material.YELLOW_STAINED_GLASS_PANE),
 		PERSPICACITY("perspicacity", InfusionType.PERSPICACITY, TextColor.fromHexString("#6666FF"), Material.LIGHT_BLUE_STAINED_GLASS_PANE),
 		ACUMEN("acumen", InfusionType.ACUMEN, TextColor.fromHexString("#32CD32"), Material.LIME_STAINED_GLASS_PANE),
-		REFUND("refund", null, NamedTextColor.WHITE, Material.GRINDSTONE),
-		SPEC_REFUND("special", null, NamedTextColor.WHITE, Material.GRINDSTONE);
+		REFUND("refund", null, NamedTextColor.WHITE, Material.GRINDSTONE);
 
 		private final String mLabel;
 		private final @Nullable InfusionType mInfusionType;
@@ -46,18 +88,6 @@ public class InfusionUtils {
 			mInfusionType = infusionType;
 			mColor = color;
 			mMaterial = material;
-		}
-
-		public static @Nullable InfusionSelection getInfusionSelection(@Nullable String label) {
-			if (label == null) {
-				return null;
-			}
-			for (InfusionSelection selection : values()) {
-				if (selection.getLabel().equals(label)) {
-					return selection;
-				}
-			}
-			return null;
 		}
 
 		public static InfusionSelection getByType(InfusionType infusionType) {
@@ -104,115 +134,32 @@ public class InfusionUtils {
 		}
 
 		int level = getInfuseLevel(item);
-
-		int xp = ExperienceUtils.getTotalExperience(player);
-		int refundXP = 0;
-
-		if (region == Region.VALLEY || region == Region.ISLES) {
-			switch (ItemStatUtils.getTier(item)) {
-				case COMMON:
-				case UNCOMMON:
-				case UNIQUE:
-				case EVENT:
-				case RARE:
-				case PATRON:
-					switch (level) {
-						case 1:
-							refundXP = ExperienceUtils.LEVEL_30;
-							break;
-						case 2:
-							refundXP = ExperienceUtils.LEVEL_30 + ExperienceUtils.LEVEL_40;
-							break;
-						case 3:
-							refundXP = ExperienceUtils.LEVEL_30 + ExperienceUtils.LEVEL_40 + ExperienceUtils.LEVEL_50;
-							break;
-						case 4:
-							refundXP = ExperienceUtils.LEVEL_30 + ExperienceUtils.LEVEL_40 + ExperienceUtils.LEVEL_50 + ExperienceUtils.LEVEL_60;
-							break;
-						default:
-						case 0:
-							break;
-					}
-					break;
-				case ARTIFACT:
-					switch (level) {
-						case 1:
-							refundXP = ExperienceUtils.LEVEL_40;
-							break;
-						case 2:
-							refundXP = ExperienceUtils.LEVEL_40 + ExperienceUtils.LEVEL_50;
-							break;
-						case 3:
-							refundXP = ExperienceUtils.LEVEL_40 + ExperienceUtils.LEVEL_50 + ExperienceUtils.LEVEL_60;
-							break;
-						case 4:
-							refundXP = ExperienceUtils.LEVEL_40 + ExperienceUtils.LEVEL_50 + ExperienceUtils.LEVEL_60 + ExperienceUtils.LEVEL_70;
-							break;
-						default:
-						case 0:
-							break;
-					}
-					break;
-				case EPIC:
-					switch (level) {
-						case 1:
-							refundXP = ExperienceUtils.LEVEL_50;
-							break;
-						case 2:
-							refundXP = ExperienceUtils.LEVEL_50 + ExperienceUtils.LEVEL_60;
-							break;
-						case 3:
-							refundXP = ExperienceUtils.LEVEL_50 + ExperienceUtils.LEVEL_60 + ExperienceUtils.LEVEL_70;
-							break;
-						case 4:
-							refundXP = ExperienceUtils.LEVEL_50 + ExperienceUtils.LEVEL_60 + ExperienceUtils.LEVEL_70 + ExperienceUtils.LEVEL_80;
-							break;
-						default:
-						case 0:
-							break;
-					}
-					break;
-				default:
-					throw CommandAPI.failWithString("Invalid item. Item must be infused!");
-			}
-		} else if (region == Region.RING) {
-			// All Ring items has same infusion price, Artifact level.
-			switch (level) {
-				case 1:
-					refundXP = ExperienceUtils.LEVEL_40;
-					break;
-				case 2:
-					refundXP = ExperienceUtils.LEVEL_40 + ExperienceUtils.LEVEL_50;
-					break;
-				case 3:
-					refundXP = ExperienceUtils.LEVEL_40 + ExperienceUtils.LEVEL_50 + ExperienceUtils.LEVEL_60;
-					break;
-				case 4:
-					refundXP = ExperienceUtils.LEVEL_40 + ExperienceUtils.LEVEL_50 + ExperienceUtils.LEVEL_60 + ExperienceUtils.LEVEL_70;
-					break;
-				default:
-				case 0:
-					break;
-			}
+		if (level < 1 || level > 4) {
+			throw CommandAPI.failWithString("Invalid item. Item must be infused!");
 		}
+		UUID infuser = null;
 
 		//Remove the infusion enchants from the item
 		for (InfusionSelection sel : InfusionSelection.values()) {
 			InfusionType infusionType = sel.getInfusionType();
 			if (infusionType != null) {
 				ItemStatUtils.removeInfusion(item, infusionType, false);
+				infuser = ItemStatUtils.getInfuser(item, infusionType);
 			}
 		}
+		if (infuser == null) {
+			infuser = player.getUniqueId();
+		}
+
 		ItemUpdateHelper.generateItemStats(item);
 		if (refundMaterials > 0 && region != null) {
 			giveMaterials(player, region, refundMaterials);
 		}
 
-		refundXP = (int) (refundXP * (FULL_REFUND ? 1 : REFUND_PERCENT) * item.getAmount());
-		ExperienceUtils.setTotalExperience(player, xp + refundXP);
+		giveInfusionCrystalsUpTo(level, player, infuser);
 
 		AuditListener.logPlayer("[Infusion] Refund - player=" + player.getName() + ", item='" + ItemUtils.getPlainName(item) + "', from level=" + level + ", stack size=" + item.getAmount()
-			+ ", refunded material count=" + refundMaterials + ", refunded XP=" + refundXP);
+			+ ", refunded material count=" + refundMaterials);
 
 		if (!ItemStatUtils.checkOwnership(player, item)) {
 			AuditListener.logPlayer("[Ownership Tracker] Player " + player.getName() + " changed an item ('" + ItemUtils.getPlainName(item) + "') that was not Owned by them.");
@@ -275,85 +222,12 @@ public class InfusionUtils {
 			return 3;
 		}
 
-		switch (ItemStatUtils.getTier(item)) {
-			case COMMON:
-			case UNCOMMON:
-			case UNIQUE:
-			case EVENT:
-			case RARE:
-			case PATRON:
-				return 2;
-			case ARTIFACT:
-				return 3;
-			case EPIC:
-				return 6;
-			default:
-				return -1;
-		}
-	}
-
-	private static int getExpInfuseCost(ItemStack item) throws WrapperCommandSyntaxException {
-		int costMult = getCostMultiplierWithCheck(item);
-		int level = getInfuseLevel(item);
-		switch (costMult) {
-			case 2:
-				switch (level) {
-					case 0:
-						// Infuse Level 0 Rare
-						return ExperienceUtils.LEVEL_30;
-					case 1:
-						// Infuse Level 1 Rare
-						return ExperienceUtils.LEVEL_40;
-					case 2:
-						// Infuse Level 2 Rare
-						return ExperienceUtils.LEVEL_50;
-					case 3:
-						// Infuse Level 3 Rare
-						return ExperienceUtils.LEVEL_60;
-					default:
-						// Infuse Level 4 Rare
-						throw CommandAPI.failWithString("ERROR while calculating experience cost (invalid score multiplier). Please contact a moderator if you see this message!");
-				}
-			case 3:
-				switch (level) {
-					case 0:
-						// Infuse Level 0 Artifact
-						return ExperienceUtils.LEVEL_40;
-					case 1:
-						// Infuse Level 1 Artifact
-						return ExperienceUtils.LEVEL_50;
-					case 2:
-						// Infuse Level 2 Artifact
-						return ExperienceUtils.LEVEL_60;
-					case 3:
-						// Infuse Level 3 Artifact
-						return ExperienceUtils.LEVEL_70;
-					default:
-						// Infuse Level 4 Artifact
-						throw CommandAPI.failWithString("ERROR while calculating experience cost (invalid score multiplier). Please contact a moderator if you see this message!");
-				}
-			case 6:
-				switch (level) {
-					case 0:
-						// Infuse Level 0 Epic
-						return ExperienceUtils.LEVEL_50;
-					case 1:
-						// Infuse Level 1 Epic
-						return ExperienceUtils.LEVEL_60;
-					case 2:
-						// Infuse Level 2 Epic
-						return ExperienceUtils.LEVEL_70;
-					case 3:
-						// Infuse Level 3 Epic
-						return ExperienceUtils.LEVEL_80;
-					default:
-						// Infuse Level 4 Epic
-						throw CommandAPI.failWithString("ERROR while calculating experience cost (invalid score multiplier). Please contact a moderator if you see this message!");
-				}
-			default:
-				// Infuse level What even happened?
-				throw CommandAPI.failWithString("ERROR while calculating experience cost (invalid score multiplier). Please contact a moderator if you see this message!");
-		}
+		return switch (ItemStatUtils.getTier(item)) {
+			case COMMON, UNCOMMON, UNIQUE, EVENT, RARE, PATRON -> 2;
+			case ARTIFACT -> 3;
+			case EPIC -> 6;
+			default -> -1;
+		};
 	}
 
 	public static InfusionSelection getCurrentInfusion(ItemStack item) {
@@ -385,20 +259,18 @@ public class InfusionUtils {
 		return InfusionSelection.REFUND;
 	}
 
-	public static boolean infuseItem(Player player, ItemStack item, InfusionSelection selection) {
+	public static void infuseItem(Player player, ItemStack item, InfusionSelection selection) {
 		if (!getCurrentInfusion(item).equals(selection) && getInfuseLevel(item) > 0) {
-			return false;
+			return;
 		}
 
 		InfusionType infusionType = selection.getInfusionType();
 		if (infusionType == null) {
-			return false;
+			return;
 		}
 
 		int prevLvl = ItemStatUtils.getInfusionLevel(item, infusionType);
 		ItemStatUtils.addInfusion(item, infusionType, prevLvl + 1, player.getUniqueId());
-
-		return true;
 	}
 
 
@@ -434,33 +306,7 @@ public class InfusionUtils {
 		return true;
 	}
 
-	public static int getExpLvlInfuseCost(Plugin plugin, Player player, ItemStack item) {
-		int exp;
-		try {
-			exp = getExpInfuseCost(item);
-		} catch (WrapperCommandSyntaxException e) {
-			return -1;
-		}
-
-		switch (exp) {
-			case ExperienceUtils.LEVEL_30:
-				return 30;
-			case ExperienceUtils.LEVEL_40:
-				return 40;
-			case ExperienceUtils.LEVEL_50:
-				return 50;
-			case ExperienceUtils.LEVEL_60:
-				return 60;
-			case ExperienceUtils.LEVEL_70:
-				return 70;
-			case ExperienceUtils.LEVEL_80:
-				return 80;
-			default:
-				return 0;
-		}
-	}
-
-	public static boolean tryToPayInfusion(Player player, ItemStack item) {
+	public static boolean tryToPayInfusion(Player player, ItemStack item, InfusionType infusionType) {
 		//currency
 		ItemStack currency = null;
 		if (ItemStatUtils.getRegion(item) == Region.RING) {
@@ -476,45 +322,79 @@ public class InfusionUtils {
 			return false;
 		}
 
-		int amount;
 		try {
-			amount = calcInfuseCost(item);
-		} catch (WrapperCommandSyntaxException e) {
-			return false;
-		}
-
-		int expCost;
-		try {
-			expCost = getExpInfuseCost(item);
+			currency.setAmount(calcInfuseCost(item));
 		} catch (WrapperCommandSyntaxException e) {
 			return false;
 		}
 
 		int newLevel = getInfuseLevel(item) + 1;
 
+		return tryBuyInfusionWithCrystalsThenLevels(newLevel, List.of(currency), player, item, infusionType);
+	}
+
+	public static void giveInfusionCrystalsUpTo(int maxTier, Player player, UUID infuser) {
+		if (maxTier == 4) {
+			giveCrystal(player, infuser, ExperienceEquivalence.getCrystal(4));
+		}
+		if (maxTier >= 3) {
+			giveCrystal(player, infuser, ExperienceEquivalence.getCrystal(3));
+		}
+		if (maxTier >= 2) {
+			giveCrystal(player, infuser, ExperienceEquivalence.getCrystal(2));
+		}
+		giveCrystal(player, infuser, ExperienceEquivalence.getCrystal(1));
+	}
+
+	private static void giveCrystal(Player player, UUID infuser, String crystalPath) {
+		ItemStack crystal = InventoryUtils.getItemFromLootTable(player, NamespacedKeyUtils.fromString(crystalPath));
+		ItemStatUtils.addInfusion(crystal, InfusionType.SOULBOUND, 1, infuser);
+		InventoryUtils.giveItem(player, crystal);
+	}
+
+	// Attempts to use crystal first, then using experience if that fails
+	// Uses standardized experience costs of 40 levels, 50 levels, 60 levels, 70 levels
+	// Returns true if the player can successfully buy the infusion
+	// infusionLevel should be the level that the item is being infused to, not the current level
+	public static boolean tryBuyInfusionWithCrystalsThenLevels(int infusionLevel, List<ItemStack> mats, Player player, ItemStack item, InfusionType infusionType) {
 		if (player.getGameMode() == GameMode.CREATIVE) {
-			AuditListener.log("[Infusion] Player " + player.getName() + " infused an item while in creative mode! item='" + ItemUtils.getPlainName(item) + "', to level=" + newLevel
-				+ ", stack size=" + item.getAmount() + ", normal material cost count=" + amount + ", normal XP cost=" + expCost);
+			AuditListener.log("[Infusion / Delve Infusion] Player " + player.getName() + " infused an item while in creative mode! item='" + ItemUtils.getPlainName(item) + "', infusion type=" + infusionType
+				+ "', new level=" + infusionLevel + ", stack size=" + item.getAmount() + ", normal material cost=" + matsToAuditString(mats) + ", normal XP cost=" + ExperienceEquivalence.getExpCost(infusionLevel));
 			if (!ItemStatUtils.checkOwnership(player, item)) {
 				AuditListener.logPlayer("[Ownership Tracker] Player " + player.getName() + " changed an item ('" + ItemUtils.getPlainName(item) + "') that was not Owned by them.");
 			}
 			return true;
 		}
 
-		int currentExp = ExperienceUtils.getTotalExperience(player);
-		if (currentExp < expCost) {
+		ItemStack crystal = InventoryUtils.getItemFromLootTable(player, NamespacedKeyUtils.fromString(ExperienceEquivalence.getCrystal(infusionLevel)));
+		if (crystal == null) {
+			//something went wrong
 			return false;
 		}
+		ItemStatUtils.addInfusion(crystal, InfusionType.SOULBOUND, 1, player.getUniqueId()); // Make sure the crystals we try to pay with are Soulbound
 
-		currency.setAmount(amount);
-		if (!WalletUtils.tryToPayFromInventoryAndWallet(player, currency)) {
-			return false;
+		String auditString = "[Infusion / Delve Infusion] Item infused - player=" + player.getName() + ", item='" + ItemUtils.getPlainName(item) + "', infusion type=" + infusionType
+			+ "', new level=" + infusionLevel + ", stack size=" + item.getAmount() + ", material cost=";
+		ArrayList<ItemStack> materialsPlusCrystal = new ArrayList<>(mats);
+		materialsPlusCrystal.add(crystal);
+		if (!WalletUtils.tryToPayFromInventoryAndWallet(player, materialsPlusCrystal)) { // try to pay with crystal first, if not then use xp
+			int playerXP = ExperienceUtils.getTotalExperience(player);
+			int xpCost = ExperienceEquivalence.getExpCost(infusionLevel);
+			if (playerXP < xpCost || xpCost < 0) {
+				return false;
+			}
+
+			if (!WalletUtils.tryToPayFromInventoryAndWallet(player, mats)) {
+				return false;
+			}
+
+			ExperienceUtils.setTotalExperience(player, playerXP - xpCost);
+			auditString += matsToAuditString(mats) + ", XP cost=" + xpCost;
+		} else {
+			auditString += matsToAuditString(materialsPlusCrystal);
 		}
 
-		ExperienceUtils.setTotalExperience(player, currentExp - expCost);
-
-		AuditListener.logPlayer("[Infusion] Item infused - player=" + player.getName() + " item='" + ItemUtils.getPlainName(item) + "', to level=" + newLevel + ", stack size=" + item.getAmount()
-			+ ", material cost count=" + amount + ", XP cost=" + expCost);
+		AuditListener.logPlayer(auditString);
 		if (!ItemStatUtils.checkOwnership(player, item)) {
 			AuditListener.logPlayer("[Ownership Tracker] Player " + player.getName() + " changed an item ('" + ItemUtils.getPlainName(item) + "') that was not Owned by them.");
 		}
@@ -522,4 +402,9 @@ public class InfusionUtils {
 		return true;
 	}
 
+	private static String matsToAuditString(List<ItemStack> mats) {
+		return mats.stream().filter(it -> it != null && it.getAmount() > 0)
+			.map(it -> "'" + ItemUtils.getPlainName(it) + ":" + it.getAmount() + "'")
+			.collect(Collectors.joining(","));
+	}
 }

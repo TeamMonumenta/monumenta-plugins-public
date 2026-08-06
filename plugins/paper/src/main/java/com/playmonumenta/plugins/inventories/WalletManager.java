@@ -18,6 +18,7 @@ import com.playmonumenta.plugins.utils.MMLog;
 import com.playmonumenta.plugins.utils.NamespacedKeyUtils;
 import com.playmonumenta.redissync.MonumentaRedisSyncAPI;
 import com.playmonumenta.redissync.event.PlayerSaveEvent;
+import de.tr7zw.nbtapi.NBT;
 import dev.jorel.commandapi.exceptions.WrapperCommandSyntaxException;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -108,6 +109,10 @@ public class WalletManager implements Listener {
 				"epic:r1/transmog/rare_frag",
 				"epic:r1/items/currency/pulsating_dust",
 				"epic:r1/items/currency/pulsating_dust_frag",
+				"epic:items/currency/lesser_infusion_crystal",
+				"epic:items/currency/intermediate_infusion_crystal",
+				"epic:items/currency/greater_infusion_crystal",
+				"epic:items/currency/refined_infusion_crystal",
 				// r1 events
 				"epic:event/winter2021/blue_ornament",
 				"epic:event/winter2021/green_ornament",
@@ -294,7 +299,7 @@ public class WalletManager implements Listener {
 					ItemStack[] inventoryItems = player.getInventory().getStorageContents();
 					for (int i = 9; i < inventoryItems.length; i++) {
 						ItemStack item = inventoryItems[i];
-						if (canPutIntoWallet(item, settings)) {
+						if (canPutIntoWallet(item, settings, player)) {
 							deposited += item.getAmount();
 							depositedItems.merge(ItemUtils.getPlainName(item), item.getAmount(), Integer::sum);
 							wallet.add(player, item);
@@ -337,7 +342,7 @@ public class WalletManager implements Listener {
 						return;
 					}
 					ItemStack cursor = event.getCursor();
-					if (canPutIntoWallet(cursor, settings)) {
+					if (canPutIntoWallet(cursor, settings, player)) {
 						wallet.add(player, cursor);
 						event.getView().setCursor(cursor);
 						if (isSketchedBagOfHoarding) {
@@ -396,13 +401,19 @@ public class WalletManager implements Listener {
 		return false;
 	}
 
-	public static boolean canPutIntoWallet(ItemStack item, WalletSettings settings) {
-		return item != null
+	public static boolean canPutIntoWallet(ItemStack item, WalletSettings settings, Player player) {
+		boolean mainCondition = item != null
 			&& item.getAmount() > 0
 			&& isCurrency(item)
-			&& !ItemStatUtils.hasPlayerModified(item)
 			&& ItemStatUtils.getRegion(item).compareTo(settings.mMaxRegion) <= 0
 			&& (settings.allCurrencies || ItemStatUtils.getRegion(item).compareTo(settings.mMaxRegion) < 0 || MAIN_CURRENCIES.stream().anyMatch(c -> c.isSimilar(item)));
+
+		if (!mainCondition) {
+			return false;
+		}
+
+		return !ItemStatUtils.hasPlayerModified(item) || (InventoryUtils.isSoulboundToPlayer(item, player)
+				&& Objects.requireNonNull(ItemStatUtils.getInfusions(NBT.readNbt(item))).getKeys().size() == 1); // Has exactly one infusion - will never be null since Soulbound is an infusion
 	}
 
 	public static boolean isCurrency(ItemStack item) {
@@ -519,7 +530,7 @@ public class WalletManager implements Listener {
 		ItemStack walletItem = playerGetWalletItem(player);
 		if (walletItem != null) {
 			WalletSettings settings = getSettings(walletItem);
-			if (settings != null && canPutIntoWallet(item, settings)) {
+			if (settings != null && canPutIntoWallet(item, settings, player)) {
 				if (notify) {
 					player.sendMessage(Component.text(item.getAmount() + " item" + (amount == 1 ? "" : "s") + " deposited into your wallet.", NamedTextColor.GOLD)
 						.hoverEvent(HoverEvent.showText(Component.text(amount + " " + ItemUtils.getPlainNameOrDefault(item), NamedTextColor.GRAY))));

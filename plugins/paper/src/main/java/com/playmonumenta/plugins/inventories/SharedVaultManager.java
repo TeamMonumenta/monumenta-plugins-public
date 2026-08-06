@@ -210,7 +210,7 @@ public class SharedVaultManager implements Listener {
 				ItemStack[] inventoryItems = player.getInventory().getStorageContents();
 				for (int i = 9; i < inventoryItems.length; i++) {
 					ItemStack item = inventoryItems[i];
-					if (WalletManager.canPutIntoWallet(item, WalletManager.MAX_SETTINGS)) {
+					if (WalletManager.canPutIntoWallet(item, WalletManager.MAX_SETTINGS, player)) {
 						deposited += item.getAmount();
 						depositedItems.merge(ItemUtils.getPlainName(item), item.getAmount(), Integer::sum);
 						vault.add(player, item);
