@@ -38,6 +38,9 @@ public class ZenithRoomRepository extends RoomRepository {
 			mNormalRooms.add(new DepthsRoom("depths2/f1r49", DepthsRoomType.ABILITY, new Vector(48, 25, 49), new Vector(1.0, -1.0, -21.0), 11, DepthsRoom.RoomDirection.EVEN));
 			mNormalRooms.add(new DepthsRoom("depths2/f1r51", DepthsRoomType.ABILITY, new Vector(50, 34, 27), new Vector(1.0, -3.0, -13.0), 7, DepthsRoom.RoomDirection.UP));
 			mNormalRooms.add(new DepthsRoom("depths2/f1r53", DepthsRoomType.ABILITY, new Vector(70, 65, 65), new Vector(1.0, -15.0, -35.0), 7, DepthsRoom.RoomDirection.EVEN));
+			mNormalRooms.add(new DepthsRoom("depths2/f1r55", DepthsRoomType.ABILITY, new Vector(51, 41, 55), new Vector(1.0, -14.0, -30.0), 10, DepthsRoom.RoomDirection.UP));
+			mNormalRooms.add(new DepthsRoom("depths2/f1r56", DepthsRoomType.ABILITY, new Vector(71, 65, 67), new Vector(1.0, -6.0, -9.0), 14, DepthsRoom.RoomDirection.EVEN));
+			mNormalRooms.add(new DepthsRoom("depths2/f1r58", DepthsRoomType.ABILITY, new Vector(70, 52, 65), new Vector(1.0, -4.0, -32.0), 13, DepthsRoom.RoomDirection.UP));
 
 			//F1 elite rooms
 			mEliteRooms.add(new DepthsRoom("depths2/f1r1", DepthsRoomType.ABILITY, new Vector(53, 39, 43), new Vector(1.0, -11.0, -10.0), 25, DepthsRoom.RoomDirection.EVEN));
@@ -62,6 +65,8 @@ public class ZenithRoomRepository extends RoomRepository {
 			mEliteRooms.add(new DepthsRoom("depths2/f1r48", DepthsRoomType.ABILITY, new Vector(61, 33, 68), new Vector(1.0, -15.0, -8.0), 21, DepthsRoom.RoomDirection.EVEN));
 			mEliteRooms.add(new DepthsRoom("depths2/f1r50", DepthsRoomType.ABILITY, new Vector(51, 41, 56), new Vector(1.0, -11.0, -33.0), 16, DepthsRoom.RoomDirection.EVEN));
 			mEliteRooms.add(new DepthsRoom("depths2/f1r52", DepthsRoomType.ABILITY, new Vector(70, 41, 91), new Vector(1.0, -16.0, -54.0), 23, DepthsRoom.RoomDirection.EVEN));
+			mEliteRooms.add(new DepthsRoom("depths2/f1r54", DepthsRoomType.ABILITY, new Vector(73, 65, 67), new Vector(1.0, -7.0, -8.0), 27, DepthsRoom.RoomDirection.UP));
+			mEliteRooms.add(new DepthsRoom("depths2/f1r57", DepthsRoomType.ABILITY, new Vector(64, 47, 55), new Vector(1.0, -8.0, -14.0), 25, DepthsRoom.RoomDirection.UP));
 
 			//Boss f1 room
 			mBossRoom = new DepthsRoom("depths2/f1r21", DepthsRoomType.BOSS, new Vector(51, 46, 56), new Vector(1.0, -16.0, -15.0), 0, DepthsRoom.RoomDirection.EVEN);
@@ -95,6 +100,9 @@ public class ZenithRoomRepository extends RoomRepository {
 			mNormalRooms.add(new DepthsRoom("depths2/f2r34", DepthsRoomType.ABILITY, new Vector(69, 48, 75), new Vector(1.0, -8.0, -37.0), 15, DepthsRoom.RoomDirection.UP));
 			mNormalRooms.add(new DepthsRoom("depths2/f2r36", DepthsRoomType.ABILITY, new Vector(51, 50, 42), new Vector(1.0, -32.0, -23.0), 14, DepthsRoom.RoomDirection.DOWN));
 			mNormalRooms.add(new DepthsRoom("depths2/f2r38", DepthsRoomType.ABILITY, new Vector(58, 61, 63), new Vector(1.0, -9.0, -24.0), 16, DepthsRoom.RoomDirection.DOWN));
+			mNormalRooms.add(new DepthsRoom("depths2/f2r42", DepthsRoomType.ABILITY, new Vector(67, 65, 67), new Vector(1.0, -24.0, -32.0), 17, DepthsRoom.RoomDirection.UP));
+			mNormalRooms.add(new DepthsRoom("depths2/f2r43", DepthsRoomType.ABILITY, new Vector(71, 40, 56), new Vector(1.0, -3.0, -38.0), 15, DepthsRoom.RoomDirection.UP));
+			mNormalRooms.add(new DepthsRoom("depths2/f2r45", DepthsRoomType.ABILITY, new Vector(52, 46, 45), new Vector(1.0, -14.0, -7.0), 15, DepthsRoom.RoomDirection.EVEN));
 
 			//F2 elite rooms
 			mEliteRooms.add(new DepthsRoom("depths2/f2r5", DepthsRoomType.ABILITY, new Vector(56, 21, 66), new Vector(1.0, -3.0, -54.0), 24, DepthsRoom.RoomDirection.EVEN));
@@ -116,7 +124,8 @@ public class ZenithRoomRepository extends RoomRepository {
 			mEliteRooms.add(new DepthsRoom("depths2/f2r37", DepthsRoomType.ABILITY, new Vector(71, 57, 42), new Vector(1.0, -30.0, -21.0), 24, DepthsRoom.RoomDirection.EVEN));
 			mEliteRooms.add(new DepthsRoom("depths2/f2r40", DepthsRoomType.ABILITY, new Vector(56, 70, 76), new Vector(1.0, -20.0, -38.0), 33, DepthsRoom.RoomDirection.UP));
 			mEliteRooms.add(new DepthsRoom("depths2/f2r39", DepthsRoomType.ABILITY, new Vector(52, 71, 53), new Vector(1.0, -56.0, -15.0), 31, DepthsRoom.RoomDirection.DOWN));
-
+			mEliteRooms.add(new DepthsRoom("depths2/f2r41", DepthsRoomType.ABILITY, new Vector(73, 65, 67), new Vector(1.0, -19.0, -54.0), 28, DepthsRoom.RoomDirection.UP));
+			mEliteRooms.add(new DepthsRoom("depths2/f2r44", DepthsRoomType.ABILITY, new Vector(66, 65, 65), new Vector(1.0, -25.0, -13.0), 35, DepthsRoom.RoomDirection.UP));
 
 			//Boss f2 room
 			mBossRoom = new DepthsRoom("depths2/f2r18", DepthsRoomType.BOSS, new Vector(148, 48, 71), new Vector(1.0, -8.0, -33.0), 0, DepthsRoom.RoomDirection.EVEN);
@@ -155,6 +164,7 @@ public class ZenithRoomRepository extends RoomRepository {
 			mNormalRooms.add(new DepthsRoom("depths2/f3r40", DepthsRoomType.ABILITY, new Vector(43, 40, 68), new Vector(1.0, -4.0, -44.0), 18, DepthsRoom.RoomDirection.DOWN));
 			mNormalRooms.add(new DepthsRoom("depths2/f3r43", DepthsRoomType.ABILITY, new Vector(55, 70, 65), new Vector(1.0, -10.0, -32.0), 8, DepthsRoom.RoomDirection.EVEN));
 			mNormalRooms.add(new DepthsRoom("depths2/f3r45", DepthsRoomType.ABILITY, new Vector(71, 66, 85), new Vector(1.0, -8.0, -46.0), 16, DepthsRoom.RoomDirection.EVEN));
+			mNormalRooms.add(new DepthsRoom("depths2/f3r47", DepthsRoomType.ABILITY, new Vector(73, 65, 67), new Vector(1.0, -44.0, -33.0), 15, DepthsRoom.RoomDirection.DOWN));
 
 			//F3 elite rooms
 			mEliteRooms.add(new DepthsRoom("depths2/f3r2", DepthsRoomType.ABILITY, new Vector(54, 42, 45), new Vector(1.0, -2.0, -22.0), 19, DepthsRoom.RoomDirection.UP));
@@ -175,6 +185,7 @@ public class ZenithRoomRepository extends RoomRepository {
 			mEliteRooms.add(new DepthsRoom("depths2/f3r42", DepthsRoomType.ABILITY, new Vector(71, 70, 70), new Vector(1.0, -17.0, -5.0), 19, DepthsRoom.RoomDirection.UP));
 			mEliteRooms.add(new DepthsRoom("depths2/f3r44", DepthsRoomType.ABILITY, new Vector(75, 56, 58), new Vector(1.0, -11.0, -29.0), 25, DepthsRoom.RoomDirection.EVEN));
 			mEliteRooms.add(new DepthsRoom("depths2/f3r46", DepthsRoomType.ABILITY, new Vector(69, 58, 69), new Vector(1.0, -18.0, -35.0), 22, DepthsRoom.RoomDirection.EVEN));
+			mEliteRooms.add(new DepthsRoom("depths2/f3r48", DepthsRoomType.ABILITY, new Vector(72, 70, 67), new Vector(1.0, -52.0, -33.0), 47, DepthsRoom.RoomDirection.DOWN));
 
 			//Boss f3 room
 			mBossRoom = new DepthsRoom("depths2/f3r16", DepthsRoomType.BOSS, new Vector(103, 137, 103), new Vector(1.0, -74.0, -51.0), 0, DepthsRoom.RoomDirection.EVEN);
