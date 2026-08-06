@@ -82,6 +82,7 @@ public class DelvesUtils {
 		MODIFIER_RANK_CAPS.put(DelvesModifier.BOUNTIFUL, 1);
 		MODIFIER_RANK_CAPS.put(DelvesModifier.CLOAKED, 3);
 		MODIFIER_RANK_CAPS.put(DelvesModifier.MORBID, 2);
+		MODIFIER_RANK_CAPS.put(DelvesModifier.INFANTILIZE, 1);
 
 		// Depths endless changes- use dev2 for testing
 		if (ServerProperties.getShardName().startsWith("depths")
