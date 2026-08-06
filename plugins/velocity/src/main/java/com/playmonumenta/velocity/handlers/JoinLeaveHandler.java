@@ -150,7 +150,7 @@ public class JoinLeaveHandler {
 		if (component != null && MonumentaVelocity.MINIMESSAGE_ALL.serialize(component).contains("disconnect.exceeded_packet_rate")) {
 			final var string = MessageFormatter.format("{} was disconnected from {} for exceeding packet ratelimit (suspicious)", player.getUsername(), event.getServer().getServerInfo().getName()).getMessage();
 			mPlugin.mLogger.warn(string);
-			NetworkRelayIntegration.sendAuditLogSevereMessage(string);
+			NetworkRelayIntegration.sendAuditLogReportMessage(string);
 		}
 	}
 

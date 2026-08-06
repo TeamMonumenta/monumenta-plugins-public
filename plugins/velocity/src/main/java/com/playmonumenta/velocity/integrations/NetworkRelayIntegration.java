@@ -202,6 +202,10 @@ public class NetworkRelayIntegration {
 		sendAuditLogMessageImmediate(message, AUDIT_LOG_SEVERE_CHANNEL);
 	}
 
+	public static void sendAuditLogReportMessage(String message) {
+		sendAuditLogMessageImmediate(message, AUDIT_LOG_REPORT_CHANNEL);
+	}
+
 	private static void sendAuditLogMessageImmediate(String message, String channel) {
 		if (INSTANCE == null) {
 			return;
