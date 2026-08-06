@@ -40,8 +40,8 @@ import static com.playmonumenta.plugins.utils.DescriptionUtils.WHITE;
 
 public class DeadlyRonde extends Ability implements AbilityWithChargesOrStacks {
 
-	private static final double[] RONDE_1_DAMAGE = {4, 6};
-	private static final double[] RONDE_2_DAMAGE = {6, 8};
+	private static final double[] RONDE_1_DAMAGE = {4, 5};
+	private static final double[] RONDE_2_DAMAGE = {6, 7};
 	private static final int RONDE_1_MAX_STACKS = 2;
 	private static final int RONDE_2_MAX_STACKS = 3;
 	private static final double RONDE_SPEED_BONUS = 0.2;

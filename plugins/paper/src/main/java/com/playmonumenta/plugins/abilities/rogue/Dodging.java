@@ -58,7 +58,7 @@ public class Dodging extends Ability {
 	protected static final double PERCENT_SPEED = 0.2;
 	protected static final String ATTR_NAME = "DodgingExtraSpeed";
 	protected static final int DODGING_COOLDOWN_1 = 12 * 20;
-	protected static final int DODGING_COOLDOWN_2 = 10 * 20;
+	protected static final int DODGING_COOLDOWN_2 = 9 * 20;
 	protected static final double MAGIC_DODGING_COOLDOWN_MULTIPLIER = 2.5;
 
 	public static final String CHARM_COOLDOWN = "Dodging Cooldown";

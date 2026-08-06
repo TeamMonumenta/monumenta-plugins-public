@@ -11,12 +11,15 @@ import com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder;
 import com.playmonumenta.plugins.classes.ClassAbility;
 import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.rogue.SmokescreenCS;
+import com.playmonumenta.plugins.effects.Blindness;
+import com.playmonumenta.plugins.effects.EffectManager;
 import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.itemstats.ItemStatManager;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
 import com.playmonumenta.plugins.network.ClientModHandler;
 import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
+import com.playmonumenta.plugins.utils.DescriptionUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.Hitbox;
 import java.util.List;
@@ -41,12 +44,14 @@ public class Smokescreen extends Ability implements AbilityWithDuration {
 
 	private static final int SMOKESCREEN_RANGE = 6;
 	private static final int SMOKESCREEN_RANGE_2 = 8;
-	private static final int SMOKESCREEN_EFFECT_DURATION = 8 * 20;
+	private static final int SMOKESCREEN_EFFECT_DURATION = 4 * 20;
 	private static final double SMOKESCREEN_SLOWNESS_AMPLIFIER = 0.2;
 	private static final double WEAKEN_EFFECT_1 = 0.2;
-	private static final double WEAKEN_EFFECT_2 = 0.4;
-	private static final int SMOKESCREEN_COOLDOWN = 20 * 20;
+	private static final double WEAKEN_EFFECT_2 = 0.3;
+	private static final int COOLDOWN_1 = 20 * 20;
+	private static final int COOLDOWN_2 = 20 * 16;
 	private static final int ENHANCEMENT_SMOKECLOUD_DURATION = 8 * 20;
+	private static final int BLIND_DURATION = 20;
 	private static final double VELOCITY = 0.85;
 	private static final double ENHANCEMENT_DAMAGE = 12;
 
@@ -56,9 +61,8 @@ public class Smokescreen extends Ability implements AbilityWithDuration {
 	public static final String CHARM_RANGE = "Smokescreen Range";
 	public static final String CHARM_ENHANCEMENT_DURATION = "Smokescreen Pool Duration";
 	public static final String CHARM_EFFECT_DURATION = "Smokescreen Effect Duration";
+	public static final String CHARM_BLIND_DURATION = "Smokescreen Blind Duration";
 	public static final String CHARM_DAMAGE = "Smokescreen Enhancement Damage";
-
-	public static final String CHARM_ARTIFACT_STUN = "Smokescreen Stun Duration";
 
 	public static final AbilityInfo<Smokescreen> INFO =
 		new AbilityInfo<>(Smokescreen.class, "Smokescreen", Smokescreen::new)
@@ -66,8 +70,9 @@ public class Smokescreen extends Ability implements AbilityWithDuration {
 			.scoreboardId("SmokeScreen")
 			.shorthandName("Smk")
 			.descriptions(getDescription1(), getDescription2(), getDescriptionEnhancement())
-			.simpleDescription("Weaken and slow nearby mobs.")
-			.cooldown(SMOKESCREEN_COOLDOWN, CHARM_COOLDOWN)
+			.extraDescription(getExtraDescription())
+			.simpleDescription("Blind, weaken, and slow mobs in an area.")
+			.cooldown(COOLDOWN_1, COOLDOWN_2, CHARM_COOLDOWN)
 			.addTrigger(new AbilityTriggerInfo<>("cast", "cast", Smokescreen::cast, new AbilityTrigger(AbilityTrigger.Key.SWAP).sneaking(true),
 				AbilityTriggerInfo.HOLDING_TWO_SWORDS_RESTRICTION))
 			.displayItem(Material.DEAD_TUBE_CORAL);
@@ -78,7 +83,7 @@ public class Smokescreen extends Ability implements AbilityWithDuration {
 	private final int mEffectDuration;
 	private final double mRadius;
 	private final double mDamage;
-	private final int mStunDuration;
+	private final int mBlindDuration;
 
 	private final SmokescreenCS mCosmetic;
 
@@ -93,7 +98,7 @@ public class Smokescreen extends Ability implements AbilityWithDuration {
 		mEffectDuration = CharmManager.getDuration(mPlayer, CHARM_EFFECT_DURATION, SMOKESCREEN_EFFECT_DURATION);
 		mRadius = CharmManager.getRadius(mPlayer, CHARM_RANGE, isLevelOne() ? SMOKESCREEN_RANGE : SMOKESCREEN_RANGE_2);
 		mDamage = CharmManager.calculateFlatAndPercentValue(mPlayer, CHARM_DAMAGE, ENHANCEMENT_DAMAGE);
-		mStunDuration = CharmManager.getDuration(mPlayer, CHARM_ARTIFACT_STUN, 0);
+		mBlindDuration = CharmManager.getDuration(mPlayer, CHARM_BLIND_DURATION, BLIND_DURATION);
 		mCosmetic = CosmeticSkills.getPlayerCosmeticSkill(player, new SmokescreenCS());
 	}
 
@@ -157,11 +162,7 @@ public class Smokescreen extends Ability implements AbilityWithDuration {
 				DamageUtils.damage(mPlayer, mob, new DamageEvent.Metadata(DamageEvent.DamageType.MELEE_SKILL, mInfo.getLinkedSpell(), stats), mDamage, true, false, false);
 			}
 		}
-
-		// Artifact Charm code for stun from smokescreen
-		if (mStunDuration > 0) {
-			mobs.forEach(mob -> EntityUtils.applyStun(mPlugin, mStunDuration, mob));
-		}
+		mobs.forEach(mob -> EffectManager.getInstance().addEffect(mob, "SmokescreenBlind", new Blindness(mBlindDuration)));
 	}
 
 	private void residualDebuffs(Location loc) {
@@ -223,21 +224,30 @@ public class Smokescreen extends Ability implements AbilityWithDuration {
 				.statValues(stat(a -> a.mWeakenEffect, WEAKEN_EFFECT_1, UPGRADED_BY_L2), stat(a -> a.mEffectDuration, SMOKESCREEN_EFFECT_DURATION))
 			.addStat("Radius: %r")
 				.statValues(stat(a -> a.mRadius, SMOKESCREEN_RANGE, UPGRADED_BY_L2))
+			.addLine()
+			.addLine("Mobs within the impact zone are also")
+			.addLine("blinded.")
+			.addLine()
+			.addStat("Effect: Blindness for %t")
+				.statValues(stat(a -> a.mBlindDuration, BLIND_DURATION))
 			.addStat("Cooldown: %t")
-				.statValues(cooldown(SMOKESCREEN_COOLDOWN))
+				.statValues(cooldown(COOLDOWN_1, UPGRADED_BY_L2))
 			.addDashedLine();
 	}
 
 	private static Description<Smokescreen> getDescription2() {
 		return new FormattedDescriptionBuilder<>(() -> INFO, 2)
 			.addDashedLine()
-			.addLine("Increase *Smokescreen*'s weakness").styles(UNDERLINED)
-			.addLine("and increase its radius.")
+			.addLine("Increase *Smokescreen*'s weakness,").styles(UNDERLINED)
+			.addLine("increase its radius, and reduce its")
+			.addLine("cooldown.")
 			.addLine()
 			.addStatComparison("Effect: %p -> %p Weakness")
 				.statValues(stat(WEAKEN_EFFECT_1), stat(a -> a.mWeakenEffect, WEAKEN_EFFECT_2))
 			.addStatComparison("Radius: %r -> %r")
 				.statValues(stat(SMOKESCREEN_RANGE), stat(a -> a.mRadius, SMOKESCREEN_RANGE_2))
+			.addStatComparison("Cooldown: %t -> %t")
+				.statValues(cooldown(COOLDOWN_1), cooldown(COOLDOWN_2))
 			.addDashedLine();
 	}
 
@@ -247,11 +257,19 @@ public class Smokescreen extends Ability implements AbilityWithDuration {
 			.addLine("*Smokescreen* deals damage upon impact").styles(UNDERLINED)
 			.addLine("and leaves a lingering cloud that")
 			.addLine("continuously applies its effects.")
+			.addLine("(Does not include Blindness)")
 			.addLine()
 			.addStat("Damage: %d (m)")
 				.statValues(stat(a -> a.mDamage, ENHANCEMENT_DAMAGE))
 			.addStat("Cloud Duration: %t")
 				.statValues(stat(ENHANCEMENT_SMOKECLOUD_DURATION))
+			.addDashedLine();
+	}
+
+	private static Description<Ability> getExtraDescription() {
+		return new FormattedDescriptionBuilder<>()
+			.addDashedLine()
+			.add(DescriptionUtils.BLIND_DESC)
 			.addDashedLine();
 	}
 }

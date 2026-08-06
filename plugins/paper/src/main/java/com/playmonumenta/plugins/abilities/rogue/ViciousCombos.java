@@ -35,7 +35,7 @@ public class ViciousCombos extends Ability {
 
 	private static final int VICIOUS_COMBOS_RANGE = 5;
 	private static final int VICIOUS_COMBOS_COOL_1 = 20;
-	private static final int VICIOUS_COMBOS_COOL_2 = 2 * 20;
+	private static final int VICIOUS_COMBOS_COOL_2 = 30; // 1.5s
 	private static final int VICIOUS_COMBOS_CRIPPLE_DURATION = 5 * 20;
 	private static final double VICIOUS_COMBOS_CRIPPLE_VULN_LEVEL = 0.15;
 	private static final double VICIOUS_COMBOS_CRIPPLE_WEAKNESS_LEVEL = 0.15;

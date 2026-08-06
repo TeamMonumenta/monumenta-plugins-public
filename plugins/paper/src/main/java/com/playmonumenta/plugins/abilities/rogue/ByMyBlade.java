@@ -37,9 +37,9 @@ public final class ByMyBlade extends Ability {
 	private static final double ATTACK_SPEED_2 = 0.2;
 	private static final String ATTACK_SPEED_SRC = "ByMyBladeAttackSpeed";
 	private static final int ATTACK_SPEED_DURATION = TICKS_PER_SECOND * 4;
-	private static final int DAMAGE_1 = 12;
+	private static final int DAMAGE_1 = 16;
 	private static final int DAMAGE_2 = 24;
-	private static final int COOLDOWN = TICKS_PER_SECOND * 10;
+	private static final int COOLDOWN = TICKS_PER_SECOND * 8;
 	private static final double ENHANCEMENT_HEAL_PERCENT = 0.05;
 	private static final double ENHANCEMENT_HEAL_PERCENT_ELITE = 0.15;
 	private static final double ENHANCEMENT_DAMAGE_MULT = 0.2;

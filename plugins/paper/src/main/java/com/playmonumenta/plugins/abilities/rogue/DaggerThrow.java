@@ -12,6 +12,7 @@ import com.playmonumenta.plugins.cosmetics.skills.CosmeticSkills;
 import com.playmonumenta.plugins.cosmetics.skills.rogue.DaggerThrowCS;
 import com.playmonumenta.plugins.events.DamageEvent.DamageType;
 import com.playmonumenta.plugins.itemstats.abilities.CharmManager;
+import com.playmonumenta.plugins.utils.AbilityUtils;
 import com.playmonumenta.plugins.utils.DamageUtils;
 import com.playmonumenta.plugins.utils.EntityUtils;
 import com.playmonumenta.plugins.utils.FastUtils;
@@ -30,6 +31,7 @@ import org.bukkit.util.Vector;
 
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.StatFlag.UPGRADED_BY_L2;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.cooldown;
+import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.perRegion;
 import static com.playmonumenta.plugins.abilities.FormattedDescriptionBuilder.StatValue.stat;
 import static com.playmonumenta.plugins.utils.DescriptionUtils.UNDERLINED;
 
@@ -37,10 +39,10 @@ public class DaggerThrow extends Ability {
 
 	private static final String DAGGER_THROW_MOB_HIT_TICK = "HitByDaggerThrowTick";
 	private static final int DAGGER_THROW_RECAST_DELAY = 2;
-	private static final int DAGGER_THROW_COOLDOWN = 12 * 20;
+	private static final int DAGGER_THROW_COOLDOWN = 10 * 20;
 	private static final int DAGGER_THROW_RANGE = 8;
-	private static final int DAGGER_THROW_1_DAMAGE = 4;
-	private static final int DAGGER_THROW_2_DAMAGE = 8;
+	private static final double[] DAGGER_THROW_1_DAMAGE = {4, 5, 6};
+	private static final double[] DAGGER_THROW_2_DAMAGE = {8, 8, 10};
 	private static final int DAGGER_THROW_DURATION = 10 * 20;
 	private static final int DAGGER_THROW_SILENCE_DURATION = 2 * 20;
 	private static final int DAGGER_THROW_RECAST_DURATION = 5 * 20;
@@ -90,7 +92,7 @@ public class DaggerThrow extends Ability {
 		super(plugin, player, INFO);
 		mDaggers = DAGGER_THROW_DAGGERS + (int) CharmManager.getLevel(mPlayer, CHARM_DAGGERS);
 		mRange = CharmManager.getRadius(mPlayer, CHARM_RANGE, DAGGER_THROW_RANGE);
-		mDamage = CharmManager.calculateFlatAndPercentValue(player, CHARM_DAMAGE, isLevelOne() ? DAGGER_THROW_1_DAMAGE : DAGGER_THROW_2_DAMAGE);
+		mDamage = CharmManager.calculateFlatAndPercentValue(player, CHARM_DAMAGE, AbilityUtils.getRegionScaled(player, isLevelOne() ? DAGGER_THROW_1_DAMAGE : DAGGER_THROW_2_DAMAGE));
 		mVulnBase = (isLevelOne() ? DAGGER_THROW_1_VULN : DAGGER_THROW_2_VULN) + CharmManager.getLevelPercentDecimal(player, CHARM_VULN);
 		mVulnDuration = CharmManager.getDuration(mPlayer, CHARM_VULN_DURATION, DAGGER_THROW_DURATION);
 		mSilenceDuration = CharmManager.getDuration(mPlayer, CHARM_SILENCE_DURATION, DAGGER_THROW_SILENCE_DURATION);
@@ -207,7 +209,7 @@ public class DaggerThrow extends Ability {
 			.addLine("dealing damage and inflicting vulnerability.")
 			.addLine()
 			.addStat("Damage: %d (m)")
-				.statValues(stat(a -> a.mDamage, DAGGER_THROW_1_DAMAGE, UPGRADED_BY_L2))
+				.statValues(perRegion(a -> a.mDamage, DAGGER_THROW_1_DAMAGE, UPGRADED_BY_L2))
 			.addStat("Effect: %p Vulnerability for %t")
 				.statValues(stat(a -> a.mVulnBase, DAGGER_THROW_1_VULN, UPGRADED_BY_L2), stat(a -> a.mVulnDuration, DAGGER_THROW_DURATION))
 			.addStat("Range: %r (Cone-Shaped)")
@@ -224,7 +226,7 @@ public class DaggerThrow extends Ability {
 			.addLine("and vulnerability.")
 			.addLine()
 			.addStatComparison("Damage: %d -> %d (m)")
-				.statValues(stat(DAGGER_THROW_1_DAMAGE), stat(a -> a.mDamage, DAGGER_THROW_2_DAMAGE))
+				.statValues(perRegion(DAGGER_THROW_1_DAMAGE), perRegion(a -> a.mDamage, DAGGER_THROW_2_DAMAGE))
 			.addStatComparison("Effect: %p -> %p Vulnerability")
 				.statValues(stat(DAGGER_THROW_1_VULN), stat(a -> a.mVulnBase, DAGGER_THROW_2_VULN))
 			.addDashedLine();

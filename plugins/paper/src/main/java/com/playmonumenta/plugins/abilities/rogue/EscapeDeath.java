@@ -49,7 +49,7 @@ public class EscapeDeath extends Ability {
 	private static final double SPEED_PERCENT = 0.3;
 	private static final String PERCENT_SPEED_EFFECT_NAME = "EscapeDeathPercentSpeedEffect";
 	private static final int JUMP_BOOST_AMPLIFIER = 2;
-	private static final int COOLDOWN = 60 * 20;
+	private static final int COOLDOWN = 55 * 20;
 	private static final int ENHANCEMENT_HEAL_DURATION = 5 * 20;
 	private static final int ENHANCEMENT_HUNT_DURATION = 6 * 20;
 	private static final double ENHANCEMENT_REGEN_HEAL_PERCENT = 0.05;

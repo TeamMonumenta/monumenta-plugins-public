@@ -50,7 +50,7 @@ public class AdvancingShadows extends Ability {
 	private static final double DAMAGE_BONUS_1 = 0.3;
 	private static final double DAMAGE_BONUS_2 = 0.4;
 	private static final double ENHANCEMENT_MULTIPLIER = 0.5;
-	private static final int ADVANCING_SHADOWS_COOLDOWN = 20 * 20;
+	private static final int ADVANCING_SHADOWS_COOLDOWN = 15 * 20;
 	private static final int ENHANCEMENT_KILL_REQUIREMENT_TIME = 20;
 	private static final int ENHANCEMENT_CHAIN_DURATION = 20 * 4;
 

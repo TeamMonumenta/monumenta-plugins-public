@@ -592,7 +592,7 @@ public class CharmManager {
 			Smokescreen.CHARM_ENHANCEMENT_DURATION,
 			Smokescreen.CHARM_EFFECT_DURATION,
 			Smokescreen.CHARM_DAMAGE,
-			Smokescreen.CHARM_ARTIFACT_STUN,
+			Smokescreen.CHARM_BLIND_DURATION,
 			ViciousCombos.CHARM_CDR,
 			ViciousCombos.CHARM_RADIUS,
 			ViciousCombos.CHARM_VULN,
@@ -1472,7 +1472,6 @@ public class CharmManager {
 		mArtifactCharmSubstrings = Stream.of(
 			Blizzard.CHARM_ARTIFACT_BLIZZARD_MAGIC_RES,
 			HolyJavelin.CHARM_ARTIFACT_STUN_DURATION,
-			Smokescreen.CHARM_ARTIFACT_STUN,
 			BodkinBlitz.CHARM_ARTIFACT_PASSTHROUGH,
 			Frenzy.CHARM_ARTIFACT_ANEMIA,
 			UnstableAmalgam.CHARM_ARTIFACT_TAUNT_RADIUS,
