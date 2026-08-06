@@ -10,6 +10,7 @@ import dev.jorel.commandapi.CommandAPICommand;
 import dev.jorel.commandapi.arguments.GreedyStringArgument;
 import it.unimi.dsi.fastutil.Pair;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
@@ -117,6 +118,7 @@ public class WhatTableCommand {
 
 	private static CompletableFuture<List<NamespacedKey>> searchForItemByName(String name) {
 		final var tables = LootTableManager.INSTANCE.getTables();
+		String lowercaseName = name.toLowerCase(Locale.ROOT);
 
 		// TODO: cache the results here
 		return CompletableFuture.supplyAsync(
@@ -124,7 +126,7 @@ public class WhatTableCommand {
 				.map(x -> Pair.of(x, Bukkit.getLootTable(x)))
 				.map(x -> Pair.of(x.first(), NmsUtils.getVersionAdapter().materializeItemLikeLootTable(x.second())))
 				.flatMap(x -> x.second().stream().map(y -> Pair.of(x.first(), y)))
-				.filter(x -> ItemUtils.getPlainName(x.second()).contains(name))
+				.filter(x -> ItemUtils.getPlainName(x.second()).toLowerCase(Locale.ROOT).contains(lowercaseName))
 				.map(Pair::first)
 				.toList()
 		);
