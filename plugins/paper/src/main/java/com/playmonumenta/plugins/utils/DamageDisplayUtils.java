@@ -351,16 +351,18 @@ public class DamageDisplayUtils {
 		}
 		double hp = Math.ceil(entity.getHealth());
 		double maxHp = Math.ceil(EntityUtils.getMaxHealth(entity));
-		TextColor color = invulnerable ? NamedTextColor.WHITE : TextColor.color(getColor(hp, maxHp).asRGB());
+		Style style = invulnerable ?
+			Style.style(NamedTextColor.AQUA, TextDecoration.BOLD) :
+			Style.style(TextColor.color(getColor(hp, maxHp).asRGB()));
 
 		Component healthInfo = Component.text("«").style(Style.style()
 				.color(NamedTextColor.GRAY)
 				.decoration(TextDecoration.BOLD, false)
 				.decoration(TextDecoration.ITALIC, false)
 				.decoration(TextDecoration.OBFUSCATED, false)
-			).append(Component.text(DAMAGE_FORMAT_HIGH.format(hp), color))
+			).append(Component.text(DAMAGE_FORMAT_HIGH.format(hp), style))
 			.append(Component.text("/"))
-			.append(Component.text(DAMAGE_FORMAT_HIGH.format(maxHp), color))
+			.append(Component.text(DAMAGE_FORMAT_HIGH.format(maxHp), style))
 			.append(Component.text("»"));
 
 		return mode == MobHealthMode.NO_NAME ?
