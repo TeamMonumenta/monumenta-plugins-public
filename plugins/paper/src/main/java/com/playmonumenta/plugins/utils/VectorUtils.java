@@ -2,7 +2,10 @@ package com.playmonumenta.plugins.utils;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
+import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -142,6 +145,137 @@ public class VectorUtils {
 			return null;
 		}
 		return rayStart.clone().add(rayDirection.clone().multiply(intersectionDistance));
+	}
+
+
+	/**
+	 * Calculate the point at which a ray intersects a bounding box for the first time.
+	 *
+	 * @param position Starting position of the ray.
+	 * @param direction Direction of the ray.
+	 * @param box Bounding box to check intersections with.
+	 * @return Vector representing the position of collision. <code>null</code> if there is no intersection.
+	 */
+	public static @Nullable Vector raycastToBoundingBox(Vector position, Vector direction, BoundingBox box) {
+		return raycastToBoundingBox(position, direction, box, 0, 0, 0);
+	}
+
+	/**
+	 * Calculate the point at which a ray intersects a bounding box for the first time.
+	 * Expansion will turn the cuboid into a 27-sliced rectangular prism.
+	 *
+	 * @param position Starting position of the ray.
+	 * @param direction Direction of the ray.
+	 * @param box Bounding box to check intersections with.
+	 * @param expandX Expand the Y and Z planes by this much in the X-direction.
+	 * @param expandY Expand the X and Z planes by this much in the Y-direction.
+	 * @param expandZ Expand the X and Y planes by this much in the Z-direction.
+	 * @return Vector representing the position of collision. <code>null</code> if there is no intersection.
+	 */
+	public static @Nullable Vector raycastToBoundingBox(Vector position, Vector direction, BoundingBox box, double expandX, double expandY, double expandZ) {
+		direction = direction.clone().normalize();
+
+		// Compute the distance to the respective plane of the bounding box
+		double intersectionDistanceMinX = direction.getX() == 0 ? -1 : (box.getMinX() - position.getX()) / direction.getX();
+		double intersectionDistanceMaxX = direction.getX() == 0 ? -1 : (box.getMaxX() - position.getX()) / direction.getX();
+		double intersectionDistanceMinY = direction.getY() == 0 ? -1 : (box.getMinY() - position.getY()) / direction.getY();
+		double intersectionDistanceMaxY = direction.getY() == 0 ? -1 : (box.getMaxY() - position.getY()) / direction.getY();
+		double intersectionDistanceMinZ = direction.getZ() == 0 ? -1 : (box.getMinZ() - position.getZ()) / direction.getZ();
+		double intersectionDistanceMaxZ = direction.getZ() == 0 ? -1 : (box.getMaxZ() - position.getZ()) / direction.getZ();
+
+		// Find the location of the ray intersection with the bounding box
+		Vector intersectionMinX = intersectionDistanceMinX > 0 ? position.clone().add(direction.clone().multiply(intersectionDistanceMinX)) : null;
+		Vector intersectionMaxX = intersectionDistanceMaxX > 0 ? position.clone().add(direction.clone().multiply(intersectionDistanceMaxX)) : null;
+		Vector intersectionMinY = intersectionDistanceMinY > 0 ? position.clone().add(direction.clone().multiply(intersectionDistanceMinY)) : null;
+		Vector intersectionMaxY = intersectionDistanceMaxY > 0 ? position.clone().add(direction.clone().multiply(intersectionDistanceMaxY)) : null;
+		Vector intersectionMinZ = intersectionDistanceMinZ > 0 ? position.clone().add(direction.clone().multiply(intersectionDistanceMinZ)) : null;
+		Vector intersectionMaxZ = intersectionDistanceMaxZ > 0 ? position.clone().add(direction.clone().multiply(intersectionDistanceMaxZ)) : null;
+
+		// Ensure that the ray intersection is actually on the face of the box
+		if (intersectionMinX == null
+			|| intersectionMinX.getY() < box.getMinY() - expandY || intersectionMinX.getY() > box.getMaxY() + expandY
+			|| intersectionMinX.getZ() < box.getMinZ() - expandZ || intersectionMinX.getZ() > box.getMaxZ() + expandZ
+		) {
+			intersectionMinX = null;
+		}
+		if (intersectionMaxX == null
+			|| intersectionMaxX.getY() < box.getMinY() - expandY || intersectionMaxX.getY() > box.getMaxY() + expandY
+			|| intersectionMaxX.getZ() < box.getMinZ() - expandZ || intersectionMaxX.getZ() > box.getMaxZ() + expandZ
+		) {
+			intersectionMaxX = null;
+		}
+
+		if (intersectionMinY == null
+			|| intersectionMinY.getX() < box.getMinX() - expandX || intersectionMinY.getX() > box.getMaxX() + expandX
+			|| intersectionMinY.getZ() < box.getMinZ() - expandZ || intersectionMinY.getZ() > box.getMaxZ() + expandZ
+		) {
+			intersectionMinY = null;
+		}
+		if (intersectionMaxY == null
+			|| intersectionMaxY.getX() < box.getMinX() - expandX || intersectionMaxY.getX() > box.getMaxX() + expandX
+			|| intersectionMaxY.getZ() < box.getMinZ() - expandZ || intersectionMaxY.getZ() > box.getMaxZ() + expandZ
+		) {
+			intersectionMaxY = null;
+		}
+
+		if (intersectionMinZ == null
+			|| intersectionMinZ.getX() < box.getMinX() - expandX || intersectionMinZ.getX() > box.getMaxX() + expandX
+			|| intersectionMinZ.getY() < box.getMinY() - expandY || intersectionMinZ.getY() > box.getMaxY() + expandY
+		) {
+			intersectionMinZ = null;
+		}
+		if (intersectionMaxZ == null
+			|| intersectionMaxZ.getX() < box.getMinX() - expandX || intersectionMaxZ.getX() > box.getMaxX() + expandX
+			|| intersectionMaxZ.getY() < box.getMinY() - expandY || intersectionMaxZ.getY() > box.getMaxY() + expandY
+		) {
+			intersectionMaxZ = null;
+		}
+
+		// Check if we have any intersections left
+		if (intersectionMinX == null && intersectionMaxX == null
+			&& intersectionMinY == null && intersectionMaxY == null
+			&& intersectionMinZ == null && intersectionMaxZ == null) {
+			return null;
+		}
+
+		// Identify the closest intersection
+		double closestIntersectDistance = Double.MAX_VALUE;
+		@MonotonicNonNull Vector closestIntersect = null;
+
+		if (intersectionMinX != null && closestIntersectDistance > intersectionDistanceMinX) {
+			closestIntersectDistance = intersectionDistanceMinX;
+			closestIntersect = intersectionMinX;
+		}
+		if (intersectionMaxX != null && closestIntersectDistance > intersectionDistanceMaxX) {
+			closestIntersectDistance = intersectionDistanceMaxX;
+			closestIntersect = intersectionMaxX;
+		}
+
+		if (intersectionMinY != null && closestIntersectDistance > intersectionDistanceMinY) {
+			closestIntersectDistance = intersectionDistanceMinY;
+			closestIntersect = intersectionMinY;
+		}
+		if (intersectionMaxY != null && closestIntersectDistance > intersectionDistanceMaxY) {
+			closestIntersectDistance = intersectionDistanceMaxY;
+			closestIntersect = intersectionMaxY;
+		}
+
+		if (intersectionMinZ != null && closestIntersectDistance > intersectionDistanceMinZ) {
+			closestIntersectDistance = intersectionDistanceMinZ;
+			closestIntersect = intersectionMinZ;
+		}
+		if (intersectionMaxZ != null && closestIntersectDistance > intersectionDistanceMaxZ) {
+			closestIntersect = intersectionMaxZ;
+		}
+
+		return closestIntersect;
+	}
+
+	// Unlike BoundingBox#contains, includes points on the upper boundaries
+	public static boolean lenientContains(BoundingBox box, @NotNull Vector position) {
+		return position.getX() >= box.getMinX() && position.getX() <= box.getMaxX()
+			&& position.getY() >= box.getMinY() && position.getY() <= box.getMaxY()
+			&& position.getZ() >= box.getMinZ() && position.getZ() <= box.getMaxZ();
 	}
 
 	public static Vector randomUnitVector() {

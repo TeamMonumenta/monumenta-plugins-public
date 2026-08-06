@@ -54,6 +54,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.NavigableSet;
+import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.function.Predicate;
 import org.bukkit.Bukkit;
@@ -1915,16 +1916,26 @@ public class EntityUtils {
 	}
 
 	// Gets the launch velocity of the mob as if it's NOT on the ground!!!
-	// Use version adapter to et onGround to false!
+	// Use version adapter to set onGround to false!
 	public static Vector getRawLaunchVelocity(Entity entity, Location targetLocation, int ticks) {
-		Location displacement = targetLocation.clone().subtract(entity.getLocation());
-		Aerodynamics aerodynamics = getEntityAerodynamics(entity);
+		if (entity.isInWater()) {
+			// Work in progress; this isn't exactly accurate
+			OptionalDouble distSquare = LocationUtils.safeDistanceSquared(entity.getLocation(), targetLocation);
+			if (distSquare.isEmpty()) {
+				return new Vector(0, 0, 0);
+			}
+			double speed = calcHorizontal(Math.sqrt(distSquare.getAsDouble()), 0.8, ticks);
+			return LocationUtils.getDirectionTo(targetLocation, entity.getLocation()).multiply(speed);
+		} else {
+			Location displacement = targetLocation.clone().subtract(entity.getLocation());
+			Aerodynamics aerodynamics = getEntityAerodynamics(entity);
 
-		double x = calcHorizontal(displacement.x(), aerodynamics.getHorizontalDrag(), ticks);
-		double y = calcVertical(displacement.y(), aerodynamics.getVerticalDrag(), aerodynamics.getGravity(), ticks);
-		double z = calcHorizontal(displacement.z(), aerodynamics.getHorizontalDrag(), ticks);
+			double x = calcHorizontal(displacement.x(), aerodynamics.getHorizontalDrag(), ticks);
+			double y = calcVertical(displacement.y(), aerodynamics.getVerticalDrag(), aerodynamics.getGravity(), ticks);
+			double z = calcHorizontal(displacement.z(), aerodynamics.getHorizontalDrag(), ticks);
 
-		return new Vector(x, y, z);
+			return new Vector(x, y, z);
+		}
 	}
 
 	private static double calcHorizontal(double hDisplacement, double hDrag, double ticks) {

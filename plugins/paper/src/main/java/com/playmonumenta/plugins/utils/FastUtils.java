@@ -138,4 +138,55 @@ public class FastUtils {
 		double result = (value - Math.floor(value / stop) * stop);
 		return result == stop ? 0 : result;
 	}
+
+	/**
+	 * Approximation to the principal branch of the <a href="https://en.wikipedia.org/wiki/Lambert_W_function">Lambert W</a>function. Dynamically uses the worst approximation it can get away with.
+	 * Always underestimates, error bound is <1% when below 235243 and <2.06% when above, decreasing as the input increases. <p>
+	 * Reference <a href="https://analyticphysics.com/Special%20Functions/Analytic%20Approximations%20to%20the%20Lambert%20W%20Function.htm">this website</a>for mathematical details.
+	 *
+	 * @return The positive real solution for W, where W * exp[W] = z (for real z)
+	 */
+	public static double adaptiveLambertW(double z) {
+		if (z <= 0) {
+			return 0;
+		} else if (z <= 0.168397) {
+			return z * recursiveLambertW(z, 1);
+		} else if (z <= 2.02973) {
+			return z * recursiveLambertW(z, 2);
+		} else if (z <= 10.6897) {
+			return z * recursiveLambertW(z, 3);
+		} else if (z <= 45.3447) {
+			return z * recursiveLambertW(z, 4);
+		} else if (z <= 173.444) {
+			return z * recursiveLambertW(z, 5);
+		} else if (z <= 623.068) {
+			return z * recursiveLambertW(z, 6);
+		} else if (z <= 2144.72) {
+			return z * recursiveLambertW(z, 7);
+		} else if (z <= 7156.92) {
+			return z * recursiveLambertW(z, 8);
+		} else if (z <= 23326.1) {
+			return z * recursiveLambertW(z, 9);
+		} else if (z <= 74630.7) {
+			return z * recursiveLambertW(z, 10);
+		} else if (z <= 235243) {
+			return z * recursiveLambertW(z, 11);
+		} else {
+			return Math.log(z) - Math.log(Math.log(z));
+		}
+	}
+
+	/**
+	 * Functional approximation to the Lambert W function (multiply by value afterwards).
+	 * @param approxOrder Order of approximation. <bold>Do not exceed 16!</bold> Significantly overkill and computationally intensive.
+	 */
+	private static double recursiveLambertW(double value, int approxOrder) {
+		if (approxOrder <= 0) {
+			return 0;
+		} else if (approxOrder == 1) {
+			return 1 / (1 + value);
+		} else {
+			return recursiveLambertW(value, approxOrder - 1);
+		}
+	}
 }

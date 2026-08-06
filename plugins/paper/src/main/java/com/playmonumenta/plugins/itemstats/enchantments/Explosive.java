@@ -73,7 +73,7 @@ public class Explosive implements Enchantment {
 			&& EntityUtils.isAbilityTriggeringProjectile(projectile, true)
 			&& EntityUtils.isHostileMob(enemy)
 			&& !projectile.hasMetadata(EXPLODED_METAKEY)
-			&& !(projectile.hasMetadata(QuiverStorm.ARROW_METADATA) && !projectile.getMetadata(QuiverStorm.ARROW_METADATA).get(0).asBoolean())
+			&& !(projectile.hasMetadata(QuiverStorm.ARROW_METADATA) && !projectile.getMetadata(QuiverStorm.ARROW_METADATA).getFirst().asBoolean())
 			&& !(projectile.hasMetadata(ElementalArrows.FIRE_ARROW_METAKEY)
 			|| projectile.hasMetadata(ElementalArrows.ICE_ARROW_METAKEY)
 			|| projectile.hasMetadata(ElementalArrows.THUNDER_ARROW_METAKEY))) {
@@ -110,8 +110,11 @@ public class Explosive implements Enchantment {
 				if (box.overlaps(mobBox)) {
 					// Deal damage.
 					DamageUtils.damage(player, mob, DamageEvent.DamageType.PROJECTILE_ENCH, damage, ClassAbility.EXPLOSIVE, true);
-					Punch.applyPunch(plugin, punch, mob, projectile.getVelocity());
-					Harpoon.applyHarpoon(plugin, harpoon, mob, projectile.getVelocity());
+					if (harpoon > 0) {
+						Harpoon.applyHarpoon(plugin, harpoon, mob, player);
+					} else {
+						Punch.applyPunch(plugin, punch, mob, projectile.getVelocity());
+					}
 				}
 			}
 

@@ -9,8 +9,10 @@ import com.playmonumenta.plugins.itemstats.enums.Slot;
 import com.playmonumenta.plugins.utils.MovementUtils;
 import java.util.EnumSet;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Villager;
 import org.bukkit.util.Vector;
 
 public class Knockback implements Enchantment {
@@ -45,7 +47,15 @@ public class Knockback implements Enchantment {
 		if (level <= 0) {
 			return;
 		}
-		if (entity.isInvulnerable() || entity.getScoreboardTags().contains(PunchResistBoss.identityTag)) {
+		if (entity.isInvulnerable()
+			|| entity.getScoreboardTags().contains(PunchResistBoss.identityTag)
+			|| entity instanceof Villager
+			|| entity instanceof ArmorStand
+			|| entity instanceof Player) {
+			return;
+		}
+		com.playmonumenta.scriptedquests.Plugin scriptedQuestsPlugin = com.playmonumenta.scriptedquests.Plugin.getInstance();
+		if (scriptedQuestsPlugin != null && scriptedQuestsPlugin.mNpcManager.isQuestNPC(entity)) {
 			return;
 		}
 		float speed = KB_VEL_PER_LEVEL * (float) level;

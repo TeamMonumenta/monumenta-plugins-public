@@ -433,6 +433,17 @@ public class LocationUtils {
 		return NmsUtils.getVersionAdapter().hasCollisionWithBlocks(world, boundingBox, loadChunks);
 	}
 
+	/**
+	 * Moved a {@link BoundingBox} along a straight path for the given max distance or until it collides with a block.
+	 *
+	 * @param world             World to travel in
+	 * @param movingBoundingBox The bounding box to move and check collisions with. Is uses as starting location, and it will hold the final location after the method returns.
+	 * @param maxDistance       Maximum travel distance
+	 * @param vector            Direction of travel, does not need to be normalized
+	 * @param increment         Step size of travel. Should be smaller than the smallest dimension of the bounding box to prevent travelling through walls.
+	 * @return Whether travel was stopped by a block before the maximum distance has been reached
+	 */
+
 	public static boolean travelTillObstructed(
 		World world,
 		BoundingBox movingBoundingBox,
@@ -582,13 +593,13 @@ public class LocationUtils {
 	}
 
 	/**
-	 * Teleport from blinkee's original location to destination, moving backwards slightly until there is no collision.
+	 * Perform the check associated with <code>blinkCollisionTeleport</code>. Does <bold>not</bold> perform the teleportation!
 	 * The teleport will not occur if it would send the blinkee backwards. Collision checks for the space between
 	 * the blinkee and the target location are not performed as long as there is space at the destination.
 	 * <p>
-	 * returns true on successful teleport
+	 * @return The location that the entity teleports to. <code>null</code> if there should be no teleport.
 	 */
-	public static boolean blinkCollisionCheck(Entity blinkee, Vector target) {
+	public static @Nullable Location blinkTeleportDestination(Entity blinkee, Vector target) {
 		World world = blinkee.getWorld();
 		Location from = blinkee.getLocation();
 		Location dest = new Location(world, target.getX(), target.getY(), target.getZ(), from.getYaw(), from.getPitch());
@@ -597,7 +608,7 @@ public class LocationUtils {
 
 		if (travelledDistance == 0.0) {
 			// Teleport in place; nothing to do
-			return false;
+			return null;
 		}
 
 		double reverseDeltaDistance = 1.0 / 16.0;
@@ -609,14 +620,31 @@ public class LocationUtils {
 			// Back up until no collision is found, or teleport is in place/backwards
 			travelledDistance -= reverseDeltaDistance;
 			if (travelledDistance <= 0.0) {
-				return false;
+				return null;
 			}
 			dest.add(reverseDeltaPosition);
 			bb.shift(reverseDeltaPosition);
 		}
 
-		blinkee.teleport(dest);
-		return true;
+		return dest;
+	}
+
+	/**
+	 * Teleport from blinkee's original location to destination, moving backwards slightly until there is no collision.
+	 * The teleport will not occur if it would send the blinkee backwards. Collision checks for the space between
+	 * the blinkee and the target location are not performed as long as there is space at the destination.
+	 * <p>
+	 * @return true on successful teleport
+	 */
+	public static boolean blinkCollisionTeleport(Entity blinkee, Vector target) {
+		Location dest = blinkTeleportDestination(blinkee, target);
+		if (dest == null) {
+			// No teleport
+			return false;
+		} else {
+			blinkee.teleport(dest);
+			return true;
+		}
 	}
 
 	// Adds part or all of y height above feet location, based on multiplier. Player height 1.8, player sneaking height 1.5

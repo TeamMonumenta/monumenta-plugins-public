@@ -4,6 +4,7 @@ import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.itemstats.Enchantment;
 import com.playmonumenta.plugins.itemstats.enums.EnchantmentType;
 import com.playmonumenta.plugins.utils.PlayerUtils;
+import com.playmonumenta.plugins.utils.ZoneUtils;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
@@ -33,6 +34,10 @@ public class Warpstrike implements Enchantment {
 	public void onKill(Plugin plugin, Player player, double level, EntityDeathEvent event, LivingEntity enemy) {
 		Vector vector = player.getLocation().getDirection();
 		Location playerEndLocation = enemy.getLocation().setDirection(vector);
+		if (ZoneUtils.hasZoneProperty(player.getLocation(), ZoneUtils.ZoneProperty.NO_MOBILITY_ABILITIES)
+			|| ZoneUtils.hasZoneProperty(playerEndLocation, ZoneUtils.ZoneProperty.NO_MOBILITY_ABILITIES)) {
+			return;
+		}
 		PlayerUtils.playerTeleport(player, playerEndLocation);
 		enemy.getWorld().playSound(enemy.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, SoundCategory.PLAYERS, 1f, 1.25f);
 	}

@@ -103,11 +103,8 @@ public class MovementUtils {
 			dir = new Vector(0, 0, 0);
 		}
 
-		double mult = 1 - EntityUtils.getAttributeOrDefault(target, Attribute.GENERIC_KNOCKBACK_RESISTANCE, 0);
-		if (mult > 0 || !useKnockbackRes) {
-			if (!useKnockbackRes) {
-				mult = 1;
-			}
+		double mult = useKnockbackRes ? 1 - EntityUtils.getAttributeOrDefault(target, Attribute.GENERIC_KNOCKBACK_RESISTANCE, 0) : 1;
+		if (mult > 0) {
 			dir.multiply(mult);
 			dir.add(initVel.multiply(transfer));
 			target.setVelocity(dir);

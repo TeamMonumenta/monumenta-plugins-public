@@ -117,7 +117,7 @@ public class Skyhook extends DepthsAbility {
 			return;
 		}
 
-		if (LocationUtils.blinkCollisionCheck(mPlayer, loc.toVector())) {
+		if (LocationUtils.blinkCollisionTeleport(mPlayer, loc.toVector())) {
 			loc = mPlayer.getLocation();
 			Location pLoc = loc.clone().add(0, 0.5, 0);
 			Vector dir = playerStartLoc.toVector().subtract(loc.toVector()).normalize();

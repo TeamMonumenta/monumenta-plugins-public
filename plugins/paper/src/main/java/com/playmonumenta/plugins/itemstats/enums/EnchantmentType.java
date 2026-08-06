@@ -145,6 +145,7 @@ public enum EnchantmentType {
 	TACTICIAN(new Tactician(), true, false, false, false),
 	INFECTION(new Infection(), true, false, false, false),
 	WARPSTRIKE(new Warpstrike(), false, false, false, false),
+	WORLDSLIPPER(new Worldslipper(), false, false, false, false),
 	COMBUSTION(new Combustion(), true, false, false, false),
 	MOMENTUM(new Momentum(), true, false, false, false),
 	SNARE(new Snare(), true, false, false, false),

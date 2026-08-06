@@ -4,8 +4,10 @@ import com.playmonumenta.plugins.Plugin;
 import com.playmonumenta.plugins.bosses.bosses.PunchResistBoss;
 import com.playmonumenta.plugins.events.DamageEvent;
 import com.playmonumenta.plugins.itemstats.Enchantment;
+import com.playmonumenta.plugins.itemstats.ItemStatManager;
 import com.playmonumenta.plugins.itemstats.enums.EnchantmentType;
 import com.playmonumenta.plugins.itemstats.enums.Slot;
+import com.playmonumenta.plugins.listeners.DamageListener;
 import com.playmonumenta.plugins.utils.MovementUtils;
 import java.util.EnumSet;
 import org.bukkit.Bukkit;
@@ -39,6 +41,13 @@ public class Punch implements Enchantment {
 		if (event.getDamager() instanceof Projectile projectile
 			&& (enemy.getNoDamageTicks() == 0 || event.getFinalDamage(true) > 0.01)
 		) {
+			ItemStatManager.PlayerItemStats playerItemStats = DamageListener.getProjectileItemStats(projectile);
+			if (playerItemStats == null) {
+				return;
+			}
+			if (playerItemStats.getItemStats().get(EnchantmentType.HARPOON) > 0) {
+				return;
+			}
 			applyPunch(plugin, value, event.getDamagee(), projectile.getVelocity());
 		}
 	}

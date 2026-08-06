@@ -245,7 +245,7 @@ public class EscapeArtist extends DepthsAbility {
 		if (!ZoneUtils.hasZoneProperty(originalLoc, ZoneProperty.NO_MOBILITY_ABILITIES)
 			&& !ZoneUtils.hasZoneProperty(destination, ZoneProperty.NO_MOBILITY_ABILITIES)) {
 
-			if (LocationUtils.blinkCollisionCheck(mPlayer, destination.toVector())) {
+			if (LocationUtils.blinkCollisionTeleport(mPlayer, destination.toVector())) {
 				Vector vec = destination.clone().subtract(originalLoc).toVector().normalize().multiply(0.4);
 				vec.setY(0.4);
 				mPlayer.setVelocity(vec);
