@@ -343,6 +343,7 @@ public class IronTincture extends Ability implements AbilityWithChargesOrStacks 
 			.addLine("tinctures that weren't picked up.")
 			.addLine()
 			.addLine("Upon landing, the tincture stuns nearby mobs.")
+			.addLine("(Elites/Bosses are not stunned)")
 			.addLine()
 			.addStat("Effect: Stun for %t")
 				.statValues(stat(a -> a.mStunDuration, ENHANCEMENT_STUN_DURATION))
