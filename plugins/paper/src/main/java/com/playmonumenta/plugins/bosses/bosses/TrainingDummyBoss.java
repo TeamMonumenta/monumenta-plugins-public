@@ -18,9 +18,8 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
-import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Interaction;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDeathEvent;
@@ -40,7 +39,7 @@ public class TrainingDummyBoss extends BossAbilityGroup {
 		.append(Component.text("???", NamedTextColor.DARK_AQUA))
 		.append(Component.text(")", NamedTextColor.YELLOW));
 
-	private @Nullable ArmorStand mHologram = null;
+	private @Nullable Entity mHologram = null;
 
 	private boolean mSumMode = false;
 	private double mMaxDPS = -1;
@@ -67,14 +66,11 @@ public class TrainingDummyBoss extends BossAbilityGroup {
 			activeSpells = new SpellManager(List.of(
 				new SpellRunAction(() -> boss.setHealth(EntityUtils.getMaxHealth(boss)), 60 * 20)));
 		}
-
-		List<Spell> passiveSpells = List.of(
-			new SpellRunAction(() -> {
-				if (mHologram != null) {
-					mHologram.teleport(mBoss.getEyeLocation().add(0, 0.5, 0));
-				}
-			})
-		);
+		List<Spell> passiveSpells = List.of(new SpellRunAction(() -> {
+			if (mHologram != null && mHologram.isValid()) {
+				mHologram.teleport(boss.getLocation().add(0, boss.getHeight() + 0.25, 0));
+			}
+		}));
 
 		super.constructBoss(activeSpells, passiveSpells, detectionRange, null);
 		boss.setRemoveWhenFarAway(false);
@@ -90,23 +86,18 @@ public class TrainingDummyBoss extends BossAbilityGroup {
 		}
 
 		if (source instanceof Player player) {
-			String damageString = damageToString(damage);
+			String damageString = formatDamageChat(damage);
 
 			DamageEvent.DamageType type = event.getType();
 			ClassAbility ability = event.getAbility();
 
-			if (mHologram == null) {
-				mHologram = (ArmorStand) mBoss.getWorld().spawnEntity(mBoss.getEyeLocation().add(0, 0.5, 0), EntityType.ARMOR_STAND);
-				mHologram.setMarker(true);
-				mHologram.setInvisible(true);
-				mHologram.setInvulnerable(true);
-				mHologram.customName(HOLOGRAM_DEFAULT_NAME);
-				mHologram.setCustomNameVisible(true);
-				mHologram.setGravity(false);
-				mHologram.setBasePlate(false);
-				mHologram.setCollidable(false);
-				mHologram.setRemoveWhenFarAway(true);
-				EntityUtils.setRemoveEntityOnUnload(mHologram);
+			if (mHologram == null || !mHologram.isValid()) {
+				mHologram = mBoss.getWorld().spawn(mBoss.getEyeLocation().add(0, 0.5, 0), Interaction.class, interaction -> {
+					interaction.setInteractionHeight(0);
+					interaction.customName(HOLOGRAM_DEFAULT_NAME);
+					interaction.setCustomNameVisible(true);
+					EntityUtils.setRemoveEntityOnUnload(interaction);
+				});
 			}
 
 			int currentTick = Bukkit.getCurrentTick();
@@ -144,9 +135,9 @@ public class TrainingDummyBoss extends BossAbilityGroup {
 				double damage10s = mDamageInstances.stream().mapToDouble(di -> di.mDamage).sum();
 				if (mHologram != null) {
 					mHologram.customName(Component.text("Damage 10s / Total: ", NamedTextColor.YELLOW)
-						.append(Component.text(damageToString(damage10s, true), NamedTextColor.RED))
+						.append(Component.text(formatDamageHolo(damage10s), NamedTextColor.RED))
 						.append(Component.text(" / ", NamedTextColor.YELLOW))
-						.append(Component.text(damageToString(mTotalDamage, true), NamedTextColor.GOLD)));
+						.append(Component.text(formatDamageHolo(mTotalDamage), NamedTextColor.GOLD)));
 				}
 			} else {
 				double dps10s = mDamageInstances.stream().mapToDouble(di -> di.mDamage).sum() / 10;
@@ -157,11 +148,11 @@ public class TrainingDummyBoss extends BossAbilityGroup {
 				}
 				if (mHologram != null) {
 					mHologram.customName(Component.text("DPS (10s / Max): ", NamedTextColor.YELLOW)
-						.append(Component.text(damageToString(dps, true), NamedTextColor.RED))
+						.append(Component.text(formatDamageHolo(dps), NamedTextColor.RED))
 						.append(Component.text(" (", NamedTextColor.YELLOW))
-						.append(Component.text(damageToString(dps10s, true), NamedTextColor.GREEN))
+						.append(Component.text(formatDamageHolo(dps10s), NamedTextColor.GREEN))
 						.append(Component.text("/", NamedTextColor.YELLOW))
-						.append(Component.text(damageToString(mMaxDPS, true), NamedTextColor.GOLD))
+						.append(Component.text(formatDamageHolo(mMaxDPS), NamedTextColor.GOLD))
 						.append(Component.text(")", NamedTextColor.YELLOW)));
 				}
 			}
@@ -173,31 +164,19 @@ public class TrainingDummyBoss extends BossAbilityGroup {
 		}
 	}
 
-	private String damageToString(double damage) {
-		return damageToString(damage, false);
+	private String formatDamageChat(double damage) {
+		return cutoffDigits.format(damage);
 	}
 
-	private String damageToString(double damage, boolean isHolo) {
-		String damageString;
-		if (isHolo) {
-			damageString = holoDigits.format(damage);
-		} else {
-			damageString = cutoffDigits.format(damage);
-		}
-		return damageString;
+	private String formatDamageHolo(double damage) {
+		return holoDigits.format(damage);
 	}
-
 
 	@Override
 	public void unload(UnloadReason reason) {
 		super.unload(reason);
-		ArmorStand hologram = mHologram;
-		if (hologram != null && hologram.isValid() && mPlugin.isEnabled()) {
-			Bukkit.getScheduler().runTask(mPlugin, () -> {
-				if (hologram.isValid()) {
-					hologram.remove();
-				}
-			});
+		if (mHologram != null && reason.entityStillValid()) {
+			mHologram.remove();
 		}
 		mHologram = null;
 		mDamageInstances.clear();
